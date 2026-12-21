@@ -1,6 +1,8 @@
 /* Live or beta? The same game files run in both. The beta copy lives in the /beta/ folder of the site.
    Beta keeps its own saves (every stored key gets a "beta:" prefix), its own Home Screen name, and shows a BETA tag. */
-var CHANNEL=/\/beta\//.test(location.pathname)?"beta":"live";
+var CHANNEL=/\/beta\//.test(location.pathname)||/-beta\./.test(location.hostname)?"beta":"live";
+/* where the game lives now (Cloudflare). The old GitHub link offers to move your save here. */
+var HOME_URL={live:"https://pest-control-sim.pest-control-mp.workers.dev/",beta:"https://pest-control-sim-beta.pest-control-mp.workers.dev/"};
 if(CHANNEL==="beta")(function(){var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key,P="beta:";
  S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};
  S.key=function(i){var x=k.call(this,i);return x&&x.indexOf(P)===0?x.slice(P.length):""};

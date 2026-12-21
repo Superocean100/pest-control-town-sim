@@ -3,7 +3,7 @@
    their actions to the host and get the company state back. Each player keeps their own pockets, clothes and GPS.
    VERSUS: everyone runs their own company in the same town and competes for the same customers.
    The server (server/ folder, Cloudflare Worker) only passes messages between phones. */
-var MP_URL="";/* the multiplayer server address, set once it is deployed (see server/README.md) */
+var MP_URL="https://pest-control-mp.pest-control-mp.workers.dev";/* the multiplayer server address, set once it is deployed (see server/README.md) */
 var MP={on:false,mode:null,code:null,info:null,me:null,ws:null,peers:{},exec:false,toasts:[],rid:1,waiting:{},dirty:false,snapT:0,posT:0,lastPos:"",
  retry:0,sig:"",claims:{},score:{},hostOn:false,ready:false};
 var PERS=["inv","wear","closet","hand","pp","tut","_tutT","wp"];

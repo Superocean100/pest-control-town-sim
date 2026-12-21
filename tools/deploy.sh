@@ -1,0 +1,11 @@
+#!/bin/sh
+# Publish to Cloudflare:  sh tools/deploy.sh beta | live | server
+# Needs the Cloudflare API key saved as a network secret for api.cloudflare.com (the proxy adds it).
+set -e
+cd "$(dirname "$0")/.."
+export CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=ecd52bec54ee888a4710c53c9aa697dd
+case "$1" in
+  live|beta) python3 tools/release.py stamp && python3 tools/build_site.py "$1" && cd "site/$1" && npx -y wrangler@4 deploy ;;
+  server) cd server && npx -y wrangler@4 deploy ;;
+  *) echo "usage: sh tools/deploy.sh beta|live|server"; exit 1 ;;
+esac

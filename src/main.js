@@ -1,10 +1,15 @@
 /* Boot + main loop */
+/* a save moved from the old GitHub link arrives in the address (#move=PCS4:...) */
+(function(){var h=location.hash;if(h.indexOf("#move=")!==0)return;var c=decodeURIComponent(h.slice(6));try{history.replaceState(null,"",location.pathname)}catch(e){}
+ var had=false;try{had=!!localStorage.getItem(SAVEKEY)}catch(e){}if(!had||confirm("Replace the company on this phone with the one you moved?")){if(importCode(c))setTimeout(function(){toast("📦 Your company moved over!")},1500)}})();
 var BOOT=loadSave();
+function moveSave(){var c=BOOT?exportCode():"";location.href=HOME_URL[CHANNEL]+(c?"#move="+encodeURIComponent(c):"")}
 function begin(){logEv("begin day "+CO.day+" seed "+CO.seed+" ms "+MS+" gen "+GEN);ensure(CO);while(CO.bases.length<BASEL.length)CO.bases.push(0);resizeInv();dress();_heldK=null;document.getElementById("game").style.display="block";clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)});
  for(var i in CO.owned)if(CO.owned[i].c)recolor(BL[LOTS[i].bi],CO.owned[i].c);
  pl.position.set(CO.pp[0],0,CO.pp[1]);pl.visible=true;drv=-1;cy=CO.pp?Math.atan2(CO.pp[0]-HQ.x,CO.pp[1]-HQ.z):Math.PI;spawn();fleetMarks();updateBaseSigns();rebar();mode="play";ui.style.display="none"}
 function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5")}catch(e){}
- show(`<div class="box"><h2>🪲 Pest Control Town Sim</h2><p>Run your own pest control and lawn care company in a town that's different every time. Inspect and treat pests, kill weeds, lay down pre-emergents, manage your products, trucks and crew, and beat the rival company.</p>
+ var moved=/github\.io$/.test(location.hostname)?`<div class="box warn"><h3>🚚 The game has moved!</h3><p>Tap below to open the new home${BOOT?" and bring your company with you":""}. Then add the new page to your Home Screen (Share → Add to Home Screen) and delete this old icon.</p><button class="b p w" onclick="moveSave()">Move to the new home${BOOT?" with my save":""}</button></div>`:"";
+ show(moved+`<div class="box"><h2>🪲 Pest Control Town Sim</h2><p>Run your own pest control and lawn care company in a town that's different every time. Inspect and treat pests, kill weeds, lay down pre-emergents, manage your products, trucks and crew, and beat the rival company.</p>
  <p class="m">Left side: move / drive · right side: look around · ACT interacts · hold TREAT to apply · 🎒 opens your pockets · 📱 Menu has jobs, stores, the field guide and settings.<br>Keys: WASD, Q/R turn, F act, Space treat, E bag, M menu, 1-7 hotbar.</p>
  <p class="m">Product use is simplified for gameplay. In real life always follow the label.</p>`
  +(BOOT?`<button class="b p w" onclick="cont()">Continue: Day ${BOOT.day} · ${BOOT.town||""}</button>`:"")+`<button class="b${BOOT?"":" p"} w" onclick="${BOOT?"if(confirm('Start over in a new town? Your current company will be replaced.'))":""}setup()">🆕 New world</button>`
