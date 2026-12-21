@@ -4,7 +4,7 @@ var cam=new T.PerspectiveCamera(60,1,.1,230),ren=new T.WebGLRenderer({antialias:
 ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));document.getElementById("gl").appendChild(ren.domElement);
 /* Landscape only: if the phone is upright (or rotation-locked) the whole game is turned sideways */
 var ROT=false;function VW(){return ROT?innerHeight:innerWidth}function VH(){return ROT?innerWidth:innerHeight}
-function rs(){ROT=innerHeight>innerWidth*1.05;document.body.classList.toggle("rot",ROT);ren.setSize(VW(),VH());cam.aspect=VW()/VH();cam.updateProjectionMatrix()}
+function rs(){ROT=innerHeight>innerWidth*1.05;document.body.classList.toggle("rot",ROT);document.documentElement.style.setProperty("--vh",(ROT?innerWidth:innerHeight)/100+"px");ren.setSize(VW(),VH());cam.aspect=VW()/VH();cam.updateProjectionMatrix()}
 rs();addEventListener("resize",rs);addEventListener("orientationchange",function(){setTimeout(rs,250)});
 try{screen.orientation.lock("landscape").catch(function(){})}catch(e){}
 /* screen point -> game point (handles the sideways turn) */

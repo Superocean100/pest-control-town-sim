@@ -6,7 +6,11 @@ function pickSvcs(L){var a=lotSvc(L).filter(function(s){return CO.lic[s]});if(!a
 function priceFor(L,svcs){var m=0;svcs.forEach(function(s){m+=SVC[s].m});if(svcs.length>1)m*=.9;return Math.round(lotPrice(L)*m/5)*5}
 function mk(lot,svcs){var L=LOTS[lot],k=lotKey(L),res=(k==="house"||k==="shack"||k==="mansion");
  return{id:"c"+(CO.nid++),lot:lot,prop:k,svc:svcs,plan:R([3,5,7]),next:CO.day,done:false,wrong:0,sat:70,
-  name:R(NAMES[k])+(res?" "+PROP[k].n:""),price:priceFor(L,svcs),preL:0,preR:0,bar:0,tr:0,health:L.h0||70,job:null}}
+  name:uniqName(k,res,lot),price:priceFor(L,svcs),preL:0,preR:0,bar:0,tr:0,health:L.h0||70,job:null}}
+/* customer names: no two customers, leads or calls share a name (adds a street number when the list runs out) */
+function uniqName(k,res,lot){var used={};CO.cust.concat(CO.leads||[],CO.calls||[]).forEach(function(c){if(c.name)used[c.name]=1});
+ var pool=NAMES[k].map(function(n){return n+(res?" "+PROP[k].n:"")}).filter(function(n){return !used[n]});
+ if(pool.length)return R(pool);var n=R(NAMES[k])+(res?" "+PROP[k].n:"");return n+" #"+(100+lot)}
 function usedLots(){var u={};CO.cust.forEach(function(c){u[c.lot]=1});CO.leads.forEach(function(c){u[c.lot]=1});CO.calls.forEach(function(c){u[c.lot]=1});for(var i in CO.owned)u[i]=1;var cl=typeof mpClaimed==="function"?mpClaimed():{};for(var j in cl)u[j]=1;return u}
 function freeLots(){var u=usedLots(),a=[];for(var i=0;i<LOTS.length;i++)if(!u[i]&&pickSvcs(LOTS[i]))a.push(i);return a.sort(rand)}
 /* Contracts (recurring) are picked up at the Office */
@@ -22,9 +26,9 @@ function plan(p){return p?"Every "+p+" days":"One-time"}
 
 /* ---------- what's wrong at a stop today (procedural every visit) ---------- */
 function genJob(c){var L=LOTS[c.lot],list=[],s=season(),E=EVT[CO.evt],day=CO.day;
- function wt(p){var w=SEAS[s].w[p];w=w==null?1:w;if(E.b&&E.b.indexOf(p)>=0)w*=3;if(isNight()&&PE[p].night)w*=2;return w}
+ function wt(p){var w=SEAS[s].w[p];w=w==null?1:w;/* pests you have no product for yet (level/license) almost never come up */if(!Object.keys(PE[p].ok).some(function(k){return canBuyP(k)||stockAll(k)>0}))w*=.0001;if(E.b&&E.b.indexOf(p)>=0)w*=3;if(isNight()&&PE[p].night)w*=2;return w}
  function pickW(arr,mod){var t=0,ws=arr.map(function(p){var w=wt(p)*(mod?mod(p):1);t+=w;return w});if(t<=0)return null;var r=Math.random()*t;for(var i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
- function add(p,pt,name,o){list.push({p:p,n:name||PE[p].n,x:pt[0],z:pt[1],done:0,hp:(o&&o.hp)||1,lawn:!!(o&&o.lawn)})}
+ function add(p,pt,name,o){pt=[pt[0],pt[1]];for(var t=0;t<6;t++){var cl=list.some(function(q){return Math.hypot(q.x-pt[0],q.z-pt[1])<(PE[p].zone||PE[q.p].zone?1.2:2.6)});if(!cl)break;var an=Math.random()*6.283;pt[0]+=Math.cos(an)*1.6;pt[1]+=Math.sin(an)*1.6}list.push({p:p,n:name||PE[p].n,x:pt[0],z:pt[1],done:0,hp:(o&&o.hp)||1,lawn:!!(o&&o.lawn)})}
  function jit(st,a){return[st[1]+(Math.random()-.5)*a,st[2]+(Math.random()-.5)*a]}
  var sites=lotSites(L);
  function fromSites(svc,n,mod){var ss=sites.filter(function(st){return sitePests(st[3]).some(function(p){return PE[p].svc===svc})}).sort(rand);
@@ -91,7 +95,7 @@ function emgFail(){var c=custById(CO.emg);CO.emg=null;if(!c)return;CO.cust=CO.cu
 /* ---------- staff ---------- */
 function genCands(){CO.cands=[];var mx=CO.lvl>=4?5:4;for(var i=0;i<3;i++){var sk=rint(1,mx),sp=Math.random()<.4?"all":R(LK.filter(function(k){return CO.lic[k]}));
  CO.cands.push({id:"t"+(CO.nid++),name:R(TECHN),skill:sk,spec:sp,wage:40+sk*15+rint(0,10)})}}
-function hire(i){var c=CO.cands[i];if(!c||CO.money<c.wage*3||CO.staff.length>=8)return;CO.money-=c.wage*3;CO.staff.push(c);CO.cands.splice(i,1);logEv("hire "+c.name);SFX.play("cash");save();menu("Office")}
+function hire(i){var c=CO.cands[i];if(!c||CO.money<c.wage*3||CO.staff.length>=8)return;CO.money-=c.wage*3;CO.staff.push(c);CO.cands.splice(i,1);logEv("hire "+c.name);SFX.play("cash");if(CO.staff.length>CO.fleet.length)toast("👷 "+c.name+" hired. Heads up: you have more techs than trucks, so someone will sit out. Buy a truck at the 🚚 Truck dealer.");save();menu("Office")}
 function fire(id){CO.staff=CO.staff.filter(function(s){return s.id!==id});save();menu("Crew")}
 function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s||s.skill>=5)return;var cost=150*s.skill;if(CO.money<cost)return;CO.money-=cost;s.skill++;s.wage+=12;SFX.play("level");save();menu("Crew")}
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
@@ -114,7 +118,7 @@ function nearTrucks(){var a=[];CO.fleet.forEach(function(f,i){if(Math.hypot(pl.p
 function buyProd(k,n,ship){var pr=prodPrice(k)+(ship?10:0),b=0,P=PRs[k];if(!canBuyP(k))return;resizeInv();
  for(var i=0;i<n;i++){if(CO.money<pr)break;var left=addItem({k:k,u:P.size},ship?["st"]:["hot","pk"].concat(nearTrucks()));
   if(left>0){if(left<P.size){/* partly fit: undo */useFrom(ship?["st"]:["hot","pk"].concat(nearTrucks()),k,P.size-left)}break}CO.money-=pr;b++}
- if(b){SFX.play("cash");logEv("buy "+b+"x "+k+(ship?" ship":""));toast("🛒 Bought "+b+" × "+P.n+(ship?" (shipped to your storage room)":""))}
+ if(b){SFX.play("cash");logEv("buy "+b+"x "+k+(ship?" ship":""));toast("🛒 Bought "+b+" × "+P.n+(ship?" (shipped to your storage room)":"")+(b<n?(CO.money<pr?". Ran out of money for the rest.":". No room for the rest."):""))}
  else toast(CO.money<pr?"Not enough money":ship?"Your storage room is full":"No room: your hotbar, pockets and nearby truck are full");rebar();save();menu(tab)}
 function buyTool(k){var t=TOOLS[k];if(CO.money<t.price||CO.lvl<t.lvl)return;resizeInv();if(addItem({t:1,k:k},["hot","pk"].concat(nearTrucks()))>0){toast("No room for it. Free up a slot first.");return}
  CO.money-=t.price;SFX.play("cash");toast("🛒 "+t.e+" "+t.n+" bought");rebar();save();menu(tab)}
