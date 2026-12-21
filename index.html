@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pest Control Town Sim</title>
+<meta name="description" content="A low-poly 3D pest control company simulator. Walk and drive around town, treat infestations, hire techs, buy trucks and properties.">
+<meta name="theme-color" content="#2f7d32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pest Control">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="gl"></div>
+<div id="game">
+<div class="z" id="zl" style="left:0"></div><div class="z" id="zr" style="right:0"></div>
+<div id="hud"></div><canvas id="mm" width="220" height="220"></canvas><button id="mb">📱 Menu</button>
+<div id="hint"></div><div id="bar"></div>
+<div class="cb" id="act">ACT</div><div class="cb" id="tr">TREAT</div>
+</div>
+<div id="toast"></div><div id="ui"></div>
+<script src="lib/three.min.js"></script>
+<script src="src/engine/log.js"></script>
+<script src="src/engine/core.js"></script>
+<script src="src/engine/batch.js"></script>
+<script src="src/data/products.js"></script>
+<script src="src/data/pests.js"></script>
+<script src="src/data/trucks.js"></script>
+<script src="src/data/properties.js"></script>
+<script src="src/data/layout.js"></script>
+<script src="src/world/buildings.js"></script>
+<script src="src/world/npc.js"></script>
+<script src="src/world/town.js"></script>
+<script src="src/game/state.js"></script>
+<script src="src/game/player.js"></script>
+<script src="src/game/jobs.js"></script>
+<script src="src/ui/menus.js"></script>
+<script src="src/ui/hud.js"></script>
+<script src="src/ui/input.js"></script>
+<script src="src/main.js"></script>
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>

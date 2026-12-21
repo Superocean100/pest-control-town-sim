@@ -1,0 +1,47 @@
+// Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
+const VERSION = "pcts-v1";
+const FILES = [
+  "./",
+  "css/style.css",
+  "icons/icon-1024.png",
+  "icons/icon-180.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "index.html",
+  "lib/three.min.js",
+  "manifest.webmanifest",
+  "src/data/layout.js",
+  "src/data/pests.js",
+  "src/data/products.js",
+  "src/data/properties.js",
+  "src/data/trucks.js",
+  "src/engine/batch.js",
+  "src/engine/core.js",
+  "src/engine/log.js",
+  "src/game/jobs.js",
+  "src/game/player.js",
+  "src/game/state.js",
+  "src/main.js",
+  "src/ui/hud.js",
+  "src/ui/input.js",
+  "src/ui/menus.js",
+  "src/world/buildings.js",
+  "src/world/npc.js",
+  "src/world/town.js",
+];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Network first (so updates show up right away when online), cache as fallback when offline.
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  e.respondWith(
+    fetch(e.request).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+      return r;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }))
+  );
+});
