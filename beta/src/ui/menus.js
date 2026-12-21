@@ -6,16 +6,16 @@ function btn(l,on,fn,p){return `<button class="b${p?" p":""}" ${on?"":"disabled"
 function row(a,b){return `<div class="row"><span>${a}</span><span>${b}</span></div>`}
 function bar(p,c){return `<div class="g big"><i style="width:${Math.round(Math.max(0,Math.min(1,p))*100)}%;background:${c||"#6fcf74"}"></i></div>`}
 function menu(t){if(typeof MP!=="undefined"&&MP.exec)return;if(t==="Bag")t="Inventory";if(t&&t!==tab)ui.scrollTop=0;mode="menu";tab=t||tab;SFX.spray(false);SFX.engine(0,false);
- var tabs=["Map","Jobs","Inventory","Fleet","Crew","Company","Goals","Guide","Settings"];if(MP.on)tabs.splice(1,0,"Party");if(nearM(HQM))tabs.splice(0,0,"Office");if(SUPS.some(function(m){return nearM(m)}))tabs.splice(0,0,"Shop");
+ var tabs=["Map","Jobs","Inventory","Fleet","Crew","Company","Goals","Guide","Settings","News"];if(MP.on)tabs.splice(1,0,"Party");if(nearM(HQM))tabs.splice(0,0,"Office");if(SUPS.some(function(m){return nearM(m)}))tabs.splice(0,0,"Shop");
  var st=storeAt();if(st)tabs.splice(0,0,st.n);if(tabs.indexOf(tab)<0)tab="Map";if(tab!=="Inventory"){BP=null;CLSEL=null}
  var h=`<div class="top"><span>Day ${CO.day} · ${fmt(CO.t)} · ${SEAS[season()].e}</span><span>💵 ${money(CO.money)} · ⭐ ${CO.rep} · Lv ${CO.lvl}</span></div><div class="tabs">`;
  h+=`<button class="b x" onclick="resume()">✖ Close</button>`;
- tabs.forEach(function(x){h+=`<button class="b${x===tab?" p":""}" onclick="menu('${x}')">${x}</button>`});h+=`</div>`;
- h+=(TABS[tab]||TABS.Map)();show(h);rebar();if(tab==="Map")drawMap(document.getElementById("fm"),900,true)}
+ tabs.forEach(function(x){var nw=x==="News";h+=`<button class="b${x===tab?" p":""}${nw&&!newsSeen()?" dot":""}" onclick="menu('${x}')">${nw?"📰 What's new":x}</button>`});h+=`</div>`;
+ h+=(TABS[tab]||TABS.Map)();show(h);rebar();ui.querySelectorAll(".tabs .b.p").forEach(function(b){var t=b.parentNode;t.scrollLeft=b.offsetLeft-t.clientWidth/2+b.offsetWidth/2});if(tab==="Map"){drawBig();mapHook()}}
 function probSummary(c){if(!c.job)return "";var o={};c.job.list.forEach(function(i){if(i.done)return;o[i.p]=(o[i.p]||0)+1});return Object.keys(o).map(function(p){return PE[p].e+(o[p]>1?"×"+o[p]:"")}).join(" ")}
 function custRow(c,right){var L=LOTS[c.lot];return `<div class="row"><span>${em(c)} <b>${c.name}</b> ${svcIcons(c)} ${satFace(c.sat)}<br><span class="m">${lotDist(L)} · ${money(c.price)} · ${plan(c.plan)}</span>${c.job?`<br><span class="m">Reported: ${probSummary(c)}</span>`:""}</span>${right}</div>`}
 var TABS={
-Map:function(){return `<div class="box"><canvas id="fm" width="900" height="900" style="width:100%;border-radius:10px"></canvas><p class="m">🟥 due today · 🟦 customer · 🟩 yours · ⬜ not a customer · 🟨 outline = new call · ★ GPS · 🏢 Office · 🧪 Supply Store<br>${CO.town}</p></div>`},
+Map:function(){return `<div class="mapw"><canvas id="fm" width="1800" height="900" style="border-radius:10px;touch-action:none;display:block"></canvas><div class="mapb"><button onclick="mapZoom(1.5)" title="Zoom in">＋</button><button onclick="mapZoom(1/1.5)" title="Zoom out">－</button><button onclick="mapMe()" title="Centre on me">📍</button><button onclick="mapAll()" title="Whole town">🗺️</button><b id="mapz"></b></div></div><div class="box"><p class="m">Drag the map to move around. Pinch or use ＋ and － to zoom.</p><p class="m">🟥 due today · 🟦 customer · 🟩 yours · ⬜ not a customer · 🟨 outline = new call · ★ GPS · 🏢 Office · 🧪 Supply Store<br>${CO.town}</p></div>`},
 Jobs:function(){var d=CO.cust.filter(function(c){return due(c)&&!c.done}),u=CO.cust.filter(function(c){return !due(c)||c.done}),e=EVT[CO.evt],s=SEAS[season()];
  var h=warnHtml()+`<div class="box"><h3>${s.e} ${s.n} · 📰 ${e.n}</h3><div class="m">${e.t}</div></div>`;
  var em2=CO.emg&&custById(CO.emg);if(em2)h+=`<div class="box warn"><h3>🚨 ${em2.emg.n}</h3>${custRow(em2,btn("GPS",1,`gps('${em2.id}')`,1))}<div class="m">${Math.max(0,Math.round(em2.emg.until-CO.t))} minutes left · pays 1.5×</div></div>`;

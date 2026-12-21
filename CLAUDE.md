@@ -8,14 +8,15 @@
 - Only when the owner says "push to live": save the current live commit as a `backup-vN` branch (keep the newest 4), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
 - After editing beta files, run `python3 tools/release.py stamp` so phones pick up the update.
 - Saves must survive updates: add a migration step in `src/game/inventory.js` (`migrate`) whenever the save format changes.
-- `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta.
+- `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
+- Cloud sessions: this environment's network adds the bug key to requests for the server's own host, which breaks WebSockets there. Test multiplayer through the game sites' addresses, never the server's host.
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
 - Small fixes/patches: +0.01 (b-0.01 → b-0.02). Large updates: next whole number (→ 1.0, 2.0).
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
-- Current: beta b-0.01, live beta LB-0.01 (same game; open testing started here).
+- Current: beta b-0.02, live beta LB-0.01.
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.
@@ -42,4 +43,10 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
 - A scheduled task may read them with the bug key (server secret BUGS_KEY, network secret header `X-Bugs-Key` for host pest-control-mp.pest-control-mp.workers.dev). It can only read and mark reports:
   - `POST /api/bugs/list` `{}` → `{reports:[{id,u,text,log,build,ch,t,done,note}]}` (unhandled only; `{all:true}` for all)
   - `POST /api/bugs/mark` `{id, note}` → shows "✔ Claude: note" on the admin page.
+- Testing before any publish: 3 full runs of the test suite (the owner asked for 3, not 5).
 - Fixer routine: read unhandled reports → reproduce and fix in `beta/` only → test locally with Playwright (`python3 -m http.server` in the repo, open /beta/) → raise beta by +0.01 (b-0.01 → b-0.02) → `sh tools/deploy.sh beta` → commit and push → mark each report with what was done → message the owner with the list and ask whether to push to live. Never push to live without the owner saying "push to live". If a report needs a design decision, don't guess: mark it "needs owner" and ask.
+
+## Patch notes (What's new tab)
+- `beta/src/data/news.js` → `PATCHES`, newest first: `{v, date, title, items:[...]}`. Players see the last 10. Short plain bullets with an emoji each.
+- Every version bump adds or updates the entry for that version. The live beta gets the notes when beta is pushed.
+- `PENDING-CHANGES.md` (repo root) lists everything in beta that isn't in the live beta yet, as bullets the owner can veto or tweak. Clear it after a push to live.

@@ -91,6 +91,11 @@ export default {
       const r = await env.MP.fetch(new Request("https://mp/api/auth/check", { method: "POST", headers: { "Content-Type": "application/json", "X-Internal": env.AUTH_SECRET }, body: JSON.stringify({ u: t.u }) }));
       if (r.status === 403) return new Response(null, { status: 303, headers: { Location: "/?off=1", "Set-Cookie": "pcsauth=; Max-Age=0; Path=/; Secure; SameSite=Lax" } });
     }
+    /* multiplayer, cloud save and bug reports reach the game server through the game's own address */
+    if (k0.startsWith("api/")) {
+      const h = new Headers(req.headers); h.delete("X-Internal"); h.delete("Cookie");
+      return env.MP.fetch(new Request("https://mp" + u.pathname + u.search, { method: req.method, headers: h, body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body }));
+    }
     let k = k0; if (k === "" || k.endsWith("/")) k += "index.html";
     const f = F[k]; if (!f) return new Response("Not found", { status: 404 });
     return new Response(body(f, k), { headers: { "Content-Type": f[0], "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" } });

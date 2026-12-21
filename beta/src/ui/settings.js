@@ -69,6 +69,7 @@ var SETP={
   +`<div class="m">Lower quality runs smoother and uses less battery.</div>`
   +ch("draw","View distance",[[60,"Near"],[80,"Medium"],[100,"Normal"],[130,"Far"]])
   +tg("save30","Battery saver","Draws 30 frames a second instead of 60.")
+  +tg("mmFollow","Minimap follows me","On: the minimap stays centred on you as you move. Off: it shows the whole town and stays still.")+(OPT.mmFollow?ch("mmSpan","Minimap zoom",[[100,"Close"],[160,"Medium"],[260,"Far"]]):"")
   +tg("fps","Show frame rate")+tg("clock24","24-hour clock")+`</div>`},
  Account:function(){return TABS._Settings()}};
 function ctlSw(){var o=[["touch","📱 Touch screen"],["auto","Auto"],["pad","🎮 Controller"]],i=o.findIndex(function(x){return x[0]===OPT.ctl});
@@ -77,9 +78,9 @@ function ctlSw(){var o=[["touch","📱 Touch screen"],["auto","Auto"],["pad","�
 function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
  return `<div class="tabs sub">`+[["Sound","🔊 Sound"],["Controls","🖐️ Controls"],["Controller","🎮 Controller"],["Keyboard","⌨️ Keyboard"],["Display","🖥️ Display"],["Account","👤 Account, saves & bugs"]]
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
-  +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div>`}
+  +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fixStk:0,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,ctl:"auto",padDz:18,padMap:null,keyMap:null});
+var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fixStk:0,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */

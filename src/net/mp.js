@@ -219,12 +219,7 @@ function bugHtml(){return `<div class="box"><h3>🐞 Report a bug</h3><div class
 function sendBug(){var e=document.getElementById("bugt"),t=e&&e.value.trim();if(!t){toast("Write what happened first");return}if(!mpAcct()){toast("Sign in first");return}
  mpApi("/api/report",{tok:mpTok(),text:t,log:logReport(),build:BUILD,ch:CHANNEL}).then(function(){toast("🐞 Thanks! Your report was sent.");e.value=""}).catch(function(x){toast("Couldn't send: "+x.message)})}
 /* ---------- 📰 what's new (shown once after an update) ---------- */
-var NEWS=["👤 Accounts: sign in with a username and password. Your multiplayer stuff and cloud save follow your account to any phone.",
- "☁️ Cloud save: your company backs up every minute. Restore it from the title screen on a new phone.",
- "🔗 Multiplayer invites are now links: tap one to jump straight into a friend's world.",
- "🐞 Report a bug right from Settings.","🎒 Block-style hotbar and Inventory with clothing slots and your character."];
-function newsCheck(){var seen="";try{seen=localStorage.getItem("pcs-news")||""}catch(e){}if(seen===BUILD)return false;try{localStorage.setItem("pcs-news",BUILD)}catch(e){}
- show(`<div class="box"><h2>📰 What's new · ${BUILD}</h2><ul>${NEWS.map(function(n){return "<li>"+n+"</li>"}).join("")}</ul><button class="b p w" onclick="title()">Let's go</button></div>`);return true}
+/* What's new lives in src/data/news.js */
 /* a ?join=CODE link opens that multiplayer world */
 function joinLink(){var m=location.search.match(/[?&]join=([A-Za-z0-9]{5})/);if(!m)return false;try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}var c=m[1].toUpperCase();
  show(`<div class="box"><h2>🌐 Join world ${c}?</h2><p>You were invited to a multiplayer world.</p><button class="b p w" onclick="SFX.unlock();mpJoin('${c}')">Join</button><button class="b w" onclick="title()">Not now</button></div>`);return true}

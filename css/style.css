@@ -118,3 +118,5 @@ body.lay #zl,body.lay #zr{pointer-events:none}
 .seg{position:relative;display:flex;background:#d9d3bf;border-radius:14px;padding:4px;margin:6px 0}.seg button{flex:1;position:relative;z-index:1;background:none;border:0;min-height:44px;font:inherit;font-weight:700;color:var(--ink);border-radius:10px}
 .seg i{position:absolute;top:4px;bottom:4px;left:calc(4px + var(--i) * (100% - 8px) / 3);width:calc((100% - 8px) / 3);background:var(--accent);border-radius:10px;transition:left .2s}.seg button.on{color:#fff}
 body.lay .cb{display:flex!important}body.lay:not(.fixstk) #stick{display:none!important}
+.dot{position:relative}.dot::after{content:"";position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#e53935;border:2px solid #fff}
+details.patch{border-bottom:1px solid var(--line);padding:8px 0}details.patch:last-child{border-bottom:0}details.patch summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}details.patch ul{margin:6px 0 4px;padding-left:20px}details.patch li{margin:3px 0}

@@ -13,7 +13,7 @@ function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5
  <p class="m">Left side: move / drive · right side: look around · ACT interacts · hold TREAT to apply · 🎒 opens your pockets · 📱 Menu has jobs, stores, the field guide and settings.<br>Keys: WASD, Q/R turn, F act, Space treat, E bag, M menu, 1-7 hotbar (change keys and controller buttons in Settings).</p>
  <p class="m">Product use is simplified for gameplay. In real life always follow the label.</p>`
  +(BOOT?`<button class="b p w" onclick="cont()">Continue: Day ${BOOT.day} · ${BOOT.town||""}</button>`:"")+`<button class="b${BOOT?"":" p"} w" onclick="${BOOT?"if(confirm('Start over in a new town? Your current company will be replaced.'))":""}setup()">🆕 New world</button>`
- +`<button class="b w" onclick="SFX.unlock();mpScreen()">🌐 Multiplayer (up to 4 players)</button><button class="b w" onclick="cloudRestore()">☁️ Restore from cloud</button>`+(mpUser()?`<p class="m">👤 Signed in as <b>${mpUser()}</b> · <a href="#" onclick="userScreen(title);return false">account</a></p>`:"")+`<button class="b w" onclick="document.getElementById('impb').style.display='block'">📥 Restore a backup</button><div id="impb" style="display:none"><textarea id="imp" class="ta" placeholder="Paste a PCS3: code here"></textarea>${btn("Load save",1,"doImport()",1)}</div>`
+ +`<button class="b w" onclick="SFX.unlock();mpScreen()">🌐 Multiplayer (up to 4 players)</button><button class="b w" onclick="cloudRestore()">☁️ Restore from cloud</button><button class="b w" onclick="newsAll()">📰 What's new in ${BUILD}</button>`+(mpUser()?`<p class="m">👤 Signed in as <b>${mpUser()}</b> · <a href="#" onclick="userScreen(title);return false">account</a></p>`:"")+`<button class="b w" onclick="document.getElementById('impb').style.display='block'">📥 Restore a backup</button><div id="impb" style="display:none"><textarea id="imp" class="ta" placeholder="Paste a PCS3: code here"></textarea>${btn("Load save",1,"doImport()",1)}</div>`
  +(old&&!BOOT?`<p class="m">This is a big new version with randomly generated towns, so saves from the first version can't be loaded.</p>`:"")+`</div>`)}
 function cont(){CO=BOOT;if(TOWN_SEED!==CO.seed||MS!==(CO.ms||1)||GEN!==(CO.gen||1))buildTown(CO.seed,{ms:CO.ms||1,gen:CO.gen||1});if(!CO.opt)CO.opt=1;SFX.unlock();begin();if(CO.tut>=0&&CO.tut<TUT.length)toast("Welcome back!")}
 /* New world: pick the map size. Each step up adds another Supply Store and shopping district (with 3 more company properties). */
@@ -32,7 +32,7 @@ function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt
  if(mode==="play"){fpsTick(dt);CO.t+=dt*1.6;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
   if(CO.emg){var e=custById(CO.emg);if(!e||CO.t>e.emg.until)emgFail()}
   if(CO.t>=DAY1)endDay()}
-  if(frame%4===0)hudTick();if(frame%10===0)drawMap(document.getElementById("mm"),220)}
+  if(frame%4===0)hudTick();if(frame%5===0)drawMini()}
  padTick(dt);toastTick(dt);skyTick(CO?CO.t:600);mpTick(dt);if(frame%30===0)cloudTick(.5);
  }catch(e){if(frame%60===0)logEv("LOOP "+e.message)}
  camUpd();if(!OPT.save30||frame%2===0)ren.render(sc,cam);requestAnimationFrame(loop)}
