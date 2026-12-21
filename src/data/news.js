@@ -2,6 +2,16 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
+ {v:"0.02",date:"2026-12-21",title:"Maps and traffic",items:[
+  "🗺️ Bigger, wider map in the menu: zoom in and out, pinch, drag to move around, 📍 centre on me, 🗺️ whole town.",
+  "🧭 The minimap follows you and shows you as an arrow pointing the way you face. Tap it to open the big map.",
+  "⚙️ Settings → Display: minimap follows me on/off, and minimap zoom (close, medium, far).",
+  "⭐ When your GPS target is off the map, a star on the edge points the way.",
+  "🚗 Traffic stops for you instead of driving through you, and waits behind other cars.",
+  "🧍 You can't walk or drive through cars or people anymore.",
+  "💡 Send suggestions and ideas, not just bug reports (Settings → Account, saves & bugs).",
+  "🏷️ Your game version is shown at the bottom of Settings and on every report.",
+  "🔌 Multiplayer and cloud save now connect through the game's own address."]},
  {v:"0.01",date:"2026-12-21",title:"Open testing begins",items:[
   "👤 Accounts: sign in with a username and password. Your multiplayer stuff and cloud save follow you to any phone.",
   "🎟️ The live beta needs a one-time 5-digit invite code to sign up.",

@@ -32,15 +32,37 @@ function hudTick(){var w=CO.wp&&custById(CO.wp),wt="";bea.visible=!!w;
  var s=SEAS[season()];
  document.getElementById("hud").innerHTML="Day "+CO.day+" · "+fmt(CO.t)+(isNight()?" 🌙":"")+"<br>💵 "+money(CO.money)+" · ⭐ "+CO.rep+"<br><small>"+s.e+" "+s.n+" · "+EVT[CO.evt].n+"</small>"
   +"<div class='xp'><i style='width:"+Math.round(CO.xp/lvlNeed(CO.lvl)*100)+"%'></i><span>Lv "+CO.lvl+"</span></div>"+et+wt}
-function drawMap(c,S,big){if(!c)return;var g=c.getContext("2d"),k=S/(400*MS),X=function(x){return (x+200*MS)*k},Z=function(z){return (z+200*MS)*k};
- g.fillStyle="#4f8a3e";g.fillRect(0,0,S,S);
+/* view = {cx, cz, z}: centre of the view in the world and zoom (1 = whole town) */
+function drawMap(c,S,big,view){if(!c)return;var v=view||{cx:0,cz:0,z:1},g=c.getContext("2d"),W=c.width,H=c.height;S=H;var k=H/(400*MS)*v.z,X=function(x){return (x-v.cx)*k+W/2},Z=function(z){return (z-v.cz)*k+H/2};
+ g.fillStyle="#2c4f24";g.fillRect(0,0,W,H);g.fillStyle="#4f8a3e";g.fillRect(X(-200*MS),Z(-200*MS),400*MS*k,400*MS*k);
  BLOCKS.forEach(function(b){g.fillStyle=hex(BCOL[b.t]);g.fillRect(X(b.x0),Z(b.z0),(b.x1-b.x0)*k,(b.z1-b.z0)*k)});
  g.fillStyle="#555";ROADX.forEach(function(v){g.fillRect(X(v)-5*k,Z(-186*MS),10*k,372*MS*k)});ROADZ.forEach(function(v){g.fillRect(X(-186*MS),Z(v)-5*k,372*MS*k,10*k)});
  LOTS.forEach(function(L,i){var c2=CO.cust.find(function(x){return x.lot===i});g.fillStyle=CO.owned[i]?"#2f9d4a":!c2?"#cfc7ad":c2.emg?"#ff2020":(due(c2)&&!c2.done)?"#e0533d":"#3b82d9";
   var P=PROP[L.prop],w=L.u?11.5:P.fl[0],cx=L.x+(L.u?L.u.dx*L.f:0);g.fillRect(X(cx-w/2),Z(L.z-P.fl[1]/2),Math.max(2,w*k),Math.max(2,P.fl[1]*k))});
  CO.calls.forEach(function(l){var L=LOTS[l.lot];var q=Math.max(5,S/70);g.strokeStyle="#ffcc00";g.lineWidth=Math.max(2,S/200);g.strokeRect(X(L.x)-q,Z(L.z)-q,2*q,2*q)});
- var ic=[[HQ,"#3b6ea5","🏢"]];SUPLS.forEach(function(L){ic.push([L,"#8a5cc0","🧪"])});STORES.forEach(function(s2){ic.push([s2.L,"#c07a30",s2.e])});BASEL.forEach(function(L,i){ic.push([L,CO.bases[i]?"#2f9d4a":"#777",BASES[L.i].e])});ic.forEach(function(q){var L=q[0];g.fillStyle=q[1];g.fillRect(X(L.x)-11*k,Z(L.z)-7*k,22*k,14*k);if(big){g.font=Math.round(S/22)+"px sans-serif";g.fillText(q[2],X(L.x)-S/44,Z(L.z)+S/66)}});
+ var ic=[[HQ,"#3b6ea5","🏢"]];SUPLS.forEach(function(L){ic.push([L,"#8a5cc0","🧪"])});STORES.forEach(function(s2){ic.push([s2.L,"#c07a30",s2.e])});BASEL.forEach(function(L,i){ic.push([L,CO.bases[i]?"#2f9d4a":"#777",BASES[L.i].e])});ic.forEach(function(q){var L=q[0];if(!L)return;g.fillStyle=q[1];g.fillRect(X(L.x)-11*k,Z(L.z)-7*k,22*k,14*k);if(big){g.font=Math.round(S/22)+"px sans-serif";g.fillText(q[2],X(L.x)-S/44,Z(L.z)+S/66)}});
  if(big){g.font="bold "+Math.round(S/42)+"px sans-serif";g.fillStyle="rgba(255,255,255,.9)";BLOCKS.forEach(function(b){g.fillText(b.name,X(b.x0)+4,Z(b.z0)+S/36)})}
  var u=Math.max(3,S/110);g.fillStyle="#fff";CO.fleet.forEach(function(f){g.fillRect(X(f.x)-u,Z(f.z)-u,2*u,2*u)});
- g.fillStyle="#ffcc00";g.beginPath();g.arc(X(pl.position.x),Z(pl.position.z),Math.max(4,S/60),0,6.3);g.fill();
- var w=CO.wp&&custById(CO.wp);if(w){var L2=LOTS[w.lot];g.fillStyle=w.emg?"#ff4040":"#ffe14d";var fs=Math.max(18,S/14);g.font="bold "+fs+"px sans-serif";g.fillText("★",X(L2.x)-fs/3,Z(L2.z)+fs/3)}}
+ mapArrow(g,X(pl.position.x),Z(pl.position.z),drv>=0&&CO.fleet[drv]?CO.fleet[drv].h:pl.rotation.y,Math.max(9,S/(big?40:16)));
+ var w=CO.wp&&custById(CO.wp);if(w){var L2=LOTS[w.lot],sx=X(L2.x),sz=Z(L2.z),fs=Math.max(18,S/14),m=fs*.6;g.fillStyle=w.emg?"#ff4040":"#ffe14d";
+  if(sx<m||sx>W-m||sz<m||sz>H-m){/* GPS target is off the map view: show an edge marker pointing at it */var a=Math.atan2(sz-H/2,sx-W/2),c2=Math.cos(a),s2=Math.sin(a),t=Math.min(Math.abs((W/2-m)/(c2||1e-6)),Math.abs((H/2-m)/(s2||1e-6)));sx=W/2+c2*t;sz=H/2+s2*t;fs*=.8}
+  g.font="bold "+fs+"px sans-serif";g.fillText("★",sx-fs/3,sz+fs/3)}}
+/* the player: an arrow pointing the way you face (or the way your truck points) */
+function mapArrow(g,x,y,h,r){var dx=Math.sin(h),dy=Math.cos(h),px=-dy,py=dx;g.beginPath();g.moveTo(x+dx*r,y+dy*r);g.lineTo(x-dx*r*.6+px*r*.65,y-dy*r*.6+py*r*.65);g.lineTo(x-dx*r*.25,y-dy*r*.25);g.lineTo(x-dx*r*.6-px*r*.65,y-dy*r*.6-py*r*.65);g.closePath();
+ g.fillStyle="#ffcc00";g.fill();g.lineWidth=Math.max(1.5,r/5);g.strokeStyle="#000";g.stroke()}
+/* minimap: follows you (default) or shows the whole town */
+function drawMini(){var c=document.getElementById("mm");if(!c||!CO)return;drawMap(c,220,false,OPT.mmFollow?{cx:pl.position.x,cz:pl.position.z,z:Math.max(1,400*MS/OPT.mmSpan)}:null)}
+/* big map in the menu: zoom with +/−, pinch or mouse wheel, drag to move around */
+var MAPV={cx:0,cz:0,z:1};
+function mapClamp(){var h=200*MS;MAPV.z=Math.max(1,Math.min(10,MAPV.z));var lz=Math.max(0,h-h/MAPV.z),lx=Math.max(0,h-2*h/MAPV.z);MAPV.cx=Math.max(-lx,Math.min(lx,MAPV.cx));MAPV.cz=Math.max(-lz,Math.min(lz,MAPV.cz))}
+function drawBig(){mapClamp();var cv=document.getElementById("fm");if(cv&&cv.parentNode){var w=Math.max(300,Math.min(ui.clientWidth-40,(ui.clientHeight-120)*2));cv.style.width=w+"px";cv.style.height=w/2+"px"}drawMap(document.getElementById("fm"),0,true,MAPV);var z=document.getElementById("mapz");if(z)z.textContent=Math.round(MAPV.z*10)/10+"×"}
+function mapZoom(f){MAPV.z*=f;drawBig()}
+function mapMe(){MAPV.cx=pl.position.x;MAPV.cz=pl.position.z;if(MAPV.z<3)MAPV.z=3;drawBig()}
+function mapAll(){MAPV={cx:0,cz:0,z:1};drawBig()}
+function mapHook(){var c=document.getElementById("fm");if(!c||c._hk)return;c._hk=1;var P={},d0=0;
+ c.addEventListener("pointerdown",function(e){e.preventDefault();c.setPointerCapture(e.pointerId);P[e.pointerId]=LP(e);var k=Object.keys(P);if(k.length===2){var a=P[k[0]],b=P[k[1]];d0=Math.hypot(a.x-b.x,a.y-b.y)}});
+ c.addEventListener("pointermove",function(e){if(!P[e.pointerId])return;var q=LP(e),k=Object.keys(P);
+  if(k.length===1){var rc=c.getBoundingClientRect(),w=ROT?rc.width:rc.height,u=400*MS/MAPV.z/w;MAPV.cx-=(q.x-P[e.pointerId].x)*u;MAPV.cz-=(q.y-P[e.pointerId].y)*u;P[e.pointerId]=q;drawBig()}
+  else if(k.length===2){P[e.pointerId]=q;var a=P[k[0]],b=P[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(d0>0){MAPV.z*=d/d0;d0=d;drawBig()}}});
+ function up(e){delete P[e.pointerId];d0=0}c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+ c.addEventListener("wheel",function(e){e.preventDefault();mapZoom(e.deltaY<0?1.15:1/1.15)},{passive:false})}

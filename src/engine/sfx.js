@@ -3,7 +3,7 @@
 var OPT={snd:1,vib:1,hints:1,
  /* sound levels 0-100 */vM:80,vS:100,vSp:100,vE:100,vU:100,
  /* camera + controls */sens:100,inv:0,camD:100,fixStk:0,lefty:0,hudA:100,uiS:100,lay:{},
- /* display */gq:"auto",draw:100,fps:0,calm:0,save30:0,clock24:0,
+ /* display */gq:"auto",draw:100,fps:0,calm:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,
  /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null};
 try{var _o=JSON.parse(localStorage.getItem("pcs-opt"));if(_o)for(var _k in _o)OPT[_k]=_o[_k]}catch(e){}
 function saveOpt(){try{localStorage.setItem("pcs-opt",JSON.stringify(OPT))}catch(e){}}

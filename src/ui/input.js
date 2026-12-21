@@ -13,6 +13,8 @@ function ec(e){if(cd&&cd.id===e.pointerId)cd=null}zr.addEventListener("pointerup
 var trb=document.getElementById("tr");pd(trb,function(e){treat=true;trb.className="cb on";trb.setPointerCapture(e.pointerId)});
 function et(){treat=false;trb.className="cb"}trb.addEventListener("pointerup",et);trb.addEventListener("pointercancel",et);
 pd(document.getElementById("act"),function(){act()});
+/* tap the minimap to open the big map centred on you */
+pd(document.getElementById("mm"),function(){if(mode==="play"){SFX.play("click");MAPV={cx:pl.position.x,cz:pl.position.z,z:3};menu("Map")}});
 pd(document.getElementById("mb"),function(){if(mode==="play"){SFX.play("click");menu()}});
 /* keys go through the remappable key map in src/ui/settings.js */
 addEventListener("keydown",function(e){keyDown(e)});addEventListener("keyup",function(e){keyUp(e)});

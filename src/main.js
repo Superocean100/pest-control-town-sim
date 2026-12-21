@@ -32,7 +32,7 @@ function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt
  if(mode==="play"){fpsTick(dt);CO.t+=dt*1.6;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
   if(CO.emg){var e=custById(CO.emg);if(!e||CO.t>e.emg.until)emgFail()}
   if(CO.t>=DAY1)endDay()}
-  if(frame%4===0)hudTick();if(frame%10===0)drawMap(document.getElementById("mm"),220)}
+  if(frame%4===0)hudTick();if(frame%5===0)drawMini()}
  padTick(dt);toastTick(dt);skyTick(CO?CO.t:600);mpTick(dt);if(frame%30===0)cloudTick(.5);
  }catch(e){if(frame%60===0)logEv("LOOP "+e.message)}
  camUpd();if(!OPT.save30||frame%2===0)ren.render(sc,cam);requestAnimationFrame(loop)}
