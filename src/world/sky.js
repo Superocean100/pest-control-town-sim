@@ -14,4 +14,4 @@ function skyTick(t){var dusk=sstep(1020,1110,t),night=sstep(1110,1170,t);NIGHT=n
  flash.material.opacity=.28*night;
  if(drv>=0&&FL[drv]){var f=CO.fleet[drv];flash.position.set(f.x+Math.sin(f.h)*7,.25,f.z+Math.cos(f.h)*7);flash.scale.set(1.3,1.6,1)}
  else{flash.position.set(pl.position.x+Math.sin(pl.rotation.y)*3,.25,pl.position.z+Math.cos(pl.rotation.y)*3);flash.scale.set(1,1,1)}
- flash.visible=night>.02}
+ flash.visible=night>.02&&(drv>=0||hasLight())}

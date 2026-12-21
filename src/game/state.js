@@ -17,12 +17,6 @@ function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;return ((h+11)%12+
 function money(n){return "$"+Math.round(n).toLocaleString()}
 function svcIcons(c){return c.svc.map(function(s){return LIC[s].e}).join("")}
 function satFace(s){return s>=80?"😄":s>=60?"🙂":s>=40?"😐":s>=25?"😟":"😡"}
-function beltSize(){return 4+CO.eq.belt}
-function capP(){return 100+50*CO.eq.tank}
-function tstock(i){var s=0,st=CO.fleet[i].stock;for(var k in st)s+=st[k];return s}
-function tcap(i){return TRUCKS[CO.fleet[i].t].cap}
-function stockAll(k){var s=0;CO.fleet.forEach(function(f){s+=f.stock[k]||0});return s}
-function useStock(k,n){CO.fleet.forEach(function(f){var t=Math.min(n,f.stock[k]||0);if(t>0){f.stock[k]-=t;n-=t}})}
 function canBuyP(k){var p=PRs[k];return CO.lic[p.lic]&&CO.lvl>=p.lvl}
 function prodPrice(k){var e=EVT[CO.evt];return Math.round(PRs[k].jug*(CO.deals[k]||1)*(e.sale||1))}
 function toast(s){if(TQ.length&&TQ[TQ.length-1]===s)return;TQ.push(s);if(TQ.length>4)TQ.shift();if(tmr<=0)nextToast()}
@@ -32,20 +26,24 @@ function newSeed(){return (Math.random()*1e9)|0}
 
 function fresh(seed){
  var s=slot(0);
- CO={v:3,seed:seed,town:TOWN_NAME,day:1,t:DAY0,money:600,rep:50,nid:1,xp:0,lvl:1,
-  lic:{pest:1,termite:1},belt:["B","P","WF","T"],pack:{B:100,P:100,WF:100,T:100},eq:{pow:0,tank:0,belt:0,boots:0},
+ CO={v:4,seed:seed,town:TOWN_NAME,day:1,t:DAY0,money:600,rep:50,nid:1,xp:0,lvl:1,
+  lic:{pest:1,termite:1},eq:{},hand:0,
   cust:[],leads:[],calls:[],staff:[],cands:[],owned:{},debt:0,evt:0,ads:0,deals:{},wp:null,emg:null,
-  stats:{jobs:0,earned:0,perfect:0,spots:0,pre:0,emg:0,night:0,earnDay:0},ach:{},goals:[],tut:0,_tutT:0,
+  stats:{jobs:0,earned:0,perfect:0,spots:0,pre:0,emg:0,night:0,earnDay:0,fixes:0},ach:{},goals:[],tut:0,_tutT:0,
   rival:{n:R(RIVALS),rep:45,cust:14},
-  fleet:[{t:"pickup",paint:0,stock:{B:200,P:100,WF:100,T:100,GB:100},x:s[0],z:s[1],h:slotH()}],
+  fleet:[{t:"pickup",paint:0,x:s[0],z:s[1],h:slotH(),cond:100,prob:null}],
   pp:lw(HQ,-14,PROP.hq.fl[1]/2+12),news:[]};
+ ensure(CO);resizeInv();
+ /* starter kit that came with the company */
+ CO.inv.hot[0]={k:"B",u:100};CO.inv.hot[1]={t:1,k:"flash"};CO.inv.pk[0]={k:"RG",u:60};CO.inv.pk[1]={k:"WF",u:40};
+ addItem({k:"WF",u:80},["tr0"]);addItem({k:"T",u:100},["tr0"]);addItem({k:"GB",u:120},["tr0"]);addItem({k:"BA",u:60},["tr0"]);addItem({k:"T",u:100},["st"]);addItem({k:"PA",u:80},["st"]);
  /* three starter customers, nearest to HQ first */
  var order=LOTS.map(function(L,i){return i}).sort(function(a,b){return Math.hypot(LOTS[a].x-HQ.x,LOTS[a].z-HQ.z)-Math.hypot(LOTS[b].x-HQ.x,LOTS[b].z-HQ.z)});
  var n=0;for(var i=0;i<order.length&&n<3;i++){var sv=pickSvcs(LOTS[order[i]]);if(!sv||LOTS[order[i]].u&&n===0)continue;var c=mk(order[i],sv);c.next=1;CO.cust.push(c);n++}
  genLeads();genCalls();genCands();genGoals();genDeals()}
 function save(){if(!CO||mode==="title")return;try{CO.pp=[pl.position.x,pl.position.z];localStorage.setItem(SAVEKEY,JSON.stringify(CO))}catch(e){logEv("save fail "+e.message)}}
-function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVEKEY));if(s&&s.v===3)return s}catch(e){}return null}
+function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVEKEY));if(s&&s.v>=3)return migrate(s)}catch(e){logEv("load fail "+e.message)}return null}
 /* Export / import: the save as a text code you can keep in Notes or send to yourself */
-function exportCode(){save();var j=localStorage.getItem(SAVEKEY)||"";return "PCS3:"+btoa(unescape(encodeURIComponent(j)))}
-function importCode(txt){try{txt=(txt||"").trim();if(txt.indexOf("PCS3:")!==0)throw 0;var j=decodeURIComponent(escape(atob(txt.slice(5)))),o=JSON.parse(j);if(!o||o.v!==3)throw 0;
+function exportCode(){save();var j=localStorage.getItem(SAVEKEY)||"";return "PCS4:"+btoa(unescape(encodeURIComponent(j)))}
+function importCode(txt){try{txt=(txt||"").trim();if(!/^PCS\d:/.test(txt))throw 0;var j=decodeURIComponent(escape(atob(txt.slice(5)))),o=JSON.parse(j);if(!o||!(o.v>=3))throw 0;
  localStorage.setItem(SAVEKEY,j);return true}catch(e){return false}}

@@ -16,15 +16,17 @@ function makeSpot(c,it){var P=PE[it.p],g=new T.Group(),s={c:c.id,it:it,p:it.p,n:
  var n=Math.round((P.big?2:6)*(s.hp>1?1.6:1));
  if(P.k==="bug"||P.k==="mound"){if(P.k==="mound"){var mo=new T.Mesh(coneG,mat(0x9a6a3a));mo.position.y=.3;g.add(mo);s.pe.push({m:mo,fx:1,st:1})}
   for(var i=0;i<n;i++){var q={a:Math.random()*6.28,r:.3+Math.random()*.9,s:.6+Math.random()};q.m=P.big?sbox(.45,.3,.8,P.c,0,.2,0,g):sbox(.22,.12,.34,P.c,0,.12,0,g);s.pe.push(q)}}
- else if(P.k==="fly"){if(it.p==="wasp"){var ne=sbox(.7,.9,.7,0x9a9080,0,2.4,0,g);s.pe.push({m:ne,fx:1,st:1})}
-  for(var i=0;i<n+2;i++){var q={a:Math.random()*6.28,r:.4+Math.random()*.9,s:1.5+Math.random()*2,h:1+Math.random()*1.6,fly:1};q.m=sbox(.16,.1,.16,P.c,0,1.5,0,g);s.pe.push(q)}}
- else if(P.k==="plant"){var tall=it.p==="crabgrass"||it.p==="bedgrass"||it.p==="nutsedge",wide=it.p==="crabgrass"||it.p==="bedgrass";
-  for(var i=0;i<(it.p==="ivy"?1:4);i++){var a=Math.random()*6.28,r=Math.random()*.9,wg=new T.Group();wg.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);g.add(wg);
-   if(it.p==="ivy"){for(var j=0;j<6;j++)sbox(.35,.3,.08,j%2?0x2a7a2a:0x3a8a2a,(j%2-.5)*.4,.2+j*.26,0,wg)}
+ else if(P.k==="fly"){if(P.nest){var ne=sbox(.7,it.p==="hornet"?1.3:.9,.7,0x9a9080,0,2.4,0,g);s.pe.push({m:ne,fx:1,st:1})}
+  for(var i=0;i<n+2;i++){var q={a:Math.random()*6.28,r:.4+Math.random()*.9,s:1.5+Math.random()*2,h:1+Math.random()*1.6,fly:1};q.m=P.big?sbox(.45,.25,.5,P.c,0,1.5,0,g):sbox(.16,.1,.16,P.c,0,1.5,0,g);s.pe.push(q)}}
+ else if(P.k==="plant"){var tall=P.tall,wide=P.wide;
+  for(var i=0;i<(it.p==="ivy"||it.p==="vines"?1:4);i++){var a=Math.random()*6.28,r=Math.random()*.9,wg=new T.Group();wg.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);g.add(wg);
+   if(it.p==="ivy"||it.p==="vines"){for(var j=0;j<6;j++)sbox(.35,.3,.08,j%2?0x2a7a2a:0x3a8a2a,(j%2-.5)*.4,.2+j*.26,0,wg)}
    else{var h=tall?.5:.35;sbox(.1,h,.1,0x4a9a3a,0,h/2,0,wg);sbox(wide?.45:.28,.12,wide?.45:.28,P.c,0,h+.04,0,wg)}
    s.pe.push({m:wg,st:1,plant:1})}}
+ else if(P.k==="tree"){sbox(.4,2,.4,0x6a4a2a,0,1,0,g);var cc=it.p==="chlorosis"?0xb8c040:0x2f7a35;sbox(2.4,1.8,2.4,cc,0,2.8,0,g);sbox(1.6,1.2,1.6,cc,0,4,0,g);
+  for(var i=0;i<n+2;i++){var q={a:Math.random()*6.28,r:1+Math.random()*.4,s:.15+Math.random()*.2,h:2.2+Math.random()*2,fly:1};q.m=sbox(.26,.2,.26,P.c,0,2.5,0,g);s.pe.push(q)}}
  else if(P.k==="patch"){var d=new T.Mesh(discG,mat(P.c));d.position.y=.15;d.scale.set(1+Math.random()*.4,1,1+Math.random()*.4);g.add(d);s.pe.push({m:d,st:1,patch:1});
-  if(it.p==="grubs"||it.p==="chinch")for(var i=0;i<4;i++){var q={a:Math.random()*6.28,r:.3+Math.random()*.6,s:.3};q.m=sbox(.14,.08,.22,it.p==="grubs"?0xf4eedd:0x222222,0,.2,0,g);s.pe.push(q)}}
+  if(/grubs|chinch|armyworm|webworm|billbug/.test(it.p))for(var i=0;i<4;i++){var q={a:Math.random()*6.28,r:.3+Math.random()*.6,s:.3};q.m=sbox(.14,.08,.22,it.p==="grubs"?0xf4eedd:it.p==="armyworm"||it.p==="webworm"?0x6a7a3a:0x222222,0,.2,0,g);s.pe.push(q)}}
  s.pe.forEach(function(q){q.bs=q.m.scale.clone()});spots.push(s);return s}
 function inspectLook(s){if(!s.zone)s.m.material.color.setHex(s.hp>1?0xff3030:PE[s.p].c)}
 function rmSpots(id){spots=spots.filter(function(s){if(s.c===id){spg.remove(s.g);return false}return true})}
@@ -59,21 +61,29 @@ function partTick(dt){PP.forEach(function(q){if(q.l<=0)return;q.l-=dt;if(q.l<=0)
 /* ---- per-frame hotspot logic ---- */
 /* Pick the hotspot you're working on: nearest, but prefer one your selected product treats, and single spots over area rings */
 function nearSpot(){var best=null,bd=99;if(drv>=0)return null;spots.forEach(function(s){if(s.done)return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z),r=s.zone?3.1:3.4;if(d>=r)return;
- var sc2=d+(s.zone?1.2:0)-(s.i&&sel&&PE[s.p].ok[sel]?2.5:0);if(sc2<bd){bd=sc2;best=s}});return best}
+ var hk=heldP(),sc2=d+(s.zone?1.2:0)-(s.i&&hk&&PE[s.p].ok[hk]?2.5:0);if(sc2<bd){bd=sc2;best=s}});return best}
+/* how fast your setup treats this spot: equipment, clothes and the off-hand tool all help */
+function speedMul(k,sp){var p=PRs[k],P=PE[sp.p],m=1+.4*CO.eq.pow,w=CO.wear,o=offTool();
+ if(CO.eq.hose&&sp.zone&&(P.svc==="lawn"||P.svc==="rock"))m*=1.3;
+ var hb=CLOTH[w.head].bonus;if(hb&&hb[sp.p])m*=1+hb[sp.p];var hf=CLOTH[w.head].fx;if(hf&&hf[p.form])m*=1+hf[p.form];
+ if(CLOTH[w.feet].lawn&&(P.lawn||P.rock||sp.zone&&(P.svc==="lawn"||P.svc==="rock")))m*=1+CLOTH[w.feet].lawn;
+ if(o==="meter"&&/termite|carpant|drywood|powderpost/.test(sp.p))m*=1.3;
+ if(o==="uv"&&/scorpion|spider|cricket/.test(sp.p))m*=1.3;
+ if(o==="pole"&&(/wasp|hornet|carpbee/.test(sp.p)||P.svc==="bird"))m*=1.3;
+ if(o==="snare"&&P.svc==="wild")m*=1.3;return m}
 function jobTick(dt){
- var ti=drv<0?nearestTruck(5.5):-1;if(ti>=0&&reloadFromTruck(ti)){toast("🚚 Sprayer reloaded from truck");rebar()}
- near=nearSpot();var did=false,hold=treat||keys[" "];lastW-=dt;
+ near=nearSpot();var did=false,hold=treat||keys[" "],hs=held(),hk=heldP();lastW-=dt;
  if(near&&hold){var cu=custById(near.c);
   if(!near.i){if(lastW<=0){toast("Inspect it first (tap INSPECT)");lastW=1.6}}
-  else if(!sel){if(lastW<=0){toast("No product loaded. Menu → Gear at your truck");lastW=1.6}}
-  else{var p=PRs[sel],ok=PE[near.p].ok[sel];
-   if((CO.pack[sel]||0)<=0){if(lastW<=0){toast("Out of "+p.n+". Reload at your truck");lastW=1.6;SFX.play("buzz")}}
-   else{CO.pack[sel]=Math.max(0,CO.pack[sel]-p.r*dt);did=true;pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
-    if(ok){near.prog+=dt/(ok*near.hp)*(1+.4*CO.eq.pow);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near)}
-    else{if(lastW<=0){logEv("WRONG product "+sel+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+". Check the Guide.");SFX.play("buzz");haptic("warn");lastW=1.6;
+  else if(!hk){if(lastW<=0){toast(hs?"That's a tool. Pick a product on your hotbar.":"Your hand is empty. Tap a product on your hotbar.");lastW=1.6}}
+  else{var p=PRs[hk],ok=PE[near.p].ok[hk];
+   {hs.u=Math.max(0,hs.u-p.r*dt);did=true;pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
+    if(hs.u<=0){CO.inv.hot[CO.hand]=null;toast("🫙 "+p.n+" is used up");SFX.play("buzz");rebar()}
+    if(ok){near.prog+=dt/(ok*near.hp)*speedMul(hk,near);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near,hk)}
+    else{if(lastW<=0){logEv("WRONG product "+hk+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+". Check the Guide.");SFX.play("buzz");haptic("warn");lastW=1.6;
      if(!near.wc&&cu){near.wc=1;cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}}}
  else if(hold&&drv<0&&lastW<=0){toast("Walk up to a glowing hotspot to treat it");lastW=2}
- SFX.spray(did,did?PRs[sel].fx:null);if(did)emit(PRs[sel],near,dt);
+ SFX.spray(did,did?PRs[hk].fx:null);if(did)emit(PRs[hk],near,dt);
  partTick(dt);
  spots.forEach(function(s,i){if(s.done)return;var P=PE[s.p];s.idle+=dt;
   if(s.zone){s.m.material.opacity=.4+.2*Math.sin(tt*.6+i);s.m.scale.setScalar(1-s.prog*.3)}else s.m.material.opacity=.25+.15*Math.sin(tt*.6+i);
@@ -90,12 +100,12 @@ function jobTick(dt){
    if(q.fx){q.m.position.set(Math.cos(q.a)*q.r,.5+.15*Math.sin(tt+q.a),Math.sin(q.a)*q.r);q.m.rotation.y+=dt*2;return}
    q.m.position.set(Math.cos(q.a)*r,q.fly?q.h+.3*Math.sin(q.a*2):q.m.position.y,Math.sin(q.a)*r);q.m.rotation.y=-q.a;
    if(!q.fly)q.m.scale.copy(q.bs).multiplyScalar(f)})})}
-function clearSpot(s){logEv("spot cleared "+s.n+" ("+s.p+") with "+sel);s.done=true;s.it.done=1;s.m.visible=false;
+function clearSpot(s,k){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);s.done=true;s.it.done=1;s.m.visible=false;
  s.pe.forEach(function(q){if(q.st&&!q.plant&&!q.patch){q.m.visible=false;return}DY.push({m:q.m,t:0})});
- if(PRs[sel]&&PRs[sel].fx==="trap"){sbox(.5,.15,.3,0x8a6a4a,0,.1,0,s.g)}
+ if(PRs[k]&&PRs[k].fx==="trap"){sbox(.5,.15,.3,0x8a6a4a,0,.1,0,s.g)}
  var cu=custById(s.c),P=PE[s.p];
- if(cu){if(P.zone)applyZone(cu,s.p);else if(P.lawn){cu.health=Math.min(100,cu.health+3)}
-  if(s.ns){cu.health=Math.max(0,cu.health-15);cu.sat=Math.max(0,cu.sat-10);toast("☠️ "+PRs[sel].n+" killed the grass around that weed! Use a selective product on lawns.");SFX.play("buzz");haptic("warn")}
+ if(cu){if(P.zone)applyZone(cu,s.p,k);else if(P.lawn){cu.health=Math.min(100,cu.health+3)}
+  if(s.ns){cu.health=Math.max(0,cu.health-15);cu.sat=Math.max(0,cu.sat-10);toast("☠️ "+PRs[k].n+" killed the grass around that weed! Use a selective product on lawns.");SFX.play("buzz");haptic("warn")}
   updateLawn(cu.lot)}
  CO.stats.spots++;addXP(5);goalEv("spot",P.svc);SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");
  if(cu&&cu.job&&cu.job.list.every(function(i){return i.done})){var rv=finishCust(cu,false);toast("🎉 "+cu.name+" complete! +"+money(rv)+(cu.wrong===0&&cu.sat>=60?" (tip included)":""));SFX.play("cash");haptic("success");updateSigns();save()}}

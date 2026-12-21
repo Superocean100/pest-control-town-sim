@@ -16,7 +16,7 @@ function buildProp(key,x,z,f,wc,rc){var P=PROP[key],W=P.fl[0],D=P.fl[1],hw=W/2,h
  (P.bx||[]).forEach(function(b){S.add(b[2],b[3],b[4],b[5],x+b[0]*f,b[3]/2+.2,z+b[1]*f);col(x+b[0]*f,z+b[1]*f,b[2],b[4])});
  if(P.units)P.units.forEach(function(u){S.add(9,.7,.15,u.sc,x+u.dx*f,2.1,z-2.7*f)});
  rc=rc||P.rc;Ro.add(W+1,.35,D+1,rc,x,H+.2,z);if(P.chim)Ro.add(.9,1.6,.9,0x6b3a2a,x+W/3*f,H+1,z-hd/2*f);
- if(key==="hq"||key==="supply"){Ro.add(W*.6,1.4,.3,key==="hq"?0x3b6ea5:0x8a5cc0,x,H+1.1,z+(hd+.2)*f)}
+ if(P.sign!=null){Ro.add(W*.6,1.4,.3,P.sign,x,H+1.1,z+(hd+.2)*f)}
  var b={x:x,z:z,f:f,r:Math.max(W,D)/2+6,wl:wl,key:key,D:D,hw:hw};b.S=S.mesh(ROOT);b.Ro=Ro.mesh(ROOT);recolor(b,wc||P.wc);
  var pv=new T.Group();pv.position.set(x-g/2*f,0,z+hd*f);pv.base=f>0?0:Math.PI;pv.rotation.y=pv.base;box(g-.1,2.3,.14,0x7a5230,(g-.1)/2,1.15,0,pv);ROOT.add(pv);
  DOORS.push({p:pv,x:x,z:z+hd*f,o:0});return b}

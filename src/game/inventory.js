@@ -1,0 +1,58 @@
+/* Inventory: hotbar, pockets, off hand, trucks and the storage room. Plus save migration.
+   A slot is null, a product {k:"B",u:units} or a tool {t:1,k:"flash"}.
+   A product slot holds up to FORMS[form].stack containers (size units each). */
+function hotSize(){return 2+(CLOTH[CO.wear.belt].hot||0)}
+function pocketSize(){var w=CO.wear,l=CLOTH[w.legs];return (l.full?0:CLOTH[w.top].pk||0)+(l.pk||0)+(CLOTH[w.back].pk||0)}
+function truckSlots(i){var f=CO.fleet[i];return TRUCKS[f.t].slots+(f.shelf?8:0)}
+function storeSlots(){var n=HQ_SLOTS;(CO.bases||[]).forEach(function(b,i){if(b)n+=BASES[i%3].sl});return n}
+function garageCap(){var n=HQ_PARK;(CO.bases||[]).forEach(function(b,i){if(b)n+=BASES[i%3].gar});return n}
+function slotMax(s){return !s?0:s.t?1:PRs[s.k].size*FORMS[PRs[s.k].form].stack}
+function slotName(s){return !s?"":s.t?TOOLS[s.k].n:PRs[s.k].n}
+function slotEmoji(s){return !s?"":s.t?TOOLS[s.k].e:FORMS[PRs[s.k].form].e}
+function slotCount(s){return !s||s.t?0:Math.ceil(s.u/PRs[s.k].size-.001)}
+function fit(a,n){while(a.length<n)a.push(null);return a}
+/* where a group of slots lives: hot, pk, off, st (storage room) or tr0, tr1... (trucks) */
+function invArr(a){if(a==="hot")return CO.inv.hot;if(a==="pk")return CO.inv.pk;if(a==="st")return CO.store;return CO.fleet[+a.slice(2)].inv}
+function invCap(a){if(a==="hot")return hotSize();if(a==="pk")return pocketSize();if(a==="st")return storeSlots();return truckSlots(+a.slice(2))}
+function resizeInv(){fit(CO.inv.hot,hotSize());fit(CO.inv.pk,pocketSize());fit(CO.store,storeSlots());CO.fleet.forEach(function(f,i){f.inv=f.inv||[];fit(f.inv,truckSlots(i))})}
+/* Put units of a product (or a tool) into a list of places. Returns what didn't fit. */
+function addItem(item,places){var left=item.t?1:item.u;
+ if(!item.t)places.forEach(function(a){var arr=invArr(a),n=invCap(a);for(var i=0;i<n&&left>0;i++){var s=arr[i];if(s&&!s.t&&s.k===item.k){var room=slotMax(s)-s.u;if(room>0){var put=Math.min(room,left);s.u+=put;left-=put}}}});
+ places.forEach(function(a){var arr=invArr(a),n=invCap(a);for(var i=0;i<n&&left>0;i++){if(!arr[i]){if(item.t){arr[i]={t:1,k:item.k};left=0}else{var put=Math.min(PRs[item.k].size*FORMS[PRs[item.k].form].stack,left);arr[i]={k:item.k,u:put};left-=put}}}});
+ return left}
+function countIn(a,k){var s=0;invArr(a).forEach(function(x){if(x&&!x.t&&x.k===k)s+=x.u});return s}
+function hasTool(k){return ["hot","pk"].some(function(a){return invArr(a).some(function(x){return x&&x.t&&x.k===k})})}
+/* what you are holding */
+function held(){var s=CO.inv.hot[CO.hand];return s||null}
+function heldP(){var s=held();return s&&!s.t?s.k:null}
+function twoHanded(){var k=heldP();return !!(k&&PRs[k].hands>1)}
+/* your other hand holds the first tool on your hotbar that isn't in your main hand */
+function offTool(){if(twoHanded())return null;var h=CO.inv.hot;for(var i=0;i<hotSize();i++){if(i!==CO.hand&&h[i]&&h[i].t)return h[i].k}return null}
+function offSlot(){if(twoHanded())return -1;var h=CO.inv.hot;for(var i=0;i<hotSize();i++){if(i!==CO.hand&&h[i]&&h[i].t)return i}return -1}
+function hasLight(){var o=offTool(),h=held(),m=h&&h.t?h.k:null;return CLOTH[CO.wear.head].light||o==="flash"||o==="uv"||m==="flash"||m==="uv"}
+/* everything in trucks and the storage room: what your techs can use */
+function placesAll(){var a=["st"];CO.fleet.forEach(function(f,i){a.push("tr"+i)});return a}
+function stockAll(k){var s=0;placesAll().forEach(function(a){s+=countIn(a,k)});return s}
+function useFrom(places,k,n){places.forEach(function(a){var arr=invArr(a);for(var i=0;i<arr.length&&n>0;i++){var s=arr[i];if(s&&!s.t&&s.k===k){var t=Math.min(n,s.u);s.u-=t;n-=t;if(s.u<=.5)arr[i]=null}}});return n}
+function useStock(k,n){return useFrom(placesAll(),k,n)}
+function truckUsed(i){return CO.fleet[i].inv.filter(function(x){return x}).length}
+/* How much of a product you carry */
+function carried(k){return countIn("hot",k)+countIn("pk",k)}
+
+/* ---------- saves ----------
+   RULE: every update that changes the save adds a step here, so old saves keep working.
+   v3 = first big update (belt + pack + truck stock). v4 = hotbar, pockets, clothes, storage, bases, truck condition. */
+function migrate(s){if(!s||!s.v)return null;
+ if(s.v===3){var e=s.eq||{};
+  s.wear={top:"tee",legs:e.tank>=1?"cargo":"jeans",belt:e.belt>=2?"pbelt":e.belt>=1?"tbelt":"util",back:e.tank>=2?"pack":"noback",head:"cap",feet:e.boots?"boots":"sneak"};
+  s.closet={};for(var q in s.wear)s.closet[s.wear[q]]=1;["tee","jeans","nobelt","noback","cap","sneak"].forEach(function(k){s.closet[k]=1});
+  s.inv={hot:[],pk:[{t:1,k:"flash"}]};/* old saves had 4+ hotbar slots: they get a belt that keeps them */
+  (s.belt||[]).forEach(function(k){if(PRs[k]&&(s.pack[k]||0)>=1)s.inv.hot.push({k:k,u:Math.round(s.pack[k])});else s.inv.hot.push(null)});
+  s.fleet.forEach(function(f){f.inv=[];var st=f.stock||{};for(var k in st){var u=Math.round(st[k]);if(!PRs[k])continue;var mx=PRs[k].size*FORMS[PRs[k].form].stack;while(u>=1){var put=Math.min(mx,u);f.inv.push({k:k,u:put});u-=put}}delete f.stock});
+  s.eq={pow:e.pow||0};delete s.belt;delete s.pack;s.v=4}
+ ensure(s);return s}
+function ensure(s){s.wear=s.wear||{top:"tee",legs:"jeans",belt:"nobelt",back:"noback",head:"cap",feet:"sneak"};
+ s.closet=s.closet||{tee:1,jeans:1,nobelt:1,noback:1,cap:1,sneak:1};s.inv=s.inv||{hot:[],pk:[]};
+ s.store=s.store||[];s.bases=s.bases||[0,0,0];s.hand=s.hand||0;s.eq=s.eq||{};for(var k in EQUIP)s.eq[k]=s.eq[k]||0;
+ s.fleet.forEach(function(f){f.inv=f.inv||[];if(f.cond==null)f.cond=100;if(f.prob===undefined)f.prob=null;f.odo=f.odo||0});
+ s.techLog=s.techLog||[];s.warn=s.warn||[];return s}

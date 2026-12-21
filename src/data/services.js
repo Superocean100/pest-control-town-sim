@@ -6,18 +6,20 @@ termite:{n:"Termite",e:"🪵",lvl:1,cost:0},
 lawn:{n:"Lawn care",e:"🌱",lvl:2,cost:400},
 rock:{n:"Weed & rock bed",e:"🪨",lvl:2,cost:350},
 rodent:{n:"Rodent control",e:"🐀",lvl:3,cost:450},
+bird:{n:"Bird control",e:"🐦",lvl:3,cost:500},
 outdoor:{n:"Mosquito & outdoor",e:"🦟",lvl:4,cost:600},
+wild:{n:"Wildlife removal",e:"🦝",lvl:4,cost:650},
 bedbug:{n:"Bed bug specialist",e:"🛏️",lvl:5,cost:900}};
 var LK=Object.keys(LIC);
 var SVC={pest:{n:"General pest",m:1},termite:{n:"Termite",m:1.3},lawn:{n:"Lawn care",m:.9},rock:{n:"Rock bed care",m:.6},
-rodent:{n:"Rodent",m:1.1},outdoor:{n:"Mosquito & outdoor",m:.9},bedbug:{n:"Bed bugs",m:2}};
+rodent:{n:"Rodent",m:1.1},bird:{n:"Bird control",m:1.2},wild:{n:"Wildlife",m:1.4},outdoor:{n:"Mosquito & outdoor",m:.9},bedbug:{n:"Bed bugs",m:2}};
 
 /* Each season lasts 7 days. w = how likely each problem is (1 = normal). */
 var SEAS=[
-{n:"Spring",e:"🌷",w:{ant:2,termite:2,dandelion:2.5,clover:1.5,crabgrass:2,bedweed:2,brownpatch:.6}},
-{n:"Summer",e:"☀️",w:{wasp:2,mosquito:2.5,fireant:2,chinch:2,grubs:1.5,brownpatch:2,nutsedge:2,flea:1.5,tick:2,scorpion:1.5}},
-{n:"Fall",e:"🍂",w:{rodent:2,spider:2,grubs:2,clover:1.5,dandelion:1.5,crabgrass:.3,silverfish:1.3}},
-{n:"Winter",e:"❄️",w:{rodent:2.5,roach:1.5,bed:1.5,silverfish:1.5,dandelion:.3,clover:.3,crabgrass:0,nutsedge:0,mosquito:.2,wasp:.3,fireant:.4,chinch:0,grubs:.3,brownpatch:0,bedweed:.5,tick:.5}}];
+{n:"Spring",e:"🌷",w:{ant:2,carpant:2,termite:2,drywood:1.5,dandelion:2.5,clover:1.5,crabgrass:2,henbit:2.5,chickweed:2,violet:2,poa:1.5,bedweed:2,thistle:1.5,brownpatch:.6,dollarspot:1,mole:2,goose:2,carpbee:2.5,millipede:1.5,fly:.6,armyworm:.3,webworm:.3}},
+{n:"Summer",e:"☀️",w:{wasp:2,hornet:1.5,yellowjacket:2,mosquito:2.5,fireant:2,chinch:2,grubs:1.5,brownpatch:2,dollarspot:1.8,nutsedge:2,spurge:2.5,foxtail:2,crabgrass:1.5,flea:1.5,tick:2,chigger:2,scorpion:1.5,fly:2,fruitfly:2,armyworm:1.8,webworm:1.8,billbug:1.5,bermuda:2,vines:1.8,cricket:1.2,henbit:.2,chickweed:.2,poa:.3,moss:.5}},
+{n:"Fall",e:"🍂",w:{rodent:2,mouse:2.5,spider:2,stinkbug:3,boxelder:3,cricket:2,grubs:2,clover:1.5,dandelion:1.5,crabgrass:.3,spurge:.5,silverfish:1.3,squirrel:2,raccoon:1.5,yellowjacket:2,rust:2,fairyring:1.5,chickweed:1.5,armyworm:1.5,poa:2,pantry:1.5}},
+{n:"Winter",e:"❄️",w:{rodent:2.5,mouse:3,roach:1.5,amroach:1.2,bed:1.5,silverfish:1.5,pantry:2,squirrel:2,opossum:1.5,starling:1.5,pigeon:1.5,dandelion:.3,clover:.3,crabgrass:0,foxtail:0,spurge:0,nutsedge:0,mosquito:.2,wasp:.3,hornet:0,yellowjacket:.2,carpbee:0,fireant:.4,chinch:0,grubs:.3,brownpatch:0,dollarspot:0,rust:.2,armyworm:0,webworm:0,billbug:0,bedweed:.5,bermuda:.2,vines:.3,tick:.5,chigger:0,fly:.3,fruitfly:.5,moss:2,chickweed:2,poa:2,henbit:1.5,stinkbug:1.5,boxelder:1.5,bat:.2}}];
 var WEEDS=[4,4,3,1];/* base weeds per lawn visit by season */
 
 /* s = seasons it can happen in (none = any). b = problems boosted. pay = property types paying +25%. */
@@ -42,7 +44,15 @@ var EMG=[
 {p:"mosquito",svc:"outdoor",n:"Mosquitoes ruining a backyard party"},
 {p:"bed",svc:"bedbug",n:"Bed bugs in the guest room"},
 {p:"ivy",svc:"rock",n:"Poison ivy taking over the walkway"},
-{p:"grubs",svc:"lawn",n:"Grubs destroying the lawn before a wedding"}];
+{p:"grubs",svc:"lawn",n:"Grubs destroying the lawn before a wedding"},
+{p:"hornet",svc:"pest",n:"Hornet nest by the school bus stop"},
+{p:"yellowjacket",svc:"pest",n:"Yellowjackets swarming a kid's birthday party"},
+{p:"armyworm",svc:"lawn",n:"Armyworms eating the lawn overnight"},
+{p:"pigeon",svc:"bird",n:"Pigeons nesting over the café entrance"},
+{p:"goose",svc:"bird",n:"Aggressive geese chasing customers"},
+{p:"raccoon",svc:"wild",n:"Raccoon stuck in the chimney"},
+{p:"bat",svc:"wild",n:"Bat flying around the bedroom"},
+{p:"skunk",svc:"wild",n:"Skunk under the porch before an open house"}];
 
 /* Achievements: checked every couple of seconds */
 var ACH=[
@@ -83,12 +93,12 @@ var TUT=[
 {t:"Tap <b>📱 Menu → Jobs</b>, then <b>GPS</b> on a customer.",d:function(){return !!CO.wp}},
 {t:"Follow the <b>yellow beacon</b>. Drag the <b>right side</b> to look around.",d:function(){var w=CO.wp&&custById(CO.wp);if(!w)return true;var p=lotDoor(LOTS[w.lot]);return Math.hypot(p[0]-pl.position.x,p[1]-pl.position.z)<22}},
 {t:"Tap <b>EXIT</b>, walk to a glowing hotspot and tap <b>INSPECT</b>.",d:function(){return spots.some(function(s){return s.i&&!PE[s.p].zone})}},
-{t:"Pick a product with a <b>✓</b> on the bottom bar and <b>hold TREAT</b>.",d:function(){return CO.stats.spots>=1}},
+{t:"Tap a product with a <b>✓</b> on your <b>hotbar</b> to hold it, then <b>hold TREAT</b>.",d:function(){return CO.stats.spots>=1}},
 {t:"Clear every hotspot at the stop to finish the job. Shields 🛡️ are area treatments: stand inside the ring and treat.",d:function(){return CO.stats.jobs>=1}},
-{t:"Nice! Restock at the 🧪 <b>Supply Store</b>, swap products in <b>Menu → Gear</b> at your truck, and get contracts at the 🏢 <b>Office</b>.",d:function(){return CO._tutT>9}}];
+{t:"Nice! Tap 🎒 to open your pockets and truck. Buy more products and clothes at the 🧪 <b>Supply Store</b>, and get contracts at the 🏢 <b>Office</b>.",d:function(){return CO._tutT>9}}];
 
 var TECHN=["Ana","Ben","Carla","Dev","Eli","Fatima","Gus","Hana","Ivan","Jade","Kofi","Lena","Marco","Nia","Omar","Priya","Quinn","Rosa","Sam","Tariq","Uma","Vic","Wes","Yara","Zoe"];
-var SPECN={all:"All-rounder",pest:"Pest",termite:"Termite",lawn:"Lawn",rock:"Rock bed",rodent:"Rodent",outdoor:"Outdoor",bedbug:"Bed bug"};
+var SPECN={all:"All-rounder",pest:"Pest",termite:"Termite",lawn:"Lawn",rock:"Rock bed",rodent:"Rodent",bird:"Bird",wild:"Wildlife",outdoor:"Outdoor",bedbug:"Bed bug"};
 var RIVALS=["Buzzkill Pest Co.","Critter Ridders","BugBusters","Swat Team Pest","Nope Pest Control"];
 var DN1=["Maple","Oak","Cedar","Willow","Birch","Pine","Elm","Aspen","Juniper","Magnolia","Hickory","Sycamore","Cypress","Laurel","Chestnut","Spruce","Poplar","Alder","Hazel","Linden"];
 var DN2={suburb:["Grove","Park","Meadows","Heights"],poor:["Flats","Row","Bottoms","Hollow"],rich:["Estates","Ridge","Hills","Manor"],downtown:["Square","Center","Plaza","Market"],

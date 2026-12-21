@@ -6,34 +6,31 @@ function btn(l,on,fn,p){return `<button class="b${p?" p":""}" ${on?"":"disabled"
 function row(a,b){return `<div class="row"><span>${a}</span><span>${b}</span></div>`}
 function bar(p,c){return `<div class="g big"><i style="width:${Math.round(Math.max(0,Math.min(1,p))*100)}%;background:${c||"#6fcf74"}"></i></div>`}
 function menu(t){if(t&&t!==tab)ui.scrollTop=0;mode="menu";tab=t||tab;SFX.spray(false);SFX.engine(0,false);
- var tabs=["Map","Jobs","Gear","Fleet","Crew","Company","Goals","Guide","Settings"];if(nearM(HQM))tabs.splice(0,0,"Office");if(nearM(SUPM))tabs.splice(0,0,"Shop");if(tabs.indexOf(tab)<0)tab="Map";
+ var tabs=["Map","Jobs","Bag","Fleet","Crew","Company","Goals","Guide","Settings"];if(nearM(HQM))tabs.splice(0,0,"Office");if(SUPS.some(function(m){return nearM(m)}))tabs.splice(0,0,"Shop");
+ var st=storeAt();if(st)tabs.splice(0,0,st.n);if(tabs.indexOf(tab)<0)tab="Map";if(tab!=="Bag")BP=null;
  var h=`<div class="top"><span>Day ${CO.day} · ${fmt(CO.t)} · ${SEAS[season()].e}</span><span>💵 ${money(CO.money)} · ⭐ ${CO.rep} · Lv ${CO.lvl}</span></div><div class="tabs">`;
  h+=`<button class="b x" onclick="resume()">✖ Close</button>`;
  tabs.forEach(function(x){h+=`<button class="b${x===tab?" p":""}" onclick="menu('${x}')">${x}</button>`});h+=`</div>`;
- h+=(TABS[tab]||TABS.Map)();show(h);if(tab==="Map")drawMap(document.getElementById("fm"),900,true)}
+ h+=(TABS[tab]||TABS.Map)();show(h);rebar();if(tab==="Map")drawMap(document.getElementById("fm"),900,true)}
 function probSummary(c){if(!c.job)return "";var o={};c.job.list.forEach(function(i){if(i.done)return;o[i.p]=(o[i.p]||0)+1});return Object.keys(o).map(function(p){return PE[p].e+(o[p]>1?"×"+o[p]:"")}).join(" ")}
 function custRow(c,right){var L=LOTS[c.lot];return `<div class="row"><span>${em(c)} <b>${c.name}</b> ${svcIcons(c)} ${satFace(c.sat)}<br><span class="m">${lotDist(L)} · ${money(c.price)} · ${plan(c.plan)}</span>${c.job?`<br><span class="m">Reported: ${probSummary(c)}</span>`:""}</span>${right}</div>`}
 var TABS={
 Map:function(){return `<div class="box"><canvas id="fm" width="900" height="900" style="width:100%;border-radius:10px"></canvas><p class="m">🟥 due today · 🟦 customer · 🟩 yours · ⬜ not a customer · 🟨 outline = new call · ★ GPS · 🏢 Office · 🧪 Supply Store<br>${CO.town}</p></div>`},
 Jobs:function(){var d=CO.cust.filter(function(c){return due(c)&&!c.done}),u=CO.cust.filter(function(c){return !due(c)||c.done}),e=EVT[CO.evt],s=SEAS[season()];
- var h=`<div class="box"><h3>${s.e} ${s.n} · 📰 ${e.n}</h3><div class="m">${e.t}</div></div>`;
+ var h=warnHtml()+`<div class="box"><h3>${s.e} ${s.n} · 📰 ${e.n}</h3><div class="m">${e.t}</div></div>`;
  var em2=CO.emg&&custById(CO.emg);if(em2)h+=`<div class="box warn"><h3>🚨 ${em2.emg.n}</h3>${custRow(em2,btn("GPS",1,`gps('${em2.id}')`,1))}<div class="m">${Math.max(0,Math.round(em2.emg.until-CO.t))} minutes left · pays 1.5×</div></div>`;
  h+=`<div class="box"><h3>Due today (${d.filter(function(c){return !c.emg}).length})</h3>`+(d.filter(function(c){return !c.emg}).map(function(c){return custRow(c,btn("GPS",1,`gps('${c.id}')`))}).join("")||`<div class="m">Nothing due. Accept a call below or pick up contracts at the Office.</div>`)+`</div>`;
  h+=`<div class="box"><h3>📞 New calls today</h3><div class="m">One-time jobs. They pay extra, but only today.</div>`+(CO.calls.map(function(c,i){return custRow(c,btn("Accept",1,`acceptCall(${i})`,1))}).join("")||`<div class="m">No more calls today.</div>`)+`</div>`;
  h+=`<button class="b w" onclick="endDay()">😴 End day now</button>`;
  h+=`<div class="box"><h3>Upcoming</h3>`+(u.map(function(c){return row(em(c)+" "+c.name+" "+svcIcons(c)+" "+satFace(c.sat),`<span class="m">Day ${c.next}</span>`)}).join("")||`<div class="m">None</div>`)+`</div>`;return h},
-Gear:function(){var ti=gearTruck(),h=`<div class="box"><h3>🧰 Sprayer belt (${CO.belt.length}/${beltSize()})</h3><div class="m">These are the products you carry. Each holds ${capP()} units and refills when you walk up to your truck.</div>`;
- h+=CO.belt.map(function(k){var p=PRs[k];return `<div class="row"><span><b style="color:${hex(p.c)}">●</b> <b>${p.n}</b> · ${Math.round(CO.pack[k]||0)} units<br><span class="m">${p.m} · ${treatsList(k)}</span></span>${btn("Unload",ti>=0,`beltToggle('${k}')`)}</div>`}).join("")||`<div class="m">Empty.</div>`;
- h+=`</div>`;if(ti<0)return h+`<div class="box"><div class="m">🚚 Walk up to one of your trucks to swap products.</div></div>`;
- var f=CO.fleet[ti],ks=Object.keys(f.stock).filter(function(k){return f.stock[k]>=1&&CO.belt.indexOf(k)<0});
- return h+`<div class="box"><h3>In ${TRUCKS[f.t].n} #${ti+1}</h3>`+(ks.map(function(k){var p=PRs[k];return `<div class="row"><span><b style="color:${hex(p.c)}">●</b> <b>${p.n}</b> · ${Math.round(f.stock[k])} units<br><span class="m">${p.m} · ${treatsList(k)}</span></span>${btn("Load",CO.belt.length<beltSize(),`beltToggle('${k}')`,1)}</div>`}).join("")||`<div class="m">Nothing else in this truck. Buy products at the 🧪 Supply Store.</div>`)+`</div>`},
-Fleet:function(){return CO.fleet.map(function(f,i){var T0=TRUCKS[f.t],sw=PAINT.map(function(c,pi){return `<button class="sw" ${CO.money<150?"disabled":""} style="background:${hex(c)}" onclick="paintTruck(${i},${pi})"></button>`}).join("");
-  var ks=Object.keys(f.stock).filter(function(k){return f.stock[k]>=1});
-  return `<div class="box"><h3>🚚 ${T0.n} #${i+1}${i===drv?" (driving)":""}</h3><div class="m">Storage ${Math.round(tstock(i))}/${T0.cap} · top speed ${T0.spd}</div>`+bar(tstock(i)/T0.cap,"#4aa3ff")
-  +(ks.map(function(k){return row(PRs[k].n,Math.round(f.stock[k]))}).join("")||`<div class="m">Empty</div>`)+`<div class="m" style="margin-top:6px">Paint ($150)</div>${sw}</div>`}).join("")
- +`<div class="box"><div class="m">Your techs use products from ALL trucks. Keep them stocked with what your customers need, or techs can't finish the job.</div></div>`},
+Bag:function(){return bagHtml()},
+Fleet:function(){return CO.fleet.map(function(f,i){var T0=TRUCKS[f.t],used=truckUsed(i),cap=truckSlots(i);
+  return `<div class="box${f.prob?" warn":""}"><h3>🚚 ${T0.n} #${i+1}${i===drv?" (driving)":""}</h3>`+row("Condition",`${Math.round(f.cond)}%`)+bar(f.cond/100,f.cond>60?"#6fcf74":f.cond>30?"#f2a900":"#e0533d")
+  +(f.prob?`<p><b>${TPROB[f.prob].e} ${TPROB[f.prob].n}</b><br><span class="m">${TPROB[f.prob].t}</span></p><div class="btnrow">${btn("🔧 Fix it myself",nearestTruck(5)===i,`startFix(${i})`,1)}${btn("📞 Mechanic + tow "+money(probCost(f)+100),CO.money>=probCost(f)+100,`mechFix(${i},1)`)}</div><div class="m">Walk up to the truck to fix it yourself for free.</div>`:"")
+  +row("Storage",used+"/"+cap+" slots"+(f.shelf?" (shelving)":""))+`<div class="m">${invSummary("tr"+i)}</div></div>`}).join("")
+ +`<div class="box"><div class="m">Garage: ${CO.fleet.length}/${garageCap()} trucks. Buy company properties at 🏡 Real estate for more garage space. Techs use products from your trucks and storage room.</div></div>`},
 Crew:function(){var w=0;CO.staff.forEach(function(s){w+=s.wage});
- return `<div class="box"><h3>👷 Technicians (${CO.staff.length})</h3><div class="m">At the end of each day techs visit stops you didn't finish. Each needs a truck (${CO.fleet.length} trucks). ★3 techs do 2 stops, ★5 do 3. Wages: ${money(w)}/day.</div>`
+ return warnHtml()+(CO.techLog&&CO.techLog.length?`<div class="box"><h3>📦 This morning at the storage room</h3><div class="m">${CO.techLog.join("<br>")}</div></div>`:"")+`<div class="box"><h3>👷 Technicians (${CO.staff.length})</h3><div class="m">Each morning techs walk to the storage room and load what today's stops need. At the end of the day they visit stops you didn't finish. Each needs a working truck (${CO.fleet.filter(function(f){return !f.prob}).length} of ${CO.fleet.length}). ★3 techs do 2 stops, ★5 do 3. Wages: ${money(w)}/day.</div>`
  +(CO.staff.map(function(s,i){return `<div class="row"><span><b>${s.name}</b> <span class="star">${stars(s.skill)}</span><br><span class="m">${SPECN[s.spec]} · ${money(s.wage)}/day${i>=CO.fleet.length?" · ⚠️ no truck":""}</span></span><span>${btn("Train "+money(150*s.skill),s.skill<5&&CO.money>=150*s.skill,`train('${s.id}')`,1)} ${btn("Fire",1,`if(confirm('Fire ${s.name}?'))fire('${s.id}')`)}</span></div>`}).join("")||`<div class="m">No technicians yet. Hire them at the 🏢 Office.</div>`)+`</div>`},
 Company:function(){var own=Object.keys(CO.owned),rv=CO.rival;
  return `<div class="box"><h3>${CO.town} Pest Co.</h3>`+row("Level",CO.lvl+" ("+CO.xp+"/"+lvlNeed(CO.lvl)+" XP)")+row("Customers",CO.cust.filter(function(c){return c.plan}).length+" on contract")+row("Technicians",CO.staff.length)+row("Trucks",CO.fleet.length+"/8")+row("Reputation",CO.rep)
@@ -56,8 +53,8 @@ Settings:function(){return `<div class="box"><h3>⚙️ Settings</h3>`
  +row("🎓 Tutorial",btn("Restart",1,"CO.tut=0;CO._tutT=0;resume()"))+`<div class="m">Vibration works on Android. On iPhone it gives a light tap on iOS 18 or newer.</div></div>`
  +`<div class="box"><h3>💾 Back up your save</h3><div class="m">Copy this code and keep it somewhere safe (Notes, email to yourself). Deleting the app from your Home Screen deletes your save.</div>
  <textarea id="exp" readonly class="ta" onclick="this.select()">${exportCode()}</textarea><div class="btnrow">${btn("📋 Copy",1,"copyText(document.getElementById('exp').value)",1)}${btn("📤 Share",1,"shareText(document.getElementById('exp').value)")}</div></div>`
- +`<div class="box"><h3>📥 Restore a save</h3><textarea id="imp" class="ta" placeholder="Paste a PCS3: code here"></textarea>${btn("Load save",1,"doImport()",1)}</div>`
- +`<div class="box"><h3>🆕 New company</h3><div class="m">Starts over in a brand-new random town. Your current company is replaced (back it up first).</div>${btn("Start a new company",1,"if(confirm('Replace your current company with a new one?'))newG()")}</div>`
+ +`<div class="box"><h3>📥 Restore a save</h3><textarea id="imp" class="ta" placeholder="Paste a PCS4: code here"></textarea>${btn("Load save",1,"doImport()",1)}</div>`
+ +`<div class="box"><h3>🆕 New company</h3><div class="m">Starts over in a brand-new random town. Your current company is replaced (back it up first).</div>${btn("Start a new company",1,"if(confirm('Replace your current company with a new one?'))setup()")}</div>`
  +`<div class="box"><h3>🐞 Debug log</h3><div class="m">If something breaks, tap Copy and paste it to Claude.</div><div class="btnrow">${btn("📋 Copy",1,"copyLog()",1)}${btn("📤 Share",1,"shareLog()")}</div><textarea id="logta" readonly class="ta" style="height:30vh">${logReport().replace(/</g,"&lt;")}</textarea></div>`},
 Office:function(){var h=`<div class="box"><h3>📜 Licenses</h3><div class="m">Each license brings a new kind of customer and unlocks its products.</div>`;
  LK.forEach(function(k){var l=LIC[k];h+=`<div class="row"><span>${l.e} <b>${l.n}</b><br><span class="m">${CO.lvl<l.lvl?"Needs level "+l.lvl:SVC[k].n+" customers"}</span></span>`+(CO.lic[k]?`<span class="m">Licensed ✅</span>`:btn(money(l.cost),CO.money>=l.cost&&CO.lvl>=l.lvl,`buyLic('${k}')`,1))+`</div>`});
@@ -65,22 +62,14 @@ Office:function(){var h=`<div class="box"><h3>📜 Licenses</h3><div class="m">E
  h+=`<div class="box"><h3>👷 Hire technicians</h3><div class="m">Signing bonus = 3 days' wages. Max 8.</div>`+CO.cands.map(function(c,i){return `<div class="row"><span><b>${c.name}</b> <span class="star">${stars(c.skill)}</span><br><span class="m">${SPECN[c.spec]} · ${money(c.wage)}/day</span></span>${btn("Hire "+money(c.wage*3),CO.money>=c.wage*3&&CO.staff.length<8,`hire(${i})`,1)}</div>`}).join("")+`<div class="m">New applicants every morning.</div></div>`;
  h+=`<div class="box"><h3>📣 Marketing</h3><div class="row"><span>Ad campaign<br><span class="m">+2 leads tomorrow · rival −3 reputation</span></span>${btn("$300",CO.money>=300,"runAds()",1)}</div></div>`;
  h+=`<div class="box"><h3>🏦 Bank</h3><div class="row"><span>Emergency loan<br><span class="m">+$500 now · repay $550 at $60/day · only when under $300</span></span>${btn("Borrow",(CO.debt||0)===0&&CO.money<300,"loan()")}</div>`+((CO.debt||0)>0?row("Debt remaining",money(CO.debt)):"")+`</div>`;
- h+=`<div class="box"><h3>🚚 Trucks</h3>`;Object.keys(TRUCKS).filter(function(k){return TRUCKS[k].price}).forEach(function(k){var t=TRUCKS[k];h+=`<div class="row"><span>${t.n}<br><span class="m">Storage ${t.cap} · speed ${t.spd}</span></span>${btn(money(t.price),CO.money>=t.price&&CO.fleet.length<8,`buyTruck('${k}')`)}</div>`});
- h+=`<div class="m">Garage ${CO.fleet.length}/8</div></div><div class="box"><h3>🏘️ Real estate</h3><div class="m">Owned properties pay rent every day and can be repainted.</div>`;
- LOTS.map(function(L,i){return i}).filter(function(i){return !CO.owned[i]}).sort(function(a,b){return lotBuy(LOTS[a])-lotBuy(LOTS[b])}).slice(0,12).forEach(function(i){var L=LOTS[i];h+=`<div class="row"><span>${lotEmoji(L)} ${lotTitle(L)}<br><span class="m">${lotDist(L)} · +${money(lotBuy(L)*.012)}/day</span></span>${btn(money(lotBuy(L)),CO.money>=lotBuy(L),`buyLot(${i})`)}</div>`});
- return h+`<div class="m">You own ${Object.keys(CO.owned).length}.</div></div><button class="b w" onclick="endDay()">😴 End day</button>`},
-Shop:function(){var ti=nearestTruck(26),h=`<div class="box"><h3>🧪 Supply Store</h3>`;
- if(ti<0)return h+`<div class="m">Park a truck close to the store to load products into it.</div></div>`+equipBox();
- var f=CO.fleet[ti],e=EVT[CO.evt];h+=`<div class="m">Loading into ${TRUCKS[f.t].n} #${ti+1}: ${Math.round(tstock(ti))}/${tcap(ti)} units. 1 jug = 100 units.${e.sale?" <b>Sale today: 20% off everything!</b>":""}</div>${bar(tstock(ti)/tcap(ti),"#4aa3ff")}`;
- var cats=["all"].concat(LK);h+=`<div class="tabs">`+cats.map(function(c){return `<button class="b${c===shopCat?" p":""}" onclick="shopCat='${c}';menu('Shop')">${c==="all"?"All":LIC[c].e+" "+LIC[c].n}</button>`}).join("")+`</div>`;
- PK.filter(function(k){return shopCat==="all"||PRs[k].lic===shopCat}).sort(function(a,b){return (canBuyP(b)?1:0)-(canBuyP(a)?1:0)}).forEach(function(k){var p=PRs[k],pr=prodPrice(k),ok=canBuyP(k),dl=CO.deals[k];
-  h+=`<div class="row"><span><b style="color:${hex(p.c)}">●</b> <b>${p.n}</b>${dl?` <span class="deal">${Math.round((1-dl)*100)}% off</span>`:""}<br><span class="m">${p.d} · ${p.m}${p.ns?" · ⚠️ kills grass":""}</span><br><span class="m">${treatsList(k)}</span>${f.stock[k]?`<br><span class="m">In truck: ${Math.round(f.stock[k])}</span>`:""}</span><span class="bcol">`
-  +(ok?btn("+1 · "+money(pr),CO.money>=pr&&tstock(ti)+100<=tcap(ti),`buyProd('${k}',${ti},1)`,1)+btn("+5",CO.money>=pr*5&&tstock(ti)+500<=tcap(ti),`buyProd('${k}',${ti},5)`)+(f.stock[k]>=100?btn("Sell 1 · "+money(p.jug*.5),1,`sellBack('${k}',${ti})`):"")
-   :`<span class="m">🔒 ${CO.lic[p.lic]?"Level "+p.lvl:LIC[p.lic].n+" license"}</span>`)+`</span></div>`});
- return h+`</div>`+equipBox()}};
+ h+=`<div class="box"><div class="m">🚚 Trucks are sold at the Truck dealer and 🏡 properties at Real estate, in the shopping district (⭐ on the map).</div></div>`;return h+`<button class="b w" onclick="endDay()">😴 End day</button>`},
+Shop:function(){return shopHtml()},
+"Workwear":function(){return wearHtml()},
+"Equipment":function(){return equipHtml()},
+"Truck dealer":function(){return dealerHtml()},
+"Real estate":function(){return realtyHtml()}};
 function treatsList(k){return Object.keys(PRs[k].ok).map(function(p){return PE[p].e}).join(" ")}
-function equipBox(){var h=`<div class="box"><h3>🔧 Equipment</h3>`;for(var k in EQUIP){var E=EQUIP[k];h+=`<div class="row"><span><b>${E.n}</b> (${CO.eq[k]}/${E.max})<br><span class="m">${E.d}</span></span>${btn(CO.eq[k]>=E.max?"Owned":money(E.c),CO.eq[k]<E.max&&CO.money>=E.c,`equip('${k}')`,1)}</div>`}return h+`</div>`}
 function copyText(t){function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("📋 Copied")}catch(e){toast("Select the text and copy it")}ta.remove()}
  try{navigator.clipboard.writeText(t).then(function(){toast("📋 Copied")},fb)}catch(e){fb()}}
 function shareText(t){try{navigator.share({title:"Pest Control save",text:t}).catch(function(){})}catch(e){copyText(t)}}
-function doImport(){var t=document.getElementById("imp").value;if(importCode(t)){location.reload()}else toast("That code didn't work. It should start with PCS3:")}
+function doImport(){var t=document.getElementById("imp").value;if(importCode(t)){location.reload()}else toast("That code didn't work. It should start with PCS4: (or PCS3:)")}

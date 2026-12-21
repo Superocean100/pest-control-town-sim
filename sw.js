@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
-const VERSION = "pcts-v2";
+const VERSION = "pcts-v3";
 const FILES = [
   "./",
   "css/style.css",
@@ -10,7 +10,9 @@ const FILES = [
   "index.html",
   "lib/three.min.js",
   "manifest.webmanifest",
+  "src/data/gear.js",
   "src/data/pests.js",
+  "src/data/places.js",
   "src/data/products.js",
   "src/data/properties.js",
   "src/data/services.js",
@@ -20,6 +22,8 @@ const FILES = [
   "src/engine/log.js",
   "src/engine/sfx.js",
   "src/game/business.js",
+  "src/game/fleet.js",
+  "src/game/inventory.js",
   "src/game/jobs.js",
   "src/game/player.js",
   "src/game/progress.js",
@@ -28,8 +32,10 @@ const FILES = [
   "src/ui/hud.js",
   "src/ui/input.js",
   "src/ui/menus.js",
+  "src/ui/stores.js",
   "src/world/buildings.js",
   "src/world/npc.js",
+  "src/world/shops.js",
   "src/world/sky.js",
   "src/world/town.js"
 ];
