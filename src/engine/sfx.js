@@ -1,0 +1,53 @@
+/* Sound effects (synthesised with Web Audio, no files to download) and vibration.
+   OPT holds player settings and survives starting a new company. */
+var OPT={snd:1,vib:1,hints:1};
+try{var _o=JSON.parse(localStorage.getItem("pcs-opt"));if(_o)for(var _k in _o)OPT[_k]=_o[_k]}catch(e){}
+function saveOpt(){try{localStorage.setItem("pcs-opt",JSON.stringify(OPT))}catch(e){}}
+
+var SFX=(function(){
+ var AC=null,mg,spG,spF,engO,engG,ok=false;
+ function unlock(){
+  if(ok){resume();return}
+  try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
+   mg=AC.createGain();mg.gain.value=.7;mg.connect(AC.destination);
+   var buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+   var noise=AC.createBufferSource();noise.buffer=buf;noise.loop=true;
+   spF=AC.createBiquadFilter();spF.type="bandpass";spF.frequency.value=3200;spF.Q.value=.7;
+   spG=AC.createGain();spG.gain.value=0;noise.connect(spF);spF.connect(spG);spG.connect(mg);noise.start();
+   engO=AC.createOscillator();engO.type="sawtooth";engO.frequency.value=45;
+   var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=380;
+   engG=AC.createGain();engG.gain.value=0;engO.connect(lp);lp.connect(engG);engG.connect(mg);engO.start();
+   ok=true;resume()}catch(e){logEv("audio fail "+e.message)}}
+ function resume(){try{if(AC&&AC.state!=="running")AC.resume()}catch(e){}}
+ function tone(f,dur,type,vol,when,slide){
+  if(!ok||!OPT.snd)return;var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(mg);o.start(t);o.stop(t+dur+.05)}
+ var S={
+  click:function(){tone(900,.05,"square",.04)},
+  inspect:function(){tone(600,.08,"sine",.12);tone(820,.12,"sine",.12,.08)},
+  chime:function(){tone(880,.15,"sine",.2);tone(1320,.28,"sine",.16,.08)},
+  cash:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.2,"triangle",.17,i*.07)})},
+  buzz:function(){tone(140,.25,"square",.1)},
+  level:function(){[392,523,659,784,1047].forEach(function(f,i){tone(f,.24,"triangle",.18,i*.09)})},
+  siren:function(){for(var i=0;i<3;i++){tone(700,.3,"sawtooth",.07,i*.6,1100);tone(1100,.3,"sawtooth",.07,i*.6+.3,700)}},
+  pop:function(){tone(320,.14,"sine",.15,0,110)},
+  door:function(){tone(220,.08,"triangle",.08);tone(180,.1,"triangle",.08,.06)}};
+ return{
+  unlock:unlock,resume:resume,
+  play:function(n){if(S[n])S[n]()},
+  spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11):0;
+   spF.frequency.setTargetAtTime(fx==="fog"||fx==="steam"?1400:3200,AC.currentTime,.05);spG.gain.setTargetAtTime(v,AC.currentTime,.05)},
+  engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?.05+Math.min(.06,Math.abs(sp)*.004):0;
+   engG.gain.setTargetAtTime(v,AC.currentTime,.12);engO.frequency.setTargetAtTime(38+Math.abs(sp)*4.5,AC.currentTime,.12)},
+  suspend:function(){try{if(AC)AC.suspend()}catch(e){}}}})();
+
+/* Vibration: Android supports navigator.vibrate. iPhone Safari doesn't, but iOS 18+ gives a light
+   haptic tick when a switch control is toggled, so we toggle a hidden one. Best effort. */
+var haptic=(function(){var lb=null;
+ function mk(){if(lb)return;var l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");
+  l.appendChild(i);l.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";document.body.appendChild(l);lb=l}
+ return function(kind){if(!OPT.vib)return;var pat={light:12,success:[20,50,30],warn:[70],heavy:45}[kind]||12;
+  try{if(navigator.vibrate&&navigator.vibrate(pat))return}catch(e){}
+  try{mk();lb.click();if(kind==="success"||kind==="warn")setTimeout(function(){lb.click()},110)}catch(e){}}})();

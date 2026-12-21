@@ -1,35 +1,101 @@
-/* Hotspots (infestations), inspecting and treating */
-var mkg=new T.CylinderGeometry(.7,.7,2.4,10,1,true),pg=new T.IcosahedronGeometry(.13,0),parts=[],spg=new T.Group();sc.add(spg);
-for(var i=0;i<30;i++){var m=new T.Mesh(pg,new T.MeshBasicMaterial({color:0xffffff}));m.visible=false;sc.add(m);parts.push({m:m,l:0,v:new T.Vector3()})}
+/* Hotspots: what you inspect and treat at a stop. Bugs crawl and some wander off (follow them!),
+   weeds wilt as you treat them, area treatments are big rings you stand in. Untreated progress slowly comes back. */
+var spg=new T.Group();sc.add(spg);
+var mkg=new T.CylinderGeometry(.7,.7,2.4,10,1,true),ringG=new T.RingGeometry(2.6,3.15,32),discG=new T.CylinderGeometry(1.2,1.2,.05,14),coneG=new T.CylinderGeometry(.15,.9,.6,8),pg=new T.IcosahedronGeometry(.13,0);
 var bea=new T.Mesh(new T.CylinderGeometry(1,1,80,8,1,true),new T.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.35,side:T.DoubleSide}));bea.visible=false;sc.add(bea);
-function usable(p){var ok=PE[p].ok;for(var k in ok)if(CO.unl[k])return true;return false}
-function pestFor(list){var u=list.filter(usable);if(u.length)list=u;var b=EVT[CO.evt].b;if(b){var m=list.filter(function(p){return b.indexOf(p)>=0});if(m.length&&Math.random()<.6)return R(m)}return R(list)}
-function rmSpots(id){spots=spots.filter(function(s){if(s.c===id){spg.remove(s.m);s.pe.forEach(function(q){spg.remove(q.m)});return false}return true})}
-function spawn(){spots.forEach(function(s){spg.remove(s.m);s.pe.forEach(function(q){spg.remove(q.m)})});spots=[];
- CO.cust.forEach(function(c){if(!due(c)||c.done)return;var L=LOTS[c.lot],S=L.u?L.u.sites:PROP[L.prop].sites;
-  S.slice().sort(rand).slice(0,Math.min(S.length,3+Math.floor(Math.random()*3))).forEach(function(d){
-   var pest=pestFor(d[3].split(" ")),s={c:c.id,n:d[0],x:L.x+d[1],z:L.z+d[2],pest:pest,i:false,prog:0,done:false,pe:[]};
-   s.m=new T.Mesh(mkg,new T.MeshBasicMaterial({color:0xff9a2e,transparent:true,opacity:.35,side:T.DoubleSide}));s.m.position.set(s.x,1.3,s.z);spg.add(s.m);
-   for(var i=0;i<6;i++){var q={a:Math.random()*6.28,r:.3+Math.random()*.8,s:.6+Math.random()};q.m=box(.22,.12,.34,PE[pest].c,s.x,.25,s.z,spg);s.pe.push(q)}spots.push(s)})});
- updateSigns()}
-function updateSigns(){SIGNS.forEach(function(S,i){var c=CO.cust.find(function(x){return x.lot===i});S.b.material.color.setHex(CO.owned[i]?0x2f9d4a:!c?0x9a9a9a:(due(c)&&!c.done)?0xd9534f:0x3b82d9)})}
-function emit(){var p=parts.find(function(q){return q.l<=0});if(!p)return;var f=new T.Vector3(Math.sin(pl.rotation.y),0,Math.cos(pl.rotation.y));
- p.m.material.color.setHex(PRs[sel].c);p.m.position.set(pl.position.x+f.x*1.2+Math.cos(pl.rotation.y)*.35,1.3,pl.position.z+f.z*1.2-Math.sin(pl.rotation.y)*.35);
- p.v.set(f.x*5+(Math.random()-.5),(Math.random()-.3)*1.5,f.z*5+(Math.random()-.5));p.l=.45;p.m.visible=true}
+var PP=[],DY=[],emitT=0,lastT=0;
+for(var i=0;i<90;i++){var m=new T.Mesh(pg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.visible=false;sc.add(m);PP.push({m:m,l:0,L:1,v:new T.Vector3(),g:0,gr:0,o:1,st:0})}
+function sbox(w,h,d,c,x,y,z,p){var m=new T.Mesh(BG,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);p.add(m);return m}
+
+function makeSpot(c,it){var P=PE[it.p],g=new T.Group(),s={c:c.id,it:it,p:it.p,n:it.n,x:it.x,z:it.z,ox:it.x,oz:it.z,i:!!(P.zone||it.i),prog:0,done:false,pe:[],hp:it.hp||1,
+  zone:!!P.zone,lawn:it.lawn,vx:0,vz:0,turn:0,idle:9,scat:0,g:g};
+ g.position.set(s.x,0,s.z);spg.add(g);
+ if(s.zone){s.m=new T.Mesh(ringG,new T.MeshBasicMaterial({color:P.c,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));s.m.rotation.x=-Math.PI/2;s.m.position.y=.22;g.add(s.m);
+  for(var i=0;i<3;i++){var q={a:i*2.1,r:2.85,s:.5,fx:1};q.m=sbox(.35,.35,.35,P.c,0,.5,0,g);s.pe.push(q)}}
+ else{s.m=new T.Mesh(mkg,new T.MeshBasicMaterial({color:s.hp>1?0xff3030:0xff9a2e,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));s.m.position.y=1.3;if(s.hp>1)s.m.scale.set(1.4,1.3,1.4);g.add(s.m)}
+ var n=Math.round((P.big?2:6)*(s.hp>1?1.6:1));
+ if(P.k==="bug"||P.k==="mound"){if(P.k==="mound"){var mo=new T.Mesh(coneG,mat(0x9a6a3a));mo.position.y=.3;g.add(mo);s.pe.push({m:mo,fx:1,st:1})}
+  for(var i=0;i<n;i++){var q={a:Math.random()*6.28,r:.3+Math.random()*.9,s:.6+Math.random()};q.m=P.big?sbox(.45,.3,.8,P.c,0,.2,0,g):sbox(.22,.12,.34,P.c,0,.12,0,g);s.pe.push(q)}}
+ else if(P.k==="fly"){if(it.p==="wasp"){var ne=sbox(.7,.9,.7,0x9a9080,0,2.4,0,g);s.pe.push({m:ne,fx:1,st:1})}
+  for(var i=0;i<n+2;i++){var q={a:Math.random()*6.28,r:.4+Math.random()*.9,s:1.5+Math.random()*2,h:1+Math.random()*1.6,fly:1};q.m=sbox(.16,.1,.16,P.c,0,1.5,0,g);s.pe.push(q)}}
+ else if(P.k==="plant"){var tall=it.p==="crabgrass"||it.p==="bedgrass"||it.p==="nutsedge",wide=it.p==="crabgrass"||it.p==="bedgrass";
+  for(var i=0;i<(it.p==="ivy"?1:4);i++){var a=Math.random()*6.28,r=Math.random()*.9,wg=new T.Group();wg.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);g.add(wg);
+   if(it.p==="ivy"){for(var j=0;j<6;j++)sbox(.35,.3,.08,j%2?0x2a7a2a:0x3a8a2a,(j%2-.5)*.4,.2+j*.26,0,wg)}
+   else{var h=tall?.5:.35;sbox(.1,h,.1,0x4a9a3a,0,h/2,0,wg);sbox(wide?.45:.28,.12,wide?.45:.28,P.c,0,h+.04,0,wg)}
+   s.pe.push({m:wg,st:1,plant:1})}}
+ else if(P.k==="patch"){var d=new T.Mesh(discG,mat(P.c));d.position.y=.15;d.scale.set(1+Math.random()*.4,1,1+Math.random()*.4);g.add(d);s.pe.push({m:d,st:1,patch:1});
+  if(it.p==="grubs"||it.p==="chinch")for(var i=0;i<4;i++){var q={a:Math.random()*6.28,r:.3+Math.random()*.6,s:.3};q.m=sbox(.14,.08,.22,it.p==="grubs"?0xf4eedd:0x222222,0,.2,0,g);s.pe.push(q)}}
+ s.pe.forEach(function(q){q.bs=q.m.scale.clone()});spots.push(s);return s}
+function inspectLook(s){if(!s.zone)s.m.material.color.setHex(s.hp>1?0xff3030:PE[s.p].c)}
+function rmSpots(id){spots=spots.filter(function(s){if(s.c===id){spg.remove(s.g);return false}return true})}
+function addSpots(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day)c.job=genJob(c);c.job.list.forEach(function(it){if(!it.done)makeSpot(c,it)});updateSigns()}
+function spawn(){spots.forEach(function(s){spg.remove(s.g)});spots=[];while(spg.children.length)spg.remove(spg.children[0]);DY=[];
+ CO.cust.forEach(function(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day)c.job=genJob(c);c.job.list.forEach(function(it){if(!it.done)makeSpot(c,it)})});
+ updateSigns();updateLawns()}
+function updateSigns(){SIGNS.forEach(function(S,i){var c=CO.cust.find(function(x){return x.lot===i});
+ S.material.color.setHex(CO.owned[i]?0x2f9d4a:!c?0x9a9a9a:c.emg?0xff2020:(due(c)&&!c.done)?0xd9534f:0x3b82d9)})}
+var _lc1=new T.Color(0xa89048),_lc2=new T.Color(0x3f9a32);
+function updateLawn(li){var m=LAWNS[li];if(!m)return;var c=CO.cust.find(function(x){return x.lot===li&&x.svc.indexOf("lawn")>=0}),h=c?c.health:LOTS[li].h0;
+ m.material.color.copy(_lc1).lerp(_lc2,Math.max(0,Math.min(1,h/100)))}
+function updateLawns(){for(var i in LAWNS)updateLawn(+i)}
+
+/* ---- spray effects ---- */
+function part(){for(var i=0;i<PP.length;i++)if(PP[i].l<=0)return PP[i];return null}
+function emit(p,s,dt){var fx=p.fx,ry=pl.rotation.y,fx0=Math.sin(ry),fz0=Math.cos(ry),ox=pl.position.x+fx0*.9+Math.cos(ry)*.35,oz=pl.position.z+fz0*.9-Math.sin(ry)*.35;
+ var dx=fx0,dz=fz0,dist=1;if(s){dx=s.x-ox;dz=s.z-oz;dist=Math.max(.5,Math.hypot(dx,dz));dx/=dist;dz/=dist}
+ emitT-=dt;var n=fx==="bait"||fx==="trap"?(emitT<=0?1:0):fx==="gran"?1:2;if(fx==="bait"||fx==="trap"){if(emitT<=0)emitT=.3}
+ for(var i=0;i<n;i++){var q=part();if(!q)return;q.m.visible=true;q.m.material.color.setHex(fx==="steam"?0xffffff:p.c);q.st=0;
+  if(fx==="spray"){q.m.position.set(ox,1.3,oz);q.v.set(dx*7+rand(),rand()*1.2,dz*7+rand());q.L=q.l=.42;q.g=2;q.gr=2;q.o=.85}
+  else if(fx==="dust"){q.m.position.set(ox,1.2,oz);q.v.set(dx*3.2+rand()*2,rand()*1.5+.3,dz*3.2+rand()*2);q.L=q.l=.8;q.g=-.2;q.gr=5;q.o=.6}
+  else if(fx==="fog"){q.m.position.set(ox,1.2,oz);q.v.set(dx*2.4+rand()*2,rand()+.3,dz*2.4+rand()*2);q.L=q.l=1.6;q.g=-.1;q.gr=8;q.o=.3}
+  else if(fx==="steam"){q.m.position.set(ox,1.1,oz);q.v.set(dx*2.6+rand(),1.2+rand(),dz*2.6+rand());q.L=q.l=.7;q.g=-.5;q.gr=6;q.o=.5}
+  else if(fx==="gran"){q.m.position.set(ox,1.3,oz);var sp=Math.min(5,dist*1.6);q.v.set(dx*sp+rand()*1.5,2.6,dz*sp+rand()*1.5);q.L=q.l=1;q.g=9;q.gr=-.4;q.o=1;q.st=1}
+  else{var a=Math.random()*6.28,r=Math.random()*1.1,tx=s?s.x:ox+dx*1.5,tz=s?s.z:oz+dz*1.5;q.m.position.set(tx+Math.cos(a)*r,.18,tz+Math.sin(a)*r);q.v.set(0,0,0);q.L=q.l=fx==="trap"?2.5:1.6;q.g=0;q.gr=fx==="trap"?1.5:0;q.o=1}}}
+function partTick(dt){PP.forEach(function(q){if(q.l<=0)return;q.l-=dt;if(q.l<=0){q.m.visible=false;return}
+ q.m.position.addScaledVector(q.v,dt);q.v.y-=q.g*dt;if(q.st&&q.m.position.y<.15){q.m.position.y=.15;q.v.set(0,0,0)}
+ var k=1-q.l/q.L,sz=Math.max(.3,1+q.gr*k);q.m.scale.set(sz,sz,sz);q.m.material.opacity=q.o*Math.min(1,q.l/q.L*1.6)})
+ for(var i=DY.length-1;i>=0;i--){var d=DY[i];d.t+=dt;d.m.rotation.z=Math.min(Math.PI,d.t*8);d.m.position.y-=dt*.25;if(d.t>1.2){if(d.m.parent)d.m.parent.remove(d.m);DY.splice(i,1)}}}
+
+/* ---- per-frame hotspot logic ---- */
+/* Pick the hotspot you're working on: nearest, but prefer one your selected product treats, and single spots over area rings */
+function nearSpot(){var best=null,bd=99;if(drv>=0)return null;spots.forEach(function(s){if(s.done)return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z),r=s.zone?3.1:3.4;if(d>=r)return;
+ var sc2=d+(s.zone?1.2:0)-(s.i&&sel&&PE[s.p].ok[sel]?2.5:0);if(sc2<bd){bd=sc2;best=s}});return best}
 function jobTick(dt){
- var ti=drv<0?nearestTruck(5.5):-1;
- if(ti>=0){var f=CO.fleet[ti],got=false;PK.forEach(function(k){if(!CO.unl[k])return;var tk=Math.min(capP()-CO.pack[k],f.stock[k]);if(tk>.5){CO.pack[k]+=tk;f.stock[k]-=tk;got=true}});if(got)toast("🚚 Sprayer reloaded from truck")}
- near=null;var mn=3.4;if(drv<0)spots.forEach(function(s){if(s.done)return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z);if(d<mn){mn=d;near=s}});
- var did=false;
- if(near&&near.i&&(treat||keys[" "])){var p=PRs[sel],ok=PE[near.pest].ok[sel];
-  if(CO.pack[sel]>0){CO.pack[sel]=Math.max(0,CO.pack[sel]-p.r*dt);did=true;pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
-   if(ok){near.prog+=dt/ok*(1+.4*CO.eq.pow);if(near.prog>=1)clearSpot(near)}
-   else{lastW-=dt;if(lastW<=0){logEv("WRONG product "+sel+" on "+near.pest);toast("✋ Wrong product for this pest. Check the label.");lastW=1.6;var cu=CO.cust.find(function(x){return x.id===near.c});if(cu)cu.wrong++}}}
-  else toast("Out of "+p.n+". Reload at the truck")}
- else if(near&&!near.i&&(treat||keys[" "])){lastW-=dt;if(lastW<=0){toast("Inspect first (ACT)");lastW=1.6}}
- if(did)emit();
- parts.forEach(function(p){if(p.l>0){p.l-=dt;p.m.position.addScaledVector(p.v,dt);p.v.y-=3*dt;if(p.l<=0)p.m.visible=false}});
- spots.forEach(function(s,i){if(s.done)return;s.m.material.opacity=.25+.15*Math.sin(tt*.6+i);var f=Math.max(.15,1-s.prog*.85);
-  s.pe.forEach(function(q){q.a+=q.s*dt*(1-s.prog*.6);var r=q.r+.2*Math.sin(q.a*3);q.m.position.set(s.x+Math.cos(q.a)*r,.22,s.z+Math.sin(q.a)*r);q.m.rotation.y=-q.a;q.m.scale.set(.22*f,.12*f,.34*f)})})}
-function clearSpot(s){logEv("spot cleared "+s.n+" ("+s.pest+") with "+sel);s.done=true;s.m.visible=false;s.pe.forEach(function(q){q.m.visible=false});toast("✅ "+s.n+" cleared");
- var cu=CO.cust.find(function(x){return x.id===s.c});if(cu&&spots.filter(function(z){return z.c===s.c&&!z.done}).length===0){var rv=finishCust(cu,false);toast("🎉 "+cu.name+" complete! +$"+rv+(cu.wrong===0?" (tip included)":""));updateSigns();save()}}
+ var ti=drv<0?nearestTruck(5.5):-1;if(ti>=0&&reloadFromTruck(ti)){toast("🚚 Sprayer reloaded from truck");rebar()}
+ near=nearSpot();var did=false,hold=treat||keys[" "];lastW-=dt;
+ if(near&&hold){var cu=custById(near.c);
+  if(!near.i){if(lastW<=0){toast("Inspect it first (tap INSPECT)");lastW=1.6}}
+  else if(!sel){if(lastW<=0){toast("No product loaded. Menu → Gear at your truck");lastW=1.6}}
+  else{var p=PRs[sel],ok=PE[near.p].ok[sel];
+   if((CO.pack[sel]||0)<=0){if(lastW<=0){toast("Out of "+p.n+". Reload at your truck");lastW=1.6;SFX.play("buzz")}}
+   else{CO.pack[sel]=Math.max(0,CO.pack[sel]-p.r*dt);did=true;pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
+    if(ok){near.prog+=dt/(ok*near.hp)*(1+.4*CO.eq.pow);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near)}
+    else{if(lastW<=0){logEv("WRONG product "+sel+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+". Check the Guide.");SFX.play("buzz");haptic("warn");lastW=1.6;
+     if(!near.wc&&cu){near.wc=1;cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}}}
+ else if(hold&&drv<0&&lastW<=0){toast("Walk up to a glowing hotspot to treat it");lastW=2}
+ SFX.spray(did,did?PRs[sel].fx:null);if(did)emit(PRs[sel],near,dt);
+ partTick(dt);
+ spots.forEach(function(s,i){if(s.done)return;var P=PE[s.p];s.idle+=dt;
+  if(s.zone){s.m.material.opacity=.4+.2*Math.sin(tt*.6+i);s.m.scale.setScalar(1-s.prog*.3)}else s.m.material.opacity=.25+.15*Math.sin(tt*.6+i);
+  /* progress fades back if you stop treating */
+  if(s.idle>3&&s.prog>0&&!s.zone)s.prog=Math.max(0,s.prog-.05*dt);
+  /* wanderers: follow them! they scatter faster when sprayed */
+  if(P.mob&&!s.zone){s.turn-=dt;if(s.turn<=0){var a=Math.random()*6.28;s.vx=Math.cos(a);s.vz=Math.sin(a);s.turn=1+Math.random()*2}
+   var dx=s.x-s.ox,dz=s.z-s.oz,dd=Math.hypot(dx,dz);if(dd>3){s.vx=-dx/dd;s.vz=-dz/dd}var sp=(s.scat?1.4:.45)*(1-s.prog*.5);s.x+=s.vx*sp*dt;s.z+=s.vz*sp*dt;s.g.position.set(s.x,0,s.z)}
+  if(s.idle>.5)s.scat=0;
+  var f=Math.max(.15,1-s.prog*.85);
+  s.pe.forEach(function(q){if(q.plant){q.m.scale.set(q.bs.x*(.6+.4*f),q.bs.y*f,q.bs.z*(.6+.4*f));return}
+   if(q.patch){q.m.scale.set(q.bs.x*f,1,q.bs.z*f);return}if(q.st)return;
+   q.a+=q.s*dt*(1-s.prog*.6)*(s.scat?2.5:1);var r=q.r*(s.scat?1.5:1)+.2*Math.sin(q.a*3);
+   if(q.fx){q.m.position.set(Math.cos(q.a)*q.r,.5+.15*Math.sin(tt+q.a),Math.sin(q.a)*q.r);q.m.rotation.y+=dt*2;return}
+   q.m.position.set(Math.cos(q.a)*r,q.fly?q.h+.3*Math.sin(q.a*2):q.m.position.y,Math.sin(q.a)*r);q.m.rotation.y=-q.a;
+   if(!q.fly)q.m.scale.copy(q.bs).multiplyScalar(f)})})}
+function clearSpot(s){logEv("spot cleared "+s.n+" ("+s.p+") with "+sel);s.done=true;s.it.done=1;s.m.visible=false;
+ s.pe.forEach(function(q){if(q.st&&!q.plant&&!q.patch){q.m.visible=false;return}DY.push({m:q.m,t:0})});
+ if(PRs[sel]&&PRs[sel].fx==="trap"){sbox(.5,.15,.3,0x8a6a4a,0,.1,0,s.g)}
+ var cu=custById(s.c),P=PE[s.p];
+ if(cu){if(P.zone)applyZone(cu,s.p);else if(P.lawn){cu.health=Math.min(100,cu.health+3)}
+  if(s.ns){cu.health=Math.max(0,cu.health-15);cu.sat=Math.max(0,cu.sat-10);toast("☠️ "+PRs[sel].n+" killed the grass around that weed! Use a selective product on lawns.");SFX.play("buzz");haptic("warn")}
+  updateLawn(cu.lot)}
+ CO.stats.spots++;addXP(5);goalEv("spot",P.svc);SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");
+ if(cu&&cu.job&&cu.job.list.every(function(i){return i.done})){var rv=finishCust(cu,false);toast("🎉 "+cu.name+" complete! +"+money(rv)+(cu.wrong===0&&cu.sat>=60?" (tip included)":""));SFX.play("cash");haptic("success");updateSigns();save()}}

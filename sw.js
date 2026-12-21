@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
-const VERSION = "pcts-v1";
+const VERSION = "pcts-v2";
 const FILES = [
   "./",
   "css/style.css",
@@ -10,16 +10,19 @@ const FILES = [
   "index.html",
   "lib/three.min.js",
   "manifest.webmanifest",
-  "src/data/layout.js",
   "src/data/pests.js",
   "src/data/products.js",
   "src/data/properties.js",
+  "src/data/services.js",
   "src/data/trucks.js",
   "src/engine/batch.js",
   "src/engine/core.js",
   "src/engine/log.js",
+  "src/engine/sfx.js",
+  "src/game/business.js",
   "src/game/jobs.js",
   "src/game/player.js",
+  "src/game/progress.js",
   "src/game/state.js",
   "src/main.js",
   "src/ui/hud.js",
@@ -27,7 +30,8 @@ const FILES = [
   "src/ui/menus.js",
   "src/world/buildings.js",
   "src/world/npc.js",
-  "src/world/town.js",
+  "src/world/sky.js",
+  "src/world/town.js"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
