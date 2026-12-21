@@ -36,7 +36,7 @@ var SFX=(function(){
   door:function(){tone(220,.08,"triangle",.08);tone(180,.1,"triangle",.08,.06)}};
  return{
   unlock:unlock,resume:resume,
-  play:function(n){if(S[n])S[n]()},
+  play:function(n){if(typeof MP!=="undefined"&&MP.exec){if(n!=="click")MP.sfx=n;return}if(S[n])S[n]()},
   spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11):0;
    spF.frequency.setTargetAtTime(fx==="fog"||fx==="steam"?1400:3200,AC.currentTime,.05);spG.gain.setTargetAtTime(v,AC.currentTime,.05)},
   engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?.05+Math.min(.06,Math.abs(sp)*.004):0;
@@ -48,6 +48,6 @@ var SFX=(function(){
 var haptic=(function(){var lb=null;
  function mk(){if(lb)return;var l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");
   l.appendChild(i);l.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";document.body.appendChild(l);lb=l}
- return function(kind){if(!OPT.vib)return;var pat={light:12,success:[20,50,30],warn:[70],heavy:45}[kind]||12;
+ return function(kind){if(!OPT.vib||typeof MP!=="undefined"&&MP.exec)return;var pat={light:12,success:[20,50,30],warn:[70],heavy:45}[kind]||12;
   try{if(navigator.vibrate&&navigator.vibrate(pat))return}catch(e){}
   try{mk();lb.click();if(kind==="success"||kind==="warn")setTimeout(function(){lb.click()},110)}catch(e){}}})();

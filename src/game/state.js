@@ -19,7 +19,7 @@ function svcIcons(c){return c.svc.map(function(s){return LIC[s].e}).join("")}
 function satFace(s){return s>=80?"😄":s>=60?"🙂":s>=40?"😐":s>=25?"😟":"😡"}
 function canBuyP(k){var p=PRs[k];return CO.lic[p.lic]&&CO.lvl>=p.lvl}
 function prodPrice(k){var e=EVT[CO.evt];return Math.round(PRs[k].jug*(CO.deals[k]||1)*(e.sale||1))}
-function toast(s){if(TQ.length&&TQ[TQ.length-1]===s)return;TQ.push(s);if(TQ.length>4)TQ.shift();if(tmr<=0)nextToast()}
+function toast(s){if(typeof MP!=="undefined"&&MP.exec){MP.toasts.push(s);return}if(TQ.length&&TQ[TQ.length-1]===s)return;TQ.push(s);if(TQ.length>4)TQ.shift();if(tmr<=0)nextToast()}
 function nextToast(){var e=document.getElementById("toast");if(!TQ.length){e.style.display="none";return}e.innerHTML=TQ.shift();e.style.display="block";tmr=TQ.length?1.6:2.4}
 function toastTick(dt){if(tmr>0){tmr-=dt;if(tmr<=0)nextToast()}}
 function newSeed(){return (Math.random()*1e9)|0}
@@ -39,9 +39,11 @@ function fresh(seed){
  addItem({k:"WF",u:80},["tr0"]);addItem({k:"T",u:100},["tr0"]);addItem({k:"GB",u:120},["tr0"]);addItem({k:"BA",u:60},["tr0"]);addItem({k:"T",u:100},["st"]);addItem({k:"PA",u:80},["st"]);
  /* three starter customers, nearest to HQ first */
  var order=LOTS.map(function(L,i){return i}).sort(function(a,b){return Math.hypot(LOTS[a].x-HQ.x,LOTS[a].z-HQ.z)-Math.hypot(LOTS[b].x-HQ.x,LOTS[b].z-HQ.z)});
- var n=0;for(var i=0;i<order.length&&n<3;i++){var sv=pickSvcs(LOTS[order[i]]);if(!sv||LOTS[order[i]].u&&n===0)continue;var c=mk(order[i],sv);c.next=1;CO.cust.push(c);n++}
+ /* versus: skip houses other players' companies already have, and start further out for later players */
+ var taken=typeof mpClaimed==="function"?mpClaimed():{},skip=typeof MP!=="undefined"&&MP.on&&MP.mode==="versus"&&MP.me?MP.me.slot*3:0;
+ var n=0;for(var i=0;i<order.length&&n<3;i++){var sv=pickSvcs(LOTS[order[i]]);if(!sv||LOTS[order[i]].u&&n===0||taken[order[i]])continue;if(skip>0){skip--;continue}var c=mk(order[i],sv);c.next=1;CO.cust.push(c);n++}
  genLeads();genCalls();genCands();genGoals();genDeals()}
-function save(){if(!CO||mode==="title")return;try{CO.pp=[pl.position.x,pl.position.z];localStorage.setItem(SAVEKEY,JSON.stringify(CO))}catch(e){logEv("save fail "+e.message)}}
+function save(){if(!CO||mode==="title")return;if(typeof MP!=="undefined"&&(MP.exec||coopGuest()))return;try{CO.pp=[pl.position.x,pl.position.z];localStorage.setItem(SAVEKEY,JSON.stringify(CO))}catch(e){logEv("save fail "+e.message)}}
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVEKEY));if(s&&s.v>=3)return migrate(s)}catch(e){logEv("load fail "+e.message)}return null}
 /* Export / import: the save as a text code you can keep in Notes or send to yourself */
 function exportCode(){save();var j=localStorage.getItem(SAVEKEY)||"";return "PCS4:"+btoa(unescape(encodeURIComponent(j)))}

@@ -39,7 +39,7 @@ function actCtx(){if(drv>=0)return "Exit";var best=null,d0=inspR();
  spots.forEach(function(s){var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z);if(!s.done&&!s.i&&d<d0){d0=d;best=s}});
  if(best)return{s:best,l:"Inspect"};if(nearM(HQM))return "Office";if(SUPS.some(function(m){return nearM(m)}))return "Shop";
  var st=storeAt();if(st)return{l:st.n.split(" ")[0],store:st};
- if(atStorage())return{l:"Storage",tab:"Bag"};
+ if(atStorage())return{l:"Storage",tab:"Inventory"};
  var ti=nearestTruck(4.5);if(ti>=0)return CO.fleet[ti].prob?{l:"Repair",fix:ti}:"Drive";return null}
 function act(){var c=actCtx();if(!c||mode!=="play")return;
  if(c.s){if(isNight()&&!hasLight()){toast("🔦 Too dark to inspect. Hold a flashlight in your off hand or wear a headlamp.");SFX.play("buzz");return}

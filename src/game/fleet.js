@@ -26,8 +26,9 @@ function startFix(i){var f=CO.fleet[i];if(!f||!f.prob)return;mode="menu";SFX.spr
  if(MG.g==="seq")MG.order=shuf5();if(MG.g==="cables")MG.order=[0,1,2,3].sort(rand);
  mgDraw();mgLoop()}
 function shuf5(){return [1,2,3,4,5].sort(rand)}
+function truckFixed(i){var f=CO.fleet[i];if(!f||!f.prob)return;f.prob=null;f.cond=Math.min(100,f.cond+10);CO.stats.fixes=(CO.stats.fixes||0)+1;addXP(15);fleetMarks();save()}
 function mgEnd(ok){var f=CO.fleet[MG.i];cancelAnimationFrame(MG.raf);
- if(ok){f.prob=null;f.cond=Math.min(100,f.cond+10);CO.stats.fixes=(CO.stats.fixes||0)+1;addXP(15);fleetMarks();SFX.play("level");haptic("success");
+ if(ok){var c0=f.cond;truckFixed(MG.i);if(coopGuest())f.cond=Math.min(100,c0+10);SFX.play("level");haptic("success");
   show(`<div class="box"><h2>🔧 Fixed!</h2><p>${TRUCKS[f.t].n} #${MG.i+1} is running again. +15 XP. Condition ${Math.round(f.cond)}%.</p><button class="b p w" onclick="MG=null;resume()">Back to work</button></div>`);save()}
  else{SFX.play("buzz");haptic("warn");show(`<div class="box"><h2>Not quite…</h2><p>${TPROB[MG.k].t}</p><button class="b p w" onclick="startFix(${MG.i})">Try again</button><button class="b w" onclick="MG=null;menu('Fleet')">Call a mechanic instead</button><button class="b w" onclick="MG=null;resume()">Later</button></div>`)}
  MG.done=1}

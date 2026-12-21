@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
-const VERSION = "pcts-v3";
+const VERSION = "pcts-v4";
 const FILES = [
   "./",
   "css/style.css",
@@ -29,6 +29,7 @@ const FILES = [
   "src/game/progress.js",
   "src/game/state.js",
   "src/main.js",
+  "src/net/mp.js",
   "src/ui/hud.js",
   "src/ui/input.js",
   "src/ui/menus.js",
@@ -47,7 +48,7 @@ self.addEventListener("activate", e => {
 });
 // Network first (so updates show up right away when online), cache as fallback when offline.
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return; // multiplayer server traffic is never cached
   e.respondWith(
     fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }

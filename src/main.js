@@ -8,7 +8,7 @@ function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5
  <p class="m">Left side: move / drive · right side: look around · ACT interacts · hold TREAT to apply · 🎒 opens your pockets · 📱 Menu has jobs, stores, the field guide and settings.<br>Keys: WASD, Q/R turn, F act, Space treat, E bag, M menu, 1-7 hotbar.</p>
  <p class="m">Product use is simplified for gameplay. In real life always follow the label.</p>`
  +(BOOT?`<button class="b p w" onclick="cont()">Continue: Day ${BOOT.day} · ${BOOT.town||""}</button>`:"")+`<button class="b${BOOT?"":" p"} w" onclick="${BOOT?"if(confirm('Start over in a new town? Your current company will be replaced.'))":""}setup()">🆕 New world</button>`
- +`<button class="b w" onclick="document.getElementById('impb').style.display='block'">📥 Restore a backup</button><div id="impb" style="display:none"><textarea id="imp" class="ta" placeholder="Paste a PCS3: code here"></textarea>${btn("Load save",1,"doImport()",1)}</div>`
+ +`<button class="b w" onclick="SFX.unlock();mpScreen()">🌐 Multiplayer (up to 4 players)</button><button class="b w" onclick="document.getElementById('impb').style.display='block'">📥 Restore a backup</button><div id="impb" style="display:none"><textarea id="imp" class="ta" placeholder="Paste a PCS3: code here"></textarea>${btn("Load save",1,"doImport()",1)}</div>`
  +(old&&!BOOT?`<p class="m">This is a big new version with randomly generated towns, so saves from the first version can't be loaded.</p>`:"")+`</div>`)}
 function cont(){CO=BOOT;if(TOWN_SEED!==CO.seed||MS!==(CO.ms||1)||GEN!==(CO.gen||1))buildTown(CO.seed,{ms:CO.ms||1,gen:CO.gen||1});if(!CO.opt)CO.opt=1;SFX.unlock();begin();if(CO.tut>=0&&CO.tut<TUT.length)toast("Welcome back!")}
 /* New world: pick the map size. Each step up adds another Supply Store and shopping district (with 3 more company properties). */
@@ -24,11 +24,11 @@ var last=0;
 function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;var fx=pl.position.x,fz=pl.position.z;
  try{
  npcTick(dt,fx,fz);buildingsTick(dt,fx,fz);
- if(mode==="play"){fpsTick(dt);CO.t+=dt*1.6;moveTick(dt);jobTick(dt);techTick();heldMesh();emgTick();achTick(dt);tutTick(dt);
+ if(mode==="play"){fpsTick(dt);CO.t+=dt*1.6;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
   if(CO.emg){var e=custById(CO.emg);if(!e||CO.t>e.emg.until)emgFail()}
-  if(CO.t>=DAY1)endDay();
+  if(CO.t>=DAY1)endDay()}
   if(frame%4===0)hudTick();if(frame%10===0)drawMap(document.getElementById("mm"),220)}
- toastTick(dt);skyTick(CO?CO.t:600);
+ toastTick(dt);skyTick(CO?CO.t:600);mpTick(dt);
  }catch(e){if(frame%60===0)logEv("LOOP "+e.message)}
  camUpd();ren.render(sc,cam);requestAnimationFrame(loop)}
-buildTown(BOOT?BOOT.seed:newSeed(),BOOT?{ms:BOOT.ms||1,gen:BOOT.gen||1}:{ms:1,gen:2});fresh(TOWN_SEED);CO.t=600;pl.position.set(HQ.x,0,HQ.z+30*HQ.f);cy=HQ.f>0?0:Math.PI;title();requestAnimationFrame(loop);
+mpWrapAll();buildTown(BOOT?BOOT.seed:newSeed(),BOOT?{ms:BOOT.ms||1,gen:BOOT.gen||1}:{ms:1,gen:2});fresh(TOWN_SEED);CO.t=600;pl.position.set(HQ.x,0,HQ.z+30*HQ.f);cy=HQ.f>0?0:Math.PI;title();requestAnimationFrame(loop);

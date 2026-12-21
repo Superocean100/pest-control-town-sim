@@ -7,7 +7,7 @@ function priceFor(L,svcs){var m=0;svcs.forEach(function(s){m+=SVC[s].m});if(svcs
 function mk(lot,svcs){var L=LOTS[lot],k=lotKey(L),res=(k==="house"||k==="shack"||k==="mansion");
  return{id:"c"+(CO.nid++),lot:lot,prop:k,svc:svcs,plan:R([3,5,7]),next:CO.day,done:false,wrong:0,sat:70,
   name:R(NAMES[k])+(res?" "+PROP[k].n:""),price:priceFor(L,svcs),preL:0,preR:0,bar:0,tr:0,health:L.h0||70,job:null}}
-function usedLots(){var u={};CO.cust.forEach(function(c){u[c.lot]=1});CO.leads.forEach(function(c){u[c.lot]=1});CO.calls.forEach(function(c){u[c.lot]=1});for(var i in CO.owned)u[i]=1;return u}
+function usedLots(){var u={};CO.cust.forEach(function(c){u[c.lot]=1});CO.leads.forEach(function(c){u[c.lot]=1});CO.calls.forEach(function(c){u[c.lot]=1});for(var i in CO.owned)u[i]=1;var cl=typeof mpClaimed==="function"?mpClaimed():{};for(var j in cl)u[j]=1;return u}
 function freeLots(){var u=usedLots(),a=[];for(var i=0;i<LOTS.length;i++)if(!u[i]&&pickSvcs(LOTS[i]))a.push(i);return a.sort(rand)}
 /* Contracts (recurring) are picked up at the Office */
 function genLeads(){var n=2+(CO.rep>CO.rival.rep?1:0)+(CO.rep>70?1:0)+CO.ads,fr=freeLots();CO.ads=0;CO.leads=[];
@@ -166,7 +166,7 @@ function endDay(){logEv("end day "+CO.day+" money "+Math.round(CO.money));SFX.sp
  var earned=CO.stats.earnDay,day=CO.day,goalsDone=CO.goals.filter(function(g){return g.done}).length;
  CO.day++;CO.t=DAY0;var ss=season();CO.evt=EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));
  CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
- genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";
+ genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
  var nseas=season(day)!==ss?`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">Different pests and weeds are active now.</span></p>`:"";
  show(`<div class="box"><h2>Day ${day} complete</h2><p>You earned: <b>${money(earned)}</b><br>Tech revenue: ${money(tr)}<br>Wages: −${money(w)}<br>Rent income: +${money(rn)}${pay?"<br>Loan payment: −"+money(pay):""}${ms?"<br>Missed visits: "+ms+" (reputation and satisfaction dropped)":""}<br>Daily goals done: ${goalsDone}/3</p>
  ${rep.length?`<div class="m">${rep.join("<br>")}</div>`:""}${lost.length?`<p>${lost.join("<br>")}</p>`:""}

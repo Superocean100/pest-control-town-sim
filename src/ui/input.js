@@ -13,7 +13,7 @@ var trb=document.getElementById("tr");pd(trb,function(e){treat=true;trb.classNam
 function et(){treat=false;trb.className="cb"}trb.addEventListener("pointerup",et);trb.addEventListener("pointercancel",et);
 pd(document.getElementById("act"),function(){act()});
 pd(document.getElementById("mb"),function(){if(mode==="play"){SFX.play("click");menu()}});
-addEventListener("keydown",function(e){var k=e.key.toLowerCase();keys[k]=true;if(k==="f")act();if(k==="m"&&mode==="play")menu();if(k==="e"&&mode==="play")menu("Bag");
+addEventListener("keydown",function(e){var k=e.key.toLowerCase();keys[k]=true;if(k==="f")act();if(k==="m"&&mode==="play")menu();if(k==="e"&&mode==="play")menu("Inventory");
  if(k>="1"&&k<="9"&&mode==="play")selSlot(+k-1);if(k===" ")e.preventDefault()});
 addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false});
 /* iOS: sound can only start after a tap */

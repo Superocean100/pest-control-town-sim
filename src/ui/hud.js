@@ -1,25 +1,28 @@
 var _wn=null;
 /* HUD, product belt bar, minimap. Updated every few frames, not every frame. */
-/* Hotbar: 🎒 opens your bag, then the off-hand slot, then the hotbar. Tap a slot to hold it in your main hand. */
-function tileHtml(sl,i,id,lab){var n=slotName(sl),cnt=slotCount(sl),pct=sl&&!sl.t?Math.min(100,(sl.u-(cnt-1)*PRs[sl.k].size)/PRs[sl.k].size*100):0;
- return `<button class="hs" id="${id}"><span class="hk">${lab}</span><span class="he">${slotEmoji(sl)}</span><span class="hn">${n}</span>${cnt>1?`<span class="hc">×${cnt}</span>`:""}${sl&&!sl.t?`<div class="g"><i id="${id}g" style="width:${pct}%;background:${hex(PRs[sl.k].c)}"></i></div>`:""}<em>✓</em></button>`}
-function rebar(){var bar=document.getElementById("bar");if(!CO)return;resizeInv();var h=`<button class="hs bag" id="hbag"><span class="he">🎒</span><span class="hn">Bag</span></button>`;
- for(var i=0;i<hotSize();i++)h+=tileHtml(CO.inv.hot[i],i,"hs"+i,i+1);
- bar.innerHTML=h;
- bar.querySelectorAll(".hs").forEach(function(b){b.addEventListener("pointerdown",function(e){e.stopPropagation();e.preventDefault();
-  if(b.id==="hbag"){SFX.play("click");menu("Bag");return}selSlot(+b.id.slice(2))})});
- heldMesh();hudSlots()}
-function hudSlots(){if(!CO)return;var tw=twoHanded(),os=offSlot();
- for(var i=0;i<hotSize();i++){var e=document.getElementById("hs"+i);if(!e)continue;var sl=CO.inv.hot[i],ok=sl&&!sl.t&&near&&near.i&&OPT.hints&&PE[near.p].ok[sl.k];
-  e.className="hs"+(i===CO.hand?" on":"")+(i===os?" off":"")+(ok?" ok":"")+(!sl?" empty":"");var g=document.getElementById("hs"+i+"g");
-  if(g&&sl&&!sl.t){var c=slotCount(sl);g.style.width=Math.min(100,(sl.u-(c-1)*PRs[sl.k].size)/PRs[sl.k].size*100)+"%"}}
-}
+/* Hotbar, block-game style: the other-hand slot on the left, your hotbar slots, then 🎒 to open the inventory.
+   Tap a slot to hold it in your main hand. The item's name pops up above the bar. */
+var _hnK=null,_hnT=0;
+function rebar(){var bar=document.getElementById("bar");if(!CO)return;resizeInv();
+ var h=`<div class="hs offs" id="hoff"></div><div class="hrow">`;for(var i=0;i<hotSize();i++)h+=`<button class="hs" id="hs${i}"></button>`;
+ h+=`</div><button class="hs bag" id="hbag"><span class="mi">🎒</span></button><div id="hname"></div>`;bar.innerHTML=h;
+ bar.querySelectorAll("button.hs").forEach(function(b){b.addEventListener("pointerdown",function(e){e.stopPropagation();e.preventDefault();
+  if(b.id==="hbag"){SFX.play("click");menu("Inventory");return}selSlot(+b.id.slice(2))})});
+ _hudK=null;heldMesh();hudSlots()}
+var _hudK=null;
+function hudSlots(){if(!CO)return;var tw=twoHanded(),os=offSlot(),k=CO.hand+"|"+os+"|"+tw+"|"+(near&&near.i?near.p:"")+"|"+JSON.stringify(CO.inv.hot);
+ if(k!==_hudK){_hudK=k;
+  for(var i=0;i<hotSize();i++){var e=document.getElementById("hs"+i);if(!e)continue;var sl=CO.inv.hot[i],ok=sl&&!sl.t&&near&&near.i&&OPT.hints&&PE[near.p].ok[sl.k];
+   e.className="hs"+(i===CO.hand?" on":"")+(i===os?" off":"")+(ok?" ok":"");e.innerHTML=mcIcon(sl)+(ok?"<em>✓</em>":"")}
+  var o=document.getElementById("hoff");if(o){var oh=os>=0?CO.inv.hot[os]:null;o.className="hs offs"+(tw?" busy":"");o.innerHTML=oh?mcIcon(oh):`<span class="mi ghost">${tw?"🙌":"🤚"}</span>`}
+  var hs=held(),hk=hs?(hs.t?"t"+hs.k:hs.k):"";if(hk!==_hnK){_hnK=hk;_hnT=hs?2.5:0;var n=document.getElementById("hname");if(n)n.innerHTML=hs?slotName(hs)+(tw?" 🙌":""):""}}
+ var n2=document.getElementById("hname");if(n2){_hnT-=.07;n2.style.opacity=_hnT>0?Math.min(1,_hnT):0}}
 function hudTick(){var w=CO.wp&&custById(CO.wp),wt="";bea.visible=!!w;
  if(w){var p=lotDoor(LOTS[w.lot]);bea.position.set(p[0],40,p[1]);bea.material.color.setHex(w.emg?0xff4040:0xffe14d);wt="<br>📍 "+w.name+" "+Math.round(Math.hypot(p[0]-pl.position.x,p[1]-pl.position.z))+"m"}
  var h=document.getElementById("hint");
  if(near){var P=PE[near.p],works=near.i?CO.inv.hot.filter(function(x){return x&&!x.t&&P.ok[x.k]}):[],tip="";
   if(near.i&&OPT.hints&&!works.length){var any=Object.keys(P.ok).sort(function(a,b){return P.ok[a]-P.ok[b]}),own=any.filter(function(k){return carried(k)>0||stockAll(k)>0});
-   tip="<div class='m' style='color:#ffd27a'>Nothing on your hotbar works. "+(own.length?(carried(own[0])>0?PRs[own[0]].n+" is in your pockets (🎒 Bag).":"You have "+PRs[own[0]].n+" in a truck or storage (🎒 Bag)."):"Buy "+PRs[any[0]].n+" at the Supply Store.")+"</div>"}
+   tip="<div class='m' style='color:#ffd27a'>Nothing on your hotbar works. "+(own.length?(carried(own[0])>0?PRs[own[0]].n+" is in your pockets (🎒 Inventory).":"You have "+PRs[own[0]].n+" in a truck or storage (🎒 Inventory)."):"Buy "+PRs[any[0]].n+" at the Supply Store.")+"</div>"}
   h.style.display="block";h.innerHTML="<b>"+(near.i?P.e+" ":"❓ ")+near.n+"</b>"+(near.hp>1?" 🚨":"")+"<br>"+(near.i?P.t:"Unknown activity. Tap INSPECT.")+tip+"<div class='g'><i style='width:"+Math.round(near.prog*100)+"%;background:#6fcf74'></i></div>"}
  else h.style.display="none";
  var c=actCtx(),ab=document.getElementById("act");ab.style.display=c?"flex":"none";ab.textContent=c?(c.l||c).toUpperCase():"";

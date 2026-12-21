@@ -30,9 +30,9 @@ function makeSpot(c,it){var P=PE[it.p],g=new T.Group(),s={c:c.id,it:it,p:it.p,n:
  s.pe.forEach(function(q){q.bs=q.m.scale.clone()});spots.push(s);return s}
 function inspectLook(s){if(!s.zone)s.m.material.color.setHex(s.hp>1?0xff3030:PE[s.p].c)}
 function rmSpots(id){spots=spots.filter(function(s){if(s.c===id){spg.remove(s.g);return false}return true})}
-function addSpots(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day)c.job=genJob(c);c.job.list.forEach(function(it){if(!it.done)makeSpot(c,it)});updateSigns()}
+function addSpots(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day){if(coopGuest())return;c.job=genJob(c)}c.job.list.forEach(function(it){if(!it.done)makeSpot(c,it)});updateSigns()}
 function spawn(){spots.forEach(function(s){spg.remove(s.g)});spots=[];while(spg.children.length)spg.remove(spg.children[0]);DY=[];
- CO.cust.forEach(function(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day)c.job=genJob(c);c.job.list.forEach(function(it){if(!it.done)makeSpot(c,it)})});
+ CO.cust.forEach(function(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day){if(coopGuest())return;c.job=genJob(c)}c.job.list.forEach(function(it){if(!it.done)makeSpot(c,it)})});
  updateSigns();updateLawns()}
 function updateSigns(){SIGNS.forEach(function(S,i){var c=CO.cust.find(function(x){return x.lot===i});
  S.material.color.setHex(CO.owned[i]?0x2f9d4a:!c?0x9a9a9a:c.emg?0xff2020:(due(c)&&!c.done)?0xd9534f:0x3b82d9)})}
@@ -81,7 +81,7 @@ function jobTick(dt){
     if(hs.u<=0){CO.inv.hot[CO.hand]=null;toast("🫙 "+p.n+" is used up");SFX.play("buzz");rebar()}
     if(ok){near.prog+=dt/(ok*near.hp)*speedMul(hk,near);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near,hk)}
     else{if(lastW<=0){logEv("WRONG product "+hk+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+". Check the Guide.");SFX.play("buzz");haptic("warn");lastW=1.6;
-     if(!near.wc&&cu){near.wc=1;cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}}}
+     if(!near.wc&&cu){near.wc=1;if(coopGuest())mpCall("mpWrong",[cu.id]);else{cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}}}}
  else if(hold&&drv<0&&lastW<=0){toast("Walk up to a glowing hotspot to treat it");lastW=2}
  SFX.spray(did,did?PRs[hk].fx:null);if(did)emit(PRs[hk],near,dt);
  partTick(dt);
@@ -100,7 +100,8 @@ function jobTick(dt){
    if(q.fx){q.m.position.set(Math.cos(q.a)*q.r,.5+.15*Math.sin(tt+q.a),Math.sin(q.a)*q.r);q.m.rotation.y+=dt*2;return}
    q.m.position.set(Math.cos(q.a)*r,q.fly?q.h+.3*Math.sin(q.a*2):q.m.position.y,Math.sin(q.a)*r);q.m.rotation.y=-q.a;
    if(!q.fly)q.m.scale.copy(q.bs).multiplyScalar(f)})})}
-function clearSpot(s,k){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);s.done=true;s.it.done=1;s.m.visible=false;
+function clearSpot(s,k,remote){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);s.done=true;s.it.done=1;s.m.visible=false;
+ if(coopGuest()&&!remote){var gc=custById(s.c);s.pe.forEach(function(q){DY.push({m:q.m,t:0})});SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");if(gc&&gc.job)mpCall("mpClear",[s.c,gc.job.list.indexOf(s.it),k,s.ns?1:0]);return}
  s.pe.forEach(function(q){if(q.st&&!q.plant&&!q.patch){q.m.visible=false;return}DY.push({m:q.m,t:0})});
  if(PRs[k]&&PRs[k].fx==="trap"){sbox(.5,.15,.3,0x8a6a4a,0,.1,0,s.g)}
  var cu=custById(s.c),P=PE[s.p];
