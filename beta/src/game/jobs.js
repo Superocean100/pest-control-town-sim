@@ -60,8 +60,13 @@ function partTick(dt){PP.forEach(function(q){if(q.l<=0)return;q.l-=dt;if(q.l<=0)
 
 /* ---- per-frame hotspot logic ---- */
 /* Pick the hotspot you're working on: nearest, but prefer one your selected product treats, and single spots over area rings */
-function nearSpot(){var best=null,bd=99;if(drv>=0)return null;spots.forEach(function(s){if(s.done)return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z),r=s.zone?3.1:3.4;if(d>=r)return;
- var hk=heldP(),sc2=d+(s.zone?1.2:0)-(s.i&&hk&&PE[s.p].ok[hk]?2.5:0);if(sc2<bd){bd=sc2;best=s}});return best}
+function nearSpot(){var best=null,bd=99;if(drv>=0)return null;var hk=curK();spots.forEach(function(s){if(s.done)return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z),
+  r=HOSE?(PE[s.p].svc==="tree"?7:4.5):s.zone?3.1:3.4;
+  /* lawn-wide jobs: anywhere on that lawn counts */
+  if(isSwath(s)){var R0=lawnRect(s);if(Math.abs(pl.position.x-R0.x)<R0.w/2+.6&&Math.abs(pl.position.z-R0.z)<R0.d/2+.6)d=Math.min(d,2.9);else if(d>=r)return}else if(d>=r)return;
+ var sc2=d+(s.zone?1.2:0)-(s.i&&hk&&PE[s.p].ok[hk]?2.5:0);if(sc2<bd){bd=sc2;best=s}});return best}
+/* what you're spraying with: the hose's tank mix, or the product in your hand */
+function curK(){if(HOSE){var t=hoseTank();return t&&t.g>0?t.k:null}return heldP()}
 /* how fast your setup treats this spot: equipment, clothes and the off-hand tool all help */
 function speedMul(k,sp){var p=PRs[k],P=PE[sp.p],m=1+.4*CO.eq.pow,w=CO.wear,o=offTool();
  if(CO.eq.hose&&sp.zone&&(P.svc==="lawn"||P.svc==="rock"))m*=1.3;
@@ -71,19 +76,22 @@ function speedMul(k,sp){var p=PRs[k],P=PE[sp.p],m=1+.4*CO.eq.pow,w=CO.wear,o=off
  if(o==="uv"&&/scorpion|spider|cricket/.test(sp.p))m*=1.3;
  if(o==="pole"&&(/wasp|hornet|carpbee/.test(sp.p)||P.svc==="bird"))m*=1.3;
  if(o==="snare"&&P.svc==="wild")m*=1.3;return m}
-function jobTick(dt){
- near=nearSpot();var did=false,hold=treat||keys[" "]||PADT,hs=held(),hk=heldP();lastW-=dt;
+var SWTIP=0;function jobTick(dt){
+ hoseTick(dt);hoseHud(dt);dropsTick(dt);near=nearSpot();var did=false,hold=treat||keys[" "]||PADT,hs=held(),hk=curK(),tk=hoseTank();lastW-=dt;
+ if(HOSE&&hold&&(!tk||tk.g<=0)&&lastW<=0){toast("🛢️ This tank is empty. Mix more at the truck (📦 Inventory next to it).");lastW=2}
  if(near&&hold){var cu=custById(near.c);
   if(!near.i){if(lastW<=0){toast("Inspect it first (tap INSPECT)");lastW=1.6}}
-  else if(!hk){if(lastW<=0){toast(hs?"That's a tool. Pick a product on your hotbar.":"Your hand is empty. Tap a product on your hotbar.");lastW=1.6}}
+  else if(!hk){if(HOSE){}else if(lastW<=0){toast(hs?"That's a tool. Pick a product on your hotbar.":"Your hand is empty. Tap a product on your hotbar.");lastW=1.6}}
   else{var p=PRs[hk],ok=PE[near.p].ok[hk];
-   {hs.u=Math.max(0,hs.u-p.r*dt);did=true;pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
-    if(hs.u<=0){CO.inv.hot[CO.hand]=null;toast("🫙 "+p.n+" is used up");SFX.play("buzz");rebar()}
-    if(ok){near.prog+=dt/(ok*near.hp)*speedMul(hk,near);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near,hk)}
-    else{if(lastW<=0){logEv("WRONG product "+hk+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+". Check the Guide.");SFX.play("buzz");haptic("warn");lastW=1.6;
+   {var sw=isSwath(near);did=true;if(!sw)pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
+    if(HOSE){tk.g=Math.max(0,tk.g-.5*dt);if(tk.g<=0){toast("🛢️ Tank "+(HOSE.j+1)+" is empty");SFX.play("buzz")}}
+    else{hs.u=Math.max(0,hs.u-p.r*dt);if(hs.u<=0){CO.inv.hot[CO.hand]=null;toast("🫙 "+p.n+" is used up");SFX.play("buzz");rebar()}}
+    if(ok&&sw){var cov=swathPaint(near,hk,dt);near.prog=cov/SWNEED;near.idle=0;if(!SWTIP){SWTIP=1;toast("🟩 Walk the lawn in stripes: each pass covers a "+(HOSE?"6":swathWidth(hk)>2?"8":"4")+" ft swath. Covered: watch the job bar.")}if(near.prog>=1){swathClear(near);clearSpot(near,hk)}}
+    else if(ok){near.prog+=dt/(ok*near.hp)*speedMul(hk,near)*(HOSE?1.5:1);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near,hk)}
+    else{if(lastW<=0){logEv("WRONG product "+hk+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+"."+(pestKnown(near.p)?" Check its page in 📄 Labels.":" Try another product."));SFX.play("buzz");haptic("warn");lastW=1.6;
      if(!near.wc&&cu){near.wc=1;if(coopGuest())mpCall("mpWrong",[cu.id]);else{cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}}}}
  else if(hold&&drv<0&&lastW<=0){toast("Walk up to a glowing hotspot to treat it");lastW=2}
- SFX.spray(did,did?PRs[hk].fx:null);if(did)emit(PRs[hk],near,dt);
+ SFX.spray(did,did?(HOSE?"spray":PRs[hk].fx):null);if(did)emit(HOSE?Object.assign({},PRs[hk],{fx:"spray"}):PRs[hk],near&&!isSwath(near)?near:null,dt);
  partTick(dt);
  spots.forEach(function(s,i){if(s.done)return;var P=PE[s.p];s.idle+=dt;
   if(s.zone){s.m.material.opacity=.4+.2*Math.sin(tt*.6+i);s.m.scale.setScalar(1-s.prog*.3)}else s.m.material.opacity=.25+.15*Math.sin(tt*.6+i);
@@ -100,7 +108,7 @@ function jobTick(dt){
    if(q.fx){q.m.position.set(Math.cos(q.a)*q.r,.5+.15*Math.sin(tt+q.a),Math.sin(q.a)*q.r);q.m.rotation.y+=dt*2;return}
    q.m.position.set(Math.cos(q.a)*r,q.fly?q.h+.3*Math.sin(q.a*2):q.m.position.y,Math.sin(q.a)*r);q.m.rotation.y=-q.a;
    if(!q.fly)q.m.scale.copy(q.bs).multiplyScalar(f)})})}
-function clearSpot(s,k,remote){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);s.done=true;s.it.done=1;s.m.visible=false;
+function clearSpot(s,k,remote){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);dexSee(s.p);s.done=true;s.it.done=1;s.m.visible=false;
  if(coopGuest()&&!remote){var gc=custById(s.c);s.pe.forEach(function(q){DY.push({m:q.m,t:0})});SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");if(gc&&gc.job)mpCall("mpClear",[s.c,gc.job.list.indexOf(s.it),k,s.ns?1:0]);return}
  s.pe.forEach(function(q){if(q.st&&!q.plant&&!q.patch){q.m.visible=false;return}DY.push({m:q.m,t:0})});
  if(PRs[k]&&PRs[k].fx==="trap"){sbox(.5,.15,.3,0x8a6a4a,0,.1,0,s.g)}

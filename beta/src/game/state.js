@@ -31,7 +31,7 @@ function fresh(seed){
   cust:[],leads:[],calls:[],staff:[],cands:[],owned:{},debt:0,evt:0,ads:0,deals:{},wp:null,emg:null,
   stats:{jobs:0,earned:0,perfect:0,spots:0,pre:0,emg:0,night:0,earnDay:0,fixes:0},ach:{},goals:[],tut:0,_tutT:0,
   rival:{n:R(RIVALS),rep:45,cust:14},
-  fleet:[{t:"pickup",paint:0,x:s[0],z:s[1],h:slotH(),cond:100,prob:null}],
+  fleet:[{t:"rancher",tanks:[],paint:0,x:s[0],z:s[1],h:slotH(),cond:100,prob:null}],
   pp:lw(HQ,-14,PROP.hq.fl[1]/2+12),news:[]};
  ensure(CO);resizeInv();
  /* starter kit that came with the company */

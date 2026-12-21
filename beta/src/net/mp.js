@@ -110,7 +110,7 @@ function rmPeer(id){var p=MP.peers[id];if(!p)return;sc.remove(p.g);if(p.t)sc.rem
 function peerDriving(i){for(var k in MP.peers)if(MP.peers[k].d===i)return true;return false}
 function peerPos(q,m){q.tx=m.x;q.tz=m.z;q.r=m.r;q.d=m.d;q.seen=performance.now();if(!q.g.visible){q.g.position.set(m.x,0,m.z);q.g.visible=true}
  if(MP.mode==="coop"){if(m.d>=0&&FL[m.d]&&m.d!==drv){var f=CO.fleet[m.d];if(f){f.x=m.x;f.z=m.z;f.h=m.h}FL[m.d].position.set(m.x,0,m.z);FL[m.d].rotation.y=m.h}}
- else{if(m.d>=0){if(!q.t||q.tt!==m.tt+m.pc){if(q.t)sc.remove(q.t);q.t=car(PAINT[m.pc]||0xffffff,true,sc);var S=TRUCKS[m.tt]?TRUCKS[m.tt].s:[1,1,1];q.t.scale.set(S[0],S[1],S[2]);q.t.add(nameTag(q.name,PCOL[q.slot||0]));q.t.children[q.t.children.length-1].position.y=4.4;q.tt=m.tt+m.pc}
+ else{if(m.d>=0){if(!q.t||q.tt!==m.tt+m.pc){if(q.t)sc.remove(q.t);q.t=truckModel(TRUCKS[m.tt]?m.tt:(TRUCK_OLD[m.tt]||"rancher"),PAINT[m.pc]||0xffffff);sc.add(q.t);q.t.add(nameTag(q.name,PCOL[q.slot||0]));q.t.children[q.t.children.length-1].position.y=4.4;q.tt=m.tt+m.pc}
   q.t.visible=true;q.t.position.set(m.x,0,m.z);q.t.rotation.y=m.h}else if(q.t)q.t.visible=false}}
 function peersTick(dt){for(var k in MP.peers){var q=MP.peers[k],g=q.g;if(performance.now()-q.seen>8000){g.visible=false;if(q.t)q.t.visible=false;continue}
  g.visible=q.d<0;if(q.d>=0)continue;var dx=q.tx-g.position.x,dz=q.tz-g.position.z,dd=Math.hypot(dx,dz);if(dd>20){g.position.set(q.tx,0,q.tz)}else{g.position.x+=dx*Math.min(1,dt*8);g.position.z+=dz*Math.min(1,dt*8)}

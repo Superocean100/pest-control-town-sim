@@ -27,11 +27,11 @@ function heldMesh(){var s=held(),k=s?(s.t?"t"+s.k:s.k):null,ok=offTool();
    else if(f==="dust"){box(.25,.25,.25,c,0,0,.15,PM.hand);box(.06,.06,.4,0x333333,0,0,.45,PM.hand)}
    else box(.35,.25,.3,c,0,0,.15,PM.hand)}}
  if(ok!==_offK){_offK=ok;while(PM.off.children.length)PM.off.remove(PM.off.children[0]);if(ok)box(.12,.12,.4,ok==="uv"?0x7a3ac0:0x333333,0,0,.15,PM.off)}}
-function mkFleet(i){var f=CO.fleet[i],g=car(PAINT[f.paint],true,sc),s=TRUCKS[f.t].s;g.scale.set(s[0],s[1],s[2]);g.position.set(f.x,0,f.z);g.rotation.y=f.h;
- g.mk=box(.6,.6,.6,0xff3030,0,3.6,0,g);g.mk.material=new T.MeshBasicMaterial({color:0xff3030});g.mk.visible=!!f.prob;FL[i]=g}
+function mkFleet(i){var f=CO.fleet[i],g=truckModel(f.t,PAINT[f.paint]);sc.add(g);g.position.set(f.x,0,f.z);g.rotation.y=f.h;
+ g.mk=box(.6,.6,.6,0xff3030,0,3.6,0,g);g.mk.material=new T.MeshBasicMaterial({color:0xff3030});g.mk.position.y=TRUCKS[f.t].m.H+1.6;g.mk.visible=!!f.prob;FL[i]=g;bedLoad(i)}
 function clearFleet(){FL.forEach(function(g){sc.remove(g)});FL=[]}
-function applyPaint(i){FL[i].pm.forEach(function(m){m.material=mat(PAINT[CO.fleet[i].paint])})}
-function nearestTruck(r){var bi=-1,bd=r;CO.fleet.forEach(function(f,i){var d=Math.hypot(pl.position.x-f.x,pl.position.z-f.z);if(d<bd){bd=d;bi=i}});return bi}
+function applyPaint(i){var c=PAINT[CO.fleet[i].paint];FL[i].pm.forEach(function(m){m.material=mat(c)});(FL[i].pm2||[]).forEach(function(m){m.material=mat(darker(c))})}
+function nearestTruck(r){var bi=-1,bd=99;CO.fleet.forEach(function(f,i){var d=Math.hypot(pl.position.x-f.x,pl.position.z-f.z)-Math.max(0,TRUCKS[f.t].m.L/2-2.3);if(d<r&&d<bd){bd=d;bi=i}});return bi}
 function gearTruck(){return drv>=0?drv:nearestTruck(8)}
 function nearM(m,r){return !!m&&Math.hypot(pl.position.x-m[0],pl.position.z-m[1])<(r||7)}
 function inspR(){return offTool()==="lens"?6.5:3.4}
@@ -47,20 +47,24 @@ function act(){var c=actCtx();if(!c||mode!=="play")return;
  if(c.fix!=null){startFix(c.fix);return}
  if(c.store){menu(c.store.n);return}
  if(c.tab){menu(c.tab);return}
- if(c==="Exit"){var f=CO.fleet[drv];tv=0;pl.visible=true;pl.position.set(f.x+Math.cos(f.h)*3,0,f.z-Math.sin(f.h)*3);push(pl.position,.55);drv=-1;SFX.engine(0,false);SFX.play("door");rebar();save();return}
- if(c==="Drive"){logEv("enter truck");drv=nearestTruck(4.5);tv=0;pl.visible=false;SFX.play("door");return}
+ if(c==="Exit"){var f=CO.fleet[drv];tv=0;pl.visible=true;pl.position.set(f.x+Math.cos(f.h)*(TRUCKS[f.t].m.W/2+1.6),0,f.z-Math.sin(f.h)*(TRUCKS[f.t].m.W/2+1.6));push(pl.position,.55);drv=-1;SFX.engine(0,false);SFX.play("door");rebar();save();return}
+ if(c==="Drive"){logEv("enter truck");reelIn(1);drv=nearestTruck(4.5);tv=0;pl.visible=false;SFX.play("door");return}
  menu(c)}
 function moveTick(dt){
  var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}if(PADV){mx+=PADV.x;my+=PADV.y}
  var mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg;mg=1}
  if(keys.q)camTurn(1.8*dt);if(keys.r)camTurn(-1.8*dt);
- if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1);tv+=thr*22*dt;if(Math.abs(thr)<.1)tv*=1-2*dt;tv=Math.max(-6,Math.min(max,tv));
-  f.h-=mx*1.7*dt*Math.min(1,Math.abs(tv)/6)*(tv>=0?1:-1);var p={x:f.x+Math.sin(f.h)*tv*dt,z:f.z+Math.cos(f.h)*tv*dt};if(push(p,2.2)){if(Math.abs(tv)>8){haptic("light");f.cond=Math.max(0,f.cond-.5)}tv*=.5}
+ if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1)*(1-.18*Math.min(1,truckKg(drv)/TRUCKS[f.t].kg));tv+=thr*22*dt;if(Math.abs(thr)<.1)tv*=1-2*dt;tv=Math.max(-6,Math.min(max,tv));
+  f.h-=mx*1.7*dt*Math.min(1,Math.abs(tv)/6)*(tv>=0?1:-1);var p={x:f.x+Math.sin(f.h)*tv*dt,z:f.z+Math.cos(f.h)*tv*dt};if(truckPush(f,p)){if(Math.abs(tv)>8){haptic("light");f.cond=Math.max(0,f.cond-.5);SFX.play("thunk");spillCheck(drv,Math.abs(tv))}tv*=.5}
   f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
   dragT-=dt;if(dragT<=0){var df=Math.atan2(Math.sin(f.h+Math.PI-cy),Math.cos(f.h+Math.PI-cy));cy+=df*Math.min(1,3*dt)}return}
  var dx=mx*Math.cos(cy)+my*Math.sin(cy),dz=-mx*Math.sin(cy)+my*Math.cos(cy);
  if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
  legL.rotation.x=Math.sin(tt)*.7*mg;legR.rotation.x=-Math.sin(tt)*.7*mg;push(pl.position,.55)}
-function camUpd(){var t=pl.position,k=OPT.camD/100,d=(drv>=0?11:7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5,t.z)}
+function camUpd(){var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5,t.z)}
 /* pick a hotbar slot to hold */
 function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}
+
+/* long trucks collide at the front and the back, not just the middle */
+function truckPush(f,p){var M=TRUCKS[f.t].m,r=M.W*.6,o=Math.max(0,M.L/2-r),sx=Math.sin(f.h)*o,sz=Math.cos(f.h)*o,hit=false;
+ for(var k=0;k<2;k++){[1,-1].forEach(function(e){var q={x:p.x+sx*e,z:p.z+sz*e};if(push(q,r)){hit=true;p.x+=q.x-(p.x+sx*e);p.z+=q.z-(p.z+sz*e)}})}return hit}

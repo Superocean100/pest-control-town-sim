@@ -2,6 +2,17 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
+ {v:"0.04",date:"2026-12-21",title:"Work trucks, spray hoses and product labels",items:[
+  "🛻 New truck lineup with early-90s looks: Rancher compact pickup, Hauler 150, 250, 350, 450, 550 and 650, a cargo van, and the Kato cabover spray truck.",
+  "🏋️ Every truck has a load limit. Heavy trucks drive a bit slower.",
+  "🗄️ Truck storage is split into cabinets, toolboxes and compartments you tap to open. Organize your products in them.",
+  "🧺 Open beds: hit something hard and things can bounce out onto the road. Walk over them to pick them back up. Closed cabinets keep things put.",
+  "🛢️ Spray trucks have tanks with hose reels. The cabover has 3 tanks and 3 hoses for 3 different mixes. 1 jug of concentrate makes 25 gallons.",
+  "🚿 Grab a hose at the truck and spray from up to 30 to 45 m away. Reach trees and shrubs from about 7 m.",
+  "🟩 Lawn pre-emergent and fertilizer jobs are full-lawn treatments now: walk the lawn in stripes (6 ft swaths with the hose) until it's covered.",
+  "📄 New Labels book in the menu: every product label and pest, with a search bar. Products show their name and active ingredient.",
+  "❓ New pests are a mystery: a pest's page and what treats it unlock the first time you clear one. Know your products or do some research!",
+  "🔁 Your old trucks became the closest new model. Anything that didn't fit went to your storage room."]},
  {v:"0.03",date:"2026-12-21",title:"Bug fixes from testing",items:[
   "📊 Truck condition and XP bars are back to thin bars instead of big blocks.",
   "👥 No more two customers with the same name.",

@@ -31,6 +31,9 @@ var SFX=(function(){
   o.connect(g);g.connect(mg);o.start(t);o.stop(t+dur+.05)}
  var S={
   click:function(){tone(900,.05,"square",.04)},
+  pour:function(){tone(240,.14,"triangle",.1);tone(190,.18,"triangle",.1,.1);tone(160,.24,"triangle",.08,.22)},
+  latch:function(){tone(950,.03,"square",.07);tone(520,.06,"square",.05,.035)},
+  thunk:function(){tone(140,.1,"square",.09);tone(90,.12,"sine",.1,.04)},
   inspect:function(){tone(600,.08,"sine",.12);tone(820,.12,"sine",.12,.08)},
   chime:function(){tone(880,.15,"sine",.2);tone(1320,.28,"sine",.16,.08)},
   cash:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.2,"triangle",.17,i*.07)})},
