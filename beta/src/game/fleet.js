@@ -49,7 +49,10 @@ function mgDraw(){if(!MG||MG.done)return;var P=TPROB[MG.k],f=CO.fleet[MG.i],el=(
  else if(MG.g==="fill"){h+=`<p>Hold to pour coolant. Let go in the <b style="color:#2f9d4a">green band</b>.</p><div class="tankg"><i id="mgv" style="height:${MG.v*100}%"></i><b></b></div><button class="b p w big" onpointerdown="mgHold(true)" onpointerup="mgHold(false)" onpointerleave="mgHold(false)">HOLD TO POUR</button>`}
  else if(MG.g==="mash"){var left=Math.max(0,7-el);h+=`<p>Pump the hand primer as fast as you can! <b>${MG.hits}/22</b> · ${left.toFixed(1)}s</p>${bar(MG.hits/22,"#4aa3ff")}<button class="b p w big" onpointerdown="mgTap(0)">PUMP!</button>`}
  else if(MG.g==="timing"){h+=`<p>Tap when the needle is in the green. Hits <b>${MG.hits}/3</b> · misses ${MG.miss}/3</p><div class="tim"><b></b><i id="mgv" style="left:${MG.v*100}%"></i></div><button class="b p w big" onpointerdown="mgTap(0)">NOW!</button>`}
- h+=`<button class="b w" onclick="MG.done=1;cancelAnimationFrame(MG.raf);MG=null;resume()">Give up for now</button></div>`;show(h)}
+ h+=`<button class="b w" onclick="MG.done=1;cancelAnimationFrame(MG.raf);MG=null;resume()">Give up for now</button></div>`;show(h)
+ /* sideways phones: instructions on the left, the game itself on the right */
+ var bx=ui.querySelector(".mg");if(bx){var L=document.createElement("div"),G=document.createElement("div");L.className="mgl";G.className="mgr";
+  [].slice.call(bx.children).forEach(function(e){(e.matches(".wheel,.btngrid,.tankg,.tim,button.big,.g")?G:L).appendChild(e)});bx.appendChild(L);bx.appendChild(G)}}
 function mgLoop(){if(!MG||MG.done)return;var el=(performance.now()-MG.t0)/1000;
  if(MG.g==="fill"&&MG.hold){MG.v=Math.min(1.05,MG.v+.006+MG.v*.012);var e=document.getElementById("mgv");if(e)e.style.height=Math.min(100,MG.v*100)+"%";if(MG.v>=1.05){MG.hold=false;mgHold(false)}}
  if(MG.g==="timing"){MG.v+=MG.dir*(.011+MG.hits*.004);if(MG.v>1){MG.v=1;MG.dir=-1}if(MG.v<0){MG.v=0;MG.dir=1}var e2=document.getElementById("mgv");if(e2)e2.style.left=MG.v*100+"%"}
@@ -80,7 +83,8 @@ function warnings(){var w=[];
  var okT=CO.fleet.filter(function(f){return !f.prob}).length;if(CO.staff.length>okT)w.push("👷 "+(CO.staff.length-okT)+" tech(s) have no working truck.");
  if(CO.staff.length){var miss={};CO.cust.forEach(function(c){if(!due(c)||c.done||!c.job)return;c.job.list.forEach(function(it){if(it.done||PE[it.p].zone)return;
    var any=Object.keys(PE[it.p].ok).some(function(k){return stockAll(k)>=20});if(!any){var b=Object.keys(PE[it.p].ok).filter(canBuyP).sort(function(a,b2){return PE[it.p].ok[a]-PE[it.p].ok[b2]})[0];
-    miss[it.p]=(miss[it.p]||"")+(miss[it.p]?", ":"")+c.name+(b?"|"+PRs[b].n:"")}})});
-  for(var p in miss){var parts=miss[p].split("|"),buy=parts.length>1?parts.pop():null;w.push("📦 Techs have nothing in storage or trucks for "+PE[p].e+" "+PE[p].n.toLowerCase()+" ("+parts.join("").split(",")[0]+")."+(buy?" Buy "+buy+" and ship it to storage.":" Needs a license."))}}
+    var m=miss[it.p]||(miss[it.p]={who:[],buy:b});if(m.who.indexOf(c.name)<0)m.who.push(c.name)}})});
+  for(var p in miss){var m=miss[p],who=m.who.slice(0,2).join(", ")+(m.who.length>2?" +"+(m.who.length-2)+" more":"");
+   w.push("📦 Techs have nothing in storage or trucks for "+PE[p].e+" "+PE[p].n.toLowerCase()+" ("+who+")."+(m.buy?" Buy "+PRs[m.buy].n+" and ship it to storage.":" Needs a license."))}}
  return w}
 function warnHtml(){var w=warnings();return w.length?`<div class="box warn"><h3>⚠️ Warnings (${w.length})</h3>${w.map(function(x){return `<div class="row" style="display:block">${x}</div>`}).join("")}</div>`:""}

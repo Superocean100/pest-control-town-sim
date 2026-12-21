@@ -2,6 +2,20 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
+ {v:"0.03",date:"2026-12-21",title:"Bug fixes from testing",items:[
+  "📊 Truck condition and XP bars are back to thin bars instead of big blocks.",
+  "👥 No more two customers with the same name.",
+  "❌ The Close button stays on screen when you scroll the menu tabs.",
+  "💬 Pop-up messages no longer cover the tutorial box.",
+  "🔧 Truck repair mini-games fit a sideways phone (instructions on the left, game on the right).",
+  "🆕 New companies start with the right products for their first day's jobs, so the first job can always be finished.",
+  "🐜 Jobs only include pests you can buy a product for at your level and licenses.",
+  "📍 Pest spots no longer spawn on top of each other.",
+  "🏁 You get a message when all of today's stops are done.",
+  "😴 End day now asks again if stops are still due, so you can't skip a day by accident.",
+  "🛒 Buying several at once tells you why some didn't go through (no room or no money).",
+  "📦 Missing-product warnings for techs list customer names properly.",
+  "👷 Hiring more techs than you have trucks now warns you."]},
  {v:"0.02",date:"2026-12-21",title:"Maps and traffic",items:[
   "🗺️ Bigger, wider map in the menu: zoom in and out, pinch, drag to move around, 📍 centre on me, 🗺️ whole town.",
   "🧭 The minimap follows you and shows you as an arrow pointing the way you face. Tap it to open the big map.",

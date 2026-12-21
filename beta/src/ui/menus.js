@@ -21,7 +21,7 @@ Jobs:function(){var d=CO.cust.filter(function(c){return due(c)&&!c.done}),u=CO.c
  var em2=CO.emg&&custById(CO.emg);if(em2)h+=`<div class="box warn"><h3>🚨 ${em2.emg.n}</h3>${custRow(em2,btn("GPS",1,`gps('${em2.id}')`,1))}<div class="m">${Math.max(0,Math.round(em2.emg.until-CO.t))} minutes left · pays 1.5×</div></div>`;
  h+=`<div class="box"><h3>Due today (${d.filter(function(c){return !c.emg}).length})</h3>`+(d.filter(function(c){return !c.emg}).map(function(c){return custRow(c,btn("GPS",1,`gps('${c.id}')`))}).join("")||`<div class="m">Nothing due. Accept a call below or pick up contracts at the Office.</div>`)+`</div>`;
  h+=`<div class="box"><h3>📞 New calls today</h3><div class="m">One-time jobs. They pay extra, but only today.</div>`+(CO.calls.map(function(c,i){return custRow(c,btn("Accept",1,`acceptCall(${i})`,1))}).join("")||`<div class="m">No more calls today.</div>`)+`</div>`;
- h+=`<button class="b w" onclick="endDay()">😴 End day now</button>`;
+ h+=`<button class="b w" id="edb" onclick="endDayAsk(this)">😴 End day now</button>`;
  h+=`<div class="box"><h3>Upcoming</h3>`+(u.map(function(c){return row(em(c)+" "+c.name+" "+svcIcons(c)+" "+satFace(c.sat),`<span class="m">Day ${c.next}</span>`)}).join("")||`<div class="m">None</div>`)+`</div>`;return h},
 Inventory:function(){return bagHtml()},
 Party:function(){return partyHtml()},
@@ -71,3 +71,8 @@ function copyText(t){function fb(){var ta=document.createElement("textarea");ta.
  try{navigator.clipboard.writeText(t).then(function(){toast("📋 Copied")},fb)}catch(e){fb()}}
 function shareText(t){try{navigator.share({title:"Pest Control save",text:t}).catch(function(){})}catch(e){copyText(t)}}
 function doImport(){var t=document.getElementById("imp").value;if(importCode(t)){location.reload()}else toast("That code didn't work. It should start with PCS4: (or PCS3:)")}
+
+/* ending the day early by mistake loses today's stops: ask once more if any are left */
+var EDA=0;function endDayAsk(b){var left=CO.cust.filter(function(c){return due(c)&&!c.done}).length;
+ if(!left||Date.now()-EDA<4000){EDA=0;endDay();return}EDA=Date.now();b.textContent="⚠️ "+left+" stop"+(left>1?"s":"")+" still due. Tap again to end the day";b.classList.add("warnb");
+ setTimeout(function(){if(b.isConnected&&Date.now()-EDA>=3900){b.textContent="😴 End day now";b.classList.remove("warnb")}},4000)}

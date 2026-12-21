@@ -109,4 +109,4 @@ function clearSpot(s,k,remote){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);s
   if(s.ns){cu.health=Math.max(0,cu.health-15);cu.sat=Math.max(0,cu.sat-10);toast("☠️ "+PRs[k].n+" killed the grass around that weed! Use a selective product on lawns.");SFX.play("buzz");haptic("warn")}
   updateLawn(cu.lot)}
  CO.stats.spots++;addXP(5);goalEv("spot",P.svc);SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");
- if(cu&&cu.job&&cu.job.list.every(function(i){return i.done})){var rv=finishCust(cu,false);toast("🎉 "+cu.name+" complete! +"+money(rv)+(cu.wrong===0&&cu.sat>=60?" (tip included)":""));SFX.play("cash");haptic("success");updateSigns();save()}}
+ if(cu&&cu.job&&cu.job.list.every(function(i){return i.done})){var rv=finishCust(cu,false);toast("🎉 "+cu.name+" complete! +"+money(rv)+(cu.wrong===0&&cu.sat>=60?" (tip included)":""));SFX.play("cash");haptic("success");updateSigns();save();if(!coopGuest()&&!CO.cust.some(function(c){return due(c)&&!c.done}))setTimeout(function(){toast("🏁 All of today's stops are done! Restock, take new calls, or end the day from 📱 Menu → Jobs.")},2600)}}

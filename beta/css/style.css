@@ -17,7 +17,7 @@ body.rot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);
 #tr{width:96px;height:96px;right:calc(14px + var(--sr));bottom:calc(var(--sb) + 20px);background:#2f7d32}#tr.on{background:#6fcf74;color:#10300f;transform:scale(.95)}
 #act{width:80px;height:80px;right:calc(30px + var(--sr));bottom:calc(var(--sb) + 126px);background:#3b6ea5;font-size:13px}
 #hint{position:absolute;left:50%;top:calc(var(--st) + 64px);transform:translateX(-50%);width:min(52%,360px);background:#000b;border-radius:12px;padding:8px 12px;text-align:center;pointer-events:none;display:none}
-#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:#000d;border-radius:12px;padding:10px 16px;display:none;text-align:center;pointer-events:none;max-width:86%;z-index:9;font-weight:600}
+#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:#000d;border-radius:12px;padding:10px 16px;display:none;text-align:center;pointer-events:none;max-width:86%;z-index:9;font-weight:600}
 #tut{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 200px);width:min(70%,460px);background:#1d4f9ae8;border:2px solid #fff8;border-radius:14px;padding:8px 10px;display:none;z-index:5}
 #tut span{display:block;padding-right:56px}#tut button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#fff3;color:#fff;border:1px solid #fff8;border-radius:10px;min-height:36px;padding:0 10px;font:inherit}
 #stick{position:absolute;width:90px;height:90px;border-radius:50%;border:3px solid #fff6;background:#0002;display:none;pointer-events:none}#knob{position:absolute;left:25px;top:25px;width:40px;height:40px;border-radius:50%;background:#fff8}
@@ -74,7 +74,7 @@ button.b:disabled{opacity:.4}button.p{background:var(--accent);color:#fff;border
 .cloth{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;background:var(--bgc)}.cloth.on{border:2px solid #2f7d32}
 .cloth .ce{font-size:26px;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#8883}
 /* truck repair mini-games */
-.mg p{font-size:1.05em}.big{min-height:64px!important;font-size:1.2em!important}
+.mg p{font-size:1.05em}button.big{min-height:64px!important;font-size:1.2em!important}
 .wheel{position:relative;width:240px;height:240px;margin:8px auto;border-radius:50%;background:radial-gradient(#666 30%,#333 31%,#222 60%,#111 61%)}
 .nut{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid #ccc;background:#888;color:#fff;font:800 20px system-ui;touch-action:manipulation}.nut.ok{background:#2f9d4a}
 .btngrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btngrid .b{white-space:normal;min-height:56px}
@@ -122,3 +122,9 @@ body.lay .cb{display:flex!important}body.lay:not(.fixstk) #stick{display:none!im
 details.patch{border-bottom:1px solid var(--line);padding:8px 0}details.patch:last-child{border-bottom:0}details.patch summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}details.patch ul{margin:6px 0 4px;padding-left:20px}details.patch li{margin:3px 0}
 .mapw{position:relative;margin:8px auto;width:fit-content;max-width:100%}.mapb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;align-items:center}.mapb button{width:40px;height:40px;border-radius:10px;border:1px solid #fff8;background:#000a;color:#fff;font:700 20px system-ui;padding:0;touch-action:manipulation}.mapb b{color:#fff;background:#000a;border-radius:8px;padding:2px 6px;font-size:12px}
 .ver{text-align:center;font-size:12px;color:#7a7462;margin:4px 0 10px}
+.tabs .x{position:sticky;left:0;z-index:3;box-shadow:6px 0 8px -4px #0004}
+/* truck repair mini-games: instructions on the left, the game on the right, so it fits a sideways phone */
+.mg{display:flex;gap:18px;align-items:flex-start}.mgl,.mgr{flex:1;min-width:0}.mgr{display:flex;flex-direction:column;align-items:center;gap:8px}.mgr .btngrid,.mgr .tim,.mgr .g,.mgr button.big{width:100%}
+.mg .wheel{width:min(240px,calc(var(--vh,4px)*56));height:min(240px,calc(var(--vh,4px)*56))}
+
+button.warnb{background:#c0392b!important;color:#fff!important}
