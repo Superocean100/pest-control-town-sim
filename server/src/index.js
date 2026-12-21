@@ -3,7 +3,7 @@
    - Sign-in gives a token (signed with AUTH_SECRET); the game sites check it, and so does this server.
    - Cloud saves for solo companies, and multiplayer worlds ("rooms") with a 5-letter join code, up to 4 players.
    - /admin is the owner's page (ADMIN_KEY): accounts, invite codes, password resets, turning accounts off.
-   Secrets (set with `wrangler secret put`): AUTH_SECRET (shared with the game sites), ADMIN_KEY. */
+   Secrets (set with `wrangler secret put`): AUTH_SECRET (shared with the game sites), ADMIN_KEY, BUGS_KEY (read/mark bug reports only). */
 import { DurableObject } from "cloudflare:workers";
 
 const MAX = 4;
@@ -53,6 +53,11 @@ export default {
     if (p[1] === "report" && body) {
       const t = await readToken(env.AUTH_SECRET, body.tok); if (!t) return json({ error: "Please sign in again" }, 401);
       const r = await callUsers(env, "/report", { u: t.u, text: body.text, log: body.log, build: body.build, ch: body.ch }); return json(r.j, r.status);
+    }
+    /* bug-report reader for the scheduled fixer (BUGS_KEY: can only read and mark bug reports) */
+    if (p[1] === "bugs") {
+      if (!env.BUGS_KEY || !same(req.headers.get("X-Bugs-Key"), env.BUGS_KEY)) return json({ error: "Wrong key" }, 403);
+      const r = await callUsers(env, "/bugs/" + p.slice(2).join("/"), body || {}); return json(r.j, r.status);
     }
     /* owner admin */
     if (p[1] === "admin") {
@@ -192,11 +197,21 @@ export class Users extends DurableObject {
       await put("report:" + Date.now() + ":" + uid, { u: uid, text, log: String(b.log || "").slice(0, 60000), build: String(b.build || "").slice(0, 20), ch: String(b.ch || "").slice(0, 8), t: Date.now() });
       await put("reports:n", n + 1); return json({ ok: true });
     }
+    /* ----- bug reports for the scheduled fixer ----- */
+    if (path === "/bugs/list") {
+      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].filter(([k, r]) => b.all || !r.done).map(([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t, done: !!r.done, note: r.note || "" }));
+      return json({ reports: rs });
+    }
+    if (path === "/bugs/mark") {
+      const id = String(b.id || ""); if (!id.startsWith("report:")) return json({ error: "bad id" }, 400);
+      const r = await st.get(id); if (!r) return json({ error: "not found" }, 404);
+      r.done = b.done !== false; r.note = String(b.note || "").slice(0, 500); await put(id, r); return json({ ok: true });
+    }
     /* ----- owner admin ----- */
     if (path === "/admin/list") {
       const us = [...(await st.list({ prefix: "user:" })).entries()].map(([k, r]) => ({ u: k.slice(5), name: r.name || k.slice(5), created: r.created, last: r.last, ch: r.ch, code: r.code, label: r.label, off: !!r.off }));
       const cs = [...(await st.list({ prefix: "code:" })).entries()].map(([k, c]) => ({ code: k.slice(5), label: c.label, created: c.created, usedBy: c.usedBy || "", usedAt: c.usedAt || 0, revoked: !!c.revoked }));
-      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].map(([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t }));
+      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].map(([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t, done: !!r.done, note: r.note || "" }));
       return json({ users: us, codes: cs, reports: rs });
     }
     if (path === "/admin/code/new") {
@@ -237,7 +252,7 @@ function draw(j){drawR(j);j.users.sort(function(a,b){return b.created-a.created}
  document.getElementById("ut").innerHTML="<tr><th>Username</th><th>Invite code · for</th><th>Joined</th><th>Last sign-in</th><th></th></tr>"+j.users.map(function(u){return "<tr><td><b>"+esc(u.name)+"</b>"+(u.off?" <span class=off>(off)</span>":"")+"<div class=m>"+esc(u.ch)+"</div></td><td>"+(u.code?"<span class=code>"+esc(u.code)+"</span> · "+esc(u.label):"<span class=m>none</span>")+"</td><td>"+d(u.created)+"</td><td>"+d(u.last)+"</td><td><button class=s onclick=\\"rs('"+esc(u.u)+"')\\">Reset password</button> <button class=s onclick=\\"of('"+esc(u.u)+"',"+!u.off+")\\">"+(u.off?"Turn on":"Turn off")+"</button></td></tr>"}).join("");
  document.getElementById("ct").innerHTML="<tr><th>Code</th><th>For</th><th>Status</th><th></th></tr>"+j.codes.map(function(c){return "<tr><td class=code>"+esc(c.code)+"</td><td>"+esc(c.label)+"<div class=m>"+d(c.created)+"</div></td><td>"+(c.revoked?"<span class=off>cancelled</span>":c.usedBy?"used by <b>"+esc(c.usedBy)+"</b><div class=m>"+d(c.usedAt)+"</div>":"unused")+"</td><td>"+(c.usedBy?"":"<button class=s onclick=\\"rv('"+c.code+"',"+c.revoked+")\\">"+(c.revoked?"Restore":"Cancel")+"</button>")+"</td></tr>"}).join("")}
 function re(){api("list").then(draw)}
-function drawR(j){var R=j.reports||[];window.REP=R;document.getElementById("rp").innerHTML=R.length?R.map(function(r,i){return "<div style='border-top:1px solid #eee;padding:8px 0'><b>"+esc(r.u)+"</b> <span class=m>"+d(r.t)+" · "+esc(r.build)+" · "+esc(r.ch)+"</span><div style='white-space:pre-wrap;margin:4px 0'>"+esc(r.text)+"</div><button class=s onclick='lg("+i+")'>Technical details</button> <button class=s onclick=\"dl('"+esc(r.id)+"')\">Done (delete)</button><pre id=lg"+i+" style='display:none;white-space:pre-wrap;font-size:11px;background:#f6f6f6;padding:6px;max-height:300px;overflow:auto'></pre></div>"}).join(""):"<span class=m>No reports. 🎉</span>"}
+function drawR(j){var R=j.reports||[];window.REP=R;document.getElementById("rp").innerHTML=R.length?R.map(function(r,i){return "<div style='border-top:1px solid #eee;padding:8px 0'><b>"+esc(r.u)+"</b> <span class=m>"+d(r.t)+" · "+esc(r.build)+" · "+esc(r.ch)+"</span>"+(r.done?" <b style='color:#2f7d32'>✔ Claude: "+esc(r.note||"handled")+"</b>":"")+"<div style='white-space:pre-wrap;margin:4px 0'>"+esc(r.text)+"</div><button class=s onclick='lg("+i+")'>Technical details</button> <button class=s onclick=\"dl('"+esc(r.id)+"')\">Done (delete)</button><pre id=lg"+i+" style='display:none;white-space:pre-wrap;font-size:11px;background:#f6f6f6;padding:6px;max-height:300px;overflow:auto'></pre></div>"}).join(""):"<span class=m>No reports. 🎉</span>"}
 function lg(i){var e=document.getElementById("lg"+i);e.textContent=REP[i].log;e.style.display=e.style.display==="none"?"block":"none"}
 function dl(id){api("report/del",{id:id}).then(re)}
 function mk(){api("code/new",{label:document.getElementById("lab").value,n:+document.getElementById("num").value}).then(function(j){say("New code"+(j.codes.length>1?"s":"")+": <span class=code>"+j.codes.join(", ")+"</span>");re()}).catch(function(e){alert(e.message)})}

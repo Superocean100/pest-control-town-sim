@@ -15,7 +15,7 @@
 - Small fixes/patches: +0.01 (b-0.01 → b-0.02). Large updates: next whole number (→ 1.0, 2.0).
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
-- Current: b-0.01 / LB-0.01.
+- Current: beta b-0.01, live beta LB-0.01 (same game; open testing started here).
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.
@@ -36,3 +36,10 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
 - Multiplayer uses one server for both live and beta.
 - Versions: beta is b-X, the live beta is LB-X. Small fixes +0.01, big updates go to the next whole number. You confirm the number before each update.
 - Admin page (accounts, invite codes, bug reports): https://pest-control-mp.pest-control-mp.workers.dev/admin
+
+## Bug reports and the scheduled fixer
+- Players send bug reports from Menu → Settings → Account, saves & bugs. They are stored on the game server and listed on the admin page.
+- A scheduled task may read them with the bug key (server secret BUGS_KEY, network secret header `X-Bugs-Key` for host pest-control-mp.pest-control-mp.workers.dev). It can only read and mark reports:
+  - `POST /api/bugs/list` `{}` → `{reports:[{id,u,text,log,build,ch,t,done,note}]}` (unhandled only; `{all:true}` for all)
+  - `POST /api/bugs/mark` `{id, note}` → shows "✔ Claude: note" on the admin page.
+- Fixer routine: read unhandled reports → reproduce and fix in `beta/` only → test locally with Playwright (`python3 -m http.server` in the repo, open /beta/) → raise beta by +0.01 (b-0.01 → b-0.02) → `sh tools/deploy.sh beta` → commit and push → mark each report with what was done → message the owner with the list and ask whether to push to live. Never push to live without the owner saying "push to live". If a report needs a design decision, don't guess: mark it "needs owner" and ask.

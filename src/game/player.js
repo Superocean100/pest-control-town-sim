@@ -51,9 +51,9 @@ function act(){var c=actCtx();if(!c||mode!=="play")return;
  if(c==="Drive"){logEv("enter truck");drv=nearestTruck(4.5);tv=0;pl.visible=false;SFX.play("door");return}
  menu(c)}
 function moveTick(dt){
- var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}
+ var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}if(PADV){mx+=PADV.x;my+=PADV.y}
  var mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg;mg=1}
- if(keys.q)cy-=1.8*dt;if(keys.r)cy+=1.8*dt;
+ if(keys.q)camTurn(1.8*dt);if(keys.r)camTurn(-1.8*dt);
  if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1);tv+=thr*22*dt;if(Math.abs(thr)<.1)tv*=1-2*dt;tv=Math.max(-6,Math.min(max,tv));
   f.h-=mx*1.7*dt*Math.min(1,Math.abs(tv)/6)*(tv>=0?1:-1);var p={x:f.x+Math.sin(f.h)*tv*dt,z:f.z+Math.cos(f.h)*tv*dt};if(push(p,2.2)){if(Math.abs(tv)>8){haptic("light");f.cond=Math.max(0,f.cond-.5)}tv*=.5}
   f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
@@ -61,6 +61,6 @@ function moveTick(dt){
  var dx=mx*Math.cos(cy)+my*Math.sin(cy),dz=-mx*Math.sin(cy)+my*Math.cos(cy);
  if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
  legL.rotation.x=Math.sin(tt)*.7*mg;legR.rotation.x=-Math.sin(tt)*.7*mg;push(pl.position,.55)}
-function camUpd(){var t=pl.position,d=drv>=0?11:7.5,hh=drv>=0?5.5:5;cam.position.set(t.x+Math.sin(cy)*d,hh,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5,t.z)}
+function camUpd(){var t=pl.position,k=OPT.camD/100,d=(drv>=0?11:7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5,t.z)}
 /* pick a hotbar slot to hold */
 function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}

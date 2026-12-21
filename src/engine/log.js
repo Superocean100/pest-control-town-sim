@@ -1,5 +1,5 @@
 /* Debug log: errors, frame-rate and key events. Open the Debug tab in the phone menu to copy/share it. Loads first so it catches boot errors. */
-var LOG=[],FPS={n:0,t:0,min:999,spikes:0,avg:0},BUILD="pcs-4.0";
+var LOG=[],FPS={n:0,t:0,min:999,spikes:0,avg:0},VER="0.01",BUILD=(typeof CHANNEL!=="undefined"&&CHANNEL==="beta"?"b-":"LB-")+VER/* version: beta shows b-, the live beta shows LB- */;
 function logEv(m){LOG.push((((typeof performance!=="undefined"?performance.now():0)/1000)|0)+"s "+m);if(LOG.length>600)LOG.shift()}
 try{addEventListener("error",function(e){logEv("ERROR "+e.message+" @"+String(e.filename||"").split("/").pop()+":"+e.lineno)});
  addEventListener("unhandledrejection",function(e){logEv("PROMISE "+(e.reason&&e.reason.message||e.reason))})}catch(x){}

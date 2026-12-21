@@ -1,5 +1,5 @@
 /* Company state, save/load, small helpers. No rendering code in here. */
-var CO,sel=null,mode="menu",tab="Map",spots=[],drv=-1,cy=0,tt=0,dragT=0,treat=false,joy=null,keys={},near=null,lastW=0,FL=[],tv=0,frame=0,TQ=[],tmr=0;
+var CO,sel=null,mode="title",/* nothing saves until a company is started or continued */tab="Map",spots=[],drv=-1,cy=0,tt=0,dragT=0,treat=false,joy=null,keys={},near=null,lastW=0,FL=[],tv=0,frame=0,TQ=[],tmr=0;
 var DAY0=480,DAY1=1320,SAVEKEY="pcs6";
 function rand(){return Math.random()-.5}
 function season(d){return Math.floor(((d||CO.day)-1)/7)%4}
@@ -13,7 +13,7 @@ function lotSvc(L){return L.u?L.u.svc:PROP[L.prop].svc}
 function em(c){return lotEmoji(LOTS[c.lot])}
 function custById(id){return CO.cust.find(function(x){return x.id===id})}
 function isNight(){return CO.t>=1140}
-function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;return ((h+11)%12+1)+":"+(m<10?"0":"")+m+(h>=12&&h<24?"pm":"am")}
+function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;if(OPT.clock24)return (h%24)+":"+(m<10?"0":"")+m;return ((h+11)%12+1)+":"+(m<10?"0":"")+m+(h>=12&&h<24?"pm":"am")}
 function money(n){return "$"+Math.round(n).toLocaleString()}
 function svcIcons(c){return c.svc.map(function(s){return LIC[s].e}).join("")}
 function satFace(s){return s>=80?"😄":s>=60?"🙂":s>=40?"😐":s>=25?"😟":"😡"}

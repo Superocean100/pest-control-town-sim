@@ -72,7 +72,7 @@ function speedMul(k,sp){var p=PRs[k],P=PE[sp.p],m=1+.4*CO.eq.pow,w=CO.wear,o=off
  if(o==="pole"&&(/wasp|hornet|carpbee/.test(sp.p)||P.svc==="bird"))m*=1.3;
  if(o==="snare"&&P.svc==="wild")m*=1.3;return m}
 function jobTick(dt){
- near=nearSpot();var did=false,hold=treat||keys[" "],hs=held(),hk=heldP();lastW-=dt;
+ near=nearSpot();var did=false,hold=treat||keys[" "]||PADT,hs=held(),hk=heldP();lastW-=dt;
  if(near&&hold){var cu=custById(near.c);
   if(!near.i){if(lastW<=0){toast("Inspect it first (tap INSPECT)");lastW=1.6}}
   else if(!hk){if(lastW<=0){toast(hs?"That's a tool. Pick a product on your hotbar.":"Your hand is empty. Tap a product on your hotbar.");lastW=1.6}}

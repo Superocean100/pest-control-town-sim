@@ -13,7 +13,7 @@ function lotSvc(L){return L.u?L.u.svc:PROP[L.prop].svc}
 function em(c){return lotEmoji(LOTS[c.lot])}
 function custById(id){return CO.cust.find(function(x){return x.id===id})}
 function isNight(){return CO.t>=1140}
-function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;return ((h+11)%12+1)+":"+(m<10?"0":"")+m+(h>=12&&h<24?"pm":"am")}
+function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;if(OPT.clock24)return (h%24)+":"+(m<10?"0":"")+m;return ((h+11)%12+1)+":"+(m<10?"0":"")+m+(h>=12&&h<24?"pm":"am")}
 function money(n){return "$"+Math.round(n).toLocaleString()}
 function svcIcons(c){return c.svc.map(function(s){return LIC[s].e}).join("")}
 function satFace(s){return s>=80?"😄":s>=60?"🙂":s>=40?"😐":s>=25?"😟":"😡"}

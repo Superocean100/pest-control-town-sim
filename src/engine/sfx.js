@@ -1,6 +1,10 @@
 /* Sound effects (synthesised with Web Audio, no files to download) and vibration.
    OPT holds player settings and survives starting a new company. */
-var OPT={snd:1,vib:1,hints:1};
+var OPT={snd:1,vib:1,hints:1,
+ /* sound levels 0-100 */vM:80,vS:100,vSp:100,vE:100,vU:100,
+ /* camera + controls */sens:100,inv:0,camD:100,fixStk:0,lefty:0,hudA:100,uiS:100,lay:{},
+ /* display */gq:"auto",draw:100,fps:0,calm:0,save30:0,clock24:0,
+ /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null};
 try{var _o=JSON.parse(localStorage.getItem("pcs-opt"));if(_o)for(var _k in _o)OPT[_k]=_o[_k]}catch(e){}
 function saveOpt(){try{localStorage.setItem("pcs-opt",JSON.stringify(OPT))}catch(e){}}
 
@@ -9,7 +13,7 @@ var SFX=(function(){
  function unlock(){
   if(ok){resume();return}
   try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
-   mg=AC.createGain();mg.gain.value=.7;mg.connect(AC.destination);
+   mg=AC.createGain();mg.gain.value=.7*OPT.vM/100;mg.connect(AC.destination);
    var buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
    var noise=AC.createBufferSource();noise.buffer=buf;noise.loop=true;
    spF=AC.createBiquadFilter();spF.type="bandpass";spF.frequency.value=3200;spF.Q.value=.7;
@@ -19,8 +23,9 @@ var SFX=(function(){
    engG=AC.createGain();engG.gain.value=0;engO.connect(lp);lp.connect(engG);engG.connect(mg);engO.start();
    ok=true;resume()}catch(e){logEv("audio fail "+e.message)}}
  function resume(){try{if(AC&&AC.state!=="running")AC.resume()}catch(e){}}
+ var TV=1;
  function tone(f,dur,type,vol,when,slide){
-  if(!ok||!OPT.snd)return;var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  if(!ok||!OPT.snd||TV<=0)return;vol=(vol||.2)*TV;var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
   o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g);g.connect(mg);o.start(t);o.stop(t+dur+.05)}
@@ -36,10 +41,12 @@ var SFX=(function(){
   door:function(){tone(220,.08,"triangle",.08);tone(180,.1,"triangle",.08,.06)}};
  return{
   unlock:unlock,resume:resume,
-  play:function(n){if(typeof MP!=="undefined"&&MP.exec){if(n!=="click")MP.sfx=n;return}if(S[n])S[n]()},
-  spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11):0;
+  play:function(n){if(typeof MP!=="undefined"&&MP.exec){if(n!=="click")MP.sfx=n;return}if(S[n]){TV=(n==="click"?OPT.vU:OPT.vS)/100;S[n]();TV=1}},
+  vol:function(){if(ok)mg.gain.setTargetAtTime(.7*OPT.vM/100,AC.currentTime,.03)},
+  test:function(n){var o=OPT.snd;OPT.snd=1;this.play(n);OPT.snd=o},
+  spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11)*OPT.vSp/100:0;
    spF.frequency.setTargetAtTime(fx==="fog"||fx==="steam"?1400:3200,AC.currentTime,.05);spG.gain.setTargetAtTime(v,AC.currentTime,.05)},
-  engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?.05+Math.min(.06,Math.abs(sp)*.004):0;
+  engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?(.05+Math.min(.06,Math.abs(sp)*.004))*OPT.vE/100:0;
    engG.gain.setTargetAtTime(v,AC.currentTime,.12);engO.frequency.setTargetAtTime(38+Math.abs(sp)*4.5,AC.currentTime,.12)},
   suspend:function(){try{if(AC)AC.suspend()}catch(e){}}}})();
 
@@ -49,5 +56,6 @@ var haptic=(function(){var lb=null;
  function mk(){if(lb)return;var l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");
   l.appendChild(i);l.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";document.body.appendChild(l);lb=l}
  return function(kind){if(!OPT.vib||typeof MP!=="undefined"&&MP.exec)return;var pat={light:12,success:[20,50,30],warn:[70],heavy:45}[kind]||12;
+  if(typeof padRumble==="function")padRumble(kind==="heavy"||kind==="warn"?220:90,kind==="light"?.25:.6);
   try{if(navigator.vibrate&&navigator.vibrate(pat))return}catch(e){}
   try{mk();lb.click();if(kind==="success"||kind==="warn")setTimeout(function(){lb.click()},110)}catch(e){}}})();
