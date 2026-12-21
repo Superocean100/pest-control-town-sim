@@ -12,6 +12,7 @@ var PATCHES=[
   "🟩 Lawn pre-emergent and fertilizer jobs are full-lawn treatments now: walk the lawn in stripes (6 ft swaths with the hose) until it's covered.",
   "📄 New Labels book in the menu: every product label and pest, with a search bar. Products show their name and active ingredient.",
   "❓ New pests are a mystery: a pest's page and what treats it unlock the first time you clear one. Know your products or do some research!",
+  "🐞 Fixed: the Let's go and Back buttons on the What's new and account screens did nothing when tapped.",
   "🔁 Your old trucks became the closest new model. Anything that didn't fit went to your storage room."]},
  {v:"0.03",date:"2026-12-21",title:"Bug fixes from testing",items:[
   "📊 Truck condition and XP bars are back to thin bars instead of big blocks.",
@@ -65,6 +66,6 @@ function newsTab(){newsMark();var L=PATCHES.slice(0,10);
 /* shown once after each update, before the title screen */
 function newsCheck(){var seen="";try{seen=localStorage.getItem("pcs-news")||""}catch(e){}if(seen===BUILD)return false;try{localStorage.setItem("pcs-news",BUILD)}catch(e){}
  var p=PATCHES[0];if(!p)return false;
- show(`<div class="box"><h2>📰 What's new · ${patchName(p)}</h2><div class="m">${p.title} · ${patchDate(p)}</div><ul>${p.items.map(function(n){return "<li>"+n+"</li>"}).join("")}</ul><div class="btnrow"><button class="b p" onclick="title()">Let's go</button>${PATCHES.length>1?`<button class="b" onclick="newsAll()">Earlier updates</button>`:""}</div></div>`);return true}
-function newsAll(){show(`<div class="box"><button class="b" onclick="title()">◀ Back</button></div>`+newsTab())}
+ show(`<div class="box"><h2>📰 What's new · ${patchName(p)}</h2><div class="m">${p.title} · ${patchDate(p)}</div><ul>${p.items.map(function(n){return "<li>"+n+"</li>"}).join("")}</ul><div class="btnrow"><button class="b p" onclick="window.title()">Let's go</button>${PATCHES.length>1?`<button class="b" onclick="newsAll()">Earlier updates</button>`:""}</div></div>`);return true}
+function newsAll(){show(`<div class="box"><button class="b" onclick="window.title()">◀ Back</button></div>`+newsTab())}
 TABS.News=newsTab;newsDot();

@@ -23,7 +23,7 @@ function setup(){mode="title";var n=SETMS;show(`<div class="box setup"><h2>🌎 
  <div class="m">${n===1?"Classic town (about 9-16 blocks).":n===2?"Twice as wide: about 4× the area. ":"Three times as wide: about 9× the area. Best on newer phones. "}</div>
  <p>Every town gets:<br>🧪 ${n} Supply Store${n>1?"s":""} (products)<br>👕 ${n} Workwear store${n>1?"s":""} (clothes & belts)<br>🔧 ${n} Equipment store${n>1?"s":""}<br>🚚 ${n} Truck dealer${n>1?"s":""}<br>🏡 ${n} Real estate office${n>1?"s":""}<br>🏭 ${3*n} company properties to buy (3 sizes)</p>
  <p class="m">Towns are randomly generated: homes, apartments, farms, shops, hotels, schools, churches, city hall, hospitals, city parks and sports fields, all with their own pests, lawns and trees.</p>
- <button class="b p w" onclick="newG(SETMS)">Create world</button><button class="b w" onclick="title()">Back</button></div>`)}
+ <button class="b p w" onclick="newG(SETMS)">Create world</button><button class="b w" onclick="window.title()">Back</button></div>`)}
 function newG(ms){ms=ms||1;buildTown(newSeed(),{ms:ms,gen:2});fresh(TOWN_SEED);CO.ms=ms;CO.gen=2;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
 var last=0;
 function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;

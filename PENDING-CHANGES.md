@@ -14,3 +14,4 @@ Beta **b-0.04** (trucks, hoses, labels). Live beta is LB-0.03. The owner asked f
 - Old trucks are converted (pickup → Rancher, sprint van → Hauler 150, box truck → Hauler 450, van stays a van).
 - Pests stay a mystery (???) in Labels and the Field guide until you clear one on a job; on-screen product hints only show for pests you have treated (and during the tutorial). Existing saves start with an empty book.
 - Lawn coverage target is 85%.
+- Fixed: buttons that go back to the title screen (What's new Let's go, Back, cloud restore) did nothing. Inline handlers picked up the button's own title property.

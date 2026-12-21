@@ -136,7 +136,7 @@ function mpScreen(err){mode="title";var nm=mpName(),rec=mpRecent();
  <div class="m">Map size for a new world: <b>${SETMS}×</b> <input type="range" min="1" max="3" value="${SETMS}" style="width:50%" oninput="SETMS=+this.value;mpSaveName();mpScreen()"></div>
  <p class="m">Co-op: the host's phone runs the company and keeps the save, so the host has to be playing for others to join. Each player has their own pockets and clothes. Versus: everyone's company is saved on their own phone; you compete for the same customers.</p>
  ${rec.length?`<h3>Your worlds</h3>`+rec.map(function(r){return row(`<b>${r.code}</b> · ${r.mode==="coop"?"🤝 Co-op":"🥊 Versus"}${r.host?" (host)":""}<br><span class="m">${r.town||""}${r.day?" · day "+r.day:""}</span>`,btn("Play",1,`mpRejoin('${r.code}')`,1))}).join(""):""}
- <button class="b w" onclick="title()">Back</button></div>`)}
+ <button class="b w" onclick="window.title()">Back</button></div>`)}
 function mpSaveName(){}
 function mpRecent(){var o=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("pcs-mpr-")===0){var r=JSON.parse(localStorage.getItem(k));if(r)o.push(r)}}}catch(e){}return o.sort(function(a,b){return (b.t||0)-(a.t||0)})}
 function mpRemember(extra){var r={code:MP.code,mode:MP.mode,host:!!(MP.me&&MP.me.host),town:CO&&CO.town,day:CO&&CO.day,t:Date.now()};for(var k in extra)r[k]=extra[k];try{localStorage.setItem("pcs-mpr-"+MP.code,JSON.stringify(r))}catch(e){}}
@@ -164,15 +164,15 @@ function cloudCheck(){mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).th
   CLOUD.checked=2}).catch(function(){CLOUD.checked=0})}
 function cloudRestore(){if(!mpAcct()){toast("Sign in first");return}show(`<div class="box"><h2>☁️ Checking the cloud…</h2></div>`);
  mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).then(function(j){var o=null;try{o=j.data&&JSON.parse(j.data)}catch(e){}
-  if(!o||!(o.v>=3)){show(`<div class="box"><h2>☁️ No cloud save yet</h2><p>There's no ${CHANNEL==="beta"?"beta ":""}company saved under <b>${mpUser()}</b>.</p><button class="b p w" onclick="title()">OK</button></div>`);return}
+  if(!o||!(o.v>=3)){show(`<div class="box"><h2>☁️ No cloud save yet</h2><p>There's no ${CHANNEL==="beta"?"beta ":""}company saved under <b>${mpUser()}</b>.</p><button class="b p w" onclick="window.title()">OK</button></div>`);return}
   show(`<div class="box"><h2>☁️ Cloud save found</h2><p><b>${o.town||""}</b> · Day ${o.day} · ${money(o.money)}<br><span class="m">Saved ${new Date(j.t).toLocaleString()}</span></p>
-  ${BOOT?`<p style="color:#e0533d">This replaces the company on this phone (Day ${BOOT.day}).</p>`:""}<button class="b p w" onclick="cloudUse()">Use this save</button><button class="b w" onclick="title()">Cancel</button></div>`);CLOUD.pending=j.data})
- .catch(function(e){show(`<div class="box"><h2>☁️ Couldn't reach the cloud</h2><p>${e.message}</p><button class="b p w" onclick="title()">OK</button></div>`)})}
+  ${BOOT?`<p style="color:#e0533d">This replaces the company on this phone (Day ${BOOT.day}).</p>`:""}<button class="b p w" onclick="cloudUse()">Use this save</button><button class="b w" onclick="window.title()">Cancel</button></div>`);CLOUD.pending=j.data})
+ .catch(function(e){show(`<div class="box"><h2>☁️ Couldn't reach the cloud</h2><p>${e.message}</p><button class="b p w" onclick="window.title()">OK</button></div>`)})}
 function cloudUse(){try{localStorage.setItem(SAVEKEY,CLOUD.pending)}catch(e){}location.reload()}
 function cloudHtml(){if(!mpAcct())return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Sign in to back up your company online.</div></div>`;
- if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">Your cloud save holds a <b>different company</b>: ${k.town||""}, day ${k.day}, ${money(k.money)} (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this company isn't being backed up.</div><div class="btnrow">${btn("Back up this one instead",1,"cloudSave(true)")}${btn("Switch to the cloud company",1,"save();title();cloudRestore()",1)}</div></div>`}
+ if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">Your cloud save holds a <b>different company</b>: ${k.town||""}, day ${k.day}, ${money(k.money)} (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this company isn't being backed up.</div><div class="btnrow">${btn("Back up this one instead",1,"cloudSave(true)")}${btn("Switch to the cloud company",1,"save();window.title();cloudRestore()",1)}</div></div>`}
  if(MP.on)return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">You're in a multiplayer world. It backs up to the server automatically under <b>${mpUser()}</b>${MP.bkOK?" (last: "+new Date(MP.bkOK).toLocaleTimeString()+")":""}${coopGuest()?". Your pockets and clothes are saved in the host's company":""}.</div></div>`;
- return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();title();cloudRestore()")}</div></div>`}
+ return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();window.title();cloudRestore()")}</div></div>`}
 function mpHostBtn(md){if(!mpCheckName())return;show(`<div class="box"><h2>Creating world…</h2></div>`);
  buildTown(newSeed(),{ms:SETMS,gen:2});
  mpApi("/api/new",{mode:md,seed:TOWN_SEED,ms:SETMS,gen:2,id:mpId(),name:mpName()}).then(function(j){
@@ -228,4 +228,4 @@ function sendBug(){var e=document.getElementById("bugt"),t=e&&e.value.trim();if(
 /* What's new lives in src/data/news.js */
 /* a ?join=CODE link opens that multiplayer world */
 function joinLink(){var m=location.search.match(/[?&]join=([A-Za-z0-9]{5})/);if(!m)return false;try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}var c=m[1].toUpperCase();
- show(`<div class="box"><h2>🌐 Join world ${c}?</h2><p>You were invited to a multiplayer world.</p><button class="b p w" onclick="SFX.unlock();mpJoin('${c}')">Join</button><button class="b w" onclick="title()">Not now</button></div>`);return true}
+ show(`<div class="box"><h2>🌐 Join world ${c}?</h2><p>You were invited to a multiplayer world.</p><button class="b p w" onclick="SFX.unlock();mpJoin('${c}')">Join</button><button class="b w" onclick="window.title()">Not now</button></div>`);return true}
