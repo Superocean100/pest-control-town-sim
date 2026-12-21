@@ -1,5 +1,5 @@
 /* Company state, save/load, small helpers. No rendering code in here. */
-var CO,sel=null,mode="menu",tab="Map",spots=[],drv=-1,cy=0,tt=0,dragT=0,treat=false,joy=null,keys={},near=null,lastW=0,FL=[],tv=0,frame=0,TQ=[],tmr=0;
+var CO,sel=null,mode="title",/* nothing saves until a company is started or continued */tab="Map",spots=[],drv=-1,cy=0,tt=0,dragT=0,treat=false,joy=null,keys={},near=null,lastW=0,FL=[],tv=0,frame=0,TQ=[],tmr=0;
 var DAY0=480,DAY1=1320,SAVEKEY="pcs6";
 function rand(){return Math.random()-.5}
 function season(d){return Math.floor(((d||CO.day)-1)/7)%4}

@@ -10,6 +10,18 @@
 - Saves must survive updates: add a migration step in `src/game/inventory.js` (`migrate`) whenever the save format changes.
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta.
 
+## Version numbers
+- One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
+- Small fixes/patches: +0.01 (b-0.01 → b-0.02). Large updates: next whole number (→ 1.0, 2.0).
+- **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
+- The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
+- Current: b-0.01 / LB-0.01.
+
+## Accounts, invite codes, admin
+- Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.
+- Owner's admin page: https://pest-control-mp.pest-control-mp.workers.dev/admin (needs the admin key, the server secret ADMIN_KEY). It lists accounts, invite codes and bug reports, and can reset passwords and turn accounts off. Passwords are never readable.
+- To make invite codes from a session, the admin key is needed (ask the owner to provide it through the secure credential form, header `X-Admin-Key`, host pest-control-mp.pest-control-mp.workers.dev). Never ask for it in chat.
+
 ## When the owner asks for help
 Whenever the owner asks for help (e.g. "help", "how does this work", "how do I update"), include this reminder in plain words:
 
@@ -22,3 +34,5 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
 - To get an update on your phone: close the app fully and reopen it.
 - Useful phrases: "push to live", "roll back live" (restore the latest backup), "reset beta" (start beta over from live).
 - Multiplayer uses one server for both live and beta.
+- Versions: beta is b-X, the live beta is LB-X. Small fixes +0.01, big updates go to the next whole number. You confirm the number before each update.
+- Admin page (accounts, invite codes, bug reports): https://pest-control-mp.pest-control-mp.workers.dev/admin

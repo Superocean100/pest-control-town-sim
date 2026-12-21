@@ -1,23 +1,67 @@
-/* Multiplayer relay for Pest Control Town Sim.
-   Each world is a "room" (a Durable Object) with a short join code. Up to 4 players.
-   The room remembers the world settings (mode, town seed, map size) and passes messages
-   between the players' phones. The game itself (and the co-op save) runs on the host's phone. */
+/* Game server for Pest Control Town Sim (Cloudflare Worker + Durable Objects).
+   - Accounts: username + password. Live sign-ups need a one-time 5-digit invite code from the owner.
+   - Sign-in gives a token (signed with AUTH_SECRET); the game sites check it, and so does this server.
+   - Cloud saves for solo companies, and multiplayer worlds ("rooms") with a 5-letter join code, up to 4 players.
+   - /admin is the owner's page (ADMIN_KEY): accounts, invite codes, password resets, turning accounts off.
+   Secrets (set with `wrangler secret put`): AUTH_SECRET (shared with the game sites), ADMIN_KEY. */
 import { DurableObject } from "cloudflare:workers";
 
 const MAX = 4;
 const CODECH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,X-Admin-Key" };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...CORS } });
 const clean = (s, n) => String(s || "").replace(/[<>&"'`]/g, "").slice(0, n);
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+async function sha(s) { return hex(await crypto.subtle.digest("SHA-256", enc.encode(s))); }
+async function hmac(key, s) { const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return hex(await crypto.subtle.sign("HMAC", k, enc.encode(s))); }
+/* token = base64url({u,n,exp}) + "." + hmac */
+async function makeToken(secret, u, n) { const p = btoa(JSON.stringify({ u, n, exp: Date.now() + 365 * 864e5 })).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"); return p + "." + await hmac(secret, p); }
+async function readToken(secret, t) {
+  if (!secret || typeof t !== "string" || t.indexOf(".") < 0) return null;
+  const [p, s] = t.split("."); if (await hmac(secret, p) !== s) return null;
+  try { const o = JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "/"))); return o.exp > Date.now() ? o : null; } catch (e) { return null; }
+}
+const users = env => env.USERS.get(env.USERS.idFromName("users"));
+const callUsers = async (env, path, body) => { const r = await users(env).fetch(new Request("https://users" + path, { method: "POST", body: JSON.stringify(body || {}) })); return { status: r.status, j: await r.json() }; };
+const same = (a, b) => typeof a === "string" && typeof b === "string" && a.length === b.length && a.length > 0 && crypto.subtle.timingSafeEqual(enc.encode(a), enc.encode(b));
 
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname.split("/").filter(Boolean);
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-    if (p[0] !== "api") return json({ ok: true, game: "Pest Control Town Sim multiplayer server" });
+    if (p[0] === "admin" && p.length === 1) return new Response(ADMIN_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY" } });
+    if (p[0] !== "api") return json({ ok: true, game: "Pest Control Town Sim server" });
+    const body = req.method === "POST" ? await req.json().catch(() => null) : null;
+
+    /* sign up / sign in: only the game sites may call these (they add the shared secret) */
+    if (p[1] === "auth") {
+      if (!same(req.headers.get("X-Internal"), env.AUTH_SECRET)) return json({ error: "forbidden" }, 403);
+      if (!body) return json({ error: "bad request" }, 400);
+      if (p[2] === "check") { const r = await callUsers(env, "/check", { u: body.u }); return json(r.j, r.status); }
+      const r = await callUsers(env, p[2] === "signup" ? "/signup" : "/login", body);
+      if (r.status !== 200) return json(r.j, r.status);
+      return json({ ok: true, token: await makeToken(env.AUTH_SECRET, r.j.u, r.j.n), u: r.j.u, n: r.j.n });
+    }
+    /* cloud saves: need a valid token */
+    if (p[1] === "cloud" && body) {
+      const t = await readToken(env.AUTH_SECRET, body.tok); if (!t) return json({ error: "Please sign in again" }, 401);
+      const r = await callUsers(env, "/cloud/" + (p[2] === "save" ? "save" : "load"), { u: t.u, slot: body.slot, data: body.data });
+      return json(r.j, r.status);
+    }
+    /* bug reports from players: stored for the owner's admin page */
+    if (p[1] === "report" && body) {
+      const t = await readToken(env.AUTH_SECRET, body.tok); if (!t) return json({ error: "Please sign in again" }, 401);
+      const r = await callUsers(env, "/report", { u: t.u, text: body.text, log: body.log, build: body.build, ch: body.ch }); return json(r.j, r.status);
+    }
+    /* owner admin */
+    if (p[1] === "admin") {
+      if (!same(req.headers.get("X-Admin-Key"), env.ADMIN_KEY)) return json({ error: "Wrong admin key" }, 403);
+      const r = await callUsers(env, "/admin/" + p.slice(2).join("/"), body || {}); return json(r.j, r.status);
+    }
     /* POST /api/new  {mode, seed, ms, gen, id, name}  -> {code} */
     if (p[1] === "new" && req.method === "POST") {
-      const b = await req.json().catch(() => null);
+      const b = body;
       if (!b || !["coop", "versus"].includes(b.mode)) return json({ error: "bad request" }, 400);
       const info = { mode: b.mode, seed: b.seed | 0, ms: Math.max(1, Math.min(3, b.ms | 0)), gen: b.gen | 0 || 2, hostId: clean(b.id, 40), hostName: clean(b.name, 20), created: Date.now() };
       for (let tries = 0; tries < 8; tries++) {
@@ -27,16 +71,10 @@ export default {
       }
       return json({ error: "try again" }, 503);
     }
-    /* accounts and cloud saves: POST /api/user {u,pin}, /api/cloud/save {u,pin,slot,data}, /api/cloud/load {u,pin,slot} */
-    if ((p[1] === "user" || p[1] === "cloud") && req.method === "POST") {
-      return env.USERS.get(env.USERS.idFromName("users")).fetch(new Request("https://users/" + p.slice(1).join("/"), { method: "POST", body: await req.text() }));
-    }
     const code = clean(p[2], 8).toUpperCase();
     if (!/^[A-Z0-9]{5}$/.test(code)) return json({ error: "bad code" }, 400);
     const stub = env.ROOM.get(env.ROOM.idFromName(code));
-    /* GET /api/room/CODE -> room info */
     if (p[1] === "room") return stub.fetch("https://room/info");
-    /* GET /api/ws/CODE?id=&name= -> WebSocket */
     if (p[1] === "ws") return stub.fetch(new Request("https://room/ws" + u.search, req));
     return json({ error: "not found" }, 404);
   }
@@ -58,12 +96,13 @@ export class Room extends DurableObject {
       if (req.headers.get("Upgrade") !== "websocket") return json({ error: "expected websocket" }, 426);
       const id = clean(u.searchParams.get("id"), 40), name = clean(u.searchParams.get("name"), 20) || "Player";
       if (!id) return json({ error: "missing id" }, 400);
-      /* players with a username must give their PIN */
+      /* players with an account must prove it with their sign-in token, and the account must be switched on */
       if (id.startsWith("u:")) {
-        const r = await this.env.USERS.get(this.env.USERS.idFromName("users")).fetch(new Request("https://users/check", { method: "POST", body: JSON.stringify({ u: id.slice(2), pin: u.searchParams.get("pin") || "" }) }));
-        if (r.status !== 200) return json({ error: "Wrong username or PIN" }, 403);
+        const t = await readToken(this.env.AUTH_SECRET, u.searchParams.get("tok") || "");
+        if (!t || "u:" + t.u !== id) return json({ error: "Please sign in again" }, 403);
+        const c = await callUsers(this.env, "/check", { u: t.u });
+        if (c.status !== 200) return json({ error: "Account is turned off" }, 403);
       }
-      /* a reconnect replaces the old connection */
       for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.id === id) { try { ws.close(4000, "replaced"); } catch (e) {} } }
       const others = this.players().filter(x => x.id !== id);
       if (others.length >= MAX) return json({ error: "That world is full (4 players)" }, 403);
@@ -89,7 +128,7 @@ export class Room extends DurableObject {
     const a = ws.deserializeAttachment(); if (!a) return;
     let m; try { m = JSON.parse(data); } catch (e) { return; }
     if (m.t === "ping") { ws.send('{"t":"pong"}'); return; }
-    /* cloud backup: each player's save for this world, kept under their username */
+    /* this world's backup of each player's save, kept under their id */
     if (m.t === "store") { if (typeof m.data === "string" && m.data.length < 1030000) { await this.ctx.storage.put("save:" + a.id, m.data); ws.send('{"t":"stored"}'); } return; }
     if (m.t === "load") { const d = await this.ctx.storage.get("save:" + a.id); ws.send(JSON.stringify({ t: "saved", data: d || null })); return; }
     m.from = a.id;
@@ -100,39 +139,111 @@ export class Room extends DurableObject {
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) this.send({ t: "leave", id: a.id }, a.id); }
 }
 
-/* One object holds every account: username -> salted PIN hash, plus each player's solo cloud saves. */
+/* ---------- accounts, invite codes and cloud saves (one object for everything) ---------- */
 const USERRE = /^[a-z0-9_]{3,16}$/;
-async function hash(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+const tempPw = () => { const w = ["ant", "bee", "bug", "fly", "moth", "wasp", "tick", "mite", "flea", "roach"]; return w[Math.floor(Math.random() * w.length)] + "-" + (100000 + Math.floor(Math.random() * 900000)); };
 export class Users extends DurableObject {
   async fetch(req) {
-    const path = new URL(req.url).pathname, b = await req.json().catch(() => null);
-    if (!b) return json({ error: "bad request" }, 400);
-    const u = String(b.u || "").toLowerCase(), pin = String(b.pin || "");
-    if (!USERRE.test(u) || !/^[0-9]{4,8}$/.test(pin)) return json({ error: "Usernames are 3-16 letters, numbers or _, and PINs are 4-8 digits" }, 400);
-    const rec = await this.ctx.storage.get("user:" + u);
-    /* slow down PIN guessing: 8 wrong tries locks the account for 15 minutes */
-    if (rec && rec.lockUntil > Date.now()) return json({ error: "Too many wrong PINs. Try again in 15 minutes." }, 429);
-    if (path === "/user" && !rec) {
+    const path = new URL(req.url).pathname, b = await req.json().catch(() => ({})) || {};
+    const st = this.ctx.storage, uid = String(b.u || "").toLowerCase();
+    const get = k => st.get(k), put = (k, v) => st.put(k, v);
+
+    if (path === "/signup") {
+      const name = String(b.u || "").trim(), pw = String(b.pw || "");
+      if (!USERRE.test(name.toLowerCase())) return json({ error: "Usernames are 3 to 16 letters, numbers or _" }, 400);
+      if (pw.length < 6 || pw.length > 64) return json({ error: "Passwords need at least 6 characters" }, 400);
+      if (await get("user:" + name.toLowerCase())) return json({ error: "That username is taken. Pick another, or sign in." }, 409);
+      let inv = null;
+      if (b.needCode) {
+        const c = String(b.code || "").trim(); inv = /^[0-9]{5}$/.test(c) ? await get("code:" + c) : null;
+        if (!inv || inv.revoked) return json({ error: "That invite code isn't valid. Ask the game's owner for one." }, 403);
+        if (inv.usedBy) return json({ error: "That invite code has already been used." }, 403);
+        inv.usedBy = name.toLowerCase(); inv.usedAt = Date.now(); await put("code:" + c, inv);
+      }
       const salt = crypto.randomUUID();
-      await this.ctx.storage.put("user:" + u, { salt, h: await hash(salt + pin), fails: 0, created: Date.now() });
-      return json({ ok: true, created: true });
+      await put("user:" + name.toLowerCase(), { name, salt, h: await sha(salt + pw), created: Date.now(), last: Date.now(), ch: b.ch === "beta" ? "beta" : "live", code: inv ? String(b.code).trim() : "", label: inv ? inv.label : "", fails: 0 });
+      return json({ ok: true, u: name.toLowerCase(), n: name });
     }
-    if (!rec) return json({ error: "No account with that username" }, 404);
-    if (await hash(rec.salt + pin) !== rec.h) {
-      rec.fails = (rec.fails || 0) + 1; if (rec.fails >= 8) { rec.fails = 0; rec.lockUntil = Date.now() + 15 * 60000; }
-      await this.ctx.storage.put("user:" + u, rec);
-      return json({ error: path === "/user" ? "That username is taken. If it's yours, the PIN is wrong." : "Wrong PIN" }, 403);
+    const rec = uid ? await get("user:" + uid) : null;
+    if (path === "/login") {
+      if (!rec) return json({ error: "No account with that username" }, 404);
+      if (rec.lockUntil > Date.now()) return json({ error: "Too many wrong passwords. Try again in 15 minutes." }, 429);
+      if (rec.off) return json({ error: "This account has been turned off by the game's owner." }, 403);
+      if (await sha(rec.salt + String(b.pw || "")) !== rec.h) {
+        rec.fails = (rec.fails || 0) + 1; if (rec.fails >= 8) { rec.fails = 0; rec.lockUntil = Date.now() + 15 * 60000; }
+        await put("user:" + uid, rec); return json({ error: "Wrong password" }, 403);
+      }
+      rec.fails = 0; rec.last = Date.now(); await put("user:" + uid, rec);
+      return json({ ok: true, u: uid, n: rec.name || uid });
     }
-    if (rec.fails) { rec.fails = 0; await this.ctx.storage.put("user:" + u, rec); }
-    if (path === "/user" || path === "/check") return json({ ok: true });
-    const slot = String(b.slot || "").replace(/[^a-z0-9-]/g, "").slice(0, 24);
-    if (!slot) return json({ error: "bad slot" }, 400);
-    if (path === "/cloud/save") {
-      if (typeof b.data !== "string" || b.data.length > 1900000) return json({ error: "save too big" }, 413);
-      const t = Date.now(); await this.ctx.storage.put("save:" + u + ":" + slot, { t, data: b.data });
-      return json({ ok: true, t });
+    if (path === "/check") return rec && !rec.off ? json({ ok: true }) : json({ error: "off" }, 403);
+    if (path === "/cloud/save" || path === "/cloud/load") {
+      if (!rec || rec.off) return json({ error: "Account is turned off" }, 403);
+      const slot = String(b.slot || "").replace(/[^a-z0-9-]/g, "").slice(0, 24); if (!slot) return json({ error: "bad slot" }, 400);
+      if (path === "/cloud/save") {
+        if (typeof b.data !== "string" || b.data.length > 1900000) return json({ error: "save too big" }, 413);
+        const t = Date.now(); await put("save:" + uid + ":" + slot, { t, data: b.data }); return json({ ok: true, t });
+      }
+      const s = await get("save:" + uid + ":" + slot); return json({ ok: true, t: s ? s.t : 0, data: s ? s.data : null });
     }
-    if (path === "/cloud/load") { const s = await this.ctx.storage.get("save:" + u + ":" + slot); return json({ ok: true, t: s ? s.t : 0, data: s ? s.data : null }); }
+    if (path === "/report") {
+      const text = String(b.text || "").slice(0, 2000); if (!text.trim()) return json({ error: "Write what happened first" }, 400);
+      const n = (await st.get("reports:n")) || 0; if (n > 500) return json({ error: "Too many reports waiting. Try later." }, 429);
+      await put("report:" + Date.now() + ":" + uid, { u: uid, text, log: String(b.log || "").slice(0, 60000), build: String(b.build || "").slice(0, 20), ch: String(b.ch || "").slice(0, 8), t: Date.now() });
+      await put("reports:n", n + 1); return json({ ok: true });
+    }
+    /* ----- owner admin ----- */
+    if (path === "/admin/list") {
+      const us = [...(await st.list({ prefix: "user:" })).entries()].map(([k, r]) => ({ u: k.slice(5), name: r.name || k.slice(5), created: r.created, last: r.last, ch: r.ch, code: r.code, label: r.label, off: !!r.off }));
+      const cs = [...(await st.list({ prefix: "code:" })).entries()].map(([k, c]) => ({ code: k.slice(5), label: c.label, created: c.created, usedBy: c.usedBy || "", usedAt: c.usedAt || 0, revoked: !!c.revoked }));
+      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].map(([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t }));
+      return json({ users: us, codes: cs, reports: rs });
+    }
+    if (path === "/admin/code/new") {
+      const label = String(b.label || "").replace(/[<>&"'`]/g, "").slice(0, 40); let n = Math.max(1, Math.min(20, b.n | 0 || 1)), out = [];
+      while (out.length < n) { const c = String(10000 + Math.floor(Math.random() * 90000)); if (await get("code:" + c)) continue; await put("code:" + c, { label, created: Date.now() }); out.push(c); }
+      return json({ ok: true, codes: out });
+    }
+    if (path === "/admin/code/revoke") { const c = await get("code:" + b.code); if (!c) return json({ error: "no such code" }, 404); c.revoked = !b.undo; await put("code:" + b.code, c); return json({ ok: true }); }
+    if (path === "/admin/user/reset") { if (!rec) return json({ error: "no such user" }, 404); const pw = tempPw(); rec.salt = crypto.randomUUID(); rec.h = await sha(rec.salt + pw); rec.lockUntil = 0; rec.fails = 0; await put("user:" + uid, rec); return json({ ok: true, password: pw }); }
+    if (path === "/admin/report/del") { if (String(b.id || "").startsWith("report:")) { await st.delete(b.id); const n = (await st.get("reports:n")) || 1; await put("reports:n", Math.max(0, n - 1)); } return json({ ok: true }); }
+    if (path === "/admin/user/off") { if (!rec) return json({ error: "no such user" }, 404); rec.off = !!b.off; await put("user:" + uid, rec); return json({ ok: true }); }
     return json({ error: "not found" }, 404);
   }
 }
+
+/* ---------- the owner's admin page ---------- */
+const ADMIN_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pest Control · Admin</title>
+<style>body{font:15px system-ui;margin:0;background:#f4f1e6;color:#222}main{max-width:900px;margin:auto;padding:14px}h1{font-size:20px}h2{font-size:17px;margin:18px 0 6px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0}input,button{font:inherit;padding:9px 12px;border-radius:9px;border:1px solid #bbb}button{background:#2f7d32;color:#fff;border:0;font-weight:700}
+button.s{background:#eee;color:#222;border:1px solid #ccc}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 5px;border-bottom:1px solid #eee;vertical-align:top}
+.code{font:800 18px ui-monospace,monospace;letter-spacing:2px}.off{color:#b33}.m{color:#666;font-size:13px}.wrap{overflow-x:auto}#msg{background:#fff4c2;border-radius:9px;padding:9px;display:none}</style></head>
+<body><main><h1>🪲 Pest Control Town Sim · Admin</h1>
+<div id="login" class="card"><p>Enter your admin key.</p><input id="key" type="password" placeholder="Admin key" style="width:60%"> <button onclick="go()">Open</button></div>
+<div id="app" style="display:none"><div id="msg"></div>
+<div class="card"><h2>🎟️ New invite codes</h2><p class="m">Each 5-digit code works for one new account on the live game. Write who it's for, so you know who is who.</p>
+<input id="lab" placeholder="Who is it for? e.g. Jake" maxlength="40"> <input id="num" type="number" value="1" min="1" max="20" style="width:70px"> <button onclick="mk()">Create</button></div>
+<div class="card"><h2>👤 Accounts</h2><div class="wrap"><table id="ut"></table></div></div>
+<div class="card"><h2>🎟️ Invite codes</h2><div class="wrap"><table id="ct"></table></div></div>
+<div class="card"><h2>🐞 Bug reports</h2><div id="rp"></div></div>
+<button class="s" onclick="out()">Lock this page</button></div></main>
+<script>
+var K=sessionStorage.getItem("k")||"";function api(p,b){return fetch("/api/admin/"+p,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Key":K},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function d(t){return t?new Date(t).toLocaleString():""}
+function say(h){var m=document.getElementById("msg");m.innerHTML=h;m.style.display="block"}
+function go(){K=K||document.getElementById("key").value.trim();api("list").then(function(j){sessionStorage.setItem("k",K);document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";draw(j)}).catch(function(e){K="";sessionStorage.removeItem("k");alert(e.message)})}
+function draw(j){drawR(j);j.users.sort(function(a,b){return b.created-a.created});j.codes.sort(function(a,b){return b.created-a.created});
+ document.getElementById("ut").innerHTML="<tr><th>Username</th><th>Invite code · for</th><th>Joined</th><th>Last sign-in</th><th></th></tr>"+j.users.map(function(u){return "<tr><td><b>"+esc(u.name)+"</b>"+(u.off?" <span class=off>(off)</span>":"")+"<div class=m>"+esc(u.ch)+"</div></td><td>"+(u.code?"<span class=code>"+esc(u.code)+"</span> · "+esc(u.label):"<span class=m>none</span>")+"</td><td>"+d(u.created)+"</td><td>"+d(u.last)+"</td><td><button class=s onclick=\\"rs('"+esc(u.u)+"')\\">Reset password</button> <button class=s onclick=\\"of('"+esc(u.u)+"',"+!u.off+")\\">"+(u.off?"Turn on":"Turn off")+"</button></td></tr>"}).join("");
+ document.getElementById("ct").innerHTML="<tr><th>Code</th><th>For</th><th>Status</th><th></th></tr>"+j.codes.map(function(c){return "<tr><td class=code>"+esc(c.code)+"</td><td>"+esc(c.label)+"<div class=m>"+d(c.created)+"</div></td><td>"+(c.revoked?"<span class=off>cancelled</span>":c.usedBy?"used by <b>"+esc(c.usedBy)+"</b><div class=m>"+d(c.usedAt)+"</div>":"unused")+"</td><td>"+(c.usedBy?"":"<button class=s onclick=\\"rv('"+c.code+"',"+c.revoked+")\\">"+(c.revoked?"Restore":"Cancel")+"</button>")+"</td></tr>"}).join("")}
+function re(){api("list").then(draw)}
+function drawR(j){var R=j.reports||[];window.REP=R;document.getElementById("rp").innerHTML=R.length?R.map(function(r,i){return "<div style='border-top:1px solid #eee;padding:8px 0'><b>"+esc(r.u)+"</b> <span class=m>"+d(r.t)+" · "+esc(r.build)+" · "+esc(r.ch)+"</span><div style='white-space:pre-wrap;margin:4px 0'>"+esc(r.text)+"</div><button class=s onclick='lg("+i+")'>Technical details</button> <button class=s onclick=\"dl('"+esc(r.id)+"')\">Done (delete)</button><pre id=lg"+i+" style='display:none;white-space:pre-wrap;font-size:11px;background:#f6f6f6;padding:6px;max-height:300px;overflow:auto'></pre></div>"}).join(""):"<span class=m>No reports. 🎉</span>"}
+function lg(i){var e=document.getElementById("lg"+i);e.textContent=REP[i].log;e.style.display=e.style.display==="none"?"block":"none"}
+function dl(id){api("report/del",{id:id}).then(re)}
+function mk(){api("code/new",{label:document.getElementById("lab").value,n:+document.getElementById("num").value}).then(function(j){say("New code"+(j.codes.length>1?"s":"")+": <span class=code>"+j.codes.join(", ")+"</span>");re()}).catch(function(e){alert(e.message)})}
+function rs(u){if(!confirm("Give "+u+" a new temporary password?"))return;api("user/reset",{u:u}).then(function(j){say("New password for <b>"+esc(u)+"</b>: <span class=code>"+esc(j.password)+"</span><br><span class=m>Send it to them. They can keep using it.</span>");re()})}
+function of(u,off){if(off&&!confirm("Turn off "+u+"? They won't be able to sign in or play."))return;api("user/off",{u:u,off:off}).then(re)}
+function rv(c,undo){api("code/revoke",{code:c,undo:undo}).then(re)}
+function out(){sessionStorage.removeItem("k");location.reload()}
+if(K)go();
+</script></body></html>`;
