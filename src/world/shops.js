@@ -23,7 +23,8 @@ function buildShops(b){var W=b.x1-b.x0,x0=b.x0;b.t="shops";b.name=b.name.split("
   WB.add(P.fl[0]+2,.1,P.yd,0x8f8f8a,x,.07,z+P.fl[1]/2+P.yd/2)});
  /* dealer display lot in the middle of the block */
  var cz=(b.z0+b.z1)/2+2;WB.add(Math.min(30,W-6),.08,9,0x77777a,x0+W/2,.06,cz);
- [0x2f7d32,0xd9534f,0x3b6ea5,0xf2a900].forEach(function(c,i){var g=car(c,true);g.position.set(x0+W/2+(i-1.5)*6.4,0,cz);g.rotation.y=Math.PI/2;col(g.position.x,cz,4.4,2.2)});
+ var lot=[["rancher",0xd9534f],["h150",0x3b6ea5],["h250",0xffffff],["h350",0x2f7d32],["cabover",0xffffff],["h650",0xf2a900]],sp=Math.min(3.6,(Math.min(30,W-6)-2)/lot.length);
+ lot.forEach(function(q,i){var g=truckModel(q[0],q[1]);ROOT.add(g);g.position.set(x0+W/2+(i-(lot.length-1)/2)*sp,0,cz);col(g.position.x,cz,TRUCKS[q[0]].m.W,TRUCKS[q[0]].m.L)});
  /* company properties facing the back street, with a garage apron */
  var tw=0;BASES.forEach(function(B){tw+=B.fl[0]});var gap=(W-tw)/4,cur=x0+gap;
  BASES.forEach(function(B,i){var k="base"+i,P=PROP[k],x=cur+B.fl[0]/2,z=b.z0+P.yd+B.fl[1]/2,L={x:x,z:z,f:-1,prop:k,i:i};cur+=B.fl[0]+gap;

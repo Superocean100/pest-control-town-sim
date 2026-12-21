@@ -16,7 +16,7 @@
 - Small fixes/patches: +0.01 (b-0.01 → b-0.02). Large updates: next whole number (→ 1.0, 2.0).
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
-- Current: beta b-0.03, live beta LB-0.03.
+- Current: beta b-0.04, live beta LB-0.04.
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.

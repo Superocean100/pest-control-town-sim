@@ -12,16 +12,16 @@ function rebar(){var bar=document.getElementById("bar");if(!CO)return;resizeInv(
 var _hudK=null;
 function hudSlots(){if(!CO)return;var tw=twoHanded(),os=offSlot(),k=CO.hand+"|"+os+"|"+tw+"|"+(near&&near.i?near.p:"")+"|"+JSON.stringify(CO.inv.hot);
  if(k!==_hudK){_hudK=k;
-  for(var i=0;i<hotSize();i++){var e=document.getElementById("hs"+i);if(!e)continue;var sl=CO.inv.hot[i],ok=sl&&!sl.t&&near&&near.i&&OPT.hints&&PE[near.p].ok[sl.k];
+  for(var i=0;i<hotSize();i++){var e=document.getElementById("hs"+i);if(!e)continue;var sl=CO.inv.hot[i],ok=sl&&!sl.t&&near&&near.i&&OPT.hints&&pestKnown(near.p)&&PE[near.p].ok[sl.k];
    e.className="hs"+(i===CO.hand?" on":"")+(i===os?" off":"")+(ok?" ok":"");e.innerHTML=mcIcon(sl)+(ok?"<em>✓</em>":"")}
   var o=document.getElementById("hoff");if(o){var oh=os>=0?CO.inv.hot[os]:null;o.className="hs offs"+(tw?" busy":"");o.innerHTML=oh?mcIcon(oh):`<span class="mi ghost">${tw?"🙌":"🤚"}</span>`}
-  var hs=held(),hk=hs?(hs.t?"t"+hs.k:hs.k):"";if(hk!==_hnK){_hnK=hk;_hnT=hs?2.5:0;var n=document.getElementById("hname");if(n)n.innerHTML=hs?slotName(hs)+(tw?" 🙌":""):""}}
+  var hs=held(),hk=hs?(hs.t?"t"+hs.k:hs.k):"";if(hk!==_hnK){_hnK=hk;_hnT=hs?2.5:0;var n=document.getElementById("hname");if(n)n.innerHTML=hs?slotName(hs)+(hs.t?"":"<small> · "+PRs[hs.k].d+"</small>")+(tw?" 🙌":""):""}}
  var n2=document.getElementById("hname");if(n2){_hnT-=.07;n2.style.opacity=_hnT>0?Math.min(1,_hnT):0}}
 function hudTick(){var w=CO.wp&&custById(CO.wp),wt="";bea.visible=!!w;
  if(w){var p=lotDoor(LOTS[w.lot]);bea.position.set(p[0],40,p[1]);bea.material.color.setHex(w.emg?0xff4040:0xffe14d);wt="<br>📍 "+w.name+" "+Math.round(Math.hypot(p[0]-pl.position.x,p[1]-pl.position.z))+"m"}
  var h=document.getElementById("hint");
  if(near){var P=PE[near.p],works=near.i?CO.inv.hot.filter(function(x){return x&&!x.t&&P.ok[x.k]}):[],tip="";
-  if(near.i&&OPT.hints&&!works.length){var any=Object.keys(P.ok).sort(function(a,b){return P.ok[a]-P.ok[b]}),own=any.filter(function(k){return carried(k)>0||stockAll(k)>0});
+  if(near.i&&OPT.hints&&pestKnown(near.p)&&!works.length){var any=Object.keys(P.ok).sort(function(a,b){return P.ok[a]-P.ok[b]}),own=any.filter(function(k){return carried(k)>0||stockAll(k)>0});
    tip="<div class='m' style='color:#ffd27a'>Nothing on your hotbar works. "+(own.length?(carried(own[0])>0?PRs[own[0]].n+" is in your pockets (🎒 Inventory).":"You have "+PRs[own[0]].n+" in a truck or storage (🎒 Inventory)."):"Buy "+PRs[any[0]].n+" at the Supply Store.")+"</div>"}
   h.style.display="block";h.innerHTML="<b>"+(near.i?P.e+" ":"❓ ")+near.n+"</b>"+(near.hp>1?" 🚨":"")+"<br>"+(near.i?P.t:"Unknown activity. Tap INSPECT.")+tip+"<div class='g'><i style='width:"+Math.round(near.prog*100)+"%;background:#6fcf74'></i></div>"}
  else h.style.display="none";

@@ -106,7 +106,7 @@ document.addEventListener("pointermove",function(e){if(mode!=="layout"||!LAYD||L
 document.addEventListener("pointerup",function(e){if(mode!=="layout"||!LAYD)return;LAYD=null;saveOpt();e.stopImmediatePropagation()},{capture:true});
 
 /* ---------- keyboard ---------- */
-function keyDown(e){var k=e.key.toLowerCase();
+function keyDown(e){var k=e.key.toLowerCase();var tg=e.target&&e.target.tagName;if((tg==="INPUT"||tg==="TEXTAREA")&&!CAPT)return;
  if(CAPT&&CAPT.kind==="key"){e.preventDefault();if(k!=="escape"||CAPT.id==="back"){OPT.keyMap=OPT.keyMap||{};
    for(var a in OPT.keyMap)if(OPT.keyMap[a]===k)delete OPT.keyMap[a];/* a key does one thing */
    ACTS.forEach(function(x){if(x.id!==CAPT.id&&keyOf(x.id)===k)OPT.keyMap[x.id]="";});OPT.keyMap[CAPT.id]=k;saveOpt()}CAPT=null;menu("Settings");return}
@@ -114,7 +114,7 @@ function keyDown(e){var k=e.key.toLowerCase();
  if(e.repeat&&mode!=="play")return;
  if(k>="1"&&k<="9"&&mode==="play"){selSlot(+k-1);return}
  var a=actByKey(k);if(!a)return;if(ACT[a].k.length===1&&"wsadqr ".indexOf(ACT[a].k)>=0){keys[ACT[a].k]=true;return}if(!e.repeat)doAct(a)}
-function keyUp(e){var a=actByKey(e.key.toLowerCase());if(a&&"wsadqr ".indexOf(ACT[a].k)>=0)keys[ACT[a].k]=false}
+function keyUp(e){var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;var a=actByKey(e.key.toLowerCase());if(a&&"wsadqr ".indexOf(ACT[a].k)>=0)keys[ACT[a].k]=false}
 function doAct(a){
  if(mode==="layout"){if(a==="back")layDone();return}
  if(a==="back"){if(CAPT){CAPT=null;menu("Settings")}else if(mode==="menu")resume();return}
