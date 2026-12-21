@@ -1,0 +1,26 @@
+/* Renderer, scene, lights, tiny helpers and collision. ROOT holds the current town so a new map can replace it. */
+var T=THREE,sc=new T.Scene();sc.background=new T.Color(0x9fd3f0);sc.fog=new T.Fog(0x9fd3f0,50,170);
+var cam=new T.PerspectiveCamera(60,1,.1,230),ren=new T.WebGLRenderer({antialias:true});
+ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));document.getElementById("gl").appendChild(ren.domElement);
+/* Landscape only: if the phone is upright (or rotation-locked) the whole game is turned sideways */
+var ROT=false;function VW(){return ROT?innerHeight:innerWidth}function VH(){return ROT?innerWidth:innerHeight}
+function rs(){ROT=innerHeight>innerWidth*1.05;document.body.classList.toggle("rot",ROT);ren.setSize(VW(),VH());cam.aspect=VW()/VH();cam.updateProjectionMatrix()}
+rs();addEventListener("resize",rs);addEventListener("orientationchange",function(){setTimeout(rs,250)});
+try{screen.orientation.lock("landscape").catch(function(){})}catch(e){}
+/* screen point -> game point (handles the sideways turn) */
+function LP(e){return ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
+var hemi=new T.HemisphereLight(0xffffff,0x6a8a5a,.85);sc.add(hemi);var dl=new T.DirectionalLight(0xfff2cc,.7);dl.position.set(40,80,30);sc.add(dl);
+var ROOT=new T.Group();sc.add(ROOT);
+var BG=new T.BoxGeometry(1,1,1),MC={};
+function mat(c){return MC[c]||(MC[c]=new T.MeshLambertMaterial({color:c,flatShading:true}))}
+function box(w,h,d,c,x,y,z,p){var m=new T.Mesh(BG,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);(p||ROOT).add(m);return m}
+function R(a){return a[Math.floor(Math.random()*a.length)]}
+function rint(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+/* Seeded random for the map, so a company always gets the same town back */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var CL=[];function col(x,z,w,d){CL.push([x,z,w/2,d/2])}
+function push(o,r){var hit=false;for(var i=0;i<CL.length;i++){var c=CL[i];if(Math.abs(o.x-c[0])>c[2]+r||Math.abs(o.z-c[1])>c[3]+r)continue;
+ var nx=Math.max(c[0]-c[2],Math.min(o.x,c[0]+c[2])),nz=Math.max(c[1]-c[3],Math.min(o.z,c[1]+c[3])),ex=o.x-nx,ez=o.z-nz,d=Math.hypot(ex,ez);
+ if(d<r){hit=true;if(d>0){o.x+=ex/d*(r-d);o.z+=ez/d*(r-d)}else o.x+=r}}
+ o.x=Math.max(-LIM,Math.min(LIM,o.x));o.z=Math.max(-LIM,Math.min(LIM,o.z));return hit}
+var MS=1,LIM=196,GEN=1;/* map scale (1x-3x), edge limit, town generator version */

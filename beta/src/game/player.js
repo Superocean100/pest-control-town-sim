@@ -1,0 +1,66 @@
+/* Player model (dressed by your outfit, holding your main-hand item), fleet meshes, walking + driving */
+var pl=new T.Group(),legL,legR;sc.add(pl);
+var PM={};
+PM.torso=box(.7,.9,.4,0x3b6ea5,0,1.2,0,pl);legL=box(.3,.8,.3,0x2a3a5a,-.2,.4,0,pl);legR=box(.3,.8,.3,0x2a3a5a,.2,.4,0,pl);
+var hd=new T.Mesh(new T.IcosahedronGeometry(.28,0),mat(0xe0b090));hd.position.set(0,1.9,0);pl.add(hd);
+PM.hat=box(.6,.18,.6,0xffffff,0,2.15,0,pl);PM.bill=box(.4,.06,.3,0xffffff,0,2.1,.35,pl);
+PM.pack=box(.55,.7,.3,0x3a5a8a,0,1.25,-.35,pl);PM.belt=box(.74,.12,.44,0x7a5230,0,.82,0,pl);PM.vest=box(.74,.6,.44,0x8a6a3a,0,1.3,0,pl);
+PM.boots=[box(.34,.3,.42,0x5a3a1a,-.2,.15,.04,pl),box(.34,.3,.42,0x5a3a1a,.2,.15,.04,pl)];
+PM.hand=new T.Group();PM.hand.position.set(.45,1.05,.3);pl.add(PM.hand);PM.off=new T.Group();PM.off.position.set(-.45,1.05,.3);pl.add(PM.off);
+function setM(m,c){m.material=mat(c)}
+function dress(){var w=CO.wear,top=CLOTH[w.top],lg=CLOTH[w.legs];setM(PM.torso,lg.full?lg.c:top.c);setM(legL,lg.c);setM(legR,lg.c);
+ PM.vest.visible=!lg.full&&(w.top==="vest"||w.top==="hivis");if(PM.vest.visible)setM(PM.vest,top.c);
+ PM.pack.visible=w.back!=="noback";if(PM.pack.visible)setM(PM.pack,CLOTH[w.back].c);
+ PM.belt.visible=w.belt!=="nobelt";if(PM.belt.visible)setM(PM.belt,CLOTH[w.belt].c);
+ setM(PM.hat,CLOTH[w.head].c);PM.bill.visible=w.head==="cap";setM(PM.bill,CLOTH[w.head].c);
+ PM.boots.forEach(function(b){b.visible=w.feet!=="sneak";setM(b,w.feet==="rubber"?0x2a5a2a:0x5a3a1a)})}
+/* the thing in your hand changes shape with what it is */
+var _heldK=null,_offK=null;
+function heldMesh(){var s=held(),k=s?(s.t?"t"+s.k:s.k):null,ok=offTool();
+ if(k!==_heldK){_heldK=k;while(PM.hand.children.length)PM.hand.remove(PM.hand.children[0]);dress();
+  if(s&&s.t)box(.15,.15,.45,0x333333,0,0,.15,PM.hand);
+  else if(s){var p=PRs[s.k],c=p.c,f=p.form;
+   if(f==="gran"){box(.7,.35,.5,c,-.45,-.55,.7,PM.hand);box(.08,.7,.08,0x333333,-.45,-.2,.4,PM.hand);box(.9,.06,.06,0x333333,-.45,.15,.35,PM.hand)}
+   else if(f==="fog"||f==="steam"){box(.2,.2,.7,0x555555,-.45,0,.35,PM.hand);PM.pack.visible=true;setM(PM.pack,f==="steam"?0xdddddd:0x2f7d32)}
+   else if(f==="liquid"){box(.08,.08,.8,0x333333,0,0,.4,PM.hand);box(.3,.45,.3,c,.05,-.35,-.05,PM.hand)}
+   else if(f==="aero"||f==="foam"){box(.18,.4,.18,c,0,0,.1,PM.hand)}
+   else if(f==="dust"){box(.25,.25,.25,c,0,0,.15,PM.hand);box(.06,.06,.4,0x333333,0,0,.45,PM.hand)}
+   else box(.35,.25,.3,c,0,0,.15,PM.hand)}}
+ if(ok!==_offK){_offK=ok;while(PM.off.children.length)PM.off.remove(PM.off.children[0]);if(ok)box(.12,.12,.4,ok==="uv"?0x7a3ac0:0x333333,0,0,.15,PM.off)}}
+function mkFleet(i){var f=CO.fleet[i],g=car(PAINT[f.paint],true,sc),s=TRUCKS[f.t].s;g.scale.set(s[0],s[1],s[2]);g.position.set(f.x,0,f.z);g.rotation.y=f.h;
+ g.mk=box(.6,.6,.6,0xff3030,0,3.6,0,g);g.mk.material=new T.MeshBasicMaterial({color:0xff3030});g.mk.visible=!!f.prob;FL[i]=g}
+function clearFleet(){FL.forEach(function(g){sc.remove(g)});FL=[]}
+function applyPaint(i){FL[i].pm.forEach(function(m){m.material=mat(PAINT[CO.fleet[i].paint])})}
+function nearestTruck(r){var bi=-1,bd=r;CO.fleet.forEach(function(f,i){var d=Math.hypot(pl.position.x-f.x,pl.position.z-f.z);if(d<bd){bd=d;bi=i}});return bi}
+function gearTruck(){return drv>=0?drv:nearestTruck(8)}
+function nearM(m,r){return !!m&&Math.hypot(pl.position.x-m[0],pl.position.z-m[1])<(r||7)}
+function inspR(){return offTool()==="lens"?6.5:3.4}
+function actCtx(){if(drv>=0)return "Exit";var best=null,d0=inspR();
+ spots.forEach(function(s){var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z);if(!s.done&&!s.i&&d<d0){d0=d;best=s}});
+ if(best)return{s:best,l:"Inspect"};if(nearM(HQM))return "Office";if(SUPS.some(function(m){return nearM(m)}))return "Shop";
+ var st=storeAt();if(st)return{l:st.n.split(" ")[0],store:st};
+ if(atStorage())return{l:"Storage",tab:"Inventory"};
+ var ti=nearestTruck(4.5);if(ti>=0)return CO.fleet[ti].prob?{l:"Repair",fix:ti}:"Drive";return null}
+function act(){var c=actCtx();if(!c||mode!=="play")return;
+ if(c.s){if(isNight()&&!hasLight()){toast("🔦 Too dark to inspect. Hold a flashlight in your off hand or wear a headlamp.");SFX.play("buzz");return}
+  c.s.i=true;c.s.it.i=1;inspectLook(c.s);SFX.play("inspect");haptic("light");toast(PE[c.s.p].e+" <b>"+c.s.n+"</b>: "+PE[c.s.p].t);rebar();return}
+ if(c.fix!=null){startFix(c.fix);return}
+ if(c.store){menu(c.store.n);return}
+ if(c.tab){menu(c.tab);return}
+ if(c==="Exit"){var f=CO.fleet[drv];tv=0;pl.visible=true;pl.position.set(f.x+Math.cos(f.h)*3,0,f.z-Math.sin(f.h)*3);push(pl.position,.55);drv=-1;SFX.engine(0,false);SFX.play("door");rebar();save();return}
+ if(c==="Drive"){logEv("enter truck");drv=nearestTruck(4.5);tv=0;pl.visible=false;SFX.play("door");return}
+ menu(c)}
+function moveTick(dt){
+ var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}
+ var mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg;mg=1}
+ if(keys.q)cy-=1.8*dt;if(keys.r)cy+=1.8*dt;
+ if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1);tv+=thr*22*dt;if(Math.abs(thr)<.1)tv*=1-2*dt;tv=Math.max(-6,Math.min(max,tv));
+  f.h-=mx*1.7*dt*Math.min(1,Math.abs(tv)/6)*(tv>=0?1:-1);var p={x:f.x+Math.sin(f.h)*tv*dt,z:f.z+Math.cos(f.h)*tv*dt};if(push(p,2.2)){if(Math.abs(tv)>8){haptic("light");f.cond=Math.max(0,f.cond-.5)}tv*=.5}
+  f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
+  dragT-=dt;if(dragT<=0){var df=Math.atan2(Math.sin(f.h+Math.PI-cy),Math.cos(f.h+Math.PI-cy));cy+=df*Math.min(1,3*dt)}return}
+ var dx=mx*Math.cos(cy)+my*Math.sin(cy),dz=-mx*Math.sin(cy)+my*Math.cos(cy);
+ if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
+ legL.rotation.x=Math.sin(tt)*.7*mg;legR.rotation.x=-Math.sin(tt)*.7*mg;push(pl.position,.55)}
+function camUpd(){var t=pl.position,d=drv>=0?11:7.5,hh=drv>=0?5.5:5;cam.position.set(t.x+Math.sin(cy)*d,hh,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5,t.z)}
+/* pick a hotbar slot to hold */
+function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}

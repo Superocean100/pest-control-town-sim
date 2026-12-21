@@ -1,5 +1,6 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
-const VERSION = "pcts-v4";
+const CH = self.location.pathname.includes("/beta/") ? "beta" : "live";
+const VERSION = CH + "-pcts-20261221091549";
 const FILES = [
   "./",
   "css/style.css",
@@ -18,6 +19,7 @@ const FILES = [
   "src/data/services.js",
   "src/data/trucks.js",
   "src/engine/batch.js",
+  "src/engine/channel.js",
   "src/engine/core.js",
   "src/engine/log.js",
   "src/engine/sfx.js",
@@ -44,7 +46,7 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && (k.startsWith(CH + "-") || k.startsWith("pcts-"))).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Network first (so updates show up right away when online), cache as fallback when offline.
 self.addEventListener("fetch", e => {
