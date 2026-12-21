@@ -48,7 +48,7 @@ Guide:function(){var h=`<div class="box"><h3>📖 Field guide</h3><div class="m"
  LK.forEach(function(sv){h+=`<div class="box"><h3>${LIC[sv].e} ${LIC[sv].n}${CO.lic[sv]?"":" 🔒"}</h3>`;
   PEK.filter(function(p){return PE[p].svc===sv}).forEach(function(p){var P=PE[p],ks=Object.keys(P.ok).sort(function(a,b){return P.ok[a]-P.ok[b]});
    h+=`<div class="row" style="display:block"><b>${P.e} ${P.n}</b><div class="m">${P.t}</div><div class="chips">`+ks.map(function(k){return `<span class="chip${canBuyP(k)?"":" lock"}">${canBuyP(k)?"":"🔒 "}${PRs[k].n}${PRs[k].ns&&P.lawn?" ⚠️kills grass":""} · ${P.ok[k]}s</span>`}).join("")+`</div></div>`});h+=`</div>`});return h},
-Settings:function(){return `<div class="box"><h3>⚙️ Settings</h3>`
+Settings:function(){return `<div class="box"><h3>👤 Account</h3>${row("<b>"+(mpUser()||"no username yet")+"</b><br><span class='m'>Your ID for multiplayer and cloud save.</span>",btn(mpUser()?"Change":"Make one",1,"userScreen(function(){menu('Settings')})"))}</div>`+cloudHtml()+`<div class="box"><h3>⚙️ Settings</h3>`
  +row("🔊 Sound",btn(OPT.snd?"On":"Off",1,"OPT.snd=1-OPT.snd;saveOpt();menu('Settings')",OPT.snd))+row("📳 Vibration",btn(OPT.vib?"On":"Off",1,"OPT.vib=1-OPT.vib;saveOpt();haptic('success');menu('Settings')",OPT.vib))
  +row("💡 Product hints (✓ on the bar)",btn(OPT.hints?"On":"Off",1,"OPT.hints=1-OPT.hints;saveOpt();menu('Settings')",OPT.hints))
  +row("🎓 Tutorial",btn("Restart",1,"CO.tut=0;CO._tutT=0;resume()"))+`<div class="m">Vibration works on Android. On iPhone it gives a light tap on iOS 18 or newer.</div></div>`
