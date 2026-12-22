@@ -4,7 +4,7 @@ var LEDCAT={hire:"Hiring bonuses",train:"Tech training",runAds:"Marketing",buyPr
  buyShelf:"Truck upgrades",paintTruck:"Truck upgrades",buyBase:"Property",buyLot:"Property",paintLot:"Property",buyLic:"Licenses",equip:"Equipment",
  buyTruck:"Trucks",loan:"Loan",tuneUp:"Repairs & tune-ups",mechFix:"Repairs & tune-ups",sellProd:"Products sold",sellTruck:"Trucks sold",sellLot:"Property sold",buyTrailer:"Trailers",dumpLoad:"Dump fees & mulch"};
 function ledger(){if(!CO)return null;var L=CO.led;if(!L||L.d!==CO.day){L=CO.led={d:CO.day,m0:CO.money,inc:{},exp:{}}}return L}
-function ledAdd(cat,amt){var L=ledger();if(!L||!amt)return;var b=amt>0?L.inc:L.exp;b[cat]=Math.round(((b[cat]||0)+Math.abs(amt))*100)/100}
+function ledAdd(cat,amt){if(!CO||!amt)return;/* first money change of a new day: the day started before it */if(!CO.led||CO.led.d!==CO.day)CO.led={d:CO.day,m0:CO.money-amt,inc:{},exp:{}};var L=ledger();if(!L||!amt)return;var b=amt>0?L.inc:L.exp;b[cat]=Math.round(((b[cat]||0)+Math.abs(amt))*100)/100}
 function ledWrap(){Object.keys(LEDCAT).forEach(function(n){var f=window[n];if(typeof f!=="function"||f._led)return;
  var w=function(){if(!CO)return f.apply(this,arguments);var m=CO.money,r=f.apply(this,arguments);if(CO&&CO.money!==m)ledAdd(LEDCAT[n],CO.money-m);return r};w._led=1;window[n]=w})
  /* jobs: you vs your techs */
