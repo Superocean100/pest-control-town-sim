@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
 const CH = self.location.pathname.includes("/beta/") || self.location.hostname.includes("-beta.") ? "beta" : "live";
-const VERSION = CH + "-pcts-20261222074307";
+const VERSION = CH + "-pcts-20261222074755";
 const FILES = [
   "./",
   "css/style.css",
@@ -56,7 +56,8 @@ const FILES = [
   "src/world/npc.js",
   "src/world/shops.js",
   "src/world/sky.js",
-  "src/world/town.js"
+  "src/world/town.js",
+  "src/world/worldmore.js"
 ];
 self.addEventListener("install", e => {
   /* every file must come from this same build (right after an update, Cloudflare can briefly serve a mix).

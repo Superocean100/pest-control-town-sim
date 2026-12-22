@@ -18,18 +18,17 @@ function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5
 function cont(){CO=BOOT;if(TOWN_SEED!==CO.seed||MS!==(CO.ms||1)||GEN!==(CO.gen||1))buildTown(CO.seed,{ms:CO.ms||1,gen:CO.gen||1});if(!CO.opt)CO.opt=1;SFX.unlock();begin();if(CO.tut>=0&&CO.tut<TUT.length)toast("Welcome back!")}
 /* New world: pick the map size. Each step up adds another Supply Store and shopping district (with 3 more company properties). */
 var SETMS=1;
-function setup(){mode="title";var n=SETMS;show(`<div class="box setup"><h2>🌎 New world</h2><label>Map size: <b>${n}×</b></label>
+function setup(){mode="title";SETWT=6;var n=SETMS;show(`<div class="box setup"><h2>🌎 New world</h2><label>Map size: <b>${n}×</b></label>
  <input type="range" min="1" max="3" step="1" value="${n}" oninput="SETMS=+this.value;setup()">
- <label>World type</label><div class="seg wt">${[[3,"🏙️ Town only"],[4,"🌄 Town + countryside"],[5,"♾️ Endless"]].map(function(o){return '<button class="'+(SETWT===o[0]?"on":"")+'" onclick="SETWT='+o[0]+';setup()">'+o[1]+'</button>'}).join("")}</div>
- <div class="m">${SETWT===3?"Just the town, like before.":SETWT===4?"The town plus farms, suburbs, forest, lakes, mountains and canyon roads around it, out to a forest edge.":"The land never ends: drive any direction and new farms, towns' outskirts, lakes, mountains, golf courses and campgrounds keep appearing."}</div>
+ <div class="m">♾️ Every world is endless: drive any direction and new suburbs, city centres, farms, orchards, lakes, wooded mountains with log cabins, golf courses and shops keep appearing. Map size sets how big your starting town is.</div>
  <label>World seed <span class="m">(blank = random)</span></label><input id="seedin" class="seedin" value="${SETSEED.replace(/"/g,"")}" placeholder="e.g. 12345 or bugtown" oninput="SETSEED=this.value" maxlength="24">
  <div class="m">${n===1?"Classic town (about 9-16 blocks).":n===2?"Twice as wide: about 4× the area. ":"Three times as wide: about 9× the area. Best on newer phones. "}</div>
  <p>Every town gets:<br>🧪 ${n} Supply Store${n>1?"s":""} (products)<br>👕 ${n} Workwear store${n>1?"s":""} (clothes & belts)<br>🔧 ${n} Equipment store${n>1?"s":""}<br>🚚 ${n} Truck dealer${n>1?"s":""}<br>🏡 ${n} Real estate office${n>1?"s":""}<br>🏭 ${3*n} company properties to buy (3 sizes)</p>
  <p class="m">Towns are randomly generated: homes, apartments, farms, shops, hotels, schools, churches, city hall, hospitals, city parks and sports fields, all with their own pests, lawns and trees.</p>
  <button class="b p w" onclick="newG(SETMS)">Create world</button><button class="b w" onclick="window.title()">Back</button></div>`)}
 /* world seeds: a number is used as it is, words are turned into a number (like Minecraft) */
-var SETWT=4,SETSEED="";
-function seedOf(s){s=(s||"").trim();if(!s)return newSeed();if(/^-?\d{1,9}$/.test(s))return parseInt(s,10)|0;var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h|0}
+var SETWT=6,SETSEED="";
+function seedOf(s){s=(s||"").trim();if(!s)return newSeed();if(/^-?\d{1,9}$/.test(s))return parseInt(s,10)|0;var h=0;for(var i=0;i<s.length;i++)h=(Math.imul(31,h)+s.charCodeAt(i))|0;return h}
 function newG(ms){ms=ms||1;var gn=SETWT||4;buildTown(seedOf(SETSEED),{ms:ms,gen:gn});fresh(TOWN_SEED);CO.ms=ms;CO.gen=gn;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
 var last=0;
 function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;

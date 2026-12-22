@@ -74,6 +74,14 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🎒 New spray gear in Equipment from B&Z, FloZen, Chapman, Birchmeyer, Polo and Jacko: 5 backpack sprayers (pump to mist blower), 3 dusters and 2 granule spreaders. Keep one on your hotbar to treat that type of product faster (up to +45%).
 - 🏆 107 new achievements deep into the end game (up to 10,000 jobs, $25 million earned, 10 years in business, 20 trucks, a 5★ all-star tech, 100 achievements…). Existing saves get any they already qualify for.
 
+- ♾️ Every new world is endless (the world type choice is gone; Map size sets how big your starting town is). Old saves keep the world they had.
+- 🏙️ New biome, city centres: apartments, offices, hotels, strip malls and diners. What spawns where follows the rural-to-urban transect town planners use: wild woods and mountains, then farmland, suburbs, and city cores.
+- 🛖 9 new property types: log cabins and mountain lodges (rare, in the woods and by lakes), orchards, wineries, roadside motels, diners, auto repair shops, self storage and strip malls.
+- 🗺️ Shops you discover: now and then a stretch of road has a Workwear, Equipment, Real estate office or one of the three truck dealers ("You found a … out here!").
+- 🏡 Real estate lists every home and business you've ever found (nearest first, filter Homes or Businesses, show 20 more at a time). The list keeps growing as you explore.
+- 🌱 Seeds work like Minecraft: the same seed makes the same land, roads, towns and properties for anyone; text seeds are case-sensitive ("Bugtown" and "bugtown" are different worlds). Jobs, weather and pests still change every day.
+- 👷 Techs finish jobs anywhere in the world, even far away in areas you haven't loaded.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

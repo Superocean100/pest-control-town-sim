@@ -51,7 +51,7 @@ function unspiral(n){if(!n)return[0,0];var r=Math.ceil((Math.sqrt(n+1)-1)/2),p=n
 function chunkIn(cx,cz){var x0=cx*CS,z0=cz*CS;if(x0>=-TH&&x0+CS<=TH&&z0>=-TH&&z0+CS<=TH)return false;
  if(!endlessOn()&&(x0<-RING||x0+CS>RING||z0<-RING||z0+CS>RING))return false;return Math.abs(cx)<30000&&Math.abs(cz)<30000}
 function regionName(cx,cz){var rx=Math.floor(cx/3),rz=Math.floor(cz/3),b=bio(rx*3*CS+96,rz*3*CS+96),n=DN1[Math.floor(h2(rx,rz,wsd()+9)*DN1.length)];
- return n+" "+({mtn:["Ridge","Pass","Peaks","Canyon"],forest:["Woods","Hollow","Timber"],lake:["Lake","Shores","Cove"],suburb:["Estates","Meadows","Acres"],rural:["Valley","Farms","Prairie","Crossing"]}[b.t])[Math.floor(h2(rx,rz,wsd()+11)*3)]}
+ return n+" "+({mtn:["Ridge","Pass","Peaks","Canyon"],forest:["Woods","Hollow","Timber"],lake:["Lake","Shores","Cove"],suburb:["Estates","Meadows","Acres"],city:["Downtown","Heights","Center"],rural:["Valley","Farms","Prairie","Crossing"]}[b.t])[Math.floor(h2(rx,rz,wsd()+11)*3)]}
 var BIOE={mtn:"⛰️",forest:"🌲",lake:"🏞️",suburb:"🏘️",rural:"🌾"};
 
 /* ---------- small drawing helpers (Batch with custom triangles) ---------- */
@@ -75,7 +75,7 @@ var CWT={suburb:{house:5,mansion:1,townhome:1.2,apartment:.4,church:.3,gasstatio
 var CPROB={suburb:.9,rural:.55,forest:.28,lake:.6};
 function nearLake(x,z){for(var a=0;a<8;a++){var px=x+Math.cos(a*.785)*38,pz=z+Math.sin(a*.785)*38;if(bio(px,pz).l>.5)return [px,pz]}return null}
 /* lay out this chunk's lots. place(key,x,z,f,drive,blk) is called for each one; returns the lot rectangles */
-function planChunk(cx,cz,C,place){var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=[],golf=h2(cx,cz,wsd()+21)<.045,j=0,blk={name:regionName(cx,cz),t:"suburb"};
+function planChunk(cx,cz,C,place){var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=[],golf=h2(cx,cz,wsd()+21)<.045,SHOPK=golf||typeof chunkShop!=="function"?null:chunkShop(cx,cz),j=0,blk={name:regionName(cx,cz),t:"suburb"};
  /* a lot belongs to the chunk its stretch of road is in, and may reach into the next chunk sideways */
  function free(a,b,c,d){if(!endlessOn()&&(a<-RING+10||c>RING-10||b<-RING+10||d>RING-10))return false;if(Math.max(Math.abs(a),Math.abs(c))<TH+2&&Math.max(Math.abs(b),Math.abs(d))<TH+2)return false;
   for(var i=0;i<rects.length;i++){var r=rects[i];if(a<r[2]+3&&c>r[0]-3&&b<r[3]+3&&d>r[1]-3)return false}
@@ -86,7 +86,7 @@ function planChunk(cx,cz,C,place){var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=
  /* and lots on two parallel roads keep out of each other's way */
  function parClear(a,b,c,d,ew,k){var p=[[a,b],[c,b],[a,d],[c,d]];for(var i=0;i<4;i++){var ks=kNear(ew?p[i][1]:p[i][0]);for(var q=0;q<ks.length;q++){var kk=ks[q];if(kk===k)continue;
    if(ew?(zLineOn(kk,p[i][0])&&Math.abs(p[i][1]-roadZk(kk,p[i][0]))<50):(xLineOn(kk,p[i][1])&&Math.abs(p[i][0]-roadXk(kk,p[i][1]))<50))return false}}return true}
- function pick(t,first){var w=CWT[t]||CWT.rural,k=first||wpick(w);if(GEN>=3&&HOMEK[k])k=houseVar(k);return k}
+ function pick(t,first){var W0=GEN>=6&&typeof CWT6!=="undefined"?CWT6:CWT,w=W0[t]||W0.rural,k=first||wpick(w);if(GEN>=3&&HOMEK[k])k=houseVar(k);return k}
  /* on a rebuild the same random numbers make the same variant again: use the one saved the first time */
  function keyFor(key){if(!C.reg){C.keys[j]=key;return key}var k2=C.keys[j];if(k2!==key&&key.indexOf("~")>0)delete PROP[key];return k2}
  function drop(key){if(key&&key.indexOf("~")>0)delete PROP[key]}
@@ -94,15 +94,15 @@ function planChunk(cx,cz,C,place){var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=
     so neighbouring chunks never put two lots in the same place */
  kNear(z0+CS/2).forEach(function(k){for(var sx=Math.floor((x0-40)/40);sx*40<x1;sx++){var x=sx*40+2;if(!zLineOn(k,x))continue;var zr=roadZk(k,x+18);if(zr<z0||zr>=z1||x+18<x0||x+18>=x1)continue;
    var b=bio(x+18,zr),t=b.t==="mtn"?null:b.t;
-   for(var s=-1;s<=1;s+=2){if(!t||RN()>(golf&&!j?1:CPROB[t]||.3))continue;var lk=nearLake(x+18,zr+s*25),tt=lk&&t!=="suburb"?"lake":t;
-    var key=pick(tt,golf&&!rects.length?"golfclub":null),f=s>0?-1:1,W=lotW(key,f),P=PROP[key],D=P.fl[1]+P.yd+1,zx=-1e9,zn=1e9;for(var q=0;q<=4;q++){var zz=roadZk(k,x+W*q/4);zx=Math.max(zx,zz);zn=Math.min(zn,zz)}
+   for(var s=-1;s<=1;s+=2){if(!t||RN()>((golf||SHOPK)&&!j?1:CPROB[t]||.3))continue;var lk=nearLake(x+18,zr+s*25),tt=lk&&t!=="suburb"?"lake":t;
+    var key=pick(tt,!rects.length?(golf?"golfclub":SHOPK):null),f=s>0?-1:1,W=lotW(key,f),P=PROP[key],D=P.fl[1]+P.yd+1,zx=-1e9,zn=1e9;for(var q=0;q<=4;q++){var zz=roadZk(k,x+W*q/4);zx=Math.max(zx,zz);zn=Math.min(zn,zz)}
     var edge=s>0?zx+7:zn-7,zc=edge-f*(P.yd+P.fl[1]/2),a=x,c=x+W,bb=s>0?edge:edge-D,d=s>0?edge+D:edge,lx=a+lotLeft(key,f);
     if(j<24&&W<=37&&free(a,bb,c,d)&&parClear(a,bb,c,d,1,k)&&roadClear(a,bb,c,d,function(px,pz){return Math.abs(pz-roadZk(k,px))<9})){rects.push([a,bb,c,d]);blk.t=tt==="suburb"?"suburb":"rural";place(keyFor(key),lx,zc,f,null,blk);j++}
     else drop(key)}}});
  kNear(x0+CS/2).forEach(function(k){for(var sz=Math.floor((z0-46)/46);sz*46<z1;sz++){var z=sz*46+2;if(!xLineOn(k,z))continue;var xr=roadXk(k,z+20);if(xr<x0||xr>=x1||z+20<z0||z+20>=z1)continue;
    var b=bio(xr,z+20),t=b.t==="mtn"?null:b.t;
    for(var s=-1;s<=1;s+=2){if(!t||RN()>(CPROB[t]||.3)*.8)continue;var lk=nearLake(xr+s*30,z+20),tt=lk&&t!=="suburb"?"lake":t;
-    var key=pick(tt,golf&&!rects.length?"golfclub":null),f=RN()<.5?1:-1,W=lotW(key,f),P=PROP[key],D=P.fl[1]+P.yd+1,xx=-1e9,xn=1e9;for(var q=0;q<=4;q++){var xq=roadXk(k,z+D*q/4);xx=Math.max(xx,xq);xn=Math.min(xn,xq)}
+    var key=pick(tt,!rects.length?(golf?"golfclub":SHOPK):null),f=RN()<.5?1:-1,W=lotW(key,f),P=PROP[key],D=P.fl[1]+P.yd+1,xx=-1e9,xn=1e9;for(var q=0;q<=4;q++){var xq=roadXk(k,z+D*q/4);xx=Math.max(xx,xq);xn=Math.min(xn,xq)}
     var a=s>0?xx+9:xn-9-W,c=a+W,bb=z,d=z+D,edge=f>0?d:bb,zc=edge-f*(P.yd+P.fl[1]/2),lx=a+lotLeft(key,f);
     if(j<24&&D<=43&&free(a,bb,c,d)&&zClear(a,bb,c,d)&&parClear(a,bb,c,d,0,k)&&roadClear(a,bb,c,d,function(px,pz){return Math.abs(px-roadXk(k,pz))<9})){rects.push([a,bb,c,d]);blk.t=tt==="suburb"?"suburb":"rural";
      var dz=f>0?d-P.yd/2:bb+P.yd/2;place(keyFor(key),lx,zc,f,{x0:s>0?roadXk(k,dz)+5:c,x1:s>0?a:roadXk(k,dz)-5,z:dz},blk);j++}
@@ -116,7 +116,8 @@ function chunkBuild(cx,cz,mesh){var key=cx+","+cz,C=CHK[key]||(CHK[key]={cx:cx,c
  var sRN=RN,sWB=WB,sGB=GB,sROOT=ROOT,sCol=col,cl0=CL.length,dl0=DOORS.length,t0=performance.now();
  var G=new T.Group();ROOT=G;WB=new Batch();GB=new Batch();RN=mulberry((wsd()^Math.imul(cx,73856093)^Math.imul(cz,19349663))>>>0);
  if(!first)col=CNOOP;var sp=spiral(cx,cz),n=0,pi=0,newLots=[];
- var rects=planChunk(cx,cz,C,function(k,x,z,f,drv,blk){var len=LOTS.length,b0=BL.length;placeLot(k,x,z,f,blk);var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
+ var rects=planChunk(cx,cz,C,function(k,x,z,f,drv,blk){var len=LOTS.length,b0=BL.length,sS=SUP,sM=SUPM,s1=SUPS.length,s2=SUPLS.length;placeLot(k,x,z,f,blk);SUP=sS;SUPM=sM;if(!first){SUPS.length=s1;SUPLS.length=s2}
+  else if(typeof FOUNDK!=="undefined"&&FOUNDK.indexOf(k)>0){var Ls={x:x,z:z,f:f,prop:k,found:key};STORES.push({k:k,n:PROP[k].n,e:PROP[k].e,L:Ls,m:lw(Ls,0,1),found:1});if(CO&&mode!=="title"&&!CO._fnd)CO._fnd={};if(mesh&&CO&&CO._fnd&&!CO._fnd[key]){CO._fnd[key]=1;toast("🗺️ You found a "+PROP[k].n+" out here!")}}var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
   if(drv)WB.add(Math.abs(drv.x1-drv.x0),.07,3,0xa89c86,(drv.x0+drv.x1)/2,.07,drv.z);
   if(first){BL.push(b);var bi=BL.length-1;made.forEach(function(L){var idx=LOTN+sp*24+n;n++;L.bi=bi;L.ck=key;LOTS[idx]=L;LOTI.push(idx);C.lots.push(idx);newLots.push(idx)});C.bis.push(bi)}
   else{BL[C.bis[pi++]]=b}});
