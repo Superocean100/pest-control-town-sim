@@ -86,7 +86,13 @@ function moveTick(dt){if(rideTick())return;
  if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*toolSpeed()*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
  legL.rotation.x=Math.sin(tt)*.7*mg;legR.rotation.x=-Math.sin(tt)*.7*mg;push(pl.position,.55)}
 var THR=0;
-function camUpd(){var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z)}
+/* first person: the camera sits at your eyes (or the driver's seat) and looks the way you face */
+function camFP(){var t=pl.position;if(drv>=0){var f=CO.fleet[drv],M=TRUCKS[f.t].m,fz=M.b==="cabover"?M.L/2-.7:M.L/2-(M.hood||0)-.55,fx=-.35;
+  var ex=f.x+Math.sin(f.h)*fz+Math.cos(f.h)*fx,ez=f.z+Math.cos(f.h)*fz-Math.sin(f.h)*fx;cam.position.set(ex,(t.y||0)+1.85,ez);cam.lookAt(ex+Math.sin(f.h)*10,(t.y||0)+1.5,ez+Math.cos(f.h)*10);return}
+ var a=cy+Math.PI;cam.position.set(t.x,t.y+1.62,t.z);cam.lookAt(t.x+Math.sin(a)*10,t.y+1.2,t.z+Math.cos(a)*10)}
+var FPHID=-1;
+function camUpd(){var hid=OPT.fp&&drv>=0?drv:-1;if(hid!==FPHID){if(FPHID>=0&&FL[FPHID])FL[FPHID].visible=true;if(hid>=0&&FL[hid])FL[hid].visible=false;FPHID=hid}
+ if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z)}
 /* pick a hotbar slot to hold */
 function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}
 

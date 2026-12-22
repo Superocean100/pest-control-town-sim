@@ -5,10 +5,13 @@ function car(c,tru,p){var g=new T.Group();g.pm=[];g.pm.push(box(2,.9,4.2,c,0,.8,
  [[-1,-1.4],[1,-1.4],[-1,1.4],[1,1.4]].forEach(function(w){box(.35,.8,.8,0x222222,w[0],.4,w[1],g)});(p||ROOT).add(g);return g}
 var peds=[],cars=[],ONEW={};
 function makeNpcs(){
- for(var i=0;i<20*MS;i++){var ax=Math.random()<.5,line=R(ax?ROADX:ROADZ)+(Math.random()<.5?7:-7);
+ for(var i=0;i<Math.round(20*MS*(1+(BLOCKS.filter(function(b){return b.t==="downtown"||b.t==="shops"||b.t==="mall"}).length/Math.max(1,BLOCKS.length))*2));i++){var ax=Math.random()<.5,line=R(ax?ROADX:ROADZ)+(Math.random()<.5?7:-7);
   peds.push({g:person(R([0xd05a5a,0x5a8ad0,0x6fbf6f,0xd0b45a,0xaa6fd0,0xeeeeee])),a:ax?"z":"x",c:line,p:(Math.random()-.5)*340*MS,d:Math.random()<.5?1:-1,s:1.3+Math.random()})}
- for(var i=0;i<14*MS;i++){var d=Math.random()<.5?1:-1,ax=Math.random()<.5,rv=i<2;
-  cars.push({g:car(rv?0xa01e1e:R([0xd9534f,0x5bc0de,0xf0ad4e,0x8e8e8e,0x7a5cc2,0xeeeeee,0x2a2a2a]),rv?2:false),a:ax?"z":"x",c:R(ax?ROADX:ROADZ),l:2.6*d,p:(Math.random()-.5)*370*MS,d:d,s:rv?10:7+Math.random()*6});
+ /* busier towns have more traffic: downtown, shops and malls add cars, and those cars favour the streets next to them */
+ var busy=["downtown","shops","mall","industrial"],nb=BLOCKS.filter(function(b){return busy.indexOf(b.t)>=0}).length,dens=BLOCKS.length?nb/BLOCKS.length:0,NC=Math.round(14*MS*(1+dens*2.2));
+ function wroad(ax){var L=ax?ROADX:ROADZ;if(!nb||Math.random()<.4)return R(L);var w=L.map(function(v){return 1+BLOCKS.filter(function(b){return busy.indexOf(b.t)>=0&&(ax?Math.abs(b.x0-v)<14||Math.abs(b.x1-v)<14:Math.abs(b.z0-v)<14||Math.abs(b.z1-v)<14)}).length*3}),t=w.reduce(function(a,c){return a+c},0)*Math.random();for(var i=0;i<L.length;i++){t-=w[i];if(t<=0)return L[i]}return L[0]}
+ for(var i=0;i<NC;i++){var d=Math.random()<.5?1:-1,ax=Math.random()<.5,rv=i<2;
+  cars.push({g:car(rv?0xa01e1e:R([0xd9534f,0x5bc0de,0xf0ad4e,0x8e8e8e,0x7a5cc2,0xeeeeee,0x2a2a2a]),rv?2:false),a:ax?"z":"x",c:wroad(ax),l:2.6*d,p:(Math.random()-.5)*370*MS,d:d,s:rv?10:7+Math.random()*6});
   var q=cars[cars.length-1],ow=ONEW[q.a+q.c];if(ow){q.d=ow;q.l=(Math.random()<.5?1:-1)*2.6}}}
 /* NPCs only simulate near the player (cheap even with many more) */
 function npcTick(dt,fx,fz){peds.forEach(function(q){var px=q.a==="z"?q.c:q.p,pz=q.a==="z"?q.p:q.c,far=Math.hypot(px-fx,pz-fz)>140;q.g.visible=!far;if(far)return;

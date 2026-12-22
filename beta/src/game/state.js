@@ -1,6 +1,15 @@
 /* Company state, save/load, small helpers. No rendering code in here. */
 var CO,sel=null,mode="title",/* nothing saves until a company is started or continued */tab="Map",spots=[],drv=-1,cy=0,tt=0,dragT=0,treat=false,joy=null,keys={},near=null,lastW=0,FL=[],tv=0,frame=0,TQ=[],tmr=0;
-var DAY0=420,OPEN=480,DAY1=1320,WORKEND=1200,SAVEKEY="pcs6";
+var DAY0=420,OPEN=480,DAY1=1320,WORKEND=1200;
+/* three solo save slots: slot 1 keeps the old key so existing saves stay where they are */
+var SLOT=1;try{SLOT=Math.max(1,Math.min(3,+localStorage.getItem("pcs-slot")||1))}catch(e){}
+function slotKey(n){return n>1?"pcs6-"+n:"pcs6"}function soloKey(){return slotKey(SLOT)}
+var SAVEKEY=soloKey();
+function slotInfo(n){try{var s=JSON.parse(localStorage.getItem(slotKey(n)));if(s&&s.v>=3)return {town:s.town||"",day:s.day,money:s.money,lvl:s.lvl,gen:s.gen}}catch(e){}return null}
+function useSlot(n){SLOT=n;try{localStorage.setItem("pcs-slot",n)}catch(e){}SAVEKEY=soloKey();BOOT=loadSave()}
+function slotPlay(n){useSlot(n);if(BOOT)cont();else setup()}
+function slotNew(n){if(slotInfo(n)&&!confirm("Start a new world in slot "+n+"? The company saved there will be replaced."))return;useSlot(n);BOOT=null;setup()}
+function slotDel(n){if(!confirm("Delete the company in slot "+n+"? This can't be undone (a cloud save, if you have one, stays)."))return;try{localStorage.removeItem(slotKey(n))}catch(e){}if(SLOT===n)BOOT=null;title()}
 function rand(){return Math.random()-.5}
 function season(d){var y=((d||CO.day)-1)%100;return y<30?0:y<60?1:y<90?2:3}/* spring, summer, fall 30 days; winter 10 */
 function lotKey(L){return L.u?L.u.n:(PROP[L.prop].base||L.prop)}

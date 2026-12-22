@@ -41,7 +41,7 @@ function truckModel(k,col){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,g=new T.Group()
   B(W*.72,.4,.05,BLK,0,r+.62,L/2+.01);for(var i=0;i<3;i++)B(W*.7,.03,.06,CHR,0,r+.5+i*.12,L/2+.015);
   [-1,1].forEach(function(s){B(.34,.2,.06,0xfff3c4,s*W*.34,r+.68,L/2+.02);B(.12,.2,.06,0xffa020,s*(W/2-.06),r+.68,L/2+.02);B(.08,.3,.14,BLK,s*(W/2+.14),r+1.45,L/2-M.hood-.1)});
   P(W,.8,M.cab,0,r+.65,cb2);P(W*.94,.7,M.cab*.86,0,r+1.4,cb2-.05);B(W*.84,.5,.05,GL,0,r+1.42,L/2-M.hood-.04);
-  [-1,1].forEach(function(s){B(.05,.46,M.cab*.55,GL,s*(W*.47+.005),r+1.42,cb2+.05)});P2(W*.97,.14,M.hood+M.cab,0,r+.42,L/2-(M.hood+M.cab)/2);
+  [-1,1].forEach(function(s){if(M.crew){/* crew cab: front and rear door windows, and a door seam */B(.05,.46,M.cab*.36,GL,s*(W*.47+.005),r+1.42,cb2+M.cab*.24);B(.05,.46,M.cab*.32,GL,s*(W*.47+.005),r+1.42,cb2-M.cab*.2);B(.02,.75,.03,0x333333,s*(W/2+.005),r+.85,cb2+.02)}else B(.05,.46,M.cab*.55,GL,s*(W*.47+.005),r+1.42,cb2+.05)});P2(W*.97,.14,M.hood+M.cab,0,r+.42,L/2-(M.hood+M.cab)/2);
   var b0=L/2-M.hood-M.cab,bl2=b0+L/2,bz=(b0-L/2)/2;
   if(M.b==="pickup"){B(W*.94,.08,bl2,0x2e2e2e,0,r+.5,bz);[-1,1].forEach(function(s){P(.08,.55,bl2,s*W*.47,r+.8,bz);P2(.09,.12,bl2,s*W*.47,r+.6,bz)});
    P(W*.94,.55,.08,0,r+.8,b0-.04);P(W*.94,.55,.08,0,r+.8,-L/2+.04);if(M.box)B(W*.94,.32,.45,0xc9c9c9,0,r+1.22,b0-.3);g.bed={x:0,y:r+.6,z:bz+(M.box?-.25:0),w:W*.8,d:bl2*(M.box?.6:.85)}}

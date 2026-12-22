@@ -70,6 +70,7 @@ var SETP={
   +`<div class="m">Lower quality runs smoother and uses less battery.</div>`
   +ch("draw","View distance",[[60,"Near"],[80,"Medium"],[100,"Normal"],[130,"Far"]])
   +tg("save30","Battery saver","Draws 30 frames a second instead of 60.")
+  +tg("fp","First-person view","On: see through your own eyes, and from the driver's seat when you drive. Drag the screen to look around.")
   +tg("mmFollow","Minimap follows me","On: the minimap stays centred on you as you move. Off: it shows the whole town and stays still.")+(OPT.mmFollow?ch("mmSpan","Minimap zoom",[[100,"Close"],[160,"Medium"],[260,"Far"]]):"")
   +tg("fps","Show frame rate")+tg("clock24","24-hour clock")+`</div>`},
  Account:function(){return TABS._Settings()}};
@@ -77,7 +78,7 @@ function ctlSw(){var o=[["touch","📱 Touch screen"],["auto","Auto"],["pad","�
  return `<div class="box"><h3>Control type</h3><div class="seg" style="--i:${i<0?1:i}"><i></i>`+o.map(function(x){return `<button onclick="setO('ctl','${x[0]}',1)" class="${OPT.ctl===x[0]?"on":""}">${x[1]}</button>`}).join("")
   +`</div><div class="m">${OPT.ctl==="touch"?"On-screen buttons only. A connected controller is ignored.":OPT.ctl==="pad"?"Bluetooth controller only. The on-screen buttons are hidden.":"Uses whichever you touch last: the controller hides the on-screen buttons, and they come back when you touch the screen."}</div></div>`}
 /* ---------- leaving the game ---------- */
-function exitTo(){CO=null;mode="title";SAVEKEY="pcs6";location.reload()}
+function exitTo(){CO=null;mode="title";SAVEKEY=soloKey();location.reload()}
 function exitSave(){if(typeof MP!=="undefined"&&MP.on){mpLeave();return}save();toast("💾 Saving…");
  var t0=Date.now();if(typeof cloudSave==="function"&&typeof CLOUD!=="undefined"&&CLOUD.live&&mpAcct()){try{cloudSave(false)}catch(e){}}
  (function wait(){if(typeof CLOUD!=="undefined"&&CLOUD.busy&&Date.now()-t0<5000){setTimeout(wait,200);return}exitTo()})()}
@@ -94,7 +95,7 @@ function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
+var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */

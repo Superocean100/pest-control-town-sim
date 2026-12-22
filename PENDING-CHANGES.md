@@ -47,6 +47,12 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 💵 Day summary fixes: costs charged during the wrap-up and the first money change of a day are now counted correctly.
 - 🌙 "Wrap up day" can't skip a day if tapped twice.
 
+- 🧪 Beta only: add money ($1k to $1M) from the Beta tester box at the bottom of Jobs.
+- 💾 3 solo save slots on the title screen (Play / New world / delete), each with its own cloud copy. Up to 3 hosted multiplayer worlds.
+- 🛻 Every pickup and utility truck is a crew cab with four doors, so 4 players fit. Trucks are a little longer; beds stay the same.
+- 👀 First-person view (Settings → Display), on foot and from the driver's seat.
+- 🚗 Busier towns get more cars and people, and the traffic favours downtown and shopping streets.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

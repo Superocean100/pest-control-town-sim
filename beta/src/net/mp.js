@@ -28,13 +28,13 @@ function mpConnect(){var u=mpUrl().replace(/^http/,"ws")+"/api/ws/"+MP.code+"?id
  var ws;try{ws=new WebSocket(u)}catch(e){toast("Can't reach the multiplayer server");return}MP.ws=ws;
  ws.onopen=function(){MP.retry=0;logEv("mp open "+MP.code)};
  ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}try{mpMsg(m)}catch(x){logEv("mp msg "+m.t+" "+x.message)}};
- ws.onclose=function(e){if(MP.ws!==ws)return;MP.ws=null;if(!MP.on)return;if(!MP.me&&!MP.ready){MP.on=false;SAVEKEY="pcs6";mpScreen("Couldn't join. Check the world code, and that you're still signed in (Settings → Account).");return}logEv("mp closed "+e.code);if(e.code===4000)return;
+ ws.onclose=function(e){if(MP.ws!==ws)return;MP.ws=null;if(!MP.on)return;if(!MP.me&&!MP.ready){MP.on=false;SAVEKEY=soloKey();mpScreen("Couldn't join. Check the world code, and that you're still signed in (Settings → Account).");return}logEv("mp closed "+e.code);if(e.code===4000)return;
   MP.retry++;if(MP.retry===1)toast("📶 Connection lost. Reconnecting…");setTimeout(function(){if(MP.on&&!MP.ws)mpConnect()},Math.min(10000,1000*MP.retry))}}
 function mpSend(m){if(MP.ws&&MP.ws.readyState===1){MP.ws.send(JSON.stringify(m));return true}return false}
 /* changed your mind on the World created screen: leave, and forget the world so it isn't listed under Your worlds */
 function mpCancelWorld(){if(!confirm("Cancel this world? It won't be saved or listed under Your worlds."))return;var c=MP.code;CO=null;mode="title";try{localStorage.removeItem("pcs-mp-"+c);localStorage.removeItem("pcs-mpr-"+c)}catch(e){}mpLeave(1)}
 function mpLeave(nosave){if(!nosave)save();/* keep the world's own save, then drop it so the reload can't write it over the solo company */
- CO=null;mode="title";MP.on=false;if(MP.ws){try{MP.ws.close()}catch(e){}}MP.ws=null;for(var k in MP.peers)rmPeer(k);MP.peers={};SAVEKEY="pcs6";location.reload()}
+ CO=null;mode="title";MP.on=false;if(MP.ws){try{MP.ws.close()}catch(e){}}MP.ws=null;for(var k in MP.peers)rmPeer(k);MP.peers={};SAVEKEY=soloKey();location.reload()}
 
 /* ---------- messages ---------- */
 function mpMsg(m){
@@ -152,7 +152,7 @@ function userScreen(next){mode="title";USERNEXT=next||title;
 function signOut(){if(!confirm("Sign out? Your company on this phone stays here."))return;try{save()}catch(e){}location.href="/auth/logout"}
 /* ---------- ☁️ cloud save for your solo company ---------- */
 var CLOUD={t:0,ok:0,busy:false,day:null,live:false,checked:false,conflict:null};
-function cloudSlot(){return "solo-"+CHANNEL}
+function cloudSlot(){return "solo-"+CHANNEL+(SLOT>1?"-"+SLOT:"")}
 /* one upload at a time; a backup asked for during an upload runs right after it, with the newest save */
 function cloudSave(manual){if(!mpAcct()||!CO||MP.on||!CLOUD.live)return;if(CLOUD.conflict){if(!manual)return;var k=CLOUD.conflict;if(!confirm("Replace the company in your cloud save ("+(k.town||"")+", day "+k.day+", "+money(k.money)+") with this one?"))return;CLOUD.conflict=null}if(CLOUD.busy){CLOUD.again=CLOUD.again||(manual?2:1);return}save();var d=null;try{d=localStorage.getItem(SAVEKEY)}catch(e){}if(!d)return;CLOUD.busy=true;
  function next(){CLOUD.busy=false;var a=CLOUD.again;CLOUD.again=0;if(a)cloudSave(a===2)}
@@ -176,7 +176,9 @@ function cloudHtml(){if(!mpAcct())return `<div class="box"><h3>☁️ Cloud save
  if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">Your cloud save holds a <b>different company</b>: ${k.town||""}, day ${k.day}, ${money(k.money)} (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this company isn't being backed up.</div><div class="btnrow">${btn("Back up this one instead",1,"cloudSave(true)")}${btn("Switch to the cloud company",1,"save();window.title();cloudRestore()",1)}</div></div>`}
  if(MP.on)return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">You're in a multiplayer world. It backs up to the server automatically under <b>${mpUser()}</b>${MP.bkOK?" (last: "+new Date(MP.bkOK).toLocaleTimeString()+")":""}${coopGuest()?". Your pockets and clothes are saved in the host's company":""}.</div></div>`;
  return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();window.title();cloudRestore()")}</div></div>`}
-function mpHostBtn(md){if(!mpCheckName())return;show(`<div class="box"><h2>Creating world…</h2><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`);
+function mpHostBtn(md){if(!mpCheckName())return;
+ /* up to 3 multiplayer worlds you host: making a 4th replaces the oldest */
+ var hw=mpRecent().filter(function(r){return r.host});if(hw.length>=3){var old=hw[hw.length-1];if(!confirm("You already host 3 multiplayer worlds. Remove the oldest ("+(old.town||old.code)+", day "+(old.day||1)+") to make room?"))return;try{localStorage.removeItem("pcs-mp-"+old.code);localStorage.removeItem("pcs-mpr-"+old.code)}catch(e){}}show(`<div class="box"><h2>Creating world…</h2><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`);
  buildTown(seedOf(SETSEED),{ms:SETMS,gen:SETWT||4});
  mpApi("/api/new",{mode:md,seed:TOWN_SEED,ms:SETMS,gen:SETWT||4,id:mpId(),name:mpName()}).then(function(j){
   MP.code=j.code;MP.mode=md;MP.info=j.info;MP.on=true;SAVEKEY="pcs-mp-"+j.code;fresh(TOWN_SEED);CO.ms=SETMS;CO.gen=SETWT||4;CO.mp={code:j.code,mode:md};

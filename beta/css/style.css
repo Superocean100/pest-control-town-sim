@@ -188,3 +188,5 @@ body.lefty #thl{right:auto;left:calc(112px + var(--sl))}
 body.steerw #stick{border:7px solid #ffffff8c;background:#ffffff14;width:96px;height:96px}
 body.steerw #knob{left:0;top:0;width:96px;height:96px;margin:-7px;border-radius:50%;background:linear-gradient(90deg,transparent 44px,#ffffff8c 44px,#ffffff8c 52px,transparent 52px) 0 0/100% 50% no-repeat,linear-gradient(0deg,transparent 44px,#ffffff8c 44px,#ffffff8c 52px,transparent 52px) 0 48px/100% 48px no-repeat;transition:transform .05s}
 body.steerw #knob:after{content:"";position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:#ffffffa8}
+
+.slotc{border-top:1px solid #0001;padding:6px 0}.slotc.cur b{color:#2f7d32}
