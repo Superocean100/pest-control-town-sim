@@ -56,12 +56,13 @@ function fresh(seed){
  var order=LOTI.filter(function(i){return LOTS[i]}).sort(function(a,b){return Math.hypot(LOTS[a].x-HQ.x,LOTS[a].z-HQ.z)-Math.hypot(LOTS[b].x-HQ.x,LOTS[b].z-HQ.z)});
  /* versus: skip houses other players' companies already have, and start further out for later players */
  var taken=typeof mpClaimed==="function"?mpClaimed():{},skip=typeof MP!=="undefined"&&MP.on&&MP.mode==="versus"&&MP.me?MP.me.slot*3:0;
- var n=0;for(var i=0;i<order.length&&n<3;i++){var sv=pickSvcs(LOTS[order[i]]);if(!sv||LOTS[order[i]].u&&n===0||taken[order[i]])continue;if(skip>0){skip--;continue}var c=mk(order[i],sv);c.next=1;CO.cust.push(c);n++}
+ /* you start with no clients: day 1 brings 3 one-time calls close to the shop (so you can learn on them) and 2 contract leads */
+ var first=[];var n=0;for(var i=0;i<order.length&&n<3;i++){var sv=pickSvcs(LOTS[order[i]]);if(!sv||LOTS[order[i]].u&&n===0||taken[order[i]])continue;if(skip>0){skip--;continue}var c=mk(order[i],[sv[0]]);c.plan=0;c.price=Math.round(c.price*1.25);first.push(c);n++}
  /* day 1: roll the starter customers' first jobs now, and make sure the starter truck carries a product
     for every pest on them, so a new player can finish their first job (the tutorial asks for it) */
- CO.cust.forEach(function(c){c.job=genJob(c);c.job.list.forEach(function(it){var ks=Object.keys(PE[it.p].ok);
+ first.forEach(function(c){c.job=genJob(c);c.job.list.forEach(function(it){var ks=Object.keys(PE[it.p].ok);
   if(ks.some(function(k){return stockAll(k)>0}))return;var k=ks.filter(canBuyP).sort(function(a,b){return PE[it.p].ok[a]-PE[it.p].ok[b]})[0]||ks.sort(function(a,b){return PRs[a].lvl-PRs[b].lvl})[0];if(k)addItem({k:k,u:60},["tr0","st"])})});
- genLeads();genCalls();genCands();genGoals();genDeals()}
+ CO._nl=2;genLeads();CO.leads=CO.leads.filter(function(l){return !first.some(function(c){return c.lot===l.lot})}).slice(0,2);CO.calls=first;genCands();genGoals();genDeals()}
 function save(){if(!CO||mode==="title")return;if(typeof MP!=="undefined"&&(MP.exec||coopGuest()))return;try{CO.pp=[pl.position.x,pl.position.z];localStorage.setItem(SAVEKEY,JSON.stringify(CO))}catch(e){logEv("save fail "+e.message)}}
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVEKEY));if(s&&s.v>=3)return migrate(s)}catch(e){logEv("load fail "+e.message)}return null}
 /* Export / import: the save as a text code you can keep in Notes or send to yourself */

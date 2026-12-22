@@ -16,10 +16,12 @@ function uniqName(k,res,lot){var used={};CO.cust.concat(CO.leads||[],CO.calls||[
 function usedLots(){var u={};CO.cust.forEach(function(c){u[c.lot]=1});CO.leads.forEach(function(c){u[c.lot]=1});CO.calls.forEach(function(c){u[c.lot]=1});for(var i in CO.owned)u[i]=1;var cl=typeof mpClaimed==="function"?mpClaimed():{};for(var j in cl)u[j]=1;return u}
 function freeLots(){var u=usedLots(),a=[];LOTI.forEach(function(i){if(LOTS[i]&&!u[i]&&pickSvcs(LOTS[i]))a.push(i)});return a.sort(rand)}
 /* Contracts (recurring) are picked up at the Office */
-function genLeads(){var n=2+(CO.rep>CO.rival.rep?1:0)+(CO.rep>70?1:0)+CO.ads,fr=freeLots();CO.ads=0;CO.leads=[];
+/* 5 new jobs a day, a random mix of recurring contracts and one-time calls. A good reputation and ads tip the mix toward contracts. */
+var NEWJOBS=5;
+function genLeads(){var n=Math.min(4,rint(1,2)+(CO.rep>CO.rival.rep?1:0)+(CO.rep>70?1:0)+(CO.ads?1:0)),fr=freeLots();CO.ads=0;CO.leads=[];CO._nl=n;
  for(var i=0;i<Math.min(n,fr.length);i++){var l=mk(fr[i],pickSvcs(LOTS[fr[i]]));l.plan=R([3,5,7]);l.price=Math.round(l.price*(l.plan>=7?1.1:.95));CO.leads.push(l)}}
 /* One-time service calls come in by phone every morning: new stops every day */
-function genCalls(){var n=rint(2,4),fr=freeLots();CO.calls=[];
+function genCalls(){var n=NEWJOBS-(CO._nl!=null?CO._nl:2),fr=freeLots().filter(function(i){return !CO.leads.some(function(l){return l.lot===i})});CO.calls=[];
  for(var i=0;i<Math.min(n,fr.length);i++){var l=mk(fr[i],[R(pickSvcs(LOTS[fr[i]]))]);l.plan=0;l.price=Math.round(l.price*1.25);CO.calls.push(l)}}
 function acceptCall(i){var l=CO.calls.splice(i,1)[0];if(!l)return;l.next=CO.day;CO.cust.push(l);SFX.play("click");addSpots(l);save();menu("Jobs")}
 function acc(i){var l=CO.leads.splice(i,1)[0];if(!l)return;l.next=CO.day+1;CO.cust.push(l);SFX.play("click");save();menu("Office")}
@@ -97,7 +99,7 @@ function emgFail(){var c=custById(CO.emg);CO.emg=null;if(!c)return;CO.cust=CO.cu
 /* ---------- staff ---------- */
 function genCands(){CO.cands=[];var mx=CO.lvl>=4?5:4;for(var i=0;i<3;i++){var sk=rint(1,mx),sp=Math.random()<.4?"all":R(LK.filter(function(k){return CO.lic[k]}));
  CO.cands.push({id:"t"+(CO.nid++),name:R(TECHN),skill:sk,spec:sp,wage:40+sk*15+rint(0,10)})}}
-function hire(i){var c=CO.cands[i];if(!c||CO.money<c.wage*3||CO.staff.length>=8)return;CO.money-=c.wage*3;CO.staff.push(c);CO.cands.splice(i,1);logEv("hire "+c.name);SFX.play("cash");if(CO.staff.length>CO.fleet.length)toast("👷 "+c.name+" hired. Heads up: you have more techs than trucks, so someone will sit out. Buy a truck at the 🚚 Truck dealer.");save();menu("Office")}
+function hire(i){var c=CO.cands[i];if(!c||CO.money<c.wage*3||CO.staff.length>=hireMax())return;CO.money-=c.wage*3;CO.staff.push(c);CO.cands.splice(i,1);logEv("hire "+c.name);SFX.play("cash");if(CO.staff.length>CO.fleet.length)toast("👷 "+c.name+" hired. Heads up: you have more techs than trucks, so someone will sit out. Buy a truck at the 🚚 Truck dealer.");save();menu("Office")}
 function fire(id){CO.staff=CO.staff.filter(function(s){return s.id!==id});save();menu("Crew")}
 function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s||s.skill>=5)return;var cost=150*s.skill;if(CO.money<cost)return;CO.money-=cost;s.skill++;s.wage+=12;SFX.play("level");save();menu("Crew")}
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
@@ -157,10 +159,10 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  var rep=[],tr=0,ms=0,lost=[];
  if(CO.emg)emgFail();
  /* techs, best first, one truck each */
- var okT=CO.fleet.filter(function(f){return !f.prob}).length,crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill}).slice(0,okT).map(function(s){return{s:s,cap:1+(s.skill>=3?1:0)+(s.skill>=5?1:0)+(CO.eq.gps?1:0)}});
+ var okT=CO.fleet.filter(function(f){return !f.prob}).length,crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill}).slice(0,okT).map(function(s){return{s:s,cap:(typeof stopsNow==="function"?stopsNow():5)+(CO.eq.gps?1:0)}});
  if(CO.staff.length>okT)rep.push("🔧 "+(CO.staff.length-okT)+" tech(s) had no working truck today");
  CO.cust.slice().forEach(function(c){if(!due(c)||c.done)return;
-  var t=crew.filter(function(x){return x.cap>0}).sort(function(a,b){var ma=a.s.spec==="all"||c.svc.indexOf(a.s.spec)>=0,mb=b.s.spec==="all"||c.svc.indexOf(b.s.spec)>=0;return (mb?1:0)-(ma?1:0)})[0];
+  var t=crew.filter(function(x){return x.cap>0}).sort(function(a,b){if(typeof techStar==="function")return techStar(b.s,c)-techStar(a.s,c);var ma=a.s.spec==="all"||c.svc.indexOf(a.s.spec)>=0,mb=b.s.spec==="all"||c.svc.indexOf(b.s.spec)>=0;return (mb?1:0)-(ma?1:0)})[0];
   if(t){t.cap--;var r=techDo(t.s,c);if(r.ok){tr+=r.rev;rep.push("✅ "+t.s.name+" finished "+c.name+" (+"+money(r.rev)+")")}
    else{c.sat=Math.max(0,c.sat-8);c.next=CO.day+1;c.job=null;rmSpots(c.id);if(!c.plan)c._drop=1;rep.push("❌ "+t.s.name+" couldn't finish "+c.name+": "+r.why)}}
   else if(season()===3&&!c.emg){ms++;c.sat=Math.max(0,c.sat-2);c.job=null;rmSpots(c.id)}

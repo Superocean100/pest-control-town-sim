@@ -53,6 +53,14 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 👀 First-person view (Settings → Display), on foot and from the driver's seat.
 - 🚗 Busier towns get more cars and people, and the traffic favours downtown and shopping streets.
 
+- ⭐ Every tech has 1–5 stars for each service (pest, termite, lawn, rodent, mowing, snow…). The best-rated tech takes each job, and you can train any skill a star at a time.
+- 🗓️ Techs do 5 stops a day to start. Buy +1 stop at a time in Crew, up to 20; each one costs more than the last ($600, then $930, and so on).
+- 🏠 Your garages decide how many techs you can hire (no more fixed limit of 8).
+- 🆕 New companies start with no clients, just the truck. Day 1 has 3 one-time calls close to the shop to learn on, plus 2 contract leads.
+- 📞 5 new jobs every day, a random mix of contracts and one-time calls. Good reputation and ads tip it toward contracts.
+- 🏘️ Rental properties cost 5–10× more and pay 2–3× more. Each has upkeep that drops a little every day; well kept ones pay up to +50%. Maintain them at Real estate.
+- Techs finish jobs anywhere on the map, even in parts of the world you haven't loaded.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

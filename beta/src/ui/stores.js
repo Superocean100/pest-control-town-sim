@@ -132,7 +132,7 @@ function realtyHtml(){var h=`<div class="box store"><h3>🏡 Real estate</h3><di
  BASEL.forEach(function(L,i){var B=BASES[L.i],own=CO.bases[i],lk=CO.lvl<B.lvl;
   h+=row(`${B.e} <b>${B.n}</b>${BASEL.length>3?" ("+(Math.floor(i/3)+1)+")":""}<br><span class="m">${B.gar} garage spaces · ${B.sl} storage slots · ${blockOf(L)}</span>`,own?`<span class="m">Yours ✅</span>`:lk?`<span class="m">🔒 Level ${B.lvl}</span>`:btn(money(B.price),CO.money>=B.price,`buyBase(${i})`,1))});
  h+=`</div><div class="aisle"><div class="asign">Rental properties</div>`;
- LOTI.filter(function(i){return LOTS[i]&&!CO.owned[i]&&lotBuy(LOTS[i])>0}).sort(function(a,b){return lotBuy(LOTS[a])-lotBuy(LOTS[b])}).slice(0,14).forEach(function(i){var L=LOTS[i];h+=row(`${lotEmoji(L)} ${lotTitle(L)}<br><span class="m">${lotDist(L)} · +${money(lotBuy(L)*.012)}/day</span>`,btn(money(lotBuy(L)),CO.money>=lotBuy(L),`buyLot(${i})`))});
+ LOTI.filter(function(i){return LOTS[i]&&!CO.owned[i]&&lotBuy(LOTS[i])>0}).sort(function(a,b){return lotBuy(LOTS[a])-lotBuy(LOTS[b])}).slice(0,14).forEach(function(i){var L=LOTS[i];h+=row(`${lotEmoji(L)} ${lotTitle(L)}<br><span class="m">${lotDist(L)} · +${money(rentBase(i))}–${money(Math.round(rentBase(i)*1.5))}/day</span>`,btn(money(lotBuy(L)),CO.money>=lotBuy(L),`buyLot(${i})`))});
  return h+`<div class="m" style="padding:8px">You own ${Object.keys(CO.owned).length} rental(s).</div></div>`}
 function blockOf(L){var b=BLOCKS.find(function(b){return L.x>=b.x0-2&&L.x<=b.x1+2&&L.z>=b.z0-2&&L.z<=b.z1+2});return b?b.name:""}
 
