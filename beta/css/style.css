@@ -166,3 +166,5 @@ button.warnb{background:#c0392b!important;color:#fff!important}
 .lbsec{font:500 13px system-ui;margin:8px 0;line-height:1.45}.lbf{font:italic 500 11px system-ui;color:#666;border-top:1px solid #bbb;padding-top:6px;margin-top:8px}
 .lbrow{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px dashed #ccc;padding:6px 2px;font:inherit;color:inherit;text-align:left;gap:8px}
 .lbl.pest{border-color:#2f7d32}
+
+.thrb{display:inline-block;width:56px;height:7px;border-radius:4px;background:rgba(255,255,255,.25);vertical-align:middle;overflow:hidden}.thrb i{display:block;height:100%;background:#7ee08a}

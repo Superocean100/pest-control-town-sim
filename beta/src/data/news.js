@@ -2,8 +2,9 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
- {v:"0.05",date:"2026-12-22",title:"GPS arrow, exit buttons and a save fix",items:[
+ {v:"0.05",date:"2026-12-22",title:"Throttle, GPS arrow, exit buttons and a save fix",items:[
   "➡️ A GPS arrow floats over your head (or your truck) and points to your GPS job. It hides when you're close.",
+  "🚗 Trucks have a throttle: push the stick a little to creep, all the way to go full speed. Let go to coast, pull back to brake. Your speed shows on screen while driving.",
   "🚪 New Exit page at the end of Settings: Save and exit, Exit game, and Exit world (multiplayer).",
   "⚙️ Settings is now the last tab in the menu.",
   "✖ The World created screen has a Cancel world button if you change your mind. The world isn't saved or listed.",

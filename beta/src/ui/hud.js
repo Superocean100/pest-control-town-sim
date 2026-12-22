@@ -31,7 +31,7 @@ function hudTick(){var w=CO.wp&&custById(CO.wp),wt="";bea.visible=!!w;
  var e=CO.emg&&custById(CO.emg),et="";if(e){var left=Math.max(0,e.emg.until-CO.t);et="<br><span style='color:#ff8080'>🚨 "+e.emg.n+" · "+Math.floor(left/60)+":"+String(Math.floor(left%60)).padStart(2,"0")+" left</span>"}
  var s=SEAS[season()];
  document.getElementById("hud").innerHTML="Day "+CO.day+" · "+fmt(CO.t)+(isNight()?" 🌙":"")+"<br>💵 "+money(CO.money)+" · ⭐ "+CO.rep+"<br><small>"+s.e+" "+s.n+" · "+EVT[CO.evt].n+"</small>"
-  +"<div class='xp'><i style='width:"+Math.round(CO.xp/lvlNeed(CO.lvl)*100)+"%'></i><span>Lv "+CO.lvl+"</span></div>"+et+wt}
+  +"<div class='xp'><i style='width:"+Math.round(CO.xp/lvlNeed(CO.lvl)*100)+"%'></i><span>Lv "+CO.lvl+"</span></div>"+et+wt+(drv>=0?"<br>🚗 "+Math.round(Math.abs(tv)*2.237)+" mph"+(tv<-.3?" (reverse)":"")+" <span class='thrb'><i style='width:"+Math.round(Math.max(0,THR)*100)+"%'></i></span>":"")}
 /* view = {cx, cz, z}: centre of the view in the world and zoom (1 = whole town) */
 function drawMap(c,S,big,view){if(!c)return;var v=view||{cx:0,cz:0,z:1},g=c.getContext("2d"),W=c.width,H=c.height;S=H;var k=H/(400*MS)*v.z,X=function(x){return (x-v.cx)*k+W/2},Z=function(z){return (z-v.cz)*k+H/2};
  g.fillStyle="#2c4f24";g.fillRect(0,0,W,H);g.fillStyle="#4f8a3e";g.fillRect(X(-200*MS),Z(-200*MS),400*MS*k,400*MS*k);
