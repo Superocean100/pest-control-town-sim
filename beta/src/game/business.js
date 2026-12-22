@@ -152,7 +152,7 @@ function gps(id){CO.wp=id;resume();toast("GPS set. Follow the yellow beacon")}
 /* ---------- end of the day ---------- */
 function nightStart(){treat=false;SFX.spray(false);if(typeof reelIn==="function")reelIn(1);haptic("light");SFX.play("buzz");
  toast(coopGuest()?"🌙 8 PM: closed for the day. The host wraps up the day.":"🌙 8 PM: closed for the day. Jobs are done, stores are still open. Tap 🌙 Wrap up day when you're ready.")}
-function wrapUp(){if(coopGuest()){toast("The host wraps up the day");return}endDay()}
+function wrapUp(){if(coopGuest()){toast("The host wraps up the day");return}if(!afterHours())return;/* only once a night */var eb=document.getElementById("endb");if(eb)eb.style.display="none";endDay()}
 function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:{},m0:CO.money}));logEv("end day "+CO.day+" money "+Math.round(CO.money));SFX.spray(false);SFX.engine(0,false);
  var rep=[],tr=0,ms=0,lost=[];
  if(CO.emg)emgFail();
