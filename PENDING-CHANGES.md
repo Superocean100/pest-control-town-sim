@@ -1,10 +1,8 @@
 # Changes in beta waiting for the live beta
 
-Beta is still numbered **b-0.04** (live beta LB-0.04). The owner chose to keep the number for now.
-Keep adding to this tally until the owner agrees a new version number; then turn it into that version's What's new entry.
+Beta **b-0.05**, going to the live beta as **LB-0.05** (owner approved). Patch notes are in beta/src/data/news.js.
 
-## For the next patch notes (version number not decided yet)
-- ✖ The "World created" screen has a Cancel world button if you change your mind. The world is removed and isn't listed under Your worlds.
-- ✖ The Creating world, Joining, Connecting, Loading your company and Checking the cloud screens all have a Cancel button, so you're never stuck waiting.
-- ✖ The Restore a backup box on the title screen has a Cancel button.
-- 🐞 Fixed: leaving a multiplayer world could overwrite your solo company with the multiplayer one. Your solo save is now left alone, and the multiplayer world keeps its own save.
+- GPS arrow over your head or truck, pointing to the GPS job (hides within 12 m).
+- Settings → 🚪 Exit page: Save and exit, Exit game, Exit world. Settings moved to the last tab.
+- Cancel world on the World created screen; Cancel on all waiting screens and the Restore a backup box.
+- Fixed: leaving multiplayer overwrote the solo save.

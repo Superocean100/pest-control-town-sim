@@ -3,6 +3,15 @@
 var spg=new T.Group();sc.add(spg);
 var mkg=new T.CylinderGeometry(.7,.7,2.4,10,1,true),ringG=new T.RingGeometry(2.6,3.15,32),discG=new T.CylinderGeometry(1.2,1.2,.05,14),coneG=new T.CylinderGeometry(.15,.9,.6,8),pg=new T.IcosahedronGeometry(.13,0);
 var bea=new T.Mesh(new T.CylinderGeometry(1,1,80,8,1,true),new T.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.35,side:T.DoubleSide}));bea.visible=false;sc.add(bea);
+/* GPS arrow: floats over your head (or your truck) and points at the GPS target */
+var GARR=(function(){var g=new T.Group(),inr=new T.Group(),m=new T.MeshBasicMaterial({color:0xffe14d,depthTest:false,transparent:true,opacity:.95});
+ var ed=new T.MeshBasicMaterial({color:0x1d1d08,depthTest:false,transparent:true,opacity:.7});
+ var sh=new T.Mesh(new T.BoxGeometry(.34,.22,.95),m);sh.position.z=.2;var hd=new T.Mesh(new T.ConeGeometry(.55,.85,4),m);hd.rotation.x=-Math.PI/2;hd.rotation.y=Math.PI/4;hd.position.z=-.65;
+ var sb=new T.Mesh(new T.BoxGeometry(.46,.3,1.05),ed);sb.position.z=.2;var hb=new T.Mesh(new T.ConeGeometry(.66,1,4),ed);hb.rotation.x=-Math.PI/2;hb.rotation.y=Math.PI/4;hb.position.z=-.68;
+ [sb,hb,sh,hd].forEach(function(c,i){c.renderOrder=998+(i>1?1:0);inr.add(c)});inr.rotation.x=.55;g.add(inr);g.visible=false;g.m=m;sc.add(g);return g})();
+function gpsArrow(tx,tz,col){if(tx==null){GARR.visible=false;return}var me=drv>=0&&FL[drv]?FL[drv].position:pl.position,dx=tx-me.x,dz=tz-me.z,d=Math.hypot(dx,dz);
+ if(d<12){GARR.visible=false;return}GARR.visible=true;GARR.m.color.setHex(col);var hy=drv>=0?(TRUCKS[CO.fleet[drv].t].m.H+2.2):3.4;
+ GARR.position.set(me.x,hy+Math.sin(performance.now()/300)*.12,me.z);GARR.rotation.y=Math.atan2(-dx,-dz);var s=drv>=0?2:1.35;GARR.scale.set(s,s,s)}
 var PP=[],DY=[],emitT=0,lastT=0;
 for(var i=0;i<90;i++){var m=new T.Mesh(pg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.visible=false;sc.add(m);PP.push({m:m,l:0,L:1,v:new T.Vector3(),g:0,gr:0,o:1,st:0})}
 function sbox(w,h,d,c,x,y,z,p){var m=new T.Mesh(BG,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);p.add(m);return m}
