@@ -2,7 +2,7 @@
    summary can show income, expenses and profit. Wraps the money functions; "Other" covers the rest. */
 var LEDCAT={hire:"Hiring bonuses",train:"Tech training",runAds:"Marketing",buyProd:"Products",buyTool:"Tools",buyCloth:"Clothes & belts",
  buyShelf:"Truck upgrades",paintTruck:"Truck upgrades",buyBase:"Property",buyLot:"Property",paintLot:"Property",buyLic:"Licenses",equip:"Equipment",
- buyTruck:"Trucks",loan:"Loan",tuneUp:"Repairs & tune-ups",mechFix:"Repairs & tune-ups",sellProd:"Products sold",sellTruck:"Trucks sold",sellLot:"Property sold"};
+ buyTruck:"Trucks",loan:"Loan",tuneUp:"Repairs & tune-ups",mechFix:"Repairs & tune-ups",sellProd:"Products sold",sellTruck:"Trucks sold",sellLot:"Property sold",buyTrailer:"Trailers",dumpLoad:"Dump fees & mulch"};
 function ledger(){if(!CO)return null;var L=CO.led;if(!L||L.d!==CO.day){L=CO.led={d:CO.day,m0:CO.money,inc:{},exp:{}}}return L}
 function ledAdd(cat,amt){var L=ledger();if(!L||!amt)return;var b=amt>0?L.inc:L.exp;b[cat]=Math.round(((b[cat]||0)+Math.abs(amt))*100)/100}
 function ledWrap(){Object.keys(LEDCAT).forEach(function(n){var f=window[n];if(typeof f!=="function"||f._led)return;

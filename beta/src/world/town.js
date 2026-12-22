@@ -125,8 +125,8 @@ function park(b){var cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,w=b.x1-b.x0,d=b.z1-b.z0;
  for(var i=0;i<22;i++){var x=rr(b.x0+2,b.x1-2),z=rr(b.z0+2,b.z1-2);if(Math.abs(x-cx)<3||Math.abs(z-cz)<3||Math.abs(x-px)<w*.2&&Math.abs(z-pz)<d*.2||Math.abs(x-gx)<6&&Math.abs(z-gz)<5)continue;tree(x,z,rr(.8,1.2),true)}}
 
 /* opt: {ms: map size 1-3, gen: 1 = the original generator (old saves), 2 = more property types} */
-function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS-1)*200;clearTown();TOWN_SEED=seed;RN=mulberry(seed);WB=new Batch();GB=new Batch();HQ=SUP=SHOPB=null;
- var gr=new T.Mesh(new T.PlaneGeometry(440*MS,440*MS),mat(0x5f9e4a));gr.rotation.x=-Math.PI/2;ROOT.add(gr);
+function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS-1)*200+(GEN>=3?32:0);clearTown();TOWN_SEED=seed;RN=mulberry(seed);WB=new Batch();GB=new Batch();HQ=SUP=SHOPB=null;
+ var gr=new T.Mesh(new T.PlaneGeometry(440*MS+(GEN>=3?80:0),440*MS+(GEN>=3?80:0)),mat(0x5f9e4a));gr.rotation.x=-Math.PI/2;ROOT.add(gr);
  function lines(){var n=RN()<.5?4:5;if(MS>1)n=Math.round((n-1)*MS)+1;var a=[],sp=340*MS/(n-1);for(var i=0;i<n;i++)a.push(Math.round(-170*MS+i*sp+(i>0&&i<n-1?rr(-9,9):0)));return a}
  ROADX=lines();ROADZ=lines();
  var dn=shuffle(DN1.slice());TOWN_NAME=rpick(DN1)+" "+rpick(TOWNN);
@@ -157,6 +157,7 @@ function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS
   fillRow(b,true,fd,ft);fillRow(b,false,bd,null);
   for(var i=0;i<10;i++){var x=rr(b.x0+2,b.x1-2),z=rr(b.z0+2,b.z1-2),ok=true;for(var k=0;ok&&k<CL.length;k++){var c=CL[k];if(Math.abs(x-c[0])<c[2]+2.5&&Math.abs(z-c[1])<c[3]+2.5)ok=false}
    LOTS.forEach(function(L){if(Math.abs(x-L.x)<PROP[L.prop].fl[0]/2+6&&Math.abs(z-L.z)<PROP[L.prop].fl[1]/2+PROP[L.prop].yd+2)ok=false});if(ok)tree(x,z,rr(.8,1.2),true)}});
+ buildDumps();
  /* forest edge */
  for(var x=-198*MS;x<=198*MS;x+=8)for(var z=-198*MS;z<=198*MS;z+=8){if(Math.abs(x)<180*MS&&Math.abs(z)<180*MS)continue;tree(x+rr(-3,3),z+rr(-3,3),rr(.9,1.5),false)}
  WB.mesh(ROOT);GB.mesh(ROOT,GMAT);

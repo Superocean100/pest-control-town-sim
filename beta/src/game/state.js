@@ -9,7 +9,7 @@ function lotBuy(L){return L.u?L.u.buy:PROP[L.prop].buy}
 function lotTitle(L){return L.u?L.u.t:PROP[L.prop].n}
 function lotEmoji(L){return L.u?{food:"🍔",pet:"🐶",grocery:"🛒",clothing:"👕"}[L.u.n]:PROP[L.prop].e}
 function lotDist(L){return L.dn}
-function lotSvc(L){return L.u?L.u.svc:PROP[L.prop].svc}
+function lotSvc(L){var a=(L.u?L.u.svc:PROP[L.prop].svc).slice();if(L.lawn&&a.indexOf("mow")<0)a.push("mow");if((L.lawn||L.rocks&&L.rocks.length)&&a.indexOf("tree")<0)a.push("tree");return a}
 function em(c){return lotEmoji(LOTS[c.lot])}
 function custById(id){return CO.cust.find(function(x){return x.id===id})}
 function isNight(){return CO.t>=1140}

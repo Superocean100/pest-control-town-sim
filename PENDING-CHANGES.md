@@ -1,6 +1,6 @@
 # Changes in beta waiting for the live beta
 
-Beta is still numbered **b-0.05** (live beta LB-0.05). The owner wants all of this released together as **1.0**, along with more service styles and the owner's own list of pests/products. Don't bump the number until the owner says so; then write the 1.0 What's new entry from this tally.
+Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and becomes LB-1.0 when pushed). The owner wants all of this released together as **1.0**, along with more service styles and the owner's own list of pests/products. Don't bump the number until the owner says so; then write the 1.0 What's new entry from this tally.
 
 ## For the 1.0 patch notes (tally)
 - 🕗 New workday: 7–8 AM is prep hour (stores open, jobs closed, "☀️ Open for business" button to start early), 8 AM–8 PM is the 12-hour workday (about 10 real minutes), and at 8 PM the clock stops.

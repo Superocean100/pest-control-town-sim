@@ -59,6 +59,7 @@ function bagTap(a,i){var arr=invArr(a),sl=arr[i];SFX.play("click");CLSEL=null;
  if(!BP){if(sl)BP={a:a,i:i};else if(a==="hot"){CO.hand=i;rebar()}menu("Inventory");return}
  if(BP.a===a&&BP.i===i){if(a==="hot"){CO.hand=i;rebar()}BP=null;menu("Inventory");return}
  if(!invArr(BP.a)[BP.i]){BP=null;menu("Inventory");return}
+ {var mi=invArr(BP.a)[BP.i],di=invArr(a)[i];if(!canPut(a,mi)||(di&&!canPut(BP.a,di))){var tt=TOOLS[(canPut(a,mi)?di:mi).k]||{};toast(tt.big?"🚜 "+tt.n+" is too big for that. Keep it in your hands, the storage room or a trailer.":"🎒 "+tt.n+" won't fit in your pockets.");SFX.play("buzz");BP=null;menu("Inventory");return}}
  if(!kgOK(BP.a,BP.i,a,i)){toast("🏋️ Too heavy: that truck is at its load limit ("+TRUCKS[CO.fleet[+(a.slice(0,2)==="tr"?a:BP.a).slice(2)].t].kg+" kg)");SFX.play("buzz");BP=null;menu("Inventory");return}
  if(coopGuest()&&(isShared(a)||isShared(BP.a)))invMove(BP.a,BP.i,a,i);else mvLocal(BP.a,BP.i,a,i);
  BP=null;rebar();save();if(a.slice(0,2)==="tr"||BP===null)CO.fleet.forEach(function(f,k){bedLoad(k)});menu("Inventory")}
@@ -98,7 +99,10 @@ function wearHtml(){var h=`<div class="box store"><h3>👕 Workwear</h3><div cla
 
 /* ---------- 🔧 Equipment ---------- */
 function equipHtml(){var h=`<div class="box store"><h3>🔧 Equipment</h3><div class="m">Tools go in your hotbar or pockets. Keep one on your hotbar (not in your main hand) and your other hand uses it.</div></div><div class="aisle"><div class="asign">Hand tools</div><div class="rack">`;
- TK.forEach(function(k){var t=TOOLS[k],lk=CO.lvl<t.lvl;h+=`<div class="cloth"><span class="ce">${t.e}</span><b>${t.n}</b><span class="m">${t.d}${hasTool(k)?" · you have one":""}</span>${lk?`<span class="m">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price,`buyTool('${k}')`,1)}</div>`});
+ function toolCard(k){var t=TOOLS[k],lk=CO.lvl<t.lvl;return `<div class="cloth"><span class="ce">${t.e}</span><b>${t.n}</b><span class="m">${t.d}${t.deck?" · "+Math.round(t.deck/.0254)+"\" deck":""}${t.big?" · needs a trailer":""}${hasTool(k)||ownTool(k)?" · you have one":""}</span>${lk?`<span class="m">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price,`buyTool('${k}')`,1)}</div>`}
+ TK.filter(function(k){return !TOOLS[k].w}).forEach(function(k){h+=toolCard(k)});
+ [["mow","🚜 Mowers"],["trim","🌾 Trimmers, edgers & blowers"],["hedge","🌳 Shrub & tree tools"]].forEach(function(g){h+=`</div></div><div class="aisle"><div class="asign">${g[1]}</div><div class="rack">`;
+  TK.filter(function(k){var w=TOOLS[k].w;return g[0]==="mow"?w==="mow":g[0]==="trim"?/trim|edge|blow/.test(w||""):/hedge|prune/.test(w||"")}).forEach(function(k){h+=toolCard(k)})});
  h+=`</div></div><div class="aisle"><div class="asign">Rigs & upgrades</div><div class="rack">`;
  for(var k in EQUIP){var E=EQUIP[k],own=CO.eq[k]>=E.max,lk=CO.lvl<E.lvl;h+=`<div class="cloth"><span class="ce">${E.e}</span><b>${E.n}</b><span class="m">${E.d}</span>${own?`<span class="m">Installed ✅</span>`:lk?`<span class="m">🔒 Level ${E.lvl}</span>`:btn(money(E.c),CO.money>=E.c,`equip('${k}')`,1)}</div>`}
  h+=`</div></div><div class="aisle"><div class="asign">Truck shelving</div>`;
@@ -112,6 +116,9 @@ function dealerHtml(){var h=`<div class="box store"><h3>🚚 Truck dealer</h3><d
    +`<i>🏋️ ${t.kg} kg load</i><i>📦 ${sl} slots</i><i>${t.comps.filter(function(c){return !c.open}).map(function(c){return c.n}).filter(function(n){return n!=="Cab"}).length?"🔒 "+t.comps.filter(function(c){return !c.open&&c.n!=="Cab"}).map(function(c){return c.n.toLowerCase()}).join(", "):"open bed only"}</i>`
    +(t.tanks.length?`<i>🛢️ ${t.tanks.join(" + ")} gal · ${t.tanks.length} hose${t.tanks.length>1?"s":""}</i>`:"")+`<i>🏁 top speed ${t.spd}</i></span></span>`
    +(lk?`<span class="m" style="white-space:nowrap">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price&&CO.fleet.length<garageCap(),`buyTruck('${k}')`,1))+`</div>`});
+ h+=`</div><div class="aisle"><div class="asign">🛒 Trailers (one per truck)</div>`;
+ CO.fleet.forEach(function(f,i){h+=`<div class="row" style="display:block"><b>${TRUCKS[f.t].n} #${i+1}</b> · ${f.trl?TRAILERS[f.trl.t].e+" "+TRAILERS[f.trl.t].n:"no trailer"} · hauls ${loadCap(f)} lb${f.dl?" ("+Math.round(f.dl)+" lb on now)":""}<div class="btnrow">`
+  +TRLK.map(function(k){var T0=TRAILERS[k];if(f.trl&&f.trl.t===k)return `<span class="m">${T0.e} ${T0.n} ✅</span>`;return CO.lvl<T0.lvl?`<span class="m">🔒 ${T0.n}: level ${T0.lvl}</span>`:btn(T0.e+" "+T0.n+" · "+money(T0.price),CO.money>=T0.price,`buyTrailer(${i},'${k}')`)}).join("")+`</div><div class="m">${TRLK.map(function(k){return TRAILERS[k].n+": "+TRAILERS[k].d}).join("<br>")}</div></div>`});
  h+=`</div><div class="aisle"><div class="asign">Service bay</div>`;
  CO.fleet.forEach(function(f,i){var sw=PAINT.map(function(c,pi){return `<button class="sw" ${CO.money<150?"disabled":""} style="background:${hex(c)}" onclick="paintTruck(${i},${pi})"></button>`}).join("");
   h+=`<div class="row" style="display:block"><b>${TRUCKS[f.t].n} #${i+1}</b> · condition ${Math.round(f.cond)}%${bar(f.cond/100,f.cond>60?"#6fcf74":f.cond>30?"#f2a900":"#e0533d")}<div class="btnrow">`

@@ -18,7 +18,8 @@ function dress(){var w=CO.wear,top=CLOTH[w.top],lg=CLOTH[w.legs];setM(PM.torso,l
 var _heldK=null,_offK=null;
 function heldMesh(){var s=held(),k=s?(s.t?"t"+s.k:s.k):null,ok=offTool();
  if(k!==_heldK){_heldK=k;while(PM.hand.children.length)PM.hand.remove(PM.hand.children[0]);dress();
-  if(s&&s.t)box(.15,.15,.45,0x333333,0,0,.15,PM.hand);
+  var om=pl.getObjectByName("mowerM");if(om)pl.remove(om);
+  if(s&&s.t){if(!toolMesh(s,PM.hand,pl))box(.15,.15,.45,0x333333,0,0,.15,PM.hand)}
   else if(s){var p=PRs[s.k],c=p.c,f=p.form;
    if(f==="gran"){box(.7,.35,.5,c,-.45,-.55,.7,PM.hand);box(.08,.7,.08,0x333333,-.45,-.2,.4,PM.hand);box(.9,.06,.06,0x333333,-.45,.15,.35,PM.hand)}
    else if(f==="fog"||f==="steam"){box(.2,.2,.7,0x555555,-.45,0,.35,PM.hand);PM.pack.visible=true;setM(PM.pack,f==="steam"?0xdddddd:0x2f7d32)}
@@ -27,7 +28,7 @@ function heldMesh(){var s=held(),k=s?(s.t?"t"+s.k:s.k):null,ok=offTool();
    else if(f==="dust"){box(.25,.25,.25,c,0,0,.15,PM.hand);box(.06,.06,.4,0x333333,0,0,.45,PM.hand)}
    else box(.35,.25,.3,c,0,0,.15,PM.hand)}}
  if(ok!==_offK){_offK=ok;while(PM.off.children.length)PM.off.remove(PM.off.children[0]);if(ok)box(.12,.12,.4,ok==="uv"?0x7a3ac0:0x333333,0,0,.15,PM.off)}}
-function mkFleet(i){var f=CO.fleet[i],g=truckModel(f.t,PAINT[f.paint]);sc.add(g);g.position.set(f.x,0,f.z);g.rotation.y=f.h;
+function mkFleet(i){var f=CO.fleet[i],g=truckModel(f.t,PAINT[f.paint]);sc.add(g);g.position.set(f.x,0,f.z);g.rotation.y=f.h;setTimeout(function(){trailerLook(i)},0);
  g.mk=box(.6,.6,.6,0xff3030,0,3.6,0,g);g.mk.material=new T.MeshBasicMaterial({color:0xff3030});g.mk.position.y=TRUCKS[f.t].m.H+1.6;g.mk.visible=!!f.prob;FL[i]=g;bedLoad(i)}
 function clearFleet(){FL.forEach(function(g){sc.remove(g)});FL=[]}
 function applyPaint(i){var c=PAINT[CO.fleet[i].paint];FL[i].pm.forEach(function(m){m.material=mat(c)});(FL[i].pm2||[]).forEach(function(m){m.material=mat(darker(c))})}
@@ -40,23 +41,36 @@ var PFL=0,FLH=2.72;
 function stairNear(){for(var i=0;i<BL.length;i++){var b=BL[i];if(b&&b.stair&&Math.hypot(pl.position.x-b.stair.x,pl.position.z-b.stair.z)<1.9)return b}return null}
 function setFloor(n){PFL=n;pl.position.y=n*FLH;SFX.play("latch");haptic("light")}
 function floorTick(){if(!PFL)return;var b=null;for(var i=0;i<BL.length;i++){var q=BL[i];if(q&&q.st2&&Math.abs(pl.position.x-q.x)<q.hw+.3&&Math.abs(pl.position.z-q.z)<q.hd+.3){b=q;break}}if(!b){PFL=0;pl.position.y=0}}
-function actCtx(){if(drv>=0)return "Exit";var best=null,d0=inspR();
+/* co-op: ride along in a friend's truck (RIDE = the truck you sit in) */
+var RIDE=-1;
+function rideTick(){if(RIDE<0)return false;var g=FL[RIDE];if(!g||!MP.on||!peerDriving(RIDE)){hopOut();return false}
+ pl.position.set(g.position.x,0,g.position.z);pl.visible=false;return true}
+function hopOut(){if(RIDE<0)return;var g=FL[RIDE];RIDE=-1;pl.visible=true;if(g){pl.position.set(g.position.x+Math.cos(g.rotation.y)*2.6,0,g.position.z-Math.sin(g.rotation.y)*2.6)}SFX.play("door");toast("🚪 Hopped out")}
+function actCtx(){if(RIDE>=0)return{l:"Hop out",unride:1};if(drv>=0)return "Exit";var best=null,d0=inspR();
  spots.forEach(function(s){var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z);if(!s.done&&!s.i&&(s.it.fl||0)===PFL&&d<d0){d0=d;best=s}});
- if(best)return{s:best,l:"Inspect"};var sb=stairNear();if(sb)return{l:PFL?"Down":"Up",stair:sb};if(nearM(HQM))return "Office";if(SUPS.some(function(m){return nearM(m)}))return "Shop";
+ if(best)return{s:best,l:"Inspect"};var sb=stairNear();if(sb)return{l:PFL?"Down":"Up",stair:sb};
+ var pc=pileNear();if(pc)return{l:"Load",pile:pc};var dp=dumpNear();if(dp&&truckFor(20)>=0&&CO.fleet[truckFor(20)].dl>0)return{l:"Dump",dump:dp};
+ var tn=trailerNear();if(tn>=0){var ht=toolOf(held());if(ht&&ht.w==="mow"&&(ht.big||CO.fleet[tn].trl.mow.length<TRAILERS[CO.fleet[tn].trl.t].mow))return{l:"Load",mload:tn};if(!ht&&CO.fleet[tn].trl.mow.length)return{l:"Unload",munload:tn}}if(nearM(HQM))return "Office";if(SUPS.some(function(m){return nearM(m)}))return "Shop";
  var st=storeAt();if(st)return{l:st.n.split(" ")[0],store:st};
  if(atStorage())return{l:"Storage",tab:"Inventory"};
- var ti=nearestTruck(4.5);if(ti>=0)return CO.fleet[ti].prob?{l:"Repair",fix:ti}:"Drive";return null}
+ var ti=nearestTruck(4.5);if(ti>=0&&MP.on&&MP.mode==="coop"&&peerDriving(ti))return{l:"Ride",ride:ti};if(ti>=0)return CO.fleet[ti].prob?{l:"Repair",fix:ti}:"Drive";return null}
 function act(){var c=actCtx();if(!c||mode!=="play")return;
  if(c.s){if(isNight()&&!hasLight()){toast("🔦 Too dark to inspect. Hold a flashlight in your off hand or wear a headlamp.");SFX.play("buzz");return}
   c.s.i=true;c.s.it.i=1;inspectLook(c.s);SFX.play("inspect");haptic("light");toast(PE[c.s.p].e+" <b>"+c.s.n+"</b>: "+PE[c.s.p].t);rebar();return}
+ if(c.unride){hopOut();return}
+ if(c.ride!=null){if(!bigOnBoard(c.ride))return;RIDE=c.ride;reelIn(1);SFX.play("door");toast("🚙 Riding along. Tap Hop out when you get there.");return}
+ if(c.pile){loadPile(c.pile);return}
+ if(c.dump){dumpLoad();return}
+ if(c.mload!=null){mowerLoad(c.mload);return}
+ if(c.munload!=null){mowerUnload(c.munload);return}
  if(c.stair){setFloor(PFL?0:1);toast(PFL?"⬆️ Upstairs":"⬇️ Downstairs");return}
  if(c.fix!=null){startFix(c.fix);return}
  if(c.store){menu(c.store.n);return}
  if(c.tab){menu(c.tab);return}
  if(c==="Exit"){var f=CO.fleet[drv];tv=0;if(typeof levReset==="function")levReset();pl.visible=true;pl.position.set(f.x+Math.cos(f.h)*(TRUCKS[f.t].m.W/2+1.6),0,f.z-Math.sin(f.h)*(TRUCKS[f.t].m.W/2+1.6));push(pl.position,.55);drv=-1;SFX.engine(0,false);SFX.play("door");rebar();save();return}
- if(c==="Drive"){logEv("enter truck");reelIn(1);drv=nearestTruck(4.5);tv=0;if(typeof levReset==="function")levReset();pl.visible=false;SFX.play("door");return}
+ if(c==="Drive"){if(!bigOnBoard(nearestTruck(4.5)))return;logEv("enter truck");reelIn(1);drv=nearestTruck(4.5);tv=0;if(typeof levReset==="function")levReset();pl.visible=false;SFX.play("door");return}
  menu(c)}
-function moveTick(dt){
+function moveTick(dt){if(rideTick())return;
  var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}if(PADV){mx+=PADV.x;my+=PADV.y}
  var mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg;mg=1}
  if(keys.q)camTurn(1.8*dt);if(keys.r)camTurn(-1.8*dt);
@@ -69,7 +83,7 @@ function moveTick(dt){
   f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
   dragT-=dt;if(dragT<=0){var df=Math.atan2(Math.sin(f.h+Math.PI-cy),Math.cos(f.h+Math.PI-cy));cy+=df*Math.min(1,3*dt)}return}
  var dx=mx*Math.cos(cy)+my*Math.sin(cy),dz=-mx*Math.sin(cy)+my*Math.cos(cy);
- if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
+ if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*toolSpeed()*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
  legL.rotation.x=Math.sin(tt)*.7*mg;legR.rotation.x=-Math.sin(tt)*.7*mg;push(pl.position,.55)}
 var THR=0;
 function camUpd(){var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z)}

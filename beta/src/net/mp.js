@@ -111,17 +111,17 @@ function addPeer(p){if(MP.peers[p.id])rmPeer(p.id);var c=PCOL[p.slot||0],g=new T
  var tag=nameTag(p.name+(p.host?" ★":""),c);tag.position.y=2.9;g.add(tag);g.visible=false;sc.add(g);MP.peers[p.id]={id:p.id,name:p.name,slot:p.slot,host:p.host,g:g,tx:0,tz:0,r:0,d:-1,t:null,seen:0}}
 function rmPeer(id){var p=MP.peers[id];if(!p)return;sc.remove(p.g);if(p.t)sc.remove(p.t);delete MP.peers[id];delete MP.claims[id]}
 function peerDriving(i){for(var k in MP.peers)if(MP.peers[k].d===i)return true;return false}
-function peerPos(q,m){q.tx=m.x;q.tz=m.z;q.r=m.r;q.d=m.d;q.seen=performance.now();if(!q.g.visible){q.g.position.set(m.x,0,m.z);q.g.visible=true}
+function peerPos(q,m){q.tx=m.x;q.tz=m.z;q.r=m.r;q.d=m.d;q.rd=m.rd;q.seen=performance.now();if(!q.g.visible){q.g.position.set(m.x,0,m.z);q.g.visible=true}
  if(MP.mode==="coop"){if(m.d>=0&&FL[m.d]&&m.d!==drv){var f=CO.fleet[m.d];if(f){f.x=m.x;f.z=m.z;f.h=m.h}FL[m.d].position.set(m.x,0,m.z);FL[m.d].rotation.y=m.h}}
  else{if(m.d>=0){if(!q.t||q.tt!==m.tt+m.pc){if(q.t)sc.remove(q.t);q.t=truckModel(TRUCKS[m.tt]?m.tt:(TRUCK_OLD[m.tt]||"rancher"),PAINT[m.pc]||0xffffff);sc.add(q.t);q.t.add(nameTag(q.name,PCOL[q.slot||0]));q.t.children[q.t.children.length-1].position.y=4.4;q.tt=m.tt+m.pc}
   q.t.visible=true;q.t.position.set(m.x,0,m.z);q.t.rotation.y=m.h}else if(q.t)q.t.visible=false}}
 function peersTick(dt){for(var k in MP.peers){var q=MP.peers[k],g=q.g;if(performance.now()-q.seen>8000){g.visible=false;if(q.t)q.t.visible=false;continue}
- g.visible=q.d<0;if(q.d>=0)continue;var dx=q.tx-g.position.x,dz=q.tz-g.position.z,dd=Math.hypot(dx,dz);if(dd>20){g.position.set(q.tx,0,q.tz)}else{g.position.x+=dx*Math.min(1,dt*8);g.position.z+=dz*Math.min(1,dt*8)}
+ g.visible=q.d<0&&!q.rd;if(q.d>=0||q.rd)continue;var dx=q.tx-g.position.x,dz=q.tz-g.position.z,dd=Math.hypot(dx,dz);if(dd>20){g.position.set(q.tx,0,q.tz)}else{g.position.x+=dx*Math.min(1,dt*8);g.position.z+=dz*Math.min(1,dt*8)}
  g.rotation.y=q.r;var w=Math.min(1,dd*2);g.children[1].rotation.x=Math.sin(performance.now()/90)*.7*w;g.children[2].rotation.x=-Math.sin(performance.now()/90)*.7*w}}
 
 /* ---------- every frame ---------- */
 function mpTick(dt){if(!MP.on)return;peersTick(dt);if(!MP.ready||!CO)return;
- MP.posT-=dt;if(MP.posT<=0){var f=drv>=0?CO.fleet[drv]:null,m={t:"p",x:+pl.position.x.toFixed(2),z:+pl.position.z.toFixed(2),r:+pl.rotation.y.toFixed(2),d:drv,h:f?+f.h.toFixed(2):0,tt:f?f.t:"",pc:f?f.paint:0},s=JSON.stringify(m);
+ MP.posT-=dt;if(MP.posT<=0){var f=drv>=0?CO.fleet[drv]:null,m={t:"p",x:+pl.position.x.toFixed(2),z:+pl.position.z.toFixed(2),r:+pl.rotation.y.toFixed(2),d:drv,rd:RIDE>=0?1:0,h:f?+f.h.toFixed(2):0,tt:f?f.t:"",pc:f?f.paint:0},s=JSON.stringify(m);
   if(s!==MP.lastPos||MP.posT<-2){mpSend(m);MP.lastPos=s;MP.posT=.16}else MP.posT=Math.max(MP.posT,-2.1)}
  if(coopHost()){MP.snapT-=dt;if((MP.dirty&&MP.snapT<3)||MP.snapT<=0){MP.dirty=false;MP.snapT=4;if(Object.keys(MP.peers).length)mpSend({t:"snap",co:shared(CO)})}}
  if(coopGuest()){MP.snapT-=dt;if(MP.snapT<=0){MP.snapT=8;mpSend({t:"pers",to:mpHostId(),pers:persOf(CO)})}if(CO.t>WORKEND)CO.t=WORKEND}

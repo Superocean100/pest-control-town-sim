@@ -2,7 +2,9 @@
 
 /* ---------- customers ---------- */
 function pickSvcs(L){var a=lotSvc(L).filter(function(s){return CO.lic[s]});if(!a.length)return null;
- var s=[R(a)];if(Math.random()<.3){var b=a.filter(function(x){return x!==s[0]});if(b.length)s.push(R(b))}return s}
+ var s=[R(a)],crew=MP.on&&MP.mode==="coop"?Object.keys(MP.peers).length:0;/* co-op: more stops have work for everyone */
+ var want=1+(Math.random()<(crew?.75:.3)?1:0)+(crew>=1&&Math.random()<.35?1:0)+(crew>=3&&Math.random()<.3?1:0);
+ while(s.length<want){var b=a.filter(function(x){return s.indexOf(x)<0});if(!b.length)break;s.push(R(b))}return s}
 function priceFor(L,svcs){var m=0;svcs.forEach(function(s){m+=SVC[s].m});if(svcs.length>1)m*=.9;return Math.round(lotPrice(L)*m/5)*5}
 function mk(lot,svcs){var L=LOTS[lot],k=lotKey(L),res=(k==="house"||k==="shack"||k==="mansion");
  return{id:"c"+(CO.nid++),lot:lot,prop:k,svc:svcs,plan:R([3,5,7]),next:CO.day,done:false,wrong:0,sat:70,
@@ -26,7 +28,7 @@ function plan(p){return p?"Every "+p+" days":"One-time"}
 
 /* ---------- what's wrong at a stop today (procedural every visit) ---------- */
 function genJob(c){var L=LOTS[c.lot],list=[],s=season(),E=EVT[CO.evt],day=CO.day;
- function wt(p){var w=SEAS[s].w[p];w=w==null?1:w;/* pests you have no product for yet (level/license) almost never come up */if(!Object.keys(PE[p].ok).some(function(k){return canBuyP(k)||stockAll(k)>0}))w*=.0001;if(E.b&&E.b.indexOf(p)>=0)w*=3;if(isNight()&&PE[p].night)w*=2;return w}
+ function wt(p){var w=SEAS[s].w[p];w=w==null?1:w;if(PE[p].task)return w;/* pests you have no product for yet (level/license) almost never come up */if(!Object.keys(PE[p].ok).some(function(k){return canBuyP(k)||stockAll(k)>0}))w*=.0001;if(E.b&&E.b.indexOf(p)>=0)w*=3;if(isNight()&&PE[p].night)w*=2;return w}
  function pickW(arr,mod){var t=0,ws=arr.map(function(p){var w=wt(p)*(mod?mod(p):1);t+=w;return w});if(t<=0)return null;var r=Math.random()*t;for(var i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
  function add(p,pt,name,o){pt=[pt[0],pt[1]];for(var t=0;t<6;t++){var cl=list.some(function(q){return Math.hypot(q.x-pt[0],q.z-pt[1])<(PE[p].zone||PE[q.p].zone?1.2:2.6)});if(!cl)break;var an=Math.random()*6.283;pt[0]+=Math.cos(an)*1.6;pt[1]+=Math.sin(an)*1.6}list.push({p:p,n:name||PE[p].n,x:pt[0],z:pt[1],done:0,hp:(o&&o.hp)||1,lawn:!!(o&&o.lawn),fl:(o&&o.fl)||0})}
  function jit(st,a){return[st[1]+(Math.random()-.5)*a,st[2]+(Math.random()-.5)*a]}
@@ -45,7 +47,7 @@ function genJob(c){var L=LOTS[c.lot],list=[],s=season(),E=EVT[CO.evt],day=CO.day
   if(sv==="bedbug")fromSites("bedbug",rint(2,3));
   if(sv==="wild")outside("wild",rint(1,2));
   if(sv==="bird")outside("bird",rint(1,2));
-  if(sv==="tree")outside("tree",rint(1,3));
+  if(sv==="mow"||sv==="tree")landJob(c,L,sv,add,s);
   if(sv==="outdoor"){for(var i=0,n=rint(1,3);i<n;i++){var p=pickW(["mosquito","tick","fireant","flea","chigger"]);if(p)add(p,yardPt(L),null,{lawn:!!L.lawn&&p!=="mosquito"})}}
   if(sv==="lawn"&&L.lawn){var pre=c.preL>=day,n=WEEDS[s];if(pre)n=Math.round(n*.25);else if(E.weeds)n*=E.weeds;
    var wp=pool(function(P){return P.lawn&&P.weed});for(var i=0;i<n;i++){var p=pickW(wp);if(p)add(p,rectPt(L.lawn),null,{lawn:1})}
@@ -101,7 +103,7 @@ function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s||s.s
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
 /* A tech works one stop: needs the right products in the fleet's trucks */
 function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],zones=[];
- c.job.list.forEach(function(it){if(it.done)return;var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
+ c.job.list.forEach(function(it){if(it.done)return;if(PE[it.p].task){var tk=ownKind(PE[it.p].task,PE[it.p].min||0);if(!tk)miss.push(TASKW[PE[it.p].task]);else techLand(c,it,tk);return}var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
   if(best){useStock(best,20);if(PE[it.p].zone)zones.push([it.p,best])}else if(!PE[it.p].zone)miss.push(PE[it.p].n)});
  var ch=.55+.08*tech.skill+(tech.spec==="all"||c.svc.indexOf(tech.spec)>=0?.1:0);
  zones.forEach(function(z){applyZone(c,z[0],z[1])});
@@ -120,7 +122,7 @@ function buyProd(k,n,ship){var pr=prodPrice(k)+(ship?10:0),b=0,P=PRs[k];if(!canB
   if(left>0){if(left<P.size){/* partly fit: undo */useFrom(ship?["st"]:["hot","pk"].concat(nearTrucks()),k,P.size-left)}break}CO.money-=pr;b++}
  if(b){SFX.play("cash");logEv("buy "+b+"x "+k+(ship?" ship":""));toast("🛒 Bought "+b+" × "+P.n+(ship?" (shipped to your storage room)":"")+(b<n?(CO.money<pr?". Ran out of money for the rest.":". No room for the rest."):""))}
  else toast(CO.money<pr?"Not enough money":ship?"Your storage room is full":"No room: your hotbar, pockets and nearby truck are full");rebar();save();menu(tab)}
-function buyTool(k){var t=TOOLS[k];if(CO.money<t.price||CO.lvl<t.lvl)return;resizeInv();if(addItem({t:1,k:k},["hot","pk"].concat(nearTrucks()))>0){toast("No room for it. Free up a slot first.");return}
+function buyTool(k){var t=TOOLS[k];if(CO.money<t.price||CO.lvl<t.lvl)return;resizeInv();if(addItem({t:1,k:k},["hot","pk"].concat(nearTrucks(),["st"]))>0){toast(t.big?"No room: free a hotbar slot or a storage room shelf.":"No room for it. Free up a slot first.");return}
  CO.money-=t.price;SFX.play("cash");toast("🛒 "+t.e+" "+t.n+" bought");rebar();save();menu(tab)}
 function buyCloth(k){var c=CLOTH[k];if(CO.closet[k]||CO.money<c.price||CO.lvl<(c.lvl||1))return;CO.money-=c.price;CO.closet[k]=1;SFX.play("cash");toast("🛍️ "+c.n+" bought. Put it on below or in 🎒 Bag → Outfit.");save();menu(tab)}
 /* changing clothes can't strand items: those slots must be empty first */
@@ -167,6 +169,7 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  /* unhappy customers leave; the rival poaches the shaky ones */
  CO.cust.slice().forEach(function(c){if(c.sat<25){lost.push("😡 "+c.name+" cancelled (unhappy)");CO.cust=CO.cust.filter(function(x){return x!==c})}
   else if(c.sat<50&&Math.random()<(CO.rival.rep>CO.rep?.25:.1)){lost.push("🥊 "+c.name+" switched to "+CO.rival.n);CO.rival.cust++;CO.cust=CO.cust.filter(function(x){return x!==c})}});
+ CO.cust.forEach(function(c){grassGrow(c)});
  CO.cust.forEach(function(c){if(c.svc.indexOf("lawn")>=0)c.health=Math.max(0,c.health-(c.preL>=CO.day?1:3))});
  var rv=CO.rival;rv.rep=Math.max(5,Math.min(95,rv.rep+rint(-2,3)+(rv.rep<CO.rep?1:-1)));rv.cust=Math.max(0,rv.cust+rint(-1,2));
  var w=0;CO.staff.forEach(function(s){w+=s.wage});var rn=rent(),pay=Math.min(CO.debt||0,60);CO.debt=(CO.debt||0)-pay;CO.money+=rn-w-pay;

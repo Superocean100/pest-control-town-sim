@@ -4,7 +4,7 @@
  var had=false;try{had=!!localStorage.getItem(SAVEKEY)}catch(e){}if(!had||confirm("Replace the company on this phone with the one you moved?")){if(importCode(c))setTimeout(function(){toast("📦 Your company moved over!")},1500)}})();
 var BOOT=loadSave();
 function moveSave(){var c=BOOT?exportCode():"";location.href=HOME_URL[CHANNEL]+(c?"#move="+encodeURIComponent(c):"")}
-function begin(){CLOUD.live=true;logEv("begin day "+CO.day+" seed "+CO.seed+" ms "+MS+" gen "+GEN);ensure(CO);while(CO.bases.length<BASEL.length)CO.bases.push(0);resizeInv();dress();_heldK=null;document.getElementById("game").style.display="block";clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)});reelIn(1);swathReset();buildDrops();
+function begin(){CLOUD.live=true;logEv("begin day "+CO.day+" seed "+CO.seed+" ms "+MS+" gen "+GEN);ensure(CO);while(CO.bases.length<BASEL.length)CO.bases.push(0);resizeInv();dress();_heldK=null;document.getElementById("game").style.display="block";clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)});reelIn(1);swathReset();buildDrops();buildPiles();
  for(var i in CO.owned)if(CO.owned[i].c)recolor(BL[LOTS[i].bi],CO.owned[i].c);
  pl.position.set(CO.pp[0],0,CO.pp[1]);pl.visible=true;drv=-1;cy=CO.pp?Math.atan2(CO.pp[0]-HQ.x,CO.pp[1]-HQ.z):Math.PI;spawn();fleetMarks();updateBaseSigns();rebar();mode="play";ui.style.display="none"}
 function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5")}catch(e){}
@@ -29,7 +29,7 @@ var last=0;
 function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;
  try{
  npcTick(dt,fx,fz);buildingsTick(dt,fx,fz);
- if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
+ if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();landTick(dt);/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
   if(CO.emg){var e=custById(CO.emg);if(!e||CO.t>e.emg.until)emgFail()}
   if(wasPrep&&CO.t>=OPEN)toast("☀️ 8 AM: you're open for business!");ledger();if(CO.t>=WORKEND){CO.t=WORKEND;if(!CO.night){CO.night=1;nightStart()}}}
   if(frame%4===0)hudTick();if(frame%5===0)drawMini()}

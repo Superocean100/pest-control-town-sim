@@ -17,7 +17,7 @@
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
 - If the owner says to keep the current number, don't bump it: keep a running tally of the changes in `PENDING-CHANGES.md` ("For the next patch notes") until the owner agrees a new number, then turn the tally into that version's What's new entry.
-- Current: beta b-0.05, live beta LB-0.05.
+- Current: beta b-1.0 (in progress, owner chose this 2026-12-22), live beta LB-0.05. Live becomes LB-1.0 when pushed.
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.

@@ -7,7 +7,7 @@ function pocketSize(){var w=CO.wear,l=CLOTH[w.legs];return (l.full?0:CLOTH[w.top
 function truckComps(i){var f=CO.fleet[i],T0=TRUCKS[f.t],a=0,out=[];T0.comps.concat(f.shelf?[{n:"Added shelving",s:8}]:[]).forEach(function(c){out.push({n:c.n,s:c.s,open:!!c.open,a:a});a+=c.s});return out}
 function truckSlots(i){return truckComps(i).reduce(function(n,c){return n+c.s},0)}
 /* weight */
-function slotKg(s){if(!s)return 0;if(s.t)return TOOLKG;var p=PRs[s.k];if(!p)return 0;return s.u/p.size*(FORMKG[p.form]||2)}
+function slotKg(s){if(!s)return 0;if(s.t)return (TOOLS[s.k]&&TOOLS[s.k].kg)||TOOLKG;var p=PRs[s.k];if(!p)return 0;return s.u/p.size*(FORMKG[p.form]||2)}
 function tankKg(f){return (f.tanks||[]).reduce(function(n,t,j){return n+t.g*GALKG+TRUCKS[f.t].tanks[j]*.25},0)}
 function truckKg(i){var f=CO.fleet[i];return (f.inv||[]).reduce(function(n,s){return n+slotKg(s)},0)+tankKg(f)}
 function truckRoomKg(i){return TRUCKS[CO.fleet[i].t].kg-truckKg(i)}
@@ -30,9 +30,11 @@ function resizeInv(){fit(CO.inv.hot,hotSize());fit(CO.inv.pk,pocketSize());fit(C
   extra.forEach(function(it){var left=addItem(it.t?{t:1,k:it.k}:{k:it.k,u:it.u},["st"]);if(left>0){dropItem(it.t?it:{k:it.k,u:left},HQM[0]+Math.random()*3,HQM[1]+Math.random()*3);}moved++});
   if(moved&&typeof toast==="function")setTimeout(function(){toast("📦 "+moved+" item(s) from truck #"+(i+1)+" moved to your storage room")},1500)})}
 /* Put units of a product (or a tool) into a list of places. Returns what didn't fit. */
-function addItem(item,places){var left=item.t?1:item.u;
+/* bulky tools (mowers, trimmers, blowers) can't go in pockets; big ones (riding mowers, lifts) only fit your hands, the storage room or a trailer */
+function canPut(a,item){if(!item||!item.t)return true;var t=TOOLS[item.k]||{};if(a==="pk")return !(t.bulk||t.big);if(t.big&&a.slice(0,2)==="tr")return false;return true}
+function addItem(item,places){var left=item.t?1:item.u;places=places.filter(function(a){return canPut(a,item)});
  /* trucks have a load limit: how many units still fit by weight */
- function kgCap(a,want){if(a.slice(0,2)!=="tr")return want;var room=truckRoomKg(+a.slice(2));if(item.t)return room>=TOOLKG?want:0;return Math.max(0,Math.min(want,Math.floor(room/unitKg(item.k)+1e-6)))}
+ function kgCap(a,want){if(a.slice(0,2)!=="tr")return want;var room=truckRoomKg(+a.slice(2));if(item.t)return room>=slotKg(item)?want:0;return Math.max(0,Math.min(want,Math.floor(room/unitKg(item.k)+1e-6)))}
  if(!item.t)places.forEach(function(a){var arr=invArr(a),n=invCap(a);for(var i=0;i<n&&left>0;i++){var s=arr[i];if(s&&!s.t&&s.k===item.k){var room=slotMax(s)-s.u;if(room>0){var put=kgCap(a,Math.min(room,left));s.u+=put;left-=put}}}});
  places.forEach(function(a){var arr=invArr(a),n=invCap(a);for(var i=0;i<n&&left>0;i++){if(!arr[i]){if(item.t){if(kgCap(a,1)){arr[i]={t:1,k:item.k};left=0}}else{var put=kgCap(a,Math.min(PRs[item.k].size*FORMS[PRs[item.k].form].stack,left));if(put>0){arr[i]={k:item.k,u:put};left-=put}}}}});
  return left}
