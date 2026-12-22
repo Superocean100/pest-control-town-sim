@@ -23,11 +23,13 @@ function npcTick(dt,fx,fz){peds.forEach(function(q){var px=q.a==="z"?q.c:q.p,pz=
  cars.forEach(function(q){var al=q.a==="x"?me.x:me.z,lat=q.a==="x"?me.z:me.x,lane=q.a==="x"?q.c+q.l:q.c-q.l,ahead=(al-q.p)*q.d,want=q.s;
   if(Math.abs(lat-lane)<1.1+pr&&ahead>0&&ahead<5+pr+q.s*.6)want=ahead<3+pr?0:q.s*(ahead-3-pr)/(2+q.s*.6);
   for(var i=0;i<cars.length;i++){var o=cars[i];if(o===q||o.a!==q.a||o.c!==q.c||o.d!==q.d||o.l!==q.l)continue;var g=(o.p-q.p)*q.d;if(g>0&&g<8)want=Math.min(want,o.v||0,g<5.5?0:want)}
-  q.v=q.v==null?q.s:q.v+(want-q.v)*Math.min(1,dt*(want<q.v?6:1.5));q.p+=q.d*q.v*dt;if(Math.abs(q.p)>188*MS)q.p=-188*MS*q.d;
+  var lost=q.b&&(q.st>0||q.rc);if(lost)q.v=0;else{q.v=q.v==null?q.s:q.v+(want-q.v)*Math.min(1,dt*(want<q.v?6:1.5));q.p+=q.d*q.v*dt;if(Math.abs(q.p)>188*MS){q.p=-188*MS*q.d;if(q.b)carDrop(q)}}
   var px=q.a==="x"?q.p:q.c-q.l,pz=q.a==="x"?q.c+q.l:q.p,dd=Math.hypot(px-fx,pz-fz);
   q.g.visible=dd<150;if(!q.g.visible)return;
-  if(q.a==="x"){q.g.position.set(q.p,0,q.c+q.l);q.g.rotation.y=q.d>0?Math.PI/2:-Math.PI/2}else{q.g.position.set(q.c-q.l,0,q.p);q.g.rotation.y=q.d>0?0:Math.PI}
-  if(dd<8)npcBump(px,pz,q.a==="x"?2.1:1,q.a==="x"?1:2.1,pr,me)})
+  if(lost){var bp=q.b.getPosition();px=bp.x;pz=bp.y;q.g.position.set(px,typeof gH==="function"?gH(px,pz):0,pz);q.g.rotation.y=-q.b.getAngle()}
+  else if(q.a==="x"){q.g.position.set(q.p,0,q.c+q.l);q.g.rotation.y=q.d>0?Math.PI/2:-Math.PI/2}else{q.g.position.set(q.c-q.l,0,q.p);q.g.rotation.y=q.d>0?0:Math.PI}
+  if(dd<8&&!(drv>=0&&q.b))npcBump(px,pz,lost?1.4:q.a==="x"?2.1:1,lost?1.4:q.a==="x"?1:2.1,pr,me)})
+ if(typeof trafficFoot==="function")trafficFoot(dt);if(typeof smokeTick==="function")smokeTick(dt);
  npcSet(me)}
 /* where you are: on foot, or your truck while driving */
 function npcMe(){if(drv>=0&&CO&&CO.fleet[drv]){var f=CO.fleet[drv];return {x:f.x,z:f.z,t:f}}return {x:pl.position.x,z:pl.position.z}}

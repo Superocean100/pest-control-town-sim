@@ -24,10 +24,11 @@
 <div id="hud"></div><canvas id="mm" width="220" height="220"></canvas><button id="mb">📱 Menu</button><button id="endb">🌙 Wrap up day</button>
 <div id="hint"></div><div id="bar"></div><div id="tut"></div>
 <div id="stick"><div id="knob"></div></div>
-<div id="thl"><div id="thtrack"><div id="thzero"></div><div id="thfill"></div><div id="thknob"></div></div><div id="thlab">THROTTLE</div></div><div class="cb" id="act">ACT</div><div class="cb" id="tr">TREAT</div>
+<div id="hb"><div class="hbtrack"><div id="hbfill"></div></div><div class="hblab">HANDBRAKE</div></div><div id="drs"></div><div id="rch"></div><button id="rcb" onclick="raceStart()">🏁 RACE</button><div id="thl"><div id="thtrack"><div id="thzero"></div><div id="thfill"></div><div id="thknob"></div></div><div id="thlab">THROTTLE</div></div><div class="cb" id="act">ACT</div><div class="cb" id="tr">TREAT</div>
 </div>
 <div id="toast"></div><div id="ui"></div></div>
 <script src="lib/three.min.js"></script>
+<script src="lib/planck.min.js"></script>
 <script src="src/engine/log.js"></script>
 <script src="src/engine/core.js"></script>
 <script src="src/engine/batch.js"></script>
@@ -49,13 +50,16 @@
 <script src="src/data/places.js"></script>
 <script src="src/world/country.js"></script>
 <script src="src/world/worldmore.js"></script>
+<script src="src/world/tracks.js"></script>
 <script src="src/world/npc.js"></script>
 <script src="src/world/sky.js"></script>
 <script src="src/game/state.js"></script>
 <script src="src/game/inventory.js"></script>
 <script src="src/game/progress.js"></script>
 <script src="src/game/business.js"></script>
+<script src="src/engine/physics.js"></script>
 <script src="src/game/player.js"></script>
+<script src="src/game/racing.js"></script>
 <script src="src/game/jobs.js"></script>
 <script src="src/game/fleet.js"></script>
 <script src="src/game/truckgear.js"></script>

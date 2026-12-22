@@ -27,8 +27,8 @@ function roadXk(k,z){var f=k===0?sstep(TH-6,TH+80,Math.abs(z)):1;return lineBase
 function roadZk(k,x){var f=k===0?sstep(TH-6,TH+80,Math.abs(x)):1;return lineBase(k,MIDZ)+curveF(x,k+50)*f}
 function kNear(v){var a=[0],m=Math.abs(v)-(TH+150),sg=v<0?-1:1;if(Math.abs(v)>TH-120)a.push(sg*.5);if(m>-260){var k=Math.max(1,Math.round(m/320)+1);for(var j=k-1;j<=k+1;j++){if(j>=1&&(endlessOn()||j<=1))a.push(sg*j);if(j>=1&&endlessOn())a.push(sg*(j+.5))}}return a}
 /* is a road line present at this point? (the town's own streets cover the inside of town) */
-function xLineOn(k,z){return k!==0||Math.abs(z)>=TH-6}
-function zLineOn(k,x){return k!==0||Math.abs(x)>=TH-6}
+function xLineOn(k,z){return (k!==0||Math.abs(z)>=TH-6)&&!(typeof trackCut==="function"&&trackCut(roadXk(k,z),z))}
+function zLineOn(k,x){return (k!==0||Math.abs(x)>=TH-6)&&!(typeof trackCut==="function"&&trackCut(x,roadZk(k,x)))}
 function roadDist(x,z){var d=1e9,a=kNear(x),b=kNear(z),i;for(i=0;i<a.length;i++)if(xLineOn(a[i],z))d=Math.min(d,Math.abs(x-roadXk(a[i],z)));
  for(i=0;i<b.length;i++)if(zLineOn(b[i],x))d=Math.min(d,Math.abs(z-roadZk(b[i],x)));return d}
 
@@ -75,10 +75,14 @@ var CWT={suburb:{house:5,mansion:1,townhome:1.2,apartment:.4,church:.3,gasstatio
 var CPROB={suburb:.9,rural:.55,forest:.28,lake:.6};
 function nearLake(x,z){for(var a=0;a<8;a++){var px=x+Math.cos(a*.785)*38,pz=z+Math.sin(a*.785)*38;if(bio(px,pz).l>.5)return [px,pz]}return null}
 /* lay out this chunk's lots. place(key,x,z,f,drive,blk) is called for each one; returns the lot rectangles */
-function planChunk(cx,cz,C,place){var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=[],golf=h2(cx,cz,wsd()+21)<.045,SHOPK=golf||typeof chunkShop!=="function"?null:chunkShop(cx,cz),j=0,blk={name:regionName(cx,cz),t:"suburb"};
+function planChunk(cx,cz,C,place){var TKS=typeof tracksNear==="function"&&countryOn()?tracksNear(cx,cz):[];C.trk=null;
+ var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=[],golf=!TKS.length&&h2(cx,cz,wsd()+21)<.045,SHOPK=golf||typeof chunkShop!=="function"?null:chunkShop(cx,cz),j=0,blk={name:regionName(cx,cz),t:"suburb"};
+ /* a racetrack's square: nothing else is built on it; the grandstand lot belongs to the chunk at its centre */
+ TKS.forEach(function(T0){rects.push([T0.x0,T0.z0,T0.x1,T0.z1]);C.trk=T0;if(T0.cx===cx&&T0.cz===cz){var P=PROP[T0.prop];place(T0.prop,T0.X,T0.z0+4+P.fl[1]/2,1,null,{name:regionName(cx,cz),t:"rural"});j++}});
  /* a lot belongs to the chunk its stretch of road is in, and may reach into the next chunk sideways */
  function free(a,b,c,d){if(!endlessOn()&&(a<-RING+10||c>RING-10||b<-RING+10||d>RING-10))return false;if(Math.max(Math.abs(a),Math.abs(c))<TH+2&&Math.max(Math.abs(b),Math.abs(d))<TH+2)return false;
   for(var i=0;i<rects.length;i++){var r=rects[i];if(a<r[2]+3&&c>r[0]-3&&b<r[3]+3&&d>r[1]-3)return false}
+  if(typeof trackHit==="function"&&trackHit(a-3,b-3,c+3,d+3))return false;
   var pts=[[a,b],[c,b],[a,d],[c,d],[(a+c)/2,(b+d)/2]];for(var i=0;i<pts.length;i++)if(!flatAt(pts[i][0],pts[i][1]))return false;return true}
  function roadClear(a,b,c,d,skip){/* no road crosses the lot except the one it fronts */var n=6;for(var i=0;i<=n;i++)for(var q=0;q<=n;q++){var px=a+(c-a)*i/n,pz=b+(d-b)*q/n;if(roadDist(px,pz)<6.5&&!skip(px,pz))return false}return true}
  /* lots beside north-south roads stay away from east-west roads, so they never overlap the lots there */
@@ -123,7 +127,7 @@ function chunkBuild(cx,cz,mesh){var key=cx+","+cz,C=CHK[key]||(CHK[key]={cx:cx,c
   else{BL[C.bis[pi++]]=b}});
  col=sCol;if(!first)CL.length=cl0;C.reg=true;C.rects=rects;
  if(mesh){if(C.dec)col=CNOOP;RN=mulberry((wsd()*31^Math.imul(cx,19349663)^Math.imul(cz,83492791))>>>0);decorChunk(C,rects);col=sCol;C.dec=true;
-  terrainChunk(C);WB.mesh(G);GB.mesh(G,GMAT);
+  terrainChunk(C);if(C.trk&&typeof trackMesh==="function"){trackMesh(C.trk,G,C.cx,C.cz,!C.tfc);C.tfc=true}WB.mesh(G);GB.mesh(G,GMAT);
   C.lots.forEach(function(i){var L=LOTS[i];if(L.lawn){var m=new T.Mesh(BG,new T.MeshLambertMaterial({color:0x4fa83a,flatShading:true}));m.material.own=1;m.scale.set(L.lawn.w,.06,L.lawn.d);m.position.set(L.lawn.x,.1,L.lawn.z);G.add(m);LAWNS[i]=m;updateLawn(i)}
    var P=PROP[L.prop],hd=P.fl[1]/2,p=lw(L,L.u?(L.ui-1.5)*3.2:-P.fl[0]/2-2,hd+P.yd-1),S=new T.Mesh(BG,new T.MeshBasicMaterial({color:0x9a9a9a}));S.material.own=1;S.scale.set(1.2,.7,.1);S.position.set(p[0],2,p[1]);G.add(S);SIGNS[i]=S;
    var post=new T.Mesh(BG,mat(0x555555));post.scale.set(.15,2,.15);post.position.set(p[0],1,p[1]);G.add(post)});
@@ -143,8 +147,8 @@ function terrainChunk(C){var x0=C.cx*CS,z0=C.cz*CS,N=16,st=CS/N,B=WB,base=B.p.le
  for(var j=0;j<N;j++)for(var i=0;i<N;i++){var a=base+j*(N+1)+i;B.i.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}
  if(wet){WATM=WATM||new T.MeshLambertMaterial({color:0x3f8fc0,transparent:true,opacity:.82});var w=new T.Mesh(BG,WATM);w.scale.set(CS,.05,CS);w.position.set(x0+CS/2,-.35,z0+CS/2);ROOT.add(w)}
  /* roads through this chunk */
- kNear(z0+CS/2).forEach(function(k){var P=[];for(var x=x0-4;x<=x0+CS+4;x+=4){if(zLineOn(k,x))P.push([x,roadZk(k,x)])}if(P.length<2)return;if(!P.some(function(p){return p[1]>z0-14&&p[1]<z0+CS+14}))return;roadMesh(P)});
- kNear(x0+CS/2).forEach(function(k){var P=[];for(var z=z0-4;z<=z0+CS+4;z+=4){if(xLineOn(k,z))P.push([roadXk(k,z),z])}if(P.length<2)return;if(!P.some(function(p){return p[0]>x0-14&&p[0]<x0+CS+14}))return;roadMesh(P)})}
+ kNear(z0+CS/2).forEach(function(k){var runs=[[]];for(var x=x0-4;x<=x0+CS+4;x+=4){if(zLineOn(k,x))runs[runs.length-1].push([x,roadZk(k,x)]);else if(runs[runs.length-1].length)runs.push([])}runs.forEach(function(P){if(P.length<2)return;if(!P.some(function(p){return p[1]>z0-14&&p[1]<z0+CS+14}))return;roadMesh(P)})});
+ kNear(x0+CS/2).forEach(function(k){var runs=[[]];for(var z=z0-4;z<=z0+CS+4;z+=4){if(xLineOn(k,z))runs[runs.length-1].push([roadXk(k,z),z]);else if(runs[runs.length-1].length)runs.push([])}runs.forEach(function(P){if(P.length<2)return;if(!P.some(function(p){return p[0]>x0-14&&p[0]<x0+CS+14}))return;roadMesh(P)})})}
 function roadMesh(P){var B=WB,b=bio(P[1][0],P[1][1]),mtn=b.t==="mtn";
  var wn=typeof season==="function"&&CO&&season()===3;bStrip(B,P,-7,7,.03,wn?0xe4e9ed:mtn?0x8a8070:0xa89c86);/* gravel shoulders */bStrip(B,P,-5,5,.06,0x44464a);
  bStrip(B,P,-4.75,-4.55,.075,0xeeeeee);bStrip(B,P,4.55,4.75,.075,0xeeeeee);bDash(B,P,-.2,.14,.08,0xf2c230,4,0);bDash(B,P,.2,.14,.08,0xf2c230,mtn?4:2,mtn?0:2)}

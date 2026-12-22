@@ -10,7 +10,7 @@ var ACTS=[
  {id:"treat",n:"TREAT (hold)",k:" ",b:7},{id:"act",n:"ACT (talk, inspect, enter)",k:"f",b:0},
  {id:"menu",n:"Open menu",k:"m",b:9},{id:"inv",n:"Inventory",k:"e",b:3},
  {id:"map",n:"Map",k:"tab",b:8},{id:"back",n:"Back / close menu",k:"escape",b:1},
- {id:"prev",n:"Hotbar: previous slot",k:"z",b:4},{id:"next",n:"Hotbar: next slot",k:"c",b:5}];
+ {id:"prev",n:"Hotbar: previous slot",k:"z",b:4},{id:"next",n:"Hotbar: next slot",k:"c",b:5},{id:"drift",n:"Handbrake / drift (hold, driving)",k:"shift",b:6}];
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
 var ACT=ACTS.reduce(function(o,a){o[a.id]=a;return o},{});
 var PADN=["A","B","X","Y","LB","RB","LT","RT","View","Menu","Left stick press","Right stick press","D-pad up","D-pad down","D-pad left","D-pad right","Xbox button"];
@@ -49,7 +49,7 @@ var SETP={
  Controls:function(){return ctlSw()+`<div class="box"><h3>🖐️ On-screen controls</h3>`
   +row("<b>Move and resize buttons</b><br><span class='m'>Drag TREAT, ACT, Menu, minimap, hotbar and the money box where you like.</span>",btn("✏️ Edit layout",1,"layEdit()",1))
   +tg("lefty","Left-handed layout","Buttons on the left, joystick on the right.")
-  +tg("thrLever","Throttle lever while driving","On: a lever on the right sets your speed and stays where you leave it. The left stick turns into a steering wheel: slide sideways to steer. Slide the lever to the stop notch to brake. Off: the stick does both.")
+  +ch("drive","Driving",[["real","Semi-realistic"],["easy","Easy grip"]])+`<div class="sm" style="margin:-4px 0 8px">Semi-realistic: trucks have weight and tires can slide, so brake before tight turns. Hold DRIFT (Shift, or LT on a controller) to swing the back end out. Easy grip: trucks stick to the road and turn sharply.</div>`+tg("thrLever","Throttle lever while driving","On: a lever on the right sets your speed and stays where you leave it. The left stick turns into a steering wheel: slide sideways to steer. Slide the lever to the stop notch to brake. Off: the stick does both.")
   +tg("fixStk","Fixed joystick","Off: the joystick appears where your thumb lands. On: it stays in one place.")
   +sl("hudA","Button see-through",30,100,5)+sl("uiS","Text and menu size",80,140,5)
   +row("Reset button layout",btn("Reset",1,"OPT.lay={};setO('lefty',0,1)"))+`</div>`
@@ -97,7 +97,7 @@ function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
+var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,drive:"real",lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */
@@ -130,8 +130,8 @@ function keyDown(e){var k=e.key.toLowerCase();var tg=e.target&&e.target.tagName;
  if(k===" "||k==="tab"||k.indexOf("arrow")===0)if(mode==="play"||k==="tab")e.preventDefault();
  if(e.repeat&&mode!=="play")return;
  if(k>="1"&&k<="9"&&mode==="play"){selSlot(+k-1);return}
- var a=actByKey(k);if(!a)return;if(ACT[a].k.length===1&&"wsadqr ".indexOf(ACT[a].k)>=0){keys[ACT[a].k]=true;return}if(!e.repeat)doAct(a)}
-function keyUp(e){var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;var a=actByKey(e.key.toLowerCase());if(a&&"wsadqr ".indexOf(ACT[a].k)>=0)keys[ACT[a].k]=false}
+ var a=actByKey(k);if(!a)return;if(a==="drift"){if(!e.repeat)hbKeyDown();return}if(ACT[a].k.length===1&&"wsadqr ".indexOf(ACT[a].k)>=0){keys[ACT[a].k]=true;return}if(!e.repeat)doAct(a)}
+function keyUp(e){var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;var a=actByKey(e.key.toLowerCase());if(a==="drift")hbKeyUp();if(a&&"wsadqr ".indexOf(ACT[a].k)>=0)keys[ACT[a].k]=false}
 function doAct(a){
  if(mode==="layout"){if(a==="back")layDone();return}
  if(a==="back"){if(CAPT){CAPT=null;menu("Settings")}else if(mode==="menu")resume();return}
@@ -143,7 +143,7 @@ function menuTab(d){var bs=[].slice.call(ui.querySelectorAll(".tabs:not(.sub) .b
  var b=bs[(i+d+bs.length)%bs.length];if(b)b.click()}
 
 /* ---------- game controller (Gamepad API: Xbox, PlayStation, MFi) ---------- */
-var PADV=null,PADT=false,PADP=[],PADUSE=false;
+var PADHV=0,PADV=null,PADT=false,PADP=[],PADUSE=false;
 function pads(){try{return [].slice.call(navigator.getGamepads?navigator.getGamepads():[]).filter(function(p){return p&&p.connected})}catch(e){return []}}
 function padTick(dt){var p=pads()[0];PADV=null;PADT=false;if(!p||OPT.ctl==="touch")return;
  var dz=OPT.padDz/100,ax=function(i){var v=p.axes[i]||0;return Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(1-dz)},pr=function(i){var b=p.buttons[i];return !!b&&(b.pressed||b.value>.5)};
@@ -152,7 +152,7 @@ function padTick(dt){var p=pads()[0];PADV=null;PADT=false;if(!p||OPT.ctl==="touc
  if(CAPT&&CAPT.kind==="pad"){for(var i=0;i<now.length;i++)if(down(i)){OPT.padMap=OPT.padMap||{};var id=CAPT.id;
    ACTS.forEach(function(x){if(x.id!==id&&padOf(x.id)===i)OPT.padMap[x.id]=-1});OPT.padMap[id]=i;saveOpt();CAPT=null;menu("Settings");break}return}
  var lx=ax(0),ly=ax(1),rx=ax(2);
- if(mode==="play"){if(lx||ly)PADV={x:lx,y:ly};if(rx)camTurn(rx*2.6*dt);PADT=padOf("treat")>=0&&now[padOf("treat")];
+ if(mode==="play"){if(lx||ly)PADV={x:lx,y:ly};if(rx)camTurn(rx*2.6*dt);PADT=padOf("treat")>=0&&now[padOf("treat")];PADHV=padOf("drift")>=0&&p.buttons[padOf("drift")]?p.buttons[padOf("drift")].value||(now[padOf("drift")]?1:0):0;
   if(down(14))doAct("prev");if(down(15))doAct("next")}
  else if(mode==="menu"){if(down(12)||down(13))menuFocus(down(13)?1:-1);if(Math.abs(ly)>.2||Math.abs(ax(3))>.2)ui.scrollTop+=(ly+ax(3))*700*dt;
   if(down(0)&&document.activeElement&&ui.contains(document.activeElement)){document.activeElement.click();return}}

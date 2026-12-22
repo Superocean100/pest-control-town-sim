@@ -88,6 +88,14 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🧾 Fixed the day summary counting goal and achievement rewards (and yard-waste fees) twice when they happened during a job. Every dollar now shows under its own label, with no mystery "Other".
 - ⚡ Smoother driving into new areas: the world builds one new area per moment instead of two at once, so there are fewer hitches.
 
+- 🚚 Real driving physics (planck.js, a Box2D engine): trucks have weight, momentum and tire grip that can give out. Brake before tight turns; heavy trucks take longer to stop.
+- 🌀 Drifting: a HANDBRAKE slider next to the throttle (springs back when you let go; push the knob sideways to lock it, tap to unlock). Shift on a keyboard: hold to build it up, tap right after letting go to lock it. LT on a controller. Drift points, skid marks and tire smoke.
+- 🏎️ Bigger trucks are faster now (top speed goes up with size), but heavier to stop and turn.
+- 🚗 Traffic is solid: bump a car and it gets shoved, hit it hard and it spins off the road, then it drives itself back to its lane. Cars behind it wait.
+- ⚙️ Settings → Controls → Driving: Semi-realistic (default) or Easy grip.
+- 🏁 Racetracks: rare 192 m tracks out in the countryside, each one a different layout. Speedways, kart circuits, dirt ovals (slidey) and figure-8 drift parks, fenced in with gates. Treat the grandstand like any customer, or stop on the start line in a truck and tap RACE: 3 laps against 3 drivers, or a 60-second drift challenge. The first finish each day pays a prize.
+- 🌱 Grass off the road has less grip than pavement.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).
