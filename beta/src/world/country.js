@@ -65,6 +65,7 @@ function bDash(B,P,o,w,y,col,on,off){var acc=0;for(var i=0;i<P.length-1;i++){var
 function ctree(x,z,s,pine,solid){var y=gH(x,z);s=s||1;
  if(pine){WB.add(.4*s,1.6*s,.4*s,0x5a3a22,x,y+.8*s,z);WB.add(2.4*s,1.5*s,2.4*s,0x24553a,x,y+2.1*s,z);WB.add(1.7*s,1.4*s,1.7*s,0x2a6040,x,y+3.4*s,z);WB.add(.9*s,1.2*s,.9*s,0x2f6a45,x,y+4.5*s,z)}
  else{var tc=rpick([0x2f8a3a,0x3a9a45,0x2a7a35,0x4a8a3a,0x5a9a3a]);WB.add(.5*s,2*s,.5*s,0x7a5230,x,y+1*s,z);WB.add(2.6*s,2*s,2.6*s,tc,x,y+3*s,z);WB.add(1.6*s,1.6*s,1.6*s,tc,x,y+4.6*s,z)}
+ if(typeof season==="function"&&CO&&season()===3)WB.add((pine?1.2:1.7)*s,.25*s,(pine?1.2:1.7)*s,0xf4f7f9,x,y+(pine?5.15:5.5)*s,z);
  if(solid)col(x,z,.7*s,.7*s)}
 
 /* ---------- lot planning ---------- */
@@ -144,7 +145,7 @@ function terrainChunk(C){var x0=C.cx*CS,z0=C.cz*CS,N=16,st=CS/N,B=WB,base=B.p.le
  kNear(z0+CS/2).forEach(function(k){var P=[];for(var x=x0-4;x<=x0+CS+4;x+=4){if(zLineOn(k,x))P.push([x,roadZk(k,x)])}if(P.length<2)return;if(!P.some(function(p){return p[1]>z0-14&&p[1]<z0+CS+14}))return;roadMesh(P)});
  kNear(x0+CS/2).forEach(function(k){var P=[];for(var z=z0-4;z<=z0+CS+4;z+=4){if(xLineOn(k,z))P.push([roadXk(k,z),z])}if(P.length<2)return;if(!P.some(function(p){return p[0]>x0-14&&p[0]<x0+CS+14}))return;roadMesh(P)})}
 function roadMesh(P){var B=WB,b=bio(P[1][0],P[1][1]),mtn=b.t==="mtn";
- bStrip(B,P,-7,7,.03,mtn?0x8a8070:0xa89c86);/* gravel shoulders */bStrip(B,P,-5,5,.06,0x44464a);
+ var wn=typeof season==="function"&&CO&&season()===3;bStrip(B,P,-7,7,.03,wn?0xe4e9ed:mtn?0x8a8070:0xa89c86);/* gravel shoulders */bStrip(B,P,-5,5,.06,0x44464a);
  bStrip(B,P,-4.75,-4.55,.075,0xeeeeee);bStrip(B,P,4.55,4.75,.075,0xeeeeee);bDash(B,P,-.2,.14,.08,0xf2c230,4,0);bDash(B,P,.2,.14,.08,0xf2c230,mtn?4:2,mtn?0:2)}
 
 /* trees, fields, poles and the fun stuff */
@@ -158,7 +159,7 @@ function decorChunk(C,R){var x0=C.cx*CS,z0=C.cz*CS,b=bio(x0+CS/2,z0+CS/2),t=b.t;
   if(a<x0||c>x0+CS||bb<z0||dd>z0+CS||roadDist(a,bb)<9||roadDist(c,dd)<9||roadDist(a,dd)<9||roadDist(c,bb)<9||!flatAt(a,bb)||!flatAt(c,dd)||inRects(a,bb,R,4)||inRects(c,dd,R,4))continue;
   var crop=rpick([[0x6a9a2a,1.1],[0xd8c060,.5],[0x5a8a3a,.4],[0x8a6a3a,.08]]);WB.add(w,.04,d,0x7a5a3a,p[0],.03,p[1]);for(var x=a+1;x<c-.5;x+=2)WB.add(1.1,crop[1],d-1,crop[0],x,crop[1]/2,p[1]);R.push([a,bb,c,dd]);
   if(RN()<.5)for(var q=0;q<3;q++)WB.add(1.4,1.2,1.4,0xd8c070,a+2+RN()*(w-4),.6,bb-1.5)}
- if(t==="rural"||t==="forest"){/* power poles along the roads */kNear(z0+CS/2).forEach(function(k){if(!zLineOn(k,x0))return;for(var x=x0+((wsd()%20+40)%36);x<x0+CS;x+=36){var z=roadZk(k,x)+9;if(inRects(x,z,R,1))continue;WB.add(.3,7,.3,0x6a4a2a,x,3.5,z);WB.add(2.4,.2,.2,0x6a4a2a,x,6.6,z)}})}
+ if(t==="rural"||t==="forest"){/* power poles along the roads */kNear(z0+CS/2).forEach(function(k){if(!zLineOn(k,x0))return;for(var x=x0+((wsd()%20+40)%36);x<x0+CS;x+=36){var z=roadZk(k,x)+9;/* never in a road (curves, side roads and crossings too) */if(inRects(x,z,R,1)||roadDist(x,z)<6.5||ROADX.some(function(w){return Math.abs(x-w)<7})&&Math.abs(z)<TH+20||ROADZ.some(function(w){return Math.abs(z-w)<7})&&Math.abs(x)<TH+20||Math.abs(gH(x,z))>12)continue;var hy=gH(x,z);WB.add(.3,7,.3,0x6a4a2a,x,hy+3.5,z);WB.add(2.4,.2,.2,0x6a4a2a,x,hy+6.6,z);col(x,z,.5,.5)}})}
  if(t==="suburb")kNear(z0+CS/2).forEach(function(k){if(!zLineOn(k,x0))return;for(var x=x0+9;x<x0+CS;x+=18){[-9,9].forEach(function(o){var z=roadZk(k,x)+o;if(!inRects(x,z,R,.5)&&roadDist(x,z)>8)ctree(x,z,.7,false,true)})}});
  if(C.golf){for(var i=0;i<3;i++){var p=spot(8,12);if(!p)continue;var ang=RN()*3.14,L=22+RN()*16;for(var s=-L/2;s<L/2;s+=4){var x=p[0]+Math.cos(ang)*s,z=p[1]+Math.sin(ang)*s;if(x>x0+3&&x<x0+CS-3&&z>z0+3&&z<z0+CS-3&&roadDist(x,z)>10&&!inRects(x,z,R,2))WB.add(7,.05,7,0x8fd05e,x,.05,z)}
    var gx=p[0]+Math.cos(ang)*L/2,gz=p[1]+Math.sin(ang)*L/2;if(roadDist(gx,gz)>10&&!inRects(gx,gz,R,3)&&gx>x0+3&&gx<x0+CS-3&&gz>z0+3&&gz<z0+CS-3){WB.add(6,.07,6,0xa8ea7a,gx,.06,gz);WB.add(.1,2.2,.1,0xeeeeee,gx,1.1,gz);WB.add(.7,.45,.05,0xd03a2a,gx+.35,2,gz)}
@@ -168,7 +169,7 @@ function decorChunk(C,R){var x0=C.cx*CS,z0=C.cz*CS,b=bio(x0+CS/2,z0+CS/2),t=b.t;
   if(k==="marina"){var lk=nearLake(L.x,L.z);if(lk){var dx=lk[0]-L.x,dz=lk[1]-L.z,l=Math.hypot(dx,dz);for(var s=0;s<14;s+=2){var px=lk[0]-dx/l*6+dx/l*s,pz=lk[1]-dz/l*6+dz/l*s;WB.add(2.4,.2,2.4,0x8a6a4a,px,-.1,pz)}WB.add(1.6,.6,3.6,0xf0f0f0,lk[0]+dz/l*3,-.1,lk[1]-dx/l*3)}}
   if(k==="fairground"){var p=lw(L,-PROP[L.prop].fl[0]/2-6,0),cx2=p[0],cz2=p[1];for(var a=0;a<12;a++){var an=a/12*6.283;WB.add(.5,.5,.5,0xd05050,cx2,6+Math.sin(an)*5,cz2+Math.cos(an)*5)}WB.add(.4,6,.4,0x888888,cx2,3,cz2);col(cx2,cz2,1,1)}});
  /* the edge of a closed world: a wall of forest */
- if(!endlessOn()){var e=RING-CS;if(C.cx*CS<=-RING||C.cx*CS+CS>=RING||C.cz*CS<=-RING||C.cz*CS+CS>=RING)for(var i=0;i<90;i++){var x=x0+RN()*CS,z=z0+RN()*CS;if(Math.max(Math.abs(x),Math.abs(z))>RING-14&&roadDist(x,z)>6)ctree(x,z,1+RN()*.6,true,false)}}}
+ if(!endlessOn()){var e=RING-CS;if(C.cx*CS<=-RING||C.cx*CS+CS>=RING||C.cz*CS<=-RING||C.cz*CS+CS>=RING)for(var i=0;i<90;i++){var x=x0+RN()*CS,z=z0+RN()*CS;if(Math.max(Math.abs(x),Math.abs(z))>RING-14&&roadDist(x,z)>6)ctree(x,z,1+RN()*.6,true,true)}}}
 
 /* ---------- running it ---------- */
 function countryInit(){CHK={};LOTN=LOTS.length;LOTI=[];for(var i=0;i<LOTN;i++)if(LOTS[i])LOTI.push(i);CREG="";if(!countryOn())return;
@@ -202,10 +203,10 @@ function drawCountry(g,X,Z,k,W,H,v){if(!countryOn())return;var x0=v.cx-W/2/k,x1=
  if(!endlessOn()){x0=Math.max(x0,-RING);x1=Math.min(x1,RING);z0=Math.max(z0,-RING);z1=Math.min(z1,RING)}
  if((x1-x0)/step*(z1-z0)/step>12000)step=Math.sqrt((x1-x0)*(z1-z0)/12000);
  for(var x=Math.floor(x0/step)*step;x<x1;x+=step)for(var z=Math.floor(z0/step)*step;z<z1;z+=step){var cx=x+step/2,cz=z+step/2;if(Math.max(Math.abs(cx),Math.abs(cz))<TH)continue;
-  var b=bio(cx,cz),h=gH(cx,cz);g.fillStyle=h>30?"#e8e8e8":h>6?"#8a8478":BIOC[b.t];g.fillRect(X(x),Z(z),step*k+1,step*k+1)}
+  var b=bio(cx,cz),h=gH(cx,cz);g.fillStyle=h>30?"#e8e8e8":season()===3&&b.t!=="lake"?(h>6?"#cfd4d8":"#dfe6ec"):h>6?"#8a8478":BIOC[b.t];g.fillRect(X(x),Z(z),step*k+1,step*k+1)}
  g.strokeStyle="#666";g.lineWidth=Math.max(2,10*k);var ks={};
- kNear((x0+x1)/2).concat(kNear(x0),kNear(x1)).forEach(function(q){ks[q]=1});for(var q in ks){q=+q;g.beginPath();var st=0;for(var z=Math.max(z0,-1e6);z<=z1;z+=16){if(!xLineOn(q,z)){st=0;continue}var px=X(roadXk(q,z)),pz=Z(z);if(!st){g.moveTo(px,pz);st=1}else g.lineTo(px,pz)}g.stroke()}
- ks={};kNear((z0+z1)/2).concat(kNear(z0),kNear(z1)).forEach(function(q){ks[q]=1});for(var q in ks){q=+q;g.beginPath();var st=0;for(var x=x0;x<=x1;x+=16){if(!zLineOn(q,x)){st=0;continue}var px=X(x),pz=Z(roadZk(q,x));if(!st){g.moveTo(px,pz);st=1}else g.lineTo(px,pz)}g.stroke()}}
+ for(var sx=x0;sx<=x1+100;sx+=100)kNear(Math.min(sx,x1)).forEach(function(q){ks[q]=1});for(var q in ks){q=+q;g.beginPath();var st=0;for(var z=Math.max(z0,-1e6);z<=z1;z+=16){if(!xLineOn(q,z)){st=0;continue}var px=X(roadXk(q,z)),pz=Z(z);if(!st){g.moveTo(px,pz);st=1}else g.lineTo(px,pz)}g.stroke()}
+ ks={};for(var sz=z0;sz<=z1+100;sz+=100)kNear(Math.min(sz,z1)).forEach(function(q){ks[q]=1});for(var q in ks){q=+q;g.beginPath();var st=0;for(var x=x0;x<=x1;x+=16){if(!zLineOn(q,x)){st=0;continue}var px=X(x),pz=Z(roadZk(q,x));if(!st){g.moveTo(px,pz);st=1}else g.lineTo(px,pz)}g.stroke()}}
 
 /* ---------- new places out of town ---------- */
 NP("golfclub",{n:"Golf club",e:"⛳",price:440,buy:0,fl:[16,10],yd:24,lawn:1,rock:1,civ:1,gap:6,drive:1,svc:["lawn","rock","pest","outdoor","wild","bird","tree"],

@@ -38,6 +38,15 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🚧 Bare ground and vegetation management (new license): a long-lasting soil treatment along fence lines, gravel lots and cracks, then spot spraying of breakthrough weeds on later visits. Businesses, schools, parks, farms and more can sign up. 8 new products.
 - 🟫 Mulch beds: some beds are mulch now, with their own weeds. Bed pre-emergent works on rock and mulch beds, followed by spot treatment of breakthrough weeds.
 
+- 🛞 Driving with the throttle lever: the left stick is now a semi-clear steering wheel. It only steers, so pulling down no longer puts the truck in reverse.
+- ⚡ Power poles no longer stand in roads, follow the hills, and are solid.
+- 🌲 Trees at the town's edge and the world's edge are solid now (you could drive through them).
+- 🗺️ The map draws every country road in view, shows the highway stretch out of town, and the endless map scrolls out to everything you've explored.
+- ❄️ Snow looks right: no more flicker, the countryside, roadsides, treetops and map turn white.
+- 🛻 Snow depth slows plowing (V and containment plows cut through better), and small trucks push slower than big ones.
+- 💵 Day summary fixes: costs charged during the wrap-up and the first money change of a day are now counted correctly.
+- 🌙 "Wrap up day" can't skip a day if tapped twice.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).
@@ -47,3 +56,17 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - World types are stored as the generator number: 3 = town only, 4 = town + countryside, 5 = endless. Old worlds keep their generator.
 - Country lots have fixed numbers (LOTN + chunk spiral number × 24 + n) so saves and multiplayer agree.
 - Product names are parody names now; change them further before any store release.
+
+## Owner's beta reports (2026-12-22), agreed plan for 1.0
+Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 17 of 40 runs + 20 multiplayer configs).
+- Bugs: power lines in roads; pulling the stick down reverses the truck → left-side semi-clear steering wheel; map/minimap roads that don't connect; minimap won't scroll in endless; trees you can drive through; snow texture glitch.
+- Snow depth slows plowing; smaller trucks push slower.
+- Beta-only "add money"; 3 solo + 3 multiplayer + 3 other save slots; crew cabs big enough for 4 (keep the current look); more traffic in dense areas; first-person camera option.
+- Techs: 1-5 stars per service type; stops per day 5 → 20 (exponential upgrade cost); garages hold a limited number of techs; tech jobs complete even when the chunk isn't loaded.
+- Start with no clients (truck only); 5 new leads a day in the New jobs tab (mix of one-time and recurring).
+- Owned properties need upkeep: cost 5-10x more, pay 2-3x more, upkeep raises daily pay up to +50%.
+- Rain with a soothing sound; slippery/drift physics on rain, snow and ice.
+- 2 rival truck brands with their own dealers (early-90s look), Wrangler/Gladiator look-alikes with spray rigs and tug, an Isuzu-style cabover with sideways cylinder tanks.
+- Equipment brands with parody names (e.g. Milwaukee → Mississippi), hundreds of options (sprayers, backpacks, spreaders...).
+- 100 more achievements into the late game.
+- Always-endless worlds: inner city, suburbs, country, deep wooded mountains with rare log cabins, lakes; shops appear as you explore; every new home/business joins the real estate list; more property types.

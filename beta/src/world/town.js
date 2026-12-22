@@ -170,8 +170,8 @@ function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS
     WB.add(.12,2.4,.12,0x555555,sx,1.2,sz);WB.add(q[1]==="z"?.08:1.5,.5,q[1]==="z"?1.5:.08,0x111111,sx,2.3,sz);WB.add(q[1]==="z"?.1:.9,.12,q[1]==="z"?.9:.1,0xffffff,sx,2.3,sz)})})})}
  /* forest edge */
  if(GEN>=4){for(var x=-TH+4;x<=TH-4;x+=11)for(var z=-TH+4;z<=TH-4;z+=11){if(Math.abs(x)<180*MS&&Math.abs(z)<180*MS)continue;var tx=x+rr(-3,3),tz=z+rr(-3,3);
-   if(Math.abs(tx-MIDX)<11||Math.abs(tz-MIDZ)<11||DUMPS.some(function(d){return Math.abs(tx-d.m[0])<19&&Math.abs(tz-d.m[1])<19})||RN()<.35)continue;tree(tx,tz,rr(.9,1.5),false)}}
- else for(var x=-198*MS;x<=198*MS;x+=8)for(var z=-198*MS;z<=198*MS;z+=8){if(Math.abs(x)<180*MS&&Math.abs(z)<180*MS)continue;tree(x+rr(-3,3),z+rr(-3,3),rr(.9,1.5),false)}
+   if(Math.abs(tx-MIDX)<11||Math.abs(tz-MIDZ)<11||DUMPS.some(function(d){return Math.abs(tx-d.m[0])<19&&Math.abs(tz-d.m[1])<19})||RN()<.35)continue;tree(tx,tz,rr(.9,1.5),true)}}
+ else for(var x=-198*MS;x<=198*MS;x+=8)for(var z=-198*MS;z<=198*MS;z+=8){if(Math.abs(x)<180*MS&&Math.abs(z)<180*MS)continue;tree(x+rr(-3,3),z+rr(-3,3),rr(.9,1.5),true)}
  WB.mesh(ROOT);GB.mesh(ROOT,GMAT);
  /* lawns (own material so their color can show lawn health) */
  LOTS.forEach(function(L,i){if(!L.lawn)return;var m=new T.Mesh(BG,new T.MeshLambertMaterial({color:0x4fa83a,flatShading:true}));m.material.own=1;m.scale.set(L.lawn.w,.06,L.lawn.d);m.position.set(L.lawn.x,.1,L.lawn.z);ROOT.add(m);LAWNS[i]=m});

@@ -49,7 +49,7 @@ var SETP={
  Controls:function(){return ctlSw()+`<div class="box"><h3>🖐️ On-screen controls</h3>`
   +row("<b>Move and resize buttons</b><br><span class='m'>Drag TREAT, ACT, Menu, minimap, hotbar and the money box where you like.</span>",btn("✏️ Edit layout",1,"layEdit()",1))
   +tg("lefty","Left-handed layout","Buttons on the left, joystick on the right.")
-  +tg("thrLever","Throttle lever while driving","On: a lever on the right sets your speed and stays where you leave it. The stick only steers (pull it all the way back to brake). Off: the stick does both.")
+  +tg("thrLever","Throttle lever while driving","On: a lever on the right sets your speed and stays where you leave it. The left stick turns into a steering wheel: slide sideways to steer. Slide the lever to the stop notch to brake. Off: the stick does both.")
   +tg("fixStk","Fixed joystick","Off: the joystick appears where your thumb lands. On: it stays in one place.")
   +sl("hudA","Button see-through",30,100,5)+sl("uiS","Text and menu size",80,140,5)
   +row("Reset button layout",btn("Reset",1,"OPT.lay={};setO('lefty',0,1)"))+`</div>`

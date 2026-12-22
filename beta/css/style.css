@@ -183,3 +183,8 @@ body.lefty #thl{right:auto;left:calc(112px + var(--sl))}
 .lrow{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:14px}.lrow.tot{border-top:1px solid rgba(0,0,0,.2);margin-top:4px;padding-top:4px;font-weight:700}
 .lprofit{margin:10px 0 4px;padding:10px;border-radius:10px;text-align:center;font-size:18px}.lprofit.up{background:#dff3df;color:#1f5f2a}.lprofit.down{background:#f8dede;color:#7a1f1f}
 .seg.wt button.on{background:var(--accent);color:#fff;border-radius:10px}.seedin{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #c9c2aa;box-sizing:border-box}
+
+/* driving with the throttle lever: the left stick becomes a semi-clear steering wheel */
+body.steerw #stick{border:7px solid #ffffff8c;background:#ffffff14;width:96px;height:96px}
+body.steerw #knob{left:0;top:0;width:96px;height:96px;margin:-7px;border-radius:50%;background:linear-gradient(90deg,transparent 44px,#ffffff8c 44px,#ffffff8c 52px,transparent 52px) 0 0/100% 50% no-repeat,linear-gradient(0deg,transparent 44px,#ffffff8c 44px,#ffffff8c 52px,transparent 52px) 0 48px/100% 48px no-repeat;transition:transform .05s}
+body.steerw #knob:after{content:"";position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:#ffffffa8}

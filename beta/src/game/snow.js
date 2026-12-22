@@ -72,7 +72,9 @@ function driveSnow(dt){if(drv<0||season()!==3||jobsClosed())return;var f=CO.flee
  if(f.plow&&sp>.6){var P=PLOWS[f.plow],bx=f.x+fx*(M.L/2+.7),bz=f.z+fz*(M.L/2+.7);
   spots.forEach(function(s){if(s.done||s.p!=="plow")return;var R0=lawnRect(s);if(!R0||!inRect(R0,bx,bz,P.w/2))return;pushing=true;var o=swathOf(s);paintLine(o,bx,bz,f.h,P.w,-.3,.6,true);s.prog=o.done/o.tot/SWNEED;
    if(s.prog>=1){swathClear(s);clearSpot(s,"plow")}});
-  if(pushing){var cap=P.spd*(CO.snowIn>=8&&!P.v?.7:1);if(tv>cap)tv=cap;if(Math.random()<dt*4)haptic("light")}}
+  if(pushing){/* deeper snow is heavier to push; V and containment plows cut through it better. Smaller trucks have less power, so they push slower. */
+   var dep=Math.max(0,(CO.snowIn||0)-2),df=Math.max(.45,1-dep*(P.v||P.box?.025:.045)),r=TRUCKS[f.t].kg/Math.max(1,P.kg),pf=Math.max(.6,Math.min(1.15,.55+.25*r));
+   var cap=P.spd*df*pf;if(SNOWW<=0&&tv>cap+1){toast("❄️ "+(CO.snowIn||0)+"\" of snow"+(pf<.85?" and a small truck":"")+": pushing at "+Math.round(cap*2.237)+" mph");SNOWW=6}if(tv>cap)tv=cap;if(Math.random()<dt*4)haptic("light")}}
  if(f.boom&&sp>.6){var B=BOOMS[f.boom],tk=null,j=-1;(f.tanks||[]).forEach(function(t,i){if(!tk&&t&&t.k&&t.g>0&&PRs[t.k].ok.deice){tk=t;j=i}});
   var rx=f.x-fx*(M.L/2+.4),rz=f.z-fz*(M.L/2+.4);
   spots.forEach(function(s){if(s.done||s.p!=="deice")return;var R0=lawnRect(s);if(!R0||!inRect(R0,rx,rz,B.w/2))return;
@@ -92,7 +94,7 @@ function snowFx(dt){var w=season()===3;if(w!==WLOOK){WLOOK=w;winterLook(w)}
  for(var i=0;i<a2.length;i+=3){a2[i+1]-=sp*dt;a2[i]+=Math.sin(a2[i+1]+i)*.3*dt;if(a2[i+1]<0){a2[i+1]=24;a2[i]=(Math.random()-.5)*60;a2[i+2]=(Math.random()-.5)*60}}p.needsUpdate=true}
 function winterLook(on){if(MC[0x5f9e4a])MC[0x5f9e4a].color.setHex(on?0xe6ecf0:0x5f9e4a);
  if(SNOWG){ROOT.remove(SNOWG);SNOWG=null}
- if(on&&typeof BLOCKS!=="undefined"){SNOWG=new T.Group();var m=mat(0xeef2f5);BLOCKS.forEach(function(b){var q=new T.Mesh(BG,m);q.scale.set(b.x1-b.x0+3,.02,b.z1-b.z0+3);q.position.set((b.x0+b.x1)/2,.045,(b.z0+b.z1)/2);SNOWG.add(q)});ROOT.add(SNOWG)}
+ if(on&&typeof BLOCKS!=="undefined"){SNOWG=new T.Group();var m=new T.MeshLambertMaterial({color:0xeef2f5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});BLOCKS.forEach(function(b){var q=new T.Mesh(BG,m);q.scale.set(b.x1-b.x0+3,.02,b.z1-b.z0+3);q.position.set((b.x0+b.x1)/2,.05,(b.z0+b.z1)/2);SNOWG.add(q)});ROOT.add(SNOWG)}
  updateLawns();for(var k in CHK){if(CHK[k].g)chunkDrop(CHK[k])}}
 function updateSnowLawn(m){if(season()===3)m.material.color.setHex(0xf2f5f8)}
 
@@ -104,7 +106,7 @@ function updateSnowLawn(m){if(season()===3)m.material.color.setHex(0xf2f5f8)}
   /* snow sits on every driveway and lot that still needs plowing */
   cvT-=dt;if(cvT<=0){cvT=1;spots.forEach(function(s){if(s.done||s.p!=="plow"||!lawnRect(s))return;var o=SWATH[s.c+"/"+s.p];if(!o||o.s!==s)swathOf(s)})}};
  var ul=updateLawn;updateLawn=function(li){ul(li);var m=LAWNS[li];if(m)updateSnowLawn(m)};
- var tc=tcol;tcol=function(x,z,h,b){var c=tc(x,z,h,b);if(season&&CO&&season()===3&&h>-.25){var k=new T.Color(c).lerp(new T.Color(0xeef2f5),.75);return k.getHex()}return c};
+ var tc=tcol;tcol=function(x,z,h,b){var c=tc(x,z,h,b);if(season&&CO&&season()===3&&h>-.25){var k=new T.Color(c).lerp(new T.Color(0xeef2f5),h>30?.95:.9);return k.getHex()}return c};
  var ld=landDone;landDone=function(cu,s,k){ld(cu,s,k);var t=TOOLS[k]||{};
   if(s.p==="aerate"){cu.health=Math.min(100,cu.health+6);cu.aer=CO.day}
   if(s.p==="overseed"){cu.health=Math.min(100,cu.health+(t.seedx?18:10));var cost=Math.round(LOTS[cu.lot].lawn.w*LOTS[cu.lot].lawn.d*.08);CO.money-=cost;ledAdd("Products",-cost);toast("🌱 Seed used: "+money(cost))}};

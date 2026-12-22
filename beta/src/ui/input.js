@@ -4,7 +4,8 @@ function pd(el,fn){el.addEventListener("pointerdown",function(e){e.preventDefaul
 pd(zl,function(e){var q=LP(e);if(OPT.fixStk){var r=document.getElementById("stick").getBoundingClientRect(),c={clientX:r.left+r.width/2,clientY:r.top+r.height/2};q=LP(c)}
  joy={id:e.pointerId,ox:q.x,oy:q.y,x:0,y:0};zl.setPointerCapture(e.pointerId);if(!OPT.fixStk)showStick(q.x,q.y)});
 zl.addEventListener("pointermove",function(e){if(!joy||joy.id!==e.pointerId)return;var q=LP(e),x=(q.x-joy.ox)/45,y=(q.y-joy.oy)/45,m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;
- document.getElementById("knob").style.transform="translate("+(x*34)+"px,"+(y*34)+"px)"});
+ if(drv>=0){/* steering wheel: only sideways counts, the wheel turns up to 120 degrees */joy.x=Math.max(-1,Math.min(1,(q.x-joy.ox)/45));joy.y=0;document.getElementById("knob").style.transform="rotate("+(joy.x*120)+"deg)"}
+ else document.getElementById("knob").style.transform="translate("+(x*34)+"px,"+(y*34)+"px)"});
 function ej(e){if(joy&&joy.id===e.pointerId){joy=null;document.getElementById("knob").style.transform="";if(!OPT.fixStk)document.getElementById("stick").style.display="none"}}zl.addEventListener("pointerup",ej);zl.addEventListener("pointercancel",ej);
 function showStick(x,y){var s=document.getElementById("stick");s.style.display="block";s.style.left=(x-45)+"px";s.style.top=(y-45)+"px";document.getElementById("knob").style.transform=""}
 pd(zr,function(e){cd={id:e.pointerId,x:LP(e).x};zr.setPointerCapture(e.pointerId)});

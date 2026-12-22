@@ -74,7 +74,7 @@ function moveTick(dt){if(rideTick())return;
  var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}if(PADV){mx+=PADV.x;my+=PADV.y}
  var mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg;mg=1}
  if(keys.q)camTurn(1.8*dt);if(keys.r)camTurn(-1.8*dt);
- if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=OPT.thrLever&&!(keys.w||keys.s||(PADV&&Math.abs(PADV.y)>.15))?(joy&&joy.y>.75?-1:(LEV<0?LEV/.35:LEV)):-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1)*(1-.18*Math.min(1,truckKg(drv)/TRUCKS[f.t].kg));/* throttle: how far you push sets the speed you're aiming for (gentle at the start of the stick), so you can creep along or cruise */
+ if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=OPT.thrLever&&!(keys.w||keys.s||(PADV&&Math.abs(PADV.y)>.15))?(LEV<0?LEV/.35:LEV):-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1)*(1-.18*Math.min(1,truckKg(drv)/TRUCKS[f.t].kg));/* throttle: how far you push sets the speed you're aiming for (gentle at the start of the stick), so you can creep along or cruise */
   if(Math.abs(thr)<.08){tv*=1-1.4*dt;if(Math.abs(tv)<.15)tv=0}
   else{var tgt=thr>0?Math.pow(thr,1.6)*max:-Math.pow(-thr,1.6)*6,brk=(tv>.5&&thr<0)||(tv<-.5&&thr>0),acc=brk?30:(Math.abs(tgt)>Math.abs(tv)?13:9);
    tv+=Math.max(-acc*dt,Math.min(acc*dt,tgt-tv))}
