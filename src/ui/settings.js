@@ -49,6 +49,7 @@ var SETP={
  Controls:function(){return ctlSw()+`<div class="box"><h3>🖐️ On-screen controls</h3>`
   +row("<b>Move and resize buttons</b><br><span class='m'>Drag TREAT, ACT, Menu, minimap, hotbar and the money box where you like.</span>",btn("✏️ Edit layout",1,"layEdit()",1))
   +tg("lefty","Left-handed layout","Buttons on the left, joystick on the right.")
+  +tg("thrLever","Throttle lever while driving","On: a lever on the right sets your speed and stays where you leave it. The stick only steers (pull it all the way back to brake). Off: the stick does both.")
   +tg("fixStk","Fixed joystick","Off: the joystick appears where your thumb lands. On: it stays in one place.")
   +sl("hudA","Button see-through",30,100,5)+sl("uiS","Text and menu size",80,140,5)
   +row("Reset button layout",btn("Reset",1,"OPT.lay={};setO('lefty',0,1)"))+`</div>`
@@ -75,12 +76,25 @@ var SETP={
 function ctlSw(){var o=[["touch","📱 Touch screen"],["auto","Auto"],["pad","🎮 Controller"]],i=o.findIndex(function(x){return x[0]===OPT.ctl});
  return `<div class="box"><h3>Control type</h3><div class="seg" style="--i:${i<0?1:i}"><i></i>`+o.map(function(x){return `<button onclick="setO('ctl','${x[0]}',1)" class="${OPT.ctl===x[0]?"on":""}">${x[1]}</button>`}).join("")
   +`</div><div class="m">${OPT.ctl==="touch"?"On-screen buttons only. A connected controller is ignored.":OPT.ctl==="pad"?"Bluetooth controller only. The on-screen buttons are hidden.":"Uses whichever you touch last: the controller hides the on-screen buttons, and they come back when you touch the screen."}</div></div>`}
+/* ---------- leaving the game ---------- */
+function exitTo(){CO=null;mode="title";SAVEKEY="pcs6";location.reload()}
+function exitSave(){if(typeof MP!=="undefined"&&MP.on){mpLeave();return}save();toast("💾 Saving…");
+ var t0=Date.now();if(typeof cloudSave==="function"&&typeof CLOUD!=="undefined"&&CLOUD.live&&mpAcct()){try{cloudSave(false)}catch(e){}}
+ (function wait(){if(typeof CLOUD!=="undefined"&&CLOUD.busy&&Date.now()-t0<5000){setTimeout(wait,200);return}exitTo()})()}
+function exitNoSave(){if(!confirm("Exit without saving? Anything since the last autosave is lost."))return;if(typeof MP!=="undefined"&&MP.on){mpLeave(1);return}exitTo()}
+function exitWorld(){if(!(typeof MP!=="undefined"&&MP.on))return;if(!confirm("Leave this multiplayer world? You can rejoin it from 🌐 Multiplayer → Your worlds."))return;mpLeave()}
+SETP.Exit=function(){var mp=typeof MP!=="undefined"&&MP.on,guest=mp&&typeof coopGuest==="function"&&coopGuest();
+ var R=function(t,d,b){return `<div class="row"><span><b>${t}</b><br><span class="m">${d}</span></span><span>${b}</span></div>`};
+ return `<div class="box"><h3>🚪 Exit</h3><div class="m">Your game also saves by itself every minute and at the end of each day.</div>
+ ${R("💾 Save and exit","Saves "+(mp?(guest?"your pockets and clothes with the host":"this world"):"your company"+(typeof CLOUD!=="undefined"&&CLOUD.live&&mpAcct()?" (and to the cloud)":""))+", then goes to the title screen.",btn("Save and exit",1,"exitSave()",1))}
+ ${R("🚪 Exit game","Goes to the title screen without saving first.",btn("Exit game",1,"exitNoSave()"))}
+ ${R("🌐 Exit world",mp?"Leave this multiplayer world. You can rejoin it later from 🌐 Multiplayer.":"Only in multiplayer worlds.",btn("Exit world",mp,"exitWorld()"))}</div>`};
 function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
- return `<div class="tabs sub">`+[["Sound","🔊 Sound"],["Controls","🖐️ Controls"],["Controller","🎮 Controller"],["Keyboard","⌨️ Keyboard"],["Display","🖥️ Display"],["Account","👤 Account, saves & bugs"]]
+ return `<div class="tabs sub">`+[["Sound","🔊 Sound"],["Controls","🖐️ Controls"],["Controller","🎮 Controller"],["Keyboard","⌨️ Keyboard"],["Display","🖥️ Display"],["Account","👤 Account, saves & bugs"],["Exit","🚪 Exit"]]
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fixStk:0,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
+var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */

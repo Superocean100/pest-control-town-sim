@@ -2,6 +2,16 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
+ {v:"0.05",date:"2026-12-22",title:"Throttle, GPS arrow, exit buttons and a save fix",items:[
+  "➡️ A GPS arrow floats over your head (or your truck) and points to your GPS job. It hides when you're close.",
+  "🎚️ New throttle lever on the right while driving. Slide it up for more speed and it stays where you leave it. The notch is stop; below it is reverse. The stick just steers (pull it all the way back to brake).",
+  "🚗 Turn the lever off in Settings → Controls to use the stick for speed instead. It's a real throttle now too: a small push creeps, a full push is top speed. Your speed shows on screen while driving.",
+  "🚪 New Exit page at the end of Settings: Save and exit, Exit game, and Exit world (multiplayer).",
+  "⚙️ Settings is now the last tab in the menu.",
+  "✖ The World created screen has a Cancel world button if you change your mind. The world isn't saved or listed.",
+  "✖ The Creating world, Joining, Connecting, Loading and Checking the cloud screens all have a Cancel button, so you're never stuck waiting.",
+  "✖ The Restore a backup box on the title screen has a Cancel button.",
+  "🐞 Fixed: leaving a multiplayer world could overwrite your solo company with the multiplayer one. Your solo save is now left alone."]},
  {v:"0.04",date:"2026-12-21",title:"Work trucks, spray hoses and product labels",items:[
   "🛻 New truck lineup with early-90s looks: Rancher compact pickup, Hauler 150, 250, 350, 450, 550 and 650, a cargo van, and the Kato cabover spray truck.",
   "🏋️ Every truck has a load limit. Heavy trucks drive a bit slower.",

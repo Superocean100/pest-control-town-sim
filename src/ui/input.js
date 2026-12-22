@@ -28,3 +28,14 @@ addEventListener("pagehide",save);
 ["gesturestart","gesturechange"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()})});
 document.addEventListener("touchmove",function(e){if(mode==="play")e.preventDefault()},{passive:false});
 document.addEventListener("contextmenu",function(e){e.preventDefault()});
+
+/* throttle lever: drag up for more speed, down past the notch for reverse. It stays where you let go. */
+var LEV=0;(function(){var tl=document.getElementById("thtrack");if(!tl)return;var id=null;
+ function at(e){var r=tl.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;/* top 0 → 1.0, notch at 78% → 0, bottom → -0.35 */
+  var v=y<=.78?(.78-y)/.78:-(y-.78)/.22*.35;v=Math.max(-.35,Math.min(1,v));if(Math.abs(v)<.05)v=0;LEV=v;levDraw()}
+ tl.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();id=e.pointerId;tl.setPointerCapture(id);at(e)});
+ tl.addEventListener("pointermove",function(e){if(e.pointerId===id)at(e)});
+ function up(e){if(e.pointerId===id){id=null;if(LEV!==0&&Math.abs(LEV)<.08){LEV=0;levDraw()}}}tl.addEventListener("pointerup",up);tl.addEventListener("pointercancel",up)})();
+function levDraw(){var k=document.getElementById("thknob"),f=document.getElementById("thfill");if(!k)return;var y=LEV>=0?.78-LEV*.78:.78+(-LEV/.35)*.22;k.style.top=(y*100)+"%";
+ f.style.top=(Math.min(y,.78)*100)+"%";f.style.height=(Math.abs(y-.78)*100)+"%";f.style.background=LEV<0?"#ff8a65":"#7ee08a"}
+function levReset(){LEV=0;levDraw()}

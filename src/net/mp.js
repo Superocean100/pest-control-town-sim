@@ -31,7 +31,10 @@ function mpConnect(){var u=mpUrl().replace(/^http/,"ws")+"/api/ws/"+MP.code+"?id
  ws.onclose=function(e){if(MP.ws!==ws)return;MP.ws=null;if(!MP.on)return;if(!MP.me&&!MP.ready){MP.on=false;SAVEKEY="pcs6";mpScreen("Couldn't join. Check the world code, and that you're still signed in (Settings → Account).");return}logEv("mp closed "+e.code);if(e.code===4000)return;
   MP.retry++;if(MP.retry===1)toast("📶 Connection lost. Reconnecting…");setTimeout(function(){if(MP.on&&!MP.ws)mpConnect()},Math.min(10000,1000*MP.retry))}}
 function mpSend(m){if(MP.ws&&MP.ws.readyState===1){MP.ws.send(JSON.stringify(m));return true}return false}
-function mpLeave(){MP.on=false;if(MP.ws){try{MP.ws.close()}catch(e){}}MP.ws=null;for(var k in MP.peers)rmPeer(k);MP.peers={};SAVEKEY="pcs6";location.reload()}
+/* changed your mind on the World created screen: leave, and forget the world so it isn't listed under Your worlds */
+function mpCancelWorld(){if(!confirm("Cancel this world? It won't be saved or listed under Your worlds."))return;var c=MP.code;CO=null;mode="title";try{localStorage.removeItem("pcs-mp-"+c);localStorage.removeItem("pcs-mpr-"+c)}catch(e){}mpLeave(1)}
+function mpLeave(nosave){if(!nosave)save();/* keep the world's own save, then drop it so the reload can't write it over the solo company */
+ CO=null;mode="title";MP.on=false;if(MP.ws){try{MP.ws.close()}catch(e){}}MP.ws=null;for(var k in MP.peers)rmPeer(k);MP.peers={};SAVEKEY="pcs6";location.reload()}
 
 /* ---------- messages ---------- */
 function mpMsg(m){
@@ -162,7 +165,7 @@ function cloudTick(dt){if(MP.on||!CO||!CLOUD.live||mode==="title"||!mpAcct())ret
 function cloudCheck(){mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).then(function(j){var o=null;try{o=j.data&&JSON.parse(j.data)}catch(e){}
   if(o&&o.seed!==CO.seed){CLOUD.conflict={town:o.town,day:o.day,money:o.money,t:j.t};toast("☁️ Your cloud save holds a different company ("+(o.town||"")+", day "+o.day+"). Automatic backup is paused: see Settings.")}
   CLOUD.checked=2}).catch(function(){CLOUD.checked=0})}
-function cloudRestore(){if(!mpAcct()){toast("Sign in first");return}show(`<div class="box"><h2>☁️ Checking the cloud…</h2></div>`);
+function cloudRestore(){if(!mpAcct()){toast("Sign in first");return}show(`<div class="box"><h2>☁️ Checking the cloud…</h2><div class="btnrow"><button class="b" onclick="window.title()">✖ Cancel</button></div></div>`);
  mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).then(function(j){var o=null;try{o=j.data&&JSON.parse(j.data)}catch(e){}
   if(!o||!(o.v>=3)){show(`<div class="box"><h2>☁️ No cloud save yet</h2><p>There's no ${CHANNEL==="beta"?"beta ":""}company saved under <b>${mpUser()}</b>.</p><button class="b p w" onclick="window.title()">OK</button></div>`);return}
   show(`<div class="box"><h2>☁️ Cloud save found</h2><p><b>${o.town||""}</b> · Day ${o.day} · ${money(o.money)}<br><span class="m">Saved ${new Date(j.t).toLocaleString()}</span></p>
@@ -173,24 +176,24 @@ function cloudHtml(){if(!mpAcct())return `<div class="box"><h3>☁️ Cloud save
  if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">Your cloud save holds a <b>different company</b>: ${k.town||""}, day ${k.day}, ${money(k.money)} (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this company isn't being backed up.</div><div class="btnrow">${btn("Back up this one instead",1,"cloudSave(true)")}${btn("Switch to the cloud company",1,"save();window.title();cloudRestore()",1)}</div></div>`}
  if(MP.on)return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">You're in a multiplayer world. It backs up to the server automatically under <b>${mpUser()}</b>${MP.bkOK?" (last: "+new Date(MP.bkOK).toLocaleTimeString()+")":""}${coopGuest()?". Your pockets and clothes are saved in the host's company":""}.</div></div>`;
  return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();window.title();cloudRestore()")}</div></div>`}
-function mpHostBtn(md){if(!mpCheckName())return;show(`<div class="box"><h2>Creating world…</h2></div>`);
+function mpHostBtn(md){if(!mpCheckName())return;show(`<div class="box"><h2>Creating world…</h2><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`);
  buildTown(newSeed(),{ms:SETMS,gen:2});
  mpApi("/api/new",{mode:md,seed:TOWN_SEED,ms:SETMS,gen:2,id:mpId(),name:mpName()}).then(function(j){
   MP.code=j.code;MP.mode=md;MP.info=j.info;MP.on=true;SAVEKEY="pcs-mp-"+j.code;fresh(TOWN_SEED);CO.ms=SETMS;CO.gen=2;CO.mp={code:j.code,mode:md};
   if(md==="coop")CO.party={};MP.ready=true;begin();save();mpRemember();mpConnect();
   show(`<div class="box"><h2>🌐 World created</h2><p>Tell your friend this code:</p><p style="font:800 44px monospace;letter-spacing:6px;text-align:center">${j.code}</p>
-  <p class="m">They open the game → 🌐 Multiplayer → type the code → Join. ${md==="coop"?"You're the host: keep the game open while they play.":""}</p><div class="btnrow">${btn("📤 Share code",1,`shareText('Join my Pest Control Town Sim world! Code: ${j.code} · '+location.origin+'/?join=${j.code}')`)}${btn("Start playing",1,"resume()",1)}</div></div>`)})
+  <p class="m">They open the game → 🌐 Multiplayer → type the code → Join. ${md==="coop"?"You're the host: keep the game open while they play.":""}</p><div class="btnrow">${btn("📤 Share code",1,`shareText('Join my Pest Control Town Sim world! Code: ${j.code} · '+location.origin+'/?join=${j.code}')`)}${btn("Start playing",1,"resume()",1)}${btn("✖ Cancel world",1,"mpCancelWorld()")}</div></div>`)})
  .catch(function(e){mpScreen("Couldn't create the world: "+e.message)})}
 function mpJoinBtn(){if(!mpCheckName())return;var c=(document.getElementById("mpc").value||"").trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){toast("Codes are 5 letters/numbers");return}mpJoin(c)}
 function mpRejoin(c){mpJoin(c)}
-function mpJoin(code){show(`<div class="box"><h2>Joining ${code}…</h2></div>`);
+function mpJoin(code){show(`<div class="box"><h2>Joining ${code}…</h2><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`);
  mpApi("/api/room/"+code).then(function(j){var I=j.info;MP.code=code;MP.mode=I.mode;MP.info=I;MP.on=true;MP.ready=false;
   if(TOWN_SEED!==I.seed||MS!==I.ms||GEN!==I.gen)buildTown(I.seed,{ms:I.ms,gen:I.gen});
   var mine=I.hostId===mpId();
   if(I.mode==="versus"||mine){SAVEKEY="pcs-mp-"+code;var s=loadSave();if(s){CO=s}
-   else{MP.needLoad=true;mpConnect();show(`<div class="box"><h2>Loading your company…</h2><p class="m">Checking the cloud backup for <b>${mpName()}</b>.</p></div>`);return}
+   else{MP.needLoad=true;mpConnect();show(`<div class="box"><h2>Loading your company…</h2><p class="m">Checking the cloud backup for <b>${mpName()}</b>.</p><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`);return}
    MP.ready=true;begin();save();mpRemember({town:CO.town,day:CO.day});mpConnect();toast(I.mode==="versus"?"🥊 Versus world "+code+": win the town's customers!":"🤝 Your co-op company is open")}
-  else{SAVEKEY="pcs-mpguest";fresh(TOWN_SEED);mpRemember({town:"",day:0});mpConnect();show(`<div class="box"><h2>Connecting…</h2></div>`)}})
+  else{SAVEKEY="pcs-mpguest";fresh(TOWN_SEED);mpRemember({town:"",day:0});mpConnect();show(`<div class="box"><h2>Connecting…</h2><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`)}})
  .catch(function(e){MP.on=false;mpScreen(e.message==="Failed to fetch"?"Can't reach the multiplayer server. Check your internet.":e.message)})}
 /* the world's cloud backup answered: carry on with your saved company, or start a new one */
 function mpLoaded(d){if(MP.ready)return;var I=MP.info,mine=I.hostId===mpId(),o=null;try{o=d&&JSON.parse(d)}catch(e){}if(o&&o.v>=3)o=migrate(o);else o=null;
