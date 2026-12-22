@@ -30,6 +30,11 @@
 - Owner's admin page: https://pest-control-mp.pest-control-mp.workers.dev/admin (needs the admin key, the server secret ADMIN_KEY). It lists accounts, invite codes and bug reports, and can reset passwords and turn accounts off. Passwords are never readable.
 - To make invite codes from a session, the admin key is needed (ask the owner to provide it through the secure credential form, header `X-Admin-Key`, host pest-control-mp.pest-control-mp.workers.dev). Never ask for it in chat.
 
+## Clean up after testing (owner's rule)
+- Every account a test makes is named `qa_…` (for example `qa_tA1x2`), and every invite code a test makes is labelled "QA test".
+- When testing is done, delete everything the tests made: `NODE_USE_ENV_PROXY=1 node tools/cleanup_tests.js`. It removes `qa_` accounts with their cloud saves, "QA test" codes and bug reports from `qa_` accounts. Run it after every test batch, including single test scripts.
+- Never delete the owner's account (superocean100), the owner's own codes (70455 Owner, 89515 Brother, 84491 Friend) or real players' accounts and reports. The server has `/api/admin/user/del` and `/api/admin/code/del`, and the admin page has Delete buttons.
+
 ## When the owner asks for help
 Whenever the owner asks for help (e.g. "help", "how does this work", "how do I update"), include this reminder in plain words:
 
