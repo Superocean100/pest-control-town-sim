@@ -112,3 +112,7 @@ function updateSnowLawn(m){if(season()===3)m.material.color.setHex(0xf2f5f8)}
  var ok0=ownKind;ownKind=function(w,tier){var r=ok0(w,tier);if(r)return r;var best=null;allToolSpots().forEach(function(k){var t=TOOLS[k];if(t&&t.also&&t.also.indexOf(w)>=0)best=k});if(best)return best;
   if(w==="plow"&&CO.fleet.some(function(f){return f.plow}))return "truckplow";return null};
  var gj=genJob;genJob=function(c){var j=gj(c);if(c.job0x){j.extra=c.job0x;c.job0x=0}return j}})();
+
+/* beta only: jump to the start of a season to try it (never in the live game) */
+function betaSeason(i){if(CHANNEL!=="beta"||coopGuest())return;var st=[1,31,61,91][i],y=Math.floor((CO.day-1)/100)*100;if(!confirm("Beta test: skip to the start of "+SEAS[i].n+"? The day ends now."))return;CO.day=y+st-1;if(CO.day<1)CO.day=y+100+st-1;endDay()}
+setTimeout(function(){if(CHANNEL!=="beta"||typeof TABS==="undefined")return;var J=TABS.Jobs;TABS.Jobs=function(){return J.apply(this,arguments)+`<div class="box"><h3>🧪 Beta tester</h3><div class="m">Skip to the start of a season to try it. Only in beta.</div><div class="btnrow">${SEAS.map(function(S,i){return `<button class="b" onclick="betaSeason(${i})">${S.e} ${S.n}</button>`}).join("")}</div></div>`}},0);
