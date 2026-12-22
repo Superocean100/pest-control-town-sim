@@ -84,6 +84,10 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 
 - 🗺️ Explored land never changes: once you've been somewhere, its land, roads, buildings and trees stay exactly the same when you leave and come back, reload, or explore in a different order. Jobs, customers, pests, weather and traffic still change. Future updates add new land features only to new worlds.
 
+- 🖥️ Frame rate setting (Settings → Display): Match screen (no cap, as fast as your display refreshes, e.g. 120/144/240 Hz) or a 30/60/120 cap to save battery.
+- 🧾 Fixed the day summary counting goal and achievement rewards (and yard-waste fees) twice when they happened during a job. Every dollar now shows under its own label, with no mystery "Other".
+- ⚡ Smoother driving into new areas: the world builds one new area per moment instead of two at once, so there are fewer hitches.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

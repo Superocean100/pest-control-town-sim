@@ -68,6 +68,8 @@ var SETP={
  Display:function(){return `<div class="box"><h3>🖥️ Display</h3>`
   +ch("gq","Graphics quality",[["low","Low"],["med","Medium"],["auto","Auto"],["high","High"]])
   +`<div class="m">Lower quality runs smoother and uses less battery.</div>`
+  +ch("fcap","Frame rate",[[0,"Match screen"],[30,"30"],[60,"60"],[120,"120"]])
+  +`<div class="m">Match screen has no cap: the game runs as fast as your display refreshes (120, 144, 240 Hz monitors). Pick a number to save battery or keep a laptop cooler.</div>`
   +ch("draw","View distance",[[60,"Near"],[80,"Medium"],[100,"Normal"],[130,"Far"]])
   +tg("save30","Battery saver","Draws 30 frames a second instead of 60.")
   +tg("fp","First-person view","On: see through your own eyes, and from the driver's seat when you drive. Drag the screen to look around.")
@@ -95,7 +97,7 @@ function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
+var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */

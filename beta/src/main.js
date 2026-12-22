@@ -31,7 +31,7 @@ var SETWT=6,SETSEED="";
 function seedOf(s){s=(s||"").trim();if(!s)return newSeed();if(/^-?\d{1,9}$/.test(s))return parseInt(s,10)|0;var h=0;for(var i=0;i<s.length;i++)h=(Math.imul(31,h)+s.charCodeAt(i))|0;return h}
 function newG(ms){ms=ms||1;var gn=SETWT||4;buildTown(seedOf(SETSEED),{ms:ms,gen:gn});fresh(TOWN_SEED);CO.ms=ms;CO.gen=gn;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
 var last=0;
-function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;
+function loop(t){if(OPT.fcap>0&&last&&t-last<1000/OPT.fcap-1.5){requestAnimationFrame(loop);return}var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;
  try{
  npcTick(dt,fx,fz);buildingsTick(dt,fx,fz);
  if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();landTick(dt);/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);worldSnap();chunkTick(dt);if(frame%120===0)needLots();jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);

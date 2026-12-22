@@ -4,12 +4,18 @@ var LEDCAT={hire:"Hiring bonuses",train:"Tech training",runAds:"Marketing",buyPr
  buyShelf:"Truck upgrades",paintTruck:"Truck upgrades",buyBase:"Property",buyLot:"Property",paintLot:"Property",buyLic:"Licenses",equip:"Equipment",
  buyTruck:"Trucks",loan:"Loan",tuneUp:"Repairs & tune-ups",mechFix:"Repairs & tune-ups",sellProd:"Products sold",sellTruck:"Trucks sold",sellLot:"Property sold",buyTrailer:"Trailers",dumpLoad:"Dump fees & mulch"};
 function ledger(){if(!CO)return null;var L=CO.led;if(!L||L.d!==CO.day){L=CO.led={d:CO.day,m0:CO.money,inc:{},exp:{}}}return L}
-function ledAdd(cat,amt){if(!CO||!amt)return;/* first money change of a new day: the day started before it */if(!CO.led||CO.led.d!==CO.day)CO.led={d:CO.day,m0:CO.money-amt,inc:{},exp:{}};var L=ledger();if(!L||!amt)return;var b=amt>0?L.inc:L.exp;b[cat]=Math.round(((b[cat]||0)+Math.abs(amt))*100)/100}
+/* LEDIN counts money already recorded inside the action that is running, so an action that
+   pays a reward or fee inside another (a goal reward inside a finished job) is counted once */
+var LEDIN=0;
+function ledAdd(cat,amt){if(!CO||!amt)return;LEDIN+=amt;ledRec(cat,amt)}
+function ledRec(cat,amt){if(!CO||!amt)return;/* first money change of a new day: the day started before it */if(!CO.led||CO.led.d!==CO.day)CO.led={d:CO.day,m0:CO.money-amt,inc:{},exp:{}};var L=ledger();if(!L||!amt)return;var b=amt>0?L.inc:L.exp;b[cat]=Math.round(((b[cat]||0)+Math.abs(amt))*100)/100}
 function ledWrap(){Object.keys(LEDCAT).forEach(function(n){var f=window[n];if(typeof f!=="function"||f._led)return;
- var w=function(){if(!CO)return f.apply(this,arguments);var m=CO.money,r=f.apply(this,arguments);if(CO&&CO.money!==m)ledAdd(LEDCAT[n],CO.money-m);return r};w._led=1;window[n]=w})
+ var w=function(){return ledRun(LEDCAT[n],f,this,arguments)};w._led=1;window[n]=w})
  /* jobs: you vs your techs */
- var fc=window.finishCust;if(fc&&!fc._led){var w2=function(c,tech){var m=CO.money,r=fc.apply(this,arguments);ledAdd(tech?"Tech jobs":"Your jobs",CO.money-m);return r};w2._led=1;window.finishCust=w2}
- ["addXP","goalEv","achTick"].forEach(function(n){var f=window[n];if(typeof f!=="function"||f._led)return;var w=function(){if(!CO)return f.apply(this,arguments);var m=CO.money,r=f.apply(this,arguments);if(CO&&CO.money!==m)ledAdd("Goals & rewards",CO.money-m);return r};w._led=1;window[n]=w})}
+ var fc=window.finishCust;if(fc&&!fc._led){var w2=function(c,tech){return ledRun(tech?"Tech jobs":"Your jobs",fc,this,arguments)};w2._led=1;window.finishCust=w2}
+ ["addXP","goalEv","achTick"].forEach(function(n){var f=window[n];if(typeof f!=="function"||f._led)return;var w=function(){return ledRun("Goals & rewards",f,this,arguments)};w._led=1;window[n]=w})}
+function ledRun(cat,f,self,args){if(!CO)return f.apply(self,args);var m=CO.money,p=LEDIN;LEDIN=0;
+ try{return f.apply(self,args)}finally{var d=CO?CO.money-m:0,own=Math.round((d-LEDIN)*100)/100;LEDIN=p+d;if(own)ledRec(cat,own)}}
 ledWrap();
 function ledSum(o){var t=0;for(var k in o)t+=o[k];return t}
 /* the summary card: rows of income and expenses, net profit */
