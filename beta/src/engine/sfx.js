@@ -47,6 +47,10 @@ var SFX=(function(){
   play:function(n){if(typeof MP!=="undefined"&&MP.exec){if(n!=="click")MP.sfx=n;return}if(S[n]){TV=(n==="click"?OPT.vU:OPT.vS)/100;S[n]();TV=1}},
   vol:function(){if(ok)mg.gain.setTargetAtTime(.7*OPT.vM/100,AC.currentTime,.03)},
   test:function(n){var o=OPT.snd;OPT.snd=1;this.play(n);OPT.snd=o},
+  rain:function(v){if(!ok)return;try{if(!this._rg){var n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0),l=0;for(var i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+    var s=AC.createBufferSource();s.buffer=b;s.loop=true;var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;var g=AC.createGain();g.gain.value=0;s.connect(lp);lp.connect(g);g.connect(mg);s.start();
+    var s2=AC.createBufferSource(),b2=AC.createBuffer(1,n,AC.sampleRate),d2=b2.getChannelData(0);for(var j=0;j<n;j++)d2[j]=(Math.random()*2-1)*(Math.random()<.004?1:.08);s2.buffer=b2;s2.loop=true;var hp=AC.createBiquadFilter();hp.type="bandpass";hp.frequency.value=2600;hp.Q.value=.5;var g2=AC.createGain();g2.gain.value=0;s2.connect(hp);hp.connect(g2);g2.connect(mg);s2.start();this._rg=[g,g2]}
+    var tv=OPT.snd?v*OPT.vE/100:0,t=AC.currentTime;this._rg[0].gain.setTargetAtTime(tv*.22,t,.8);this._rg[1].gain.setTargetAtTime(tv*.12,t,.8)}catch(e){}},
   spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11)*OPT.vSp/100:0;
    spF.frequency.setTargetAtTime(fx==="fog"||fx==="steam"?1400:3200,AC.currentTime,.05);spG.gain.setTargetAtTime(v,AC.currentTime,.05)},
   engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?(.05+Math.min(.06,Math.abs(sp)*.004))*OPT.vE/100:0;

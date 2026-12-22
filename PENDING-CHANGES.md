@@ -61,6 +61,9 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🏘️ Rental properties cost 5–10× more and pay 2–3× more. Each has upkeep that drops a little every day; well kept ones pay up to +50%. Maintain them at Real estate.
 - Techs finish jobs anywhere on the map, even in parts of the world you haven't loaded.
 
+- 🌧️ Rain: some days have showers (more in spring and fall, almost every day in a Rainy week). Grey sky, rain streaks and a soft rain sound (Effects volume). The top of the screen says when rain is coming.
+- 🛞 Slippery roads: wet roads (during rain and for a while after), snow and ice give less grip. Trucks slide in turns, speed up slower and take longer to stop; your phone gives a little buzz when you skid.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

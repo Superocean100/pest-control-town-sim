@@ -74,12 +74,14 @@ function moveTick(dt){if(rideTick())return;
  var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}if(PADV){mx+=PADV.x;my+=PADV.y}
  var mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg;mg=1}
  if(keys.q)camTurn(1.8*dt);if(keys.r)camTurn(-1.8*dt);
- if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=OPT.thrLever&&!(keys.w||keys.s||(PADV&&Math.abs(PADV.y)>.15))?(LEV<0?LEV/.35:LEV):-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1)*(1-.18*Math.min(1,truckKg(drv)/TRUCKS[f.t].kg));/* throttle: how far you push sets the speed you're aiming for (gentle at the start of the stick), so you can creep along or cruise */
+ GRIP=typeof gripNow==="function"&&CO?gripNow():1;if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=OPT.thrLever&&!(keys.w||keys.s||(PADV&&Math.abs(PADV.y)>.15))?(LEV<0?LEV/.35:LEV):-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1)*(1-.18*Math.min(1,truckKg(drv)/TRUCKS[f.t].kg));/* throttle: how far you push sets the speed you're aiming for (gentle at the start of the stick), so you can creep along or cruise */
   if(Math.abs(thr)<.08){tv*=1-1.4*dt;if(Math.abs(tv)<.15)tv=0}
-  else{var tgt=thr>0?Math.pow(thr,1.6)*max:-Math.pow(-thr,1.6)*6,brk=(tv>.5&&thr<0)||(tv<-.5&&thr>0),acc=brk?30:(Math.abs(tgt)>Math.abs(tv)?13:9);
+  else{var tgt=thr>0?Math.pow(thr,1.6)*max:-Math.pow(-thr,1.6)*6,brk=(tv>.5&&thr<0)||(tv<-.5&&thr>0),acc=(brk?30:(Math.abs(tgt)>Math.abs(tv)?13:9))*Math.max(.35,GRIP);
    tv+=Math.max(-acc*dt,Math.min(acc*dt,tgt-tv))}
   tv=Math.max(-6,Math.min(max,tv));THR=thr;
-  f.h-=mx*1.7*dt*Math.min(1,Math.abs(tv)/6)*(tv>=0?1:-1);var p={x:f.x+Math.sin(f.h)*tv*dt,z:f.z+Math.cos(f.h)*tv*dt};if(truckPush(f,p)){if(Math.abs(tv)>8){haptic("light");f.cond=Math.max(0,f.cond-.5);SFX.play("thunk");spillCheck(drv,Math.abs(tv))}tv*=.5}
+  f.h-=mx*1.7*dt*Math.min(1,Math.abs(tv)/6)*(tv>=0?1:-1);/* grip: on wet roads, snow and ice the truck keeps sliding the way it was going and turns slowly into the new heading */
+  if(DRI!==drv||DRH==null){DRI=drv;DRH=f.h}var dd=Math.atan2(Math.sin(f.h-DRH),Math.cos(f.h-DRH));DRH+=dd*Math.min(1,(1.2+20*GRIP*GRIP)*dt);if(GRIP<.9&&Math.abs(dd)>.18&&Math.abs(tv)>5){tv*=1-Math.min(.5,Math.abs(dd)*.5*dt);if(SKIDT<=0){haptic("light");SKIDT=1.2}}SKIDT-=dt;
+  var mh=tv>=0?DRH:f.h,p={x:f.x+Math.sin(mh)*tv*dt,z:f.z+Math.cos(mh)*tv*dt};if(truckPush(f,p)){if(Math.abs(tv)>8){haptic("light");f.cond=Math.max(0,f.cond-.5);SFX.play("thunk");spillCheck(drv,Math.abs(tv))}tv*=.5}
   f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
   dragT-=dt;if(dragT<=0){var df=Math.atan2(Math.sin(f.h+Math.PI-cy),Math.cos(f.h+Math.PI-cy));cy+=df*Math.min(1,3*dt)}return}
  var dx=mx*Math.cos(cy)+my*Math.sin(cy),dz=-mx*Math.sin(cy)+my*Math.cos(cy);
@@ -91,6 +93,7 @@ function camFP(){var t=pl.position;if(drv>=0){var f=CO.fleet[drv],M=TRUCKS[f.t].
   var ex=f.x+Math.sin(f.h)*fz+Math.cos(f.h)*fx,ez=f.z+Math.cos(f.h)*fz-Math.sin(f.h)*fx;cam.position.set(ex,(t.y||0)+1.85,ez);cam.lookAt(ex+Math.sin(f.h)*10,(t.y||0)+1.5,ez+Math.cos(f.h)*10);return}
  var a=cy+Math.PI;cam.position.set(t.x,t.y+1.62,t.z);cam.lookAt(t.x+Math.sin(a)*10,t.y+1.2,t.z+Math.cos(a)*10)}
 var FPHID=-1;
+var DRH=null,DRI=-2,SKIDT=0,GRIP=1;
 function camUpd(){var hid=OPT.fp&&drv>=0?drv:-1;if(hid!==FPHID){if(FPHID>=0&&FL[FPHID])FL[FPHID].visible=true;if(hid>=0&&FL[hid])FL[hid].visible=false;FPHID=hid}
  if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z)}
 /* pick a hotbar slot to hold */
