@@ -16,7 +16,7 @@ var PP=[],DY=[],emitT=0,lastT=0;
 for(var i=0;i<90;i++){var m=new T.Mesh(pg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.visible=false;sc.add(m);PP.push({m:m,l:0,L:1,v:new T.Vector3(),g:0,gr:0,o:1,st:0})}
 function sbox(w,h,d,c,x,y,z,p){var m=new T.Mesh(BG,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);p.add(m);return m}
 
-function makeSpot(c,it){var P=PE[it.p],g=new T.Group(),s={c:c.id,it:it,p:it.p,n:it.n,x:it.x,z:it.z,ox:it.x,oz:it.z,i:!!(P.zone||P.task||it.i),prog:0,done:false,pe:[],hp:it.hp||1,
+function makeSpot(c,it){var P=PE[it.p],g=new T.Group(),s={c:c.id,it:it,p:it.p,n:it.n,x:it.x,z:it.z,ox:it.x,oz:it.z,i:!!(P.zone||P.task||P.snow||it.i),prog:0,done:false,pe:[],hp:it.hp||1,
   zone:!!P.zone,lawn:it.lawn,vx:0,vz:0,turn:0,idle:9,scat:0,g:g};
  g.position.set(s.x,(it.fl||0)*FLH,s.z);spg.add(g);
  if(s.zone){s.m=new T.Mesh(ringG,new T.MeshBasicMaterial({color:P.c,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));s.m.rotation.x=-Math.PI/2;s.m.position.y=.22;g.add(s.m);
@@ -44,7 +44,7 @@ function addSpots(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day){if
 function spawn(){spots.forEach(function(s){spg.remove(s.g)});spots=[];while(spg.children.length)spg.remove(spg.children[0]);DY=[];
  CO.cust.forEach(function(c){if(!due(c)||c.done)return;if(!c.job||c.job.day!==CO.day){if(coopGuest())return;c.job=genJob(c)}c.job.list.forEach(function(it){if(!it.done)makeSpot(c,it)})});
  updateSigns();updateLawns()}
-function updateSigns(){SIGNS.forEach(function(S,i){var c=CO.cust.find(function(x){return x.lot===i});
+function updateSigns(){LOTI.forEach(function(i){var S=SIGNS[i];if(!S)return;var c=CO.cust.find(function(x){return x.lot===i});
  S.material.color.setHex(CO.owned[i]?0x2f9d4a:!c?0x9a9a9a:c.emg?0xff2020:(due(c)&&!c.done)?0xd9534f:0x3b82d9)})}
 var _lc1=new T.Color(0xa89048),_lc2=new T.Color(0x3f9a32);
 function updateLawn(li){var m=LAWNS[li];if(!m)return;var c=CO.cust.find(function(x){return x.lot===li&&x.svc.indexOf("lawn")>=0}),h=c?c.health:LOTS[li].h0;
@@ -70,7 +70,7 @@ function partTick(dt){PP.forEach(function(q){if(q.l<=0)return;q.l-=dt;if(q.l<=0)
 
 /* ---- per-frame hotspot logic ---- */
 /* Pick the hotspot you're working on: nearest, but prefer one your selected product treats, and single spots over area rings */
-function nearSpot(){var best=null,bd=99;if(drv>=0||jobsClosed())return null;var hk=curK();spots.forEach(function(s){if(s.done||(s.it.fl||0)!==PFL)return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z),
+function nearSpot(){var best=null,bd=99;if(drv>=0||jobsClosed())return null;var hk=curK();spots.forEach(function(s){if(s.done||(s.it.fl||0)!==PFL)return;if(PE[s.p].after&&spots.some(function(q){return q.c===s.c&&q.p===PE[s.p].after&&!q.done}))return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z),
   r=HOSE?(PE[s.p].svc==="tree"?7:4.5):s.zone?3.1:3.4;
   /* lawn-wide jobs: anywhere on that lawn counts */
   if(isSwath(s)){var R0=lawnRect(s);if(Math.abs(pl.position.x-R0.x)<R0.w/2+.6&&Math.abs(pl.position.z-R0.z)<R0.d/2+.6)d=Math.min(d,2.9);else if(d>=r)return}else if(d>=r)return;
@@ -97,7 +97,8 @@ var SWTIP=0;function jobTick(dt){
    {var sw=isSwath(near);did=true;if(!sw)pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
     if(HOSE){tk.g=Math.max(0,tk.g-.5*dt);if(tk.g<=0){toast("🛢️ Tank "+(HOSE.j+1)+" is empty");SFX.play("buzz")}}
     else{hs.u=Math.max(0,hs.u-p.r*dt);if(hs.u<=0){CO.inv.hot[CO.hand]=null;toast("🫙 "+p.n+" is used up");SFX.play("buzz");rebar()}}
-    if(ok&&sw){var cov=swathPaint(near,hk,dt);near.prog=cov/SWNEED;near.idle=0;if(!SWTIP){SWTIP=1;toast("🟩 Walk the lawn in stripes: each pass covers a "+(HOSE?"6":swathWidth(hk)>2?"8":"4")+" ft swath. Covered: watch the job bar.")}if(near.prog>=1){swathClear(near);clearSpot(near,hk)}}
+    if(ok&&tooCold(hk)){did=false;if(lastW<=0){toast("🥶 "+p.n+" doesn't work at "+CO.temp+"°F. Use calcium or magnesium chloride.");SFX.play("buzz");lastW=2}}
+    else if(ok&&sw){var cov=swathPaint(near,hk,dt);near.prog=cov/SWNEED;near.idle=0;if(!SWTIP){SWTIP=1;toast("🟩 Walk the lawn in stripes: each pass covers a "+(HOSE?"6":swathWidth(hk)>2?"8":"4")+" ft swath. Covered: watch the job bar.")}if(near.prog>=1){swathClear(near);clearSpot(near,hk)}}
     else if(ok){near.prog+=dt/(ok*near.hp)*speedMul(hk,near)*(HOSE?1.5:1);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near,hk)}
     else{if(lastW<=0){logEv("WRONG product "+hk+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+"."+(pestKnown(near.p)?" Check its page in 📄 Labels.":" Try another product."));SFX.play("buzz");haptic("warn");lastW=1.6;
      if(!near.wc&&cu){near.wc=1;if(coopGuest())mpCall("mpWrong",[cu.id]);else{cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}}}}

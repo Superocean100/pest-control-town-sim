@@ -19,8 +19,13 @@ function rint(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 /* Seeded random for the map, so a company always gets the same town back */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var CL=[];function col(x,z,w,d){CL.push([x,z,w/2,d/2])}
-function push(o,r){var hit=false;for(var i=0;i<CL.length;i++){var c=CL[i];if(Math.abs(o.x-c[0])>c[2]+r||Math.abs(o.z-c[1])>c[3]+r)continue;
+/* colliders are kept in a 16 m grid so a huge world still checks only the few nearby */
+var CLG={},CLA=null,CLN=0,CLS=1;
+function clAdd(c){var a=Math.floor((c[0]-c[2])/16),b=Math.floor((c[0]+c[2])/16),d=Math.floor((c[1]-c[3])/16),e=Math.floor((c[1]+c[3])/16);for(var x=a;x<=b;x++)for(var z=d;z<=e;z++){var k=x*65536+z;(CLG[k]||(CLG[k]=[])).push(c)}}
+function clSync(){if(CLA!==CL||CL.length<CLN){CLG={};CLA=CL;CLN=0}while(CLN<CL.length)clAdd(CL[CLN++])}
+function push(o,r){var hit=false;clSync();CLS++;var gx0=Math.floor((o.x-r)/16),gx1=Math.floor((o.x+r)/16),gz0=Math.floor((o.z-r)/16),gz1=Math.floor((o.z+r)/16);
+ for(var gx=gx0;gx<=gx1;gx++)for(var gz=gz0;gz<=gz1;gz++){var cell=CLG[gx*65536+gz];if(!cell)continue;for(var i=0;i<cell.length;i++){var c=cell[i];if(c.s===CLS)continue;c.s=CLS;if(Math.abs(o.x-c[0])>c[2]+r||Math.abs(o.z-c[1])>c[3]+r)continue;
  var nx=Math.max(c[0]-c[2],Math.min(o.x,c[0]+c[2])),nz=Math.max(c[1]-c[3],Math.min(o.z,c[1]+c[3])),ex=o.x-nx,ez=o.z-nz,d=Math.hypot(ex,ez);
- if(d<r){hit=true;if(d>0){o.x+=ex/d*(r-d);o.z+=ez/d*(r-d)}else o.x+=r}}
+ if(d<r){hit=true;if(d>0){o.x+=ex/d*(r-d);o.z+=ez/d*(r-d)}else o.x+=r}}}
  o.x=Math.max(-LIM,Math.min(LIM,o.x));o.z=Math.max(-LIM,Math.min(LIM,o.z));return hit}
 var MS=1,LIM=196,GEN=1;/* map scale (1x-3x), edge limit, town generator version */

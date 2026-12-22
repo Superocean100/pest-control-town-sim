@@ -9,33 +9,41 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🏠 More house variety in new worlds: every home has its own size and room layout (27 room kinds, rare rooms like wine cellars and game rooms). About 1 in 3 homes has a second story with stairs and upstairs pest spots.
 - 🏷️ Product brand names changed to parody names (first letter swapped, e.g. Fermidor SC, Mifen I/T); active ingredients are unchanged. A note in the Labels book says the names are made up.
 
-## Planned for 1.0 (not started yet: owner's list, 2026-12-22)
-Owner asked for:
-- Lawn mowing with 10 mowers (push and riding), better the more they cost.
-- Weed eating (string trimmer) and tree trimming.
-- Trailers to carry mowers and haul grass, shrub and tree trimmings.
-- Landfill/green-waste dumps on the outskirts, one per side (4 per map).
-- One-way roads, curved roads and canyon roads.
-- Biomes for landscape variety.
-- Endless map mode with chunk loading.
+- 🚜 Lawn mowing: 10 mowers from a reel push mower to a 72" out-front diesel. Wider decks cut wider stripes, bigger bags hold more clippings, riding mowers are faster. Mow lawns in stripes; grass grows back every day (fastest in spring).
+- 🌾 Weed eating, edging, leaf blowing and hedge trimming, each with its own tool (Equipment store).
+- 🌳 Tree pruning in four kinds (crown cleaning, raising, thinning, reduction) that need better tools as they get harder: pruners, saw, pole saw, chainsaw, boom lift.
+- 🍂 Fall leaf cleanups.
+- ⛽ Mowers use fuel (refills at your truck) and blades go dull (sharpen at storage). Careless mowing can hit a sprinkler head.
+- 🚚 Trailers at the Truck dealer: utility, landscape, enclosed, dump and chipper. Load riding mowers on, haul grass and branches away.
+- 🗑️ Four green-waste dumps on the edges of town (on the map). Dump fees by weight; chipped wood sells as mulch. Leaving yard waste at a customer's overnight costs you.
+- 👷 Techs can do mowing and yard jobs if the company owns the tools.
+- 🚙 Co-op: ride along in your friend's truck (tap Ride, then Hop out), and stops more often have work for everyone.
+- 🌄 New world types: Town only, Town + countryside, or ♾️ Endless.
+- 🗺️ Countryside: suburbs, farms with crop fields, forests, lakes and mountains with real hills, curvy country roads, lanes and canyon roads.
+- ⛳ Rare places out of town: golf clubs, campgrounds, marinas, county fairgrounds and horse ranches, all serviceable.
+- ♾️ Endless worlds keep generating in every direction and load in chunks around you, so they stay smooth.
+- 🌱 World seeds: type a seed (number or word) to get the same world as a friend. The seed is shown on the Map tab.
+- ↪️ One-way streets in town, with arrows, signs and traffic that follows them.
+- 🧭 The map shows the countryside, roads and dumps; region names pop up as you drive.
 
-- Golf courses and other recreation (rare places in world generation).
-- Biomes: suburbs in town, mountains and rural land out of town. Hills and real terrain instead of a flat grid world.
+- 📅 Seasons are longer: spring, summer and fall last 30 days each. Winter is a special 10-day season (a 100-day year). The Jobs tab shows which day of the season it is.
+- ❄️ Winter snow work replaces pest and lawn work: plow driveways and lots, de-ice them, shovel walks and salt steps. Snowfall, snowy ground and a white map. Each winter day has its own snowfall (or an icy morning) and temperature.
+- 🛻 15 truck plows: straight blades, V-plows, expandable wings, containment pushers and municipal plows. Wider blades clear more per pass, better ones plow faster, V-plows and wings keep speed in deep snow. Heavy blades need heavy trucks.
+- 🧂 10 liquid de-icer booms, from a 6 ft spot-spray bar to a 40 ft dual bar. In winter the hose reels come off tank trucks and the boom goes on the back: mix brine in a tank and drive over plowed pavement.
+- 🥶 Ice melt that depends on the cold: rock salt and brine stop working below 15°F, magnesium chloride works to −5°F, calcium chloride to −20°F. 11 de-icers (5 liquid, 6 granular, including pet-safe).
+- 🪏 Snow tools: 2 shovels, 5 snow blowers, a power broom and a sidewalk tractor. The big ones ride on trailers.
+- 🛒 Winter gear (plows, booms, snow tools, ice melt) is only sold during winter.
+- 🐀 Rodent jobs now cover inside and outside: exterior bait stations, rat burrows, and moles, voles and gophers in lawns. 7 new rodent products (zinc phosphide, gopher bait, burrow gas, harpoon traps, vole tubes, station refills).
+- 🕳️ Aeration and overseeding: lawn customers get core aeration then overseeding in spring and fall. 4 aerators and 3 seeders; the big ones load on mower trailers. Slit seeders grow better grass.
+- 🚧 Bare ground and vegetation management (new license): a long-lasting soil treatment along fence lines, gravel lots and cracks, then spot spraying of breakthrough weeds on later visits. Businesses, schools, parks, farms and more can sign up. 8 new products.
+- 🟫 Mulch beds: some beds are mulch now, with their own weeds. Bed pre-emergent works on rock and mulch beds, followed by spot treatment of breakthrough weeds.
 
-- World seeds like Minecraft: the same seed always makes the same world, and the world keeps generating in every direction (endless mode). Players can type or share a seed.
+## Still to come for 1.0
+- The owner's list of new pests, products and service styles.
+- Discord link (waiting for the invite link).
 
-Design notes:
-- Mowers 1–10: reel push, 21" push, 21" self-propelled, 30" walk-behind, 36" walk-behind, 42" lawn tractor, 48" zero-turn, 52" stand-on, 61" commercial zero-turn, 72" out-front. Deck width = stripe width, faster and bigger bags as you go up.
-- Tree trimming follows the ANSI A300 pruning types: crown cleaning (dead/broken limbs), crown raising (clearance over sidewalks/driveways/roofs), crown thinning, crown reduction. Topping is penalized. Tools: pruners, loppers, hand saw, pole saw, chainsaw, bucket truck. Debris goes in a trailer or through a chipper, then to the dump.
-
-Extras I suggested (owner may veto):
-- Hedge trimmer, leaf blower and edger.
-- Grass that grows day to day (faster after rain) and weekly mowing routes.
-- Fall leaf cleanups.
-- Selling wood chips as mulch.
-- Blade sharpening and fuel for mowers.
-- Damage risk (hitting a sprinkler head).
-- Quiet hours (no mowing before 8 AM).
-- Techs can be assigned as a mowing crew.
-- Owner's list of new pests, products and service styles.
-- Rename brand-like product names to made-up ones (keep real active ingredients) before any store release.
+## Notes for whoever works on this next
+- Tree trimming follows the ANSI A300 pruning types. Topping is not offered.
+- World types are stored as the generator number: 3 = town only, 4 = town + countryside, 5 = endless. Old worlds keep their generator.
+- Country lots have fixed numbers (LOTN + chunk spiral number × 24 + n) so saves and multiplayer agree.
+- Product names are parody names now; change them further before any store release.

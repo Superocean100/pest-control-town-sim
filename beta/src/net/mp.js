@@ -87,7 +87,7 @@ function mpWrong(cid){var c=custById(cid);if(c){c.wrong++;c.sat=Math.max(0,c.sat
 function jobSig(){return CO.cust.filter(function(c){return due(c)&&!c.done}).map(function(c){return c.id+":"+(c.job?c.job.day+c.job.list.map(function(i){return i.done?1:0}).join(""):"-")}).join("|")}
 function mpApply(m){var sidx=spots.map(function(x){var c=custById(x.c);return c&&c.job?c.job.list.indexOf(x.it):-1}),oldI={};
  CO.cust.forEach(function(c){if(c.job)oldI[c.id+"/"+c.job.day]=c.job.list.map(function(i){return i.i?1:0})});var mine=persOf(CO),drvT=drv,keepF=drv>=0&&CO.fleet[drv]?{x:CO.fleet[drv].x,z:CO.fleet[drv].z,h:CO.fleet[drv].h}:null,day0=CO.day,nf0=CO.fleet.length,paints=CO.fleet.map(function(f){return f.paint+f.t});
- var s=m.co;for(var k in s)CO[k]=s[k];if(m.full&&m.pers){PERS.forEach(function(k){CO[k]=m.pers[k]})}else PERS.forEach(function(k){CO[k]=mine[k]});ensure(CO);ensurePers(CO);CO.tut=-1;
+ var s=m.co;for(var k in s)CO[k]=s[k];if(m.full&&m.pers){PERS.forEach(function(k){CO[k]=m.pers[k]})}else PERS.forEach(function(k){CO[k]=mine[k]});ensure(CO);ensurePers(CO);needLots();CO.tut=-1;
  CO.cust.forEach(function(c){var o=c.job&&oldI[c.id+"/"+c.job.day];if(o)c.job.list.forEach(function(i,j){if(o[j])i.i=1})});
  spots.forEach(function(x,j){var c=custById(x.c);if(c&&c.job&&sidx[j]>=0&&c.job.list[sidx[j]])x.it=c.job.list[sidx[j]]});
  if(keepF&&CO.fleet[drvT]){CO.fleet[drvT].x=keepF.x;CO.fleet[drvT].z=keepF.z;CO.fleet[drvT].h=keepF.h}
@@ -177,9 +177,9 @@ function cloudHtml(){if(!mpAcct())return `<div class="box"><h3>☁️ Cloud save
  if(MP.on)return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">You're in a multiplayer world. It backs up to the server automatically under <b>${mpUser()}</b>${MP.bkOK?" (last: "+new Date(MP.bkOK).toLocaleTimeString()+")":""}${coopGuest()?". Your pockets and clothes are saved in the host's company":""}.</div></div>`;
  return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();window.title();cloudRestore()")}</div></div>`}
 function mpHostBtn(md){if(!mpCheckName())return;show(`<div class="box"><h2>Creating world…</h2><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`);
- buildTown(newSeed(),{ms:SETMS,gen:3});
- mpApi("/api/new",{mode:md,seed:TOWN_SEED,ms:SETMS,gen:3,id:mpId(),name:mpName()}).then(function(j){
-  MP.code=j.code;MP.mode=md;MP.info=j.info;MP.on=true;SAVEKEY="pcs-mp-"+j.code;fresh(TOWN_SEED);CO.ms=SETMS;CO.gen=3;CO.mp={code:j.code,mode:md};
+ buildTown(seedOf(SETSEED),{ms:SETMS,gen:SETWT||4});
+ mpApi("/api/new",{mode:md,seed:TOWN_SEED,ms:SETMS,gen:SETWT||4,id:mpId(),name:mpName()}).then(function(j){
+  MP.code=j.code;MP.mode=md;MP.info=j.info;MP.on=true;SAVEKEY="pcs-mp-"+j.code;fresh(TOWN_SEED);CO.ms=SETMS;CO.gen=SETWT||4;CO.mp={code:j.code,mode:md};
   if(md==="coop")CO.party={};MP.ready=true;begin();save();mpRemember();mpConnect();
   show(`<div class="box"><h2>🌐 World created</h2><p>Tell your friend this code:</p><p style="font:800 44px monospace;letter-spacing:6px;text-align:center">${j.code}</p>
   <p class="m">They open the game → 🌐 Multiplayer → type the code → Join. ${md==="coop"?"You're the host: keep the game open while they play.":""}</p><div class="btnrow">${btn("📤 Share code",1,`shareText('Join my Pest Control Town Sim world! Code: ${j.code} · '+location.origin+'/?join=${j.code}')`)}${btn("Start playing",1,"resume()",1)}${btn("✖ Cancel world",1,"mpCancelWorld()")}</div></div>`)})

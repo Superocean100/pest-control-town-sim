@@ -4,7 +4,7 @@
  var had=false;try{had=!!localStorage.getItem(SAVEKEY)}catch(e){}if(!had||confirm("Replace the company on this phone with the one you moved?")){if(importCode(c))setTimeout(function(){toast("📦 Your company moved over!")},1500)}})();
 var BOOT=loadSave();
 function moveSave(){var c=BOOT?exportCode():"";location.href=HOME_URL[CHANNEL]+(c?"#move="+encodeURIComponent(c):"")}
-function begin(){CLOUD.live=true;logEv("begin day "+CO.day+" seed "+CO.seed+" ms "+MS+" gen "+GEN);ensure(CO);while(CO.bases.length<BASEL.length)CO.bases.push(0);resizeInv();dress();_heldK=null;document.getElementById("game").style.display="block";clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)});reelIn(1);swathReset();buildDrops();buildPiles();
+function begin(){CLOUD.live=true;logEv("begin day "+CO.day+" seed "+CO.seed+" ms "+MS+" gen "+GEN);ensure(CO);needLots();while(CO.bases.length<BASEL.length)CO.bases.push(0);resizeInv();dress();_heldK=null;document.getElementById("game").style.display="block";clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)});reelIn(1);swathReset();buildDrops();buildPiles();
  for(var i in CO.owned)if(CO.owned[i].c)recolor(BL[LOTS[i].bi],CO.owned[i].c);
  pl.position.set(CO.pp[0],0,CO.pp[1]);pl.visible=true;drv=-1;cy=CO.pp?Math.atan2(CO.pp[0]-HQ.x,CO.pp[1]-HQ.z):Math.PI;spawn();fleetMarks();updateBaseSigns();rebar();mode="play";ui.style.display="none"}
 function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5")}catch(e){}
@@ -20,16 +20,22 @@ function cont(){CO=BOOT;if(TOWN_SEED!==CO.seed||MS!==(CO.ms||1)||GEN!==(CO.gen||
 var SETMS=1;
 function setup(){mode="title";var n=SETMS;show(`<div class="box setup"><h2>🌎 New world</h2><label>Map size: <b>${n}×</b></label>
  <input type="range" min="1" max="3" step="1" value="${n}" oninput="SETMS=+this.value;setup()">
+ <label>World type</label><div class="seg wt">${[[3,"🏙️ Town only"],[4,"🌄 Town + countryside"],[5,"♾️ Endless"]].map(function(o){return '<button class="'+(SETWT===o[0]?"on":"")+'" onclick="SETWT='+o[0]+';setup()">'+o[1]+'</button>'}).join("")}</div>
+ <div class="m">${SETWT===3?"Just the town, like before.":SETWT===4?"The town plus farms, suburbs, forest, lakes, mountains and canyon roads around it, out to a forest edge.":"The land never ends: drive any direction and new farms, towns' outskirts, lakes, mountains, golf courses and campgrounds keep appearing."}</div>
+ <label>World seed <span class="m">(blank = random)</span></label><input id="seedin" class="seedin" value="${SETSEED.replace(/"/g,"")}" placeholder="e.g. 12345 or bugtown" oninput="SETSEED=this.value" maxlength="24">
  <div class="m">${n===1?"Classic town (about 9-16 blocks).":n===2?"Twice as wide: about 4× the area. ":"Three times as wide: about 9× the area. Best on newer phones. "}</div>
  <p>Every town gets:<br>🧪 ${n} Supply Store${n>1?"s":""} (products)<br>👕 ${n} Workwear store${n>1?"s":""} (clothes & belts)<br>🔧 ${n} Equipment store${n>1?"s":""}<br>🚚 ${n} Truck dealer${n>1?"s":""}<br>🏡 ${n} Real estate office${n>1?"s":""}<br>🏭 ${3*n} company properties to buy (3 sizes)</p>
  <p class="m">Towns are randomly generated: homes, apartments, farms, shops, hotels, schools, churches, city hall, hospitals, city parks and sports fields, all with their own pests, lawns and trees.</p>
  <button class="b p w" onclick="newG(SETMS)">Create world</button><button class="b w" onclick="window.title()">Back</button></div>`)}
-function newG(ms){ms=ms||1;buildTown(newSeed(),{ms:ms,gen:3});fresh(TOWN_SEED);CO.ms=ms;CO.gen=3;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
+/* world seeds: a number is used as it is, words are turned into a number (like Minecraft) */
+var SETWT=4,SETSEED="";
+function seedOf(s){s=(s||"").trim();if(!s)return newSeed();if(/^-?\d{1,9}$/.test(s))return parseInt(s,10)|0;var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h|0}
+function newG(ms){ms=ms||1;var gn=SETWT||4;buildTown(seedOf(SETSEED),{ms:ms,gen:gn});fresh(TOWN_SEED);CO.ms=ms;CO.gen=gn;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
 var last=0;
 function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;
  try{
  npcTick(dt,fx,fz);buildingsTick(dt,fx,fz);
- if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();landTick(dt);/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
+ if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();landTick(dt);/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);worldSnap();chunkTick(dt);if(frame%120===0)needLots();jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
   if(CO.emg){var e=custById(CO.emg);if(!e||CO.t>e.emg.until)emgFail()}
   if(wasPrep&&CO.t>=OPEN)toast("☀️ 8 AM: you're open for business!");ledger();if(CO.t>=WORKEND){CO.t=WORKEND;if(!CO.night){CO.night=1;nightStart()}}}
   if(frame%4===0)hudTick();if(frame%5===0)drawMini()}

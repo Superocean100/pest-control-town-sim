@@ -33,7 +33,7 @@ function taskLook(s,P,g){var p=s.p;
 var LANDW=0,LANDTIP={};
 function taskTool(){var s=held(),t=toolOf(s);return t&&t.w?{s:s,t:t,k:s.k}:null}
 function landTreat(near,cu,dt){var P=PE[near.p],ht=taskTool();LANDW-=dt;
- if(!ht||ht.t.w!==P.task){if(LANDW<=0){toast("🧰 "+P.n+" needs a "+TASKW[P.task]+" in your hand."+(P.task==="mow"?" Buy one at 🔧 Equipment.":""));SFX.play("buzz");LANDW=1.8}return false}
+ if(!ht||(ht.t.w!==P.task&&!(ht.t.also&&ht.t.also.indexOf(P.task)>=0))){if(LANDW<=0){toast("🧰 "+P.n+" needs a "+TASKW[P.task]+" in your hand."+(P.task==="mow"?" Buy one at 🔧 Equipment.":""));SFX.play("buzz");LANDW=1.8}return false}
  var t=ht.t,s=ht.s;
  if(P.task==="prune"&&t.tier<P.min){if(LANDW<=0){toast("🪚 "+P.n+" needs a "+["","pruning tool","pruning saw","pole saw","chainsaw or a lift","lift"][P.min]+" or better.");SFX.play("buzz");LANDW=1.8}return false}
  if(t.gas){s.f=s.f==null?100:s.f;if(s.f<=0){if(LANDW<=0){toast("⛽ Out of gas. Walk back to your truck to refuel.");SFX.play("buzz");LANDW=2}return false}s.f=Math.max(0,s.f-dt*(t.ride?.9:.6))}
@@ -101,12 +101,14 @@ function bigOnBoard(i){var s=held(),t=toolOf(s);if(!t||!t.big)return true;var f=
 var DUMPS=[];
 function dumpHint(){return DUMPS.length?"they're at the 4 edges of town, 🗑️ on the map":"none on this map"}
 function buildDumps(){DUMPS=[];if(GEN<3)return;var E=-170*MS-16,F=170*MS+16,mx=ROADX[Math.floor(ROADX.length/2)],mz=ROADZ[Math.floor(ROADZ.length/2)];
- var names=["North","South","West","East"];[[mx,E-22,0],[mx,F+22,0],[E-22,mz,1],[F+22,mz,1]].forEach(function(p,i){var x=p[0],z=p[1],rot=p[2];
+ var names=["North","South","West","East"],G4=GEN>=4;/* with countryside the highway keeps going, so the yard sits beside it */
+ [[mx+(G4?34:0),E-(G4?34:22),0],[mx-(G4?34:0),F+(G4?34:22),0],[E-(G4?34:22),mz-(G4?34:0),1],[F+(G4?34:22),mz+(G4?34:0),1]].forEach(function(p,i){var x=p[0],z=p[1],rot=p[2];
   /* road stub out to the yard */
-  if(rot)WB.add(24,.1,10,0x44464a,x+(x<0?11:-11),.06,z);else WB.add(10,.1,24,0x44464a,x,.06,z+(z<0?11:-11));
+  if(G4){if(rot)WB.add(10,.1,26,0x44464a,x,.06,z+(z<mz?11:-11));else WB.add(26,.1,10,0x44464a,x+(x<mx?11:-11),.06,z)}
+  else if(rot)WB.add(24,.1,10,0x44464a,x+(x<0?11:-11),.06,z);else WB.add(10,.1,24,0x44464a,x,.06,z+(z<0?11:-11));
   WB.add(30,.06,30,0x8a8274,x,.05,z);/* gravel pad */
   [[-12,-6],[11,7],[-9,9]].forEach(function(m,j){WB.add(6,2+j*.6,6,j===1?0x6a5a3a:0x5a7a3a,x+m[0],1+j*.3,z+m[1]);col(x+m[0],z+m[1],6,6)});
-  for(var a=-15;a<=15;a+=5){[[a,-15],[a,15],[-15,a],[15,a]].forEach(function(q){var gate=rot?Math.abs(q[1])<4&&Math.abs(q[0])===15&&(x<0?q[0]===15:q[0]===-15):Math.abs(q[0])<4&&Math.abs(q[1])===15&&(z<0?q[1]===15:q[1]===-15);if(!gate){WB.add(.15,1.6,.15,0x777777,x+q[0],.8,z+q[1])}})}
+  for(var a=-15;a<=15;a+=5){[[a,-15],[a,15],[-15,a],[15,a]].forEach(function(q){var gate=G4?(rot?Math.abs(q[0])<4&&Math.abs(q[1])===15&&(z<mz?q[1]===15:q[1]===-15):Math.abs(q[1])<4&&Math.abs(q[0])===15&&(x<mx?q[0]===15:q[0]===-15)):rot?Math.abs(q[1])<4&&Math.abs(q[0])===15&&(x<0?q[0]===15:q[0]===-15):Math.abs(q[0])<4&&Math.abs(q[1])===15&&(z<0?q[1]===15:q[1]===-15);if(!gate){WB.add(.15,1.6,.15,0x777777,x+q[0],.8,z+q[1])}})}
   WB.add(5,2,.3,0x2f6a3a,x+(rot?0:8),3,z+(rot?8:0));GB.add(4,1,.1,0xf0f0d0,x+(rot?0:8),3,z+(rot?8:0)+.2);
   DUMPS.push({n:names[i]+" green waste & landfill",m:[x,z]})})}
 function dumpNear(){for(var i=0;i<DUMPS.length;i++)if(nearM(DUMPS[i].m,16))return DUMPS[i];return null}

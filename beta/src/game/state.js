@@ -2,7 +2,7 @@
 var CO,sel=null,mode="title",/* nothing saves until a company is started or continued */tab="Map",spots=[],drv=-1,cy=0,tt=0,dragT=0,treat=false,joy=null,keys={},near=null,lastW=0,FL=[],tv=0,frame=0,TQ=[],tmr=0;
 var DAY0=420,OPEN=480,DAY1=1320,WORKEND=1200,SAVEKEY="pcs6";
 function rand(){return Math.random()-.5}
-function season(d){return Math.floor(((d||CO.day)-1)/7)%4}
+function season(d){var y=((d||CO.day)-1)%100;return y<30?0:y<60?1:y<90?2:3}/* spring, summer, fall 30 days; winter 10 */
 function lotKey(L){return L.u?L.u.n:(PROP[L.prop].base||L.prop)}
 function lotPrice(L){return L.u?L.u.price:PROP[L.prop].price}
 function lotBuy(L){return L.u?L.u.buy:PROP[L.prop].buy}
@@ -23,7 +23,7 @@ function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;if(OPT.clock24)ret
 function money(n){return "$"+Math.round(n).toLocaleString()}
 function svcIcons(c){return c.svc.map(function(s){return LIC[s].e}).join("")}
 function satFace(s){return s>=80?"😄":s>=60?"🙂":s>=40?"😐":s>=25?"😟":"😡"}
-function canBuyP(k){var p=PRs[k];return CO.lic[p.lic]&&CO.lvl>=p.lvl}
+function canBuyP(k){var p=PRs[k];if(p.ais==="ice"&&season()!==3)return false;return (CO.lic[p.lic]||p.lic==="snow")&&CO.lvl>=p.lvl}
 function prodPrice(k){var e=EVT[CO.evt];return Math.round(PRs[k].jug*(CO.deals[k]||1)*(e.sale||1))}
 function toast(s){if(typeof MP!=="undefined"&&MP.exec){MP.toasts.push(s);return}if(TQ.length&&TQ[TQ.length-1]===s)return;TQ.push(s);if(TQ.length>4)TQ.shift();if(tmr<=0)nextToast()}
 function nextToast(){var e=document.getElementById("toast");if(!TQ.length){e.style.display="none";return}e.innerHTML=TQ.shift();e.style.display="block";tmr=TQ.length?1.6:2.4}
@@ -44,7 +44,7 @@ function fresh(seed){
  CO.inv.hot[0]={k:"B",u:100};CO.inv.hot[1]={t:1,k:"flash"};CO.inv.pk[0]={k:"RG",u:60};CO.inv.pk[1]={k:"WF",u:40};
  addItem({k:"WF",u:80},["tr0"]);addItem({k:"T",u:100},["tr0"]);addItem({k:"GB",u:120},["tr0"]);addItem({k:"BA",u:60},["tr0"]);addItem({k:"T",u:100},["st"]);addItem({k:"PA",u:80},["st"]);
  /* three starter customers, nearest to HQ first */
- var order=LOTS.map(function(L,i){return i}).sort(function(a,b){return Math.hypot(LOTS[a].x-HQ.x,LOTS[a].z-HQ.z)-Math.hypot(LOTS[b].x-HQ.x,LOTS[b].z-HQ.z)});
+ var order=LOTI.filter(function(i){return LOTS[i]}).sort(function(a,b){return Math.hypot(LOTS[a].x-HQ.x,LOTS[a].z-HQ.z)-Math.hypot(LOTS[b].x-HQ.x,LOTS[b].z-HQ.z)});
  /* versus: skip houses other players' companies already have, and start further out for later players */
  var taken=typeof mpClaimed==="function"?mpClaimed():{},skip=typeof MP!=="undefined"&&MP.on&&MP.mode==="versus"&&MP.me?MP.me.slot*3:0;
  var n=0;for(var i=0;i<order.length&&n<3;i++){var sv=pickSvcs(LOTS[order[i]]);if(!sv||LOTS[order[i]].u&&n===0||taken[order[i]])continue;if(skip>0){skip--;continue}var c=mk(order[i],sv);c.next=1;CO.cust.push(c);n++}

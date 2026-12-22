@@ -3,12 +3,13 @@ function person(c,p){var g=new T.Group();box(.6,.9,.35,c,0,1,0,g);box(.5,.5,.5,R
 function car(c,tru,p){var g=new T.Group();g.pm=[];g.pm.push(box(2,.9,4.2,c,0,.8,0,g));box(1.8,.8,2,0xbfe3f5,0,1.6,tru?.6:-.2,g);
  if(tru){box(2.02,.3,4.22,tru===2?0xffffff:0x2f7d32,0,.9,0,g);box(1.9,1,1.5,0x3b6ea5,0,1.6,1.3,g);g.pm.push(box(1.9,1.3,2.4,c,0,1.7,-.9,g))}
  [[-1,-1.4],[1,-1.4],[-1,1.4],[1,1.4]].forEach(function(w){box(.35,.8,.8,0x222222,w[0],.4,w[1],g)});(p||ROOT).add(g);return g}
-var peds=[],cars=[];
+var peds=[],cars=[],ONEW={};
 function makeNpcs(){
  for(var i=0;i<20*MS;i++){var ax=Math.random()<.5,line=R(ax?ROADX:ROADZ)+(Math.random()<.5?7:-7);
   peds.push({g:person(R([0xd05a5a,0x5a8ad0,0x6fbf6f,0xd0b45a,0xaa6fd0,0xeeeeee])),a:ax?"z":"x",c:line,p:(Math.random()-.5)*340*MS,d:Math.random()<.5?1:-1,s:1.3+Math.random()})}
  for(var i=0;i<14*MS;i++){var d=Math.random()<.5?1:-1,ax=Math.random()<.5,rv=i<2;
-  cars.push({g:car(rv?0xa01e1e:R([0xd9534f,0x5bc0de,0xf0ad4e,0x8e8e8e,0x7a5cc2,0xeeeeee,0x2a2a2a]),rv?2:false),a:ax?"z":"x",c:R(ax?ROADX:ROADZ),l:2.6*d,p:(Math.random()-.5)*370*MS,d:d,s:rv?10:7+Math.random()*6})}}
+  cars.push({g:car(rv?0xa01e1e:R([0xd9534f,0x5bc0de,0xf0ad4e,0x8e8e8e,0x7a5cc2,0xeeeeee,0x2a2a2a]),rv?2:false),a:ax?"z":"x",c:R(ax?ROADX:ROADZ),l:2.6*d,p:(Math.random()-.5)*370*MS,d:d,s:rv?10:7+Math.random()*6});
+  var q=cars[cars.length-1],ow=ONEW[q.a+q.c];if(ow){q.d=ow;q.l=(Math.random()<.5?1:-1)*2.6}}}
 /* NPCs only simulate near the player (cheap even with many more) */
 function npcTick(dt,fx,fz){peds.forEach(function(q){var px=q.a==="z"?q.c:q.p,pz=q.a==="z"?q.p:q.c,far=Math.hypot(px-fx,pz-fz)>140;q.g.visible=!far;if(far)return;
   var al=q.a==="z"?pz:px,ah=((q.a==="z"?fz:fx)-al)*q.d,lt=Math.abs((q.a==="z"?fx:fz)-q.c);if(!(lt<1.2&&ah>0&&ah<1.6))q.p+=q.d*q.s*dt;if(Math.abs(q.p)>180*MS)q.d*=-1;
@@ -18,7 +19,7 @@ function npcTick(dt,fx,fz){peds.forEach(function(q){var px=q.a==="z"?q.c:q.p,pz=
  var me=npcMe(),pr=drv>=0?2.1:.5;
  cars.forEach(function(q){var al=q.a==="x"?me.x:me.z,lat=q.a==="x"?me.z:me.x,lane=q.a==="x"?q.c+q.l:q.c-q.l,ahead=(al-q.p)*q.d,want=q.s;
   if(Math.abs(lat-lane)<1.1+pr&&ahead>0&&ahead<5+pr+q.s*.6)want=ahead<3+pr?0:q.s*(ahead-3-pr)/(2+q.s*.6);
-  for(var i=0;i<cars.length;i++){var o=cars[i];if(o===q||o.a!==q.a||o.c!==q.c||o.d!==q.d)continue;var g=(o.p-q.p)*q.d;if(g>0&&g<8)want=Math.min(want,o.v||0,g<5.5?0:want)}
+  for(var i=0;i<cars.length;i++){var o=cars[i];if(o===q||o.a!==q.a||o.c!==q.c||o.d!==q.d||o.l!==q.l)continue;var g=(o.p-q.p)*q.d;if(g>0&&g<8)want=Math.min(want,o.v||0,g<5.5?0:want)}
   q.v=q.v==null?q.s:q.v+(want-q.v)*Math.min(1,dt*(want<q.v?6:1.5));q.p+=q.d*q.v*dt;if(Math.abs(q.p)>188*MS)q.p=-188*MS*q.d;
   var px=q.a==="x"?q.p:q.c-q.l,pz=q.a==="x"?q.c+q.l:q.p,dd=Math.hypot(px-fx,pz-fz);
   q.g.visible=dd<150;if(!q.g.visible)return;

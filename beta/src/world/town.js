@@ -27,7 +27,7 @@ var BTYPES={poor:{shack:3,house:1},suburb:{house:4,shack:1},rich:{mansion:3,hous
 
 function clearTown(){sc.remove(ROOT);for(var pk in PROP)if(pk.indexOf("~")>0)delete PROP[pk];VARN=0;if(typeof PFL!=="undefined"){PFL=0;if(pl)pl.position.y=0}
  ROOT.traverse(function(o){if(o.geometry&&o.geometry!==BG)o.geometry.dispose();if(o.material&&o.material.own)o.material.dispose()});
- ROOT=new T.Group();sc.add(ROOT);BL=[];LOTS=[];SIGNS=[];LAWNS={};BLOCKS=[];ROADX=[];ROADZ=[];LAMPS=[];CL=[];DOORS=[];peds=[];cars=[];SUPS=[];SUPLS=[];STORES=[];BASEL=[];BASESIGN=[];SHOPBS=[];if(typeof TW!=="undefined"){TW.forEach(function(w){sc.remove(w.g)});TW=[]}}
+ ROOT=new T.Group();sc.add(ROOT);BL=[];LOTS=[];SIGNS=[];LAWNS={};BLOCKS=[];ROADX=[];ROADZ=[];LAMPS=[];CL=[];DOORS=[];CHK={};LOTI=[];peds=[];cars=[];SUPS=[];SUPLS=[];STORES=[];BASEL=[];BASESIGN=[];SHOPBS=[];if(typeof TW!=="undefined"){TW.forEach(function(w){sc.remove(w.g)});TW=[]}}
 
 function tree(x,z,s,solid){s=s||1;var tc=rpick([0x2f8a3a,0x3a9a45,0x2a7a35,0x4a8a3a]);
  if(RN()<.25){WB.add(.4*s,1.6*s,.4*s,0x6a4a2a,x,.8*s,z);WB.add(2*s,1.6*s,2*s,0x2a6a3a,x,2.2*s,z);WB.add(1.4*s,1.4*s,1.4*s,0x2a6a3a,x,3.4*s,z);WB.add(.8*s,1*s,.8*s,0x2a6a3a,x,4.4*s,z)}
@@ -42,13 +42,13 @@ function placeLot(key,x,z,f,blk){var BK=PROP[key].base||key,P=PROP[key],W=P.fl[0
  function lc(cx,cz,w,d){var p=lw(L0,cx,cz);return{x:p[0],z:p[1],w:w,d:d}}
  function add(cx,cz,w,h,d,c,y,solid){var p=lw(L0,cx,cz);WB.add(w,h,d,c,p[0],y==null?h/2:y,p[1]);if(solid)col(p[0],p[1],w,d)}
  var res=BK==="shack"||BK==="house"||BK==="mansion";
- if(P.pave){var pw=key==="hq"?34:W+4;add(0,hd+yd/2+.3,pw,.05,yd-.6,0x56585c,.075);
+ if(P.pave){var pw=key==="hq"?34:W+4;add(0,hd+yd/2+.3,pw,.05,yd-.6,0x56585c,.075);L0.pave=lc(0,hd+yd/2+.3,pw,yd-.6);
   if(key==="hq"){for(var i=0;i<5;i++){add(-14+7*i,hd+9.5,.25,.06,6,0xeeeeee,.1);add(-14+7*i,hd+17.5,.25,.06,6,0xeeeeee,.1)}}
   else for(var i=0;i<Math.floor(pw/5);i++)add(-pw/2+2.5+i*5,hd+yd/2+.5,.25,.06,4,0xeeeeee,.1);
   if(key==="restaurant"){[-6,6].forEach(function(px){add(px,hd+2.5,.15,2.2,.15,0x666666);add(px,hd+2.5,2.6,.2,2.6,rpick([0xd9534f,0x3b82d9,0xf2a900]),2.3)})}
   if(key==="mall"){[-15,15].forEach(function(px){add(px,hd+1.6,7,.45,2,0x8a7a6a);add(px-2,hd+1.6,1,.9,1,0x3f8a3a);add(px+2,hd+1.6,1,.9,1,0x3f8a3a)});
    for(var i=0;i<4;i++)if(RN()<.7)(function(){var p=lw(L0,-18+i*12,hd+8);carBox(p[0],p[1],rpick([0xd9534f,0x5bc0de,0xf0ad4e,0x8e8e8e,0x333333]))})()}}
- if(P.drive){var dr=lc(hw+3.2,hd+yd/2,3.4,yd);WB.add(dr.w,.06,dr.d,0xb8b4aa,dr.x,.08,dr.z);
+ if(P.drive){var dr=lc(hw+3.2,hd+yd/2,3.4,yd);L0.pave=dr;WB.add(dr.w,.06,dr.d,0xb8b4aa,dr.x,.08,dr.z);
   if(RN()<.6){var cp=lw(L0,hw+3.2,hd+yd/2+.5);carBox(cp[0],cp[1],rpick([0xd9534f,0x5bc0de,0xf0ad4e,0x8e8e8e,0x7a5cc2,0x222222,0xeeeeee]))}
   add(hw+5.6,hd+yd-.8,.15,1.1,.15,0x555555);add(hw+5.6,hd+yd-.8,.5,.4,.8,rpick([0x333333,0x2f5d9a,0xaa3333]),1.2)}
  if(P.lawn){var x0=P.pool?-1:-hw-3,x1=P.drive?hw+1.3:hw+3;L0.lawn=lc((x0+x1)/2,hd+2.6+(yd-3.6)/2,x1-x0,yd-3.6);
@@ -56,7 +56,7 @@ function placeLot(key,x,z,f,blk){var BK=PROP[key].base||key,P=PROP[key],W=P.fl[0
   if(RN()<.7){var tp=lw(L0,x1-1.8,hd+yd-2);tree(tp[0],tp[1],.8,true)}}
  if(P.pool){var pp=lc(-hw/2-1.5,hd+yd/2+.5,8,5);WB.add(8.6,.1,5.6,0xe8e4d8,pp.x,.08,pp.z);WB.add(8,.14,5,0x3fa9e0,pp.x,.1,pp.z)}
  if(P.rock){var a=-hw+.6,bb=-g/2-.5,c2=g/2+.5,d2=hw-.6;[[a,bb],[c2,d2]].forEach(function(s){if(s[1]-s[0]<1.5)return;var r=lc((s[0]+s[1])/2,hd+1.3,s[1]-s[0],1.8);L0.rocks.push(r);
-   WB.add(r.w,.12,r.d,0x9a9184,r.x,.1,r.z);WB.add(r.w+.2,.2,.15,0x7a7068,r.x,.12,r.z+.95*f);
+   WB.add(r.w,.12,r.d,bedMulch(r)?0x5a3a24:0x9a9184,r.x,.1,r.z);WB.add(r.w+.2,.2,.15,0x7a7068,r.x,.12,r.z+.95*f);
    for(var i=0;i<Math.floor(r.w/1.6);i++){var px=r.x-r.w/2+.8+i*1.6;if(RN()<.5)bush(px,r.z);else WB.add(.4,.25,.35,0xb0a898,px,.25,r.z+(RN()-.5))}})}
  if(res){var fc=rpick([0xf4f1ea,0x9a7a52,0x7a6a5a]),xl=-lotLeft(key,1)+.4,xr=P.fl[0]/2+4+(P.drive?5:0)-.4,zb=-hd-2.9,zf=hd+.6,len=zf-zb;
   [xl,xr].forEach(function(px){add(px,zb+len/2,.15,.9,len,fc,.45,true)});add((xl+xr)/2,zb,xr-xl,.9,.15,fc,.45,true);
@@ -125,10 +125,10 @@ function park(b){var cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,w=b.x1-b.x0,d=b.z1-b.z0;
  for(var i=0;i<22;i++){var x=rr(b.x0+2,b.x1-2),z=rr(b.z0+2,b.z1-2);if(Math.abs(x-cx)<3||Math.abs(z-cz)<3||Math.abs(x-px)<w*.2&&Math.abs(z-pz)<d*.2||Math.abs(x-gx)<6&&Math.abs(z-gz)<5)continue;tree(x,z,rr(.8,1.2),true)}}
 
 /* opt: {ms: map size 1-3, gen: 1 = the original generator (old saves), 2 = more property types} */
-function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS-1)*200+(GEN>=3?32:0);clearTown();TOWN_SEED=seed;RN=mulberry(seed);WB=new Batch();GB=new Batch();HQ=SUP=SHOPB=null;
- var gr=new T.Mesh(new T.PlaneGeometry(440*MS+(GEN>=3?80:0),440*MS+(GEN>=3?80:0)),mat(0x5f9e4a));gr.rotation.x=-Math.PI/2;ROOT.add(gr);
+function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS-1)*200+(GEN>=3?32:0);TH=Math.ceil((200*MS+40)/64)*64;RING=TH+256;if(GEN>=4)LIM=GEN>=5?1e9:RING-3;clearTown();TOWN_SEED=seed;RN=mulberry(seed);WB=new Batch();GB=new Batch();HQ=SUP=SHOPB=null;
+ var GS=GEN>=4?2*TH:440*MS+(GEN>=3?80:0),gr=new T.Mesh(new T.PlaneGeometry(GS,GS),mat(0x5f9e4a));gr.rotation.x=-Math.PI/2;ROOT.add(gr);
  function lines(){var n=RN()<.5?4:5;if(MS>1)n=Math.round((n-1)*MS)+1;var a=[],sp=340*MS/(n-1);for(var i=0;i<n;i++)a.push(Math.round(-170*MS+i*sp+(i>0&&i<n-1?rr(-9,9):0)));return a}
- ROADX=lines();ROADZ=lines();
+ ROADX=lines();ROADZ=lines();MIDX=ROADX[Math.floor(ROADX.length/2)];MIDZ=ROADZ[Math.floor(ROADZ.length/2)];
  var dn=shuffle(DN1.slice());TOWN_NAME=rpick(DN1)+" "+rpick(TOWNN);
  for(var i=0;i<ROADX.length-1;i++)for(var j=0;j<ROADZ.length-1;j++)BLOCKS.push({x0:ROADX[i]+8.5,x1:ROADX[i+1]-8.5,z0:ROADZ[j]+8.5,z1:ROADZ[j+1]-8.5});
  shuffle(BLOCKS);BLOCKS[0].t="hq";for(var si=1;si<=MS;si++)BLOCKS[si].t="supply";/* one Supply Store per map size step */
@@ -144,6 +144,8 @@ function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS
  ROADZ.forEach(function(v){WB.add(F-E,.1,10,0x44464a,0,.062,v);segs(ROADX).forEach(function(sg){var L=sg[1]-sg[0],m=(sg[0]+sg[1])/2;
   [-6.5,6.5].forEach(function(o){WB.add(L,.14,3,0xbdb8aa,m,.081,v+o)});for(var x=sg[0]+3;x<sg[1]-2;x+=7)WB.add(3,.11,.25,0xeeeecc,x,.066,v);
   for(var x=sg[0]+10,k=0;x<sg[1]-6;x+=34,k++)lamp(x,v+(k%2?7.2:-7.2),0,k%2?-1:1)})});
+ if(GEN>=4){/* the middle streets run on out of town as highways */[[E,-TH],[F,TH]].forEach(function(s){var a=Math.min(s[0],s[1]),b=Math.max(s[0],s[1]),L=b-a,m=(a+b)/2;
+  WB.add(10,.1,L,0x44464a,MIDX,.06,m);WB.add(L,.1,10,0x44464a,m,.062,MIDZ);for(var t=a+2;t<b-1;t+=4){WB.add(.14,.11,2,0xf2c230,MIDX-.2,.065,t);WB.add(.14,.11,2,0xf2c230,MIDX+.2,.065,t);WB.add(2,.11,.14,0xf2c230,t,.066,MIDZ-.2);WB.add(2,.11,.14,0xf2c230,t,.066,MIDZ+.2)}})}
  ROADX.forEach(function(x){ROADZ.forEach(function(z){for(var i=-2;i<=2;i++){WB.add(.9,.12,2.4,0xf4f4f4,x+i*1.8,.07,z-9.2);WB.add(.9,.12,2.4,0xf4f4f4,x+i*1.8,.07,z+9.2);
   WB.add(2.4,.12,.9,0xf4f4f4,x-9.2,.07,z+i*1.8);WB.add(2.4,.12,.9,0xf4f4f4,x+9.2,.07,z+i*1.8)}})});
  function lamp(x,z,ax,az){WB.add(.25,4.6,.25,0x4a4a4a,x,2.3,z);WB.add(.15+Math.abs(ax)*1.2,.15,.15+Math.abs(az)*1.2,0x4a4a4a,x+ax*.6,4.6,z+az*.6);
@@ -158,8 +160,18 @@ function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS
   for(var i=0;i<10;i++){var x=rr(b.x0+2,b.x1-2),z=rr(b.z0+2,b.z1-2),ok=true;for(var k=0;ok&&k<CL.length;k++){var c=CL[k];if(Math.abs(x-c[0])<c[2]+2.5&&Math.abs(z-c[1])<c[3]+2.5)ok=false}
    LOTS.forEach(function(L){if(Math.abs(x-L.x)<PROP[L.prop].fl[0]/2+6&&Math.abs(z-L.z)<PROP[L.prop].fl[1]/2+PROP[L.prop].yd+2)ok=false});if(ok)tree(x,z,rr(.8,1.2),true)}});
  buildDumps();
+ /* one-way streets (new worlds): one north-south and one east-west street, never the highways */
+ ONEW={};if(GEN>=4){var ox=ROADX.filter(function(v){return v!==MIDX}),oz=ROADZ.filter(function(v){return v!==MIDZ});
+  [[ox,"z"],[oz,"x"]].forEach(function(q){if(!q[0].length)return;var v=rpick(q[0]),d=RN()<.5?1:-1;ONEW[q[1]+v]=d;
+   for(var t=-170*MS;t<170*MS;t+=17){if((q[1]==="z"?ROADZ:ROADX).some(function(w){return Math.abs(w-t)<13}))continue;[-2.6,2.6].forEach(function(o){
+    if(q[1]==="z"){WB.add(.35,.11,2.4,0xf4f4f4,v+o,.068,t);WB.add(1.3,.11,.45,0xf4f4f4,v+o,.068,t+d*1.4);WB.add(.7,.11,.4,0xf4f4f4,v+o,.068,t+d*1.8)}
+    else{WB.add(2.4,.11,.35,0xf4f4f4,t,.068,v+o);WB.add(.45,.11,1.3,0xf4f4f4,t+d*1.4,.068,v+o);WB.add(.4,.11,.7,0xf4f4f4,t+d*1.8,.068,v+o)}})}
+   (q[1]==="z"?ROADZ:ROADX).forEach(function(w){[-1,1].forEach(function(sd){var sx=q[1]==="z"?v+sd*6.2:w+sd*10.5,sz=q[1]==="z"?w+sd*10.5:v+sd*6.2;
+    WB.add(.12,2.4,.12,0x555555,sx,1.2,sz);WB.add(q[1]==="z"?.08:1.5,.5,q[1]==="z"?1.5:.08,0x111111,sx,2.3,sz);WB.add(q[1]==="z"?.1:.9,.12,q[1]==="z"?.9:.1,0xffffff,sx,2.3,sz)})})})}
  /* forest edge */
- for(var x=-198*MS;x<=198*MS;x+=8)for(var z=-198*MS;z<=198*MS;z+=8){if(Math.abs(x)<180*MS&&Math.abs(z)<180*MS)continue;tree(x+rr(-3,3),z+rr(-3,3),rr(.9,1.5),false)}
+ if(GEN>=4){for(var x=-TH+4;x<=TH-4;x+=11)for(var z=-TH+4;z<=TH-4;z+=11){if(Math.abs(x)<180*MS&&Math.abs(z)<180*MS)continue;var tx=x+rr(-3,3),tz=z+rr(-3,3);
+   if(Math.abs(tx-MIDX)<11||Math.abs(tz-MIDZ)<11||DUMPS.some(function(d){return Math.abs(tx-d.m[0])<19&&Math.abs(tz-d.m[1])<19})||RN()<.35)continue;tree(tx,tz,rr(.9,1.5),false)}}
+ else for(var x=-198*MS;x<=198*MS;x+=8)for(var z=-198*MS;z<=198*MS;z+=8){if(Math.abs(x)<180*MS&&Math.abs(z)<180*MS)continue;tree(x+rr(-3,3),z+rr(-3,3),rr(.9,1.5),false)}
  WB.mesh(ROOT);GB.mesh(ROOT,GMAT);
  /* lawns (own material so their color can show lawn health) */
  LOTS.forEach(function(L,i){if(!L.lawn)return;var m=new T.Mesh(BG,new T.MeshLambertMaterial({color:0x4fa83a,flatShading:true}));m.material.own=1;m.scale.set(L.lawn.w,.06,L.lawn.d);m.position.set(L.lawn.x,.1,L.lawn.z);ROOT.add(m);LAWNS[i]=m});
@@ -172,7 +184,7 @@ function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS
  var pg=new T.BufferGeometry();pg.setAttribute("position",new T.Float32BufferAttribute(pos,3));
  POOLM=new T.Mesh(pg,new T.MeshBasicMaterial({color:0xffd890,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));POOLM.material.own=1;ROOT.add(POOLM);
  if(!HQ||!SUP){logEv("town retry "+seed);buildTown(seed+1,opt);return}
- makeNpcs();RN=Math.random;logEv("town "+seed+" "+TOWN_NAME+" lots "+LOTS.length+" blocks "+BLOCKS.length+" colliders "+CL.length)}
+ countryInit();makeNpcs();RN=Math.random;logEv("town "+seed+" "+TOWN_NAME+" lots "+LOTS.length+" blocks "+BLOCKS.length+" colliders "+CL.length)}
 /* Parking spaces at HQ for the fleet */
 function slot(i){var hd=PROP.hq.fl[1]/2;return lw(HQ,-10.5+7*(i%4),hd+6+8*Math.floor(i/4))}
 function slotH(){return HQ.f>0?0:Math.PI}
