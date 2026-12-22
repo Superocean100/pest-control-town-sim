@@ -82,6 +82,8 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🌱 Seeds work like Minecraft: the same seed makes the same land, roads, towns and properties for anyone; text seeds are case-sensitive ("Bugtown" and "bugtown" are different worlds). Jobs, weather and pests still change every day.
 - 👷 Techs finish jobs anywhere in the world, even far away in areas you haven't loaded.
 
+- 🗺️ Explored land never changes: once you've been somewhere, its land, roads, buildings and trees stay exactly the same when you leave and come back, reload, or explore in a different order. Jobs, customers, pests, weather and traffic still change. Future updates add new land features only to new worlds.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).
