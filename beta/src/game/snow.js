@@ -100,7 +100,9 @@ function updateSnowLawn(m){if(season()===3)m.material.color.setHex(0xf2f5f8)}
 /* commercial, public and rural properties can buy bare ground / vegetation programs (fence lines, gravel lots, cracks) */
 ["restaurant","warehouse","mall","hotel","gasstation","office","grocery","school","church","cityhall","library","firestation","hospital","citypark","ballpark","golfclub","campground","marina","fairground","ranch","apartment","farmhouse"].forEach(function(k){var Q=PROP[k];if(Q&&Q.svc&&Q.svc.indexOf("veg")<0)Q.svc.push("veg")});
 (function(){
- var lt=landTick;landTick=function(dt){lt(dt);snowGearSync();snowFx(dt);driveSnow(dt)};
+ var lt=landTick,cvT=0;landTick=function(dt){lt(dt);if(season()===3&&CO.snowIn==null)winterWx();snowGearSync();snowFx(dt);driveSnow(dt);
+  /* snow sits on every driveway and lot that still needs plowing */
+  cvT-=dt;if(cvT<=0){cvT=1;spots.forEach(function(s){if(s.done||s.p!=="plow"||!lawnRect(s))return;var o=SWATH[s.c+"/"+s.p];if(!o||o.s!==s)swathOf(s)})}};
  var ul=updateLawn;updateLawn=function(li){ul(li);var m=LAWNS[li];if(m)updateSnowLawn(m)};
  var tc=tcol;tcol=function(x,z,h,b){var c=tc(x,z,h,b);if(season&&CO&&season()===3&&h>-.25){var k=new T.Color(c).lerp(new T.Color(0xeef2f5),.75);return k.getHex()}return c};
  var ld=landDone;landDone=function(cu,s,k){ld(cu,s,k);var t=TOOLS[k]||{};

@@ -22,9 +22,11 @@ for top in ["index.html", "sw.js", "manifest.webmanifest", "css", "src", "lib", 
             rel = os.path.relpath(fp, src).replace(os.sep, "/")
             b = open(fp, "rb").read()
             files[rel] = [TYPES[ext], base64.b64encode(b).decode(), 1] if ext == ".png" else [TYPES[ext], b.decode("utf-8")]
+import re
+m = re.search(r"-pcts-(\d+)", open(os.path.join(src, "sw.js")).read()); BUILD = m.group(1) if m else ""
 LOCK = ch == "beta"          # beta also needs the owner's passcode (Worker secret PASS)
 NEEDCODE = ch == "live"      # live sign-ups need a 5-digit invite code
-js = "const F=" + json.dumps(files, ensure_ascii=False) + ";\nconst LOCK=" + ("true" if LOCK else "false") + ",NEEDCODE=" + ("true" if NEEDCODE else "false") + ",CH=" + json.dumps(ch) + ";\n" + r"""
+js = "const F=" + json.dumps(files, ensure_ascii=False) + ";\nconst LOCK=" + ("true" if LOCK else "false") + ",NEEDCODE=" + ("true" if NEEDCODE else "false") + ",CH=" + json.dumps(ch) + ",BUILD=" + json.dumps(BUILD) + ";\n" + r"""
 const bin = {}, enc = new TextEncoder();
 function body(f, k) { if (!f[2]) return f[1]; if (!bin[k]) { const s = atob(f[1]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); bin[k] = u; } return bin[k]; }
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -98,7 +100,7 @@ export default {
     }
     let k = k0; if (k === "" || k.endsWith("/")) k += "index.html";
     const f = F[k]; if (!f) return new Response("Not found", { status: 404 });
-    return new Response(body(f, k), { headers: { "Content-Type": f[0], "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" } });
+    return new Response(body(f, k), { headers: { "Content-Type": f[0], "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff", "X-Build": BUILD } });
   }
 };
 """

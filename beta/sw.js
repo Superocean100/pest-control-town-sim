@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
 const CH = self.location.pathname.includes("/beta/") || self.location.hostname.includes("-beta.") ? "beta" : "live";
-const VERSION = CH + "-pcts-20261222050151";
+const VERSION = CH + "-pcts-20261222052154";
 const FILES = [
   "./",
   "css/style.css",
@@ -53,7 +53,14 @@ const FILES = [
   "src/world/town.js"
 ];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  /* every file must come from this same build (right after an update, Cloudflare can briefly serve a mix).
+     A mixed set is thrown away and the update is tried again on the next launch. */
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => fetch(f, { cache: "no-store" }).then(r => {
+    if (!r.ok) throw new Error("missing " + f);
+    const b = r.headers.get("X-Build");
+    if (b && VERSION.indexOf(b) < 0) throw new Error("mixed build " + f);
+    return [f, r];
+  }))).then(rs => Promise.all(rs.map(x => c.put(x[0], x[1]))))).then(() => self.skipWaiting()).catch(err => caches.delete(VERSION).then(() => { throw err; })));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && (k.startsWith(CH + "-") || k.startsWith("pcts-"))).map(k => caches.delete(k)))).then(() => self.clients.claim()));
