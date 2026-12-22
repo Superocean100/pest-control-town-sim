@@ -179,6 +179,9 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
  genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
  var nseas=season(day)!==ss?(ss===3?`<p><b>❄️ Winter has arrived!</b> <span class="m">10 days of snow and ice. Pest and lawn work stops: plow driveways and lots, de-ice, shovel walks and salt steps. Plows, booms, snow tools and ice melt are in the stores now.</span></p>`:`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">${season(day)===3?"The snow is over. Pest, lawn and yard work is back.":"Different pests and weeds are active now."}</span></p>`):"";
+ /* costs charged during the wrap-up itself (yard waste left out, refuels, truck trouble) belong to the day that just ended */
+ if(LG){LG0.inc=JSON.parse(JSON.stringify(LG.inc));LG0.exp=JSON.parse(JSON.stringify(LG.exp))}
+ var NL=CO.led;if(NL&&NL!==LG&&NL.d===CO.day){["inc","exp"].forEach(function(b){for(var k in NL[b])LG0[b][k]=(LG0[b][k]||0)+NL[b][k]});CO.led={d:CO.day,m0:CO.money,inc:{},exp:{}}}
  var LGH=ledHtml(LG0,{inc:{"Rent income":rn},exp:{"Wages":w,"Loan payments":pay},net:CO.money-LG0.m0});
  show(`<div class="box daysum"><h2>🌙 Day ${day} summary</h2>${LGH}<p class="m">Jobs you finished: ${money(earned)} · Daily goals done: ${goalsDone}/3${ms?" · ⚠️ Missed visits: "+ms+" (reputation and satisfaction dropped)":""}</p>
  ${rep.length?`<div class="m">${rep.join("<br>")}</div>`:""}${lost.length?`<p>${lost.join("<br>")}</p>`:""}

@@ -14,7 +14,7 @@ function snowPrice(c){var L=LOTS[c.lot],a=L&&L.pave?L.pave.w*L.pave.d:0;return M
 function jobBase(c){return season()===3&&!c.emg?snowPrice(c):c.price+(c.job&&c.job.extra||0)}
 
 /* ---------- where things go on a lot ---------- */
-function walkPt(L){var P=PROP[L.prop],hd=P.fl[1]/2,hw=P.fl[0]/2;if(L.lawn&&!(L.pave&&L.pave.w>6))return[L.x+(Math.random()-.5)*.6,L.lawn.z+(Math.random()-.5)*L.lawn.d*.6];return lw(L,(Math.random()-.5)*hw*1.4,hd+.9)}
+function walkPt(L){var P=PROP[L.prop],hd=P.fl[1]/2,hw=P.fl[0]/2;if(L.lawn&&!(L.pave&&L.pave.w>6))return[L.x+(Math.random()-.5)*.6,L.lawn.z+(Math.random()-.5)*L.lawn.d*.6];var sd=Math.random()<.5?-1:1;return lw(L,sd*(1.8+Math.random()*Math.max(.5,hw*.6)),hd+1)}
 function stepsPt(L){var P=PROP[L.prop];return lw(L,(Math.random()-.5)*1.2,P.fl[1]/2+.7)}
 function edgePt(L){var P=PROP[L.prop],hw=P.fl[0]/2,hd=P.fl[1]/2,sd=Math.random()<.5?-1:1;return lw(L,sd*(hw+2.4),(Math.random()-.5)*P.fl[1]*.9-hd*.2)}
 
