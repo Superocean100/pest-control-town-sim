@@ -27,7 +27,8 @@ function truckModel(k,col){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,g=new T.Group()
   var d0=cz-.85,dl=d0+L/2,dz=(d0-L/2)/2;B(W,.12,dl,0x6e6e6e,0,r+.75,dz);
   [-1,1].forEach(function(s){var cb=B(.5,.62,dl*.62,0xd5d8da,s*(W/2-.25),r+.35,dz+.1);for(var i=0;i<4;i++)B(.02,.03,dl*.6,0x9aa0a4,s*(W/2+.005),r+.15+i*.14,dz+.1);B(.04,.08,.2,CHR,s*(W/2+.02),r+.55,dz+.1)});
   B(W*.92,1,.6,0xd5d8da,0,r+1.3,d0-.33);B(W*.6,.02,.02,0x9aa0a4,0,r+1.5,d0-.64);
-  tankM(g,t.tanks[0],0,r+.82,d0-1.55,"z");tankM(g,t.tanks[1],-.5,r+.82,-L/2+1.35,"z");tankM(g,t.tanks[2],.5,r+.82,-L/2+1.35,"z");
+  if(M.tin){var zz=d0-.7;t.tanks.forEach(function(gal,i){var rr=gal>=400?.8:gal>=300?.72:.62;var m=cyl(rr,W*.94,0xc9ccce,0,r+.85+rr,zz-rr,g,"x");g.tankM.push(m);[-1,1].forEach(function(s){cyl(rr+.02,.06,0x777777,s*W*.4,r+.85+rr,zz-rr,g,"x")});B(.5,.06,.5,0x777777,0,r+.85+rr*2,zz-rr);zz-=rr*2+.12})}
+  else{tankM(g,t.tanks[0],0,r+.82,d0-1.55,"z");tankM(g,t.tanks[1],-.5,r+.82,-L/2+1.35,"z");tankM(g,t.tanks[2],.5,r+.82,-L/2+1.35,"z")}
   [-.7,0,.7].forEach(function(x){reel(g,x,r+1.05,-L/2+.35)})}
  else if(M.b==="van"){
   P(W,.9,M.hood,0,r+.55,L/2-M.hood/2);B(W*.7,.3,.05,BLK,0,r+.6,L/2+.01);
@@ -35,11 +36,23 @@ function truckModel(k,col){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,g=new T.Group()
   var bl=L-M.hood;P(W,M.H-.45,bl,0,r+(M.H-.45)/2+.12,-L/2+bl/2);B(W*.86,.55,.05,GL,0,r+1.45,L/2-M.hood-.01);
   [-1,1].forEach(function(s){B(.05,.5,.8,GL,s*(W/2+.005),r+1.45,L/2-M.hood-.5)});P2(W+.02,.16,bl,0,r+.85,-L/2+bl/2);
   B(.03,M.H-.6,.03,0x555555,0,r+1.1,-L/2-.005)}
+ else if(M.b==="jeep"){
+  /* Jepson: flat fenders, seven-slot grille, round lamps, soft top; the Gladius adds a short bed */
+  var hd=1.25,hz2=L/2-hd/2;P(W*.82,.6,hd,0,r+.72,hz2);[-1,1].forEach(function(s){B(.32,.08,hd+.4,0x222222,s*(W/2-.12),r+.72,hz2-.1);B(.3,.08,.9,0x222222,s*(W/2-.12),r+.55,-L/2+.8)});
+  B(W*.62,.5,.05,BLK,0,r+.75,L/2+.01);for(var i=0;i<7;i++)B(.04,.42,.06,dk,(i-3)*W*.075,r+.75,L/2+.02);[-1,1].forEach(function(s){cyl(.11,.06,0xfff3c4,s*W*.34,r+.82,L/2+.03,g,"z")});
+  B(W*.9,.1,.16,BLK,0,r+.32,L/2+.05);var tl=M.bed?2.1:L-hd-.2,tz=L/2-hd-tl/2;P(W,.62,tl,0,r+.82,tz);B(W*.86,.45,.05,GL,0,r+1.42,L/2-hd-.02);
+  B(W*.96,.65,tl*.9,0x2a2a2a,0,r+1.48,tz-.05);[-1,1].forEach(function(s){B(.04,.36,tl*.6,GL,s*(W*.48+.01),r+1.45,tz+.05)});P2(W+.02,.12,tl,0,r+.62,tz);
+  if(M.bed){var bl3=L-hd-tl,bz3=-L/2+bl3/2;B(W*.92,.08,bl3,0x2e2e2e,0,r+.55,bz3);[-1,1].forEach(function(s){P(.08,.5,bl3,s*W*.46,r+.82,bz3)});P(W*.92,.5,.08,0,r+.82,-L/2+.04);
+   if(t.tanks.length){tankM(g,t.tanks[0],0,r+.6,bz3+.1,"x");reel(g,0,r+.6,-L/2+.3)}else g.bed={x:0,y:r+.6,z:bz3,w:W*.8,d:bl3*.85}}
+  else{cyl(.36,.24,0x222222,0,r+.9,-L/2-.1,g,"z");if(t.tanks.length){tankM(g,t.tanks[0],0,r+.75,-L/2+.75,"x");reel(g,.45,r+.75,-L/2+.3)}}}
  else{
   /* conventional: long hood, boxy cab */
   var hz=L/2-M.hood/2,cb2=L/2-M.hood-M.cab/2;P(W*.96,.62,M.hood,0,r+.6,hz);
-  B(W*.72,.4,.05,BLK,0,r+.62,L/2+.01);for(var i=0;i<3;i++)B(W*.7,.03,.06,CHR,0,r+.5+i*.12,L/2+.015);
-  [-1,1].forEach(function(s){B(.34,.2,.06,0xfff3c4,s*W*.34,r+.68,L/2+.02);B(.12,.2,.06,0xffa020,s*(W/2-.06),r+.68,L/2+.02);B(.08,.3,.14,BLK,s*(W/2+.14),r+1.45,L/2-M.hood-.1)});
+  B(W*.72,.4,.05,BLK,0,r+.62,L/2+.01);
+  if(M.gr==="crate"){/* crate grille, a centre bar and square stacked lamps */for(var i=0;i<4;i++)B(.03,.38,.06,CHR,(i-1.5)*W*.16,r+.62,L/2+.015);B(W*.72,.07,.07,CHR,0,r+.64,L/2+.02);B(.16,.1,.07,0xd8b030,0,r+.64,L/2+.03)}
+  else if(M.gr==="cross"){/* big-rig crosshair grille that stands up past the hood */B(W*.62,.62,.06,CHR,0,r+.72,L/2+.01);B(W*.58,.06,.08,CHR,0,r+.72,L/2+.03);B(.07,.58,.08,CHR,0,r+.72,L/2+.03);for(var i=0;i<2;i++)[-1,1].forEach(function(s){B(.03,.5,.07,0x777777,s*W*(.08+i*.1),r+.72,L/2+.02)})}
+  else for(var i=0;i<3;i++)B(W*.7,.03,.06,CHR,0,r+.5+i*.12,L/2+.015);
+  [-1,1].forEach(function(s){if(M.gr==="crate"){B(.3,.12,.06,0xfff3c4,s*W*.36,r+.74,L/2+.02);B(.3,.1,.06,0xfff3c4,s*W*.36,r+.6,L/2+.02)}else B(.34,.2,.06,0xfff3c4,s*W*.34,r+.68,L/2+.02);B(.12,.2,.06,0xffa020,s*(W/2-.06),r+.68,L/2+.02);B(.08,.3,.14,BLK,s*(W/2+.14),r+1.45,L/2-M.hood-.1)});
   P(W,.8,M.cab,0,r+.65,cb2);P(W*.94,.7,M.cab*.86,0,r+1.4,cb2-.05);B(W*.84,.5,.05,GL,0,r+1.42,L/2-M.hood-.04);
   [-1,1].forEach(function(s){if(M.crew){/* crew cab: front and rear door windows, and a door seam */B(.05,.46,M.cab*.36,GL,s*(W*.47+.005),r+1.42,cb2+M.cab*.24);B(.05,.46,M.cab*.32,GL,s*(W*.47+.005),r+1.42,cb2-M.cab*.2);B(.02,.75,.03,0x333333,s*(W/2+.005),r+.85,cb2+.02)}else B(.05,.46,M.cab*.55,GL,s*(W*.47+.005),r+1.42,cb2+.05)});P2(W*.97,.14,M.hood+M.cab,0,r+.42,L/2-(M.hood+M.cab)/2);
   var b0=L/2-M.hood-M.cab,bl2=b0+L/2,bz=(b0-L/2)/2;

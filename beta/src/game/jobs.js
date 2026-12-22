@@ -78,7 +78,7 @@ function nearSpot(){var best=null,bd=99;if(drv>=0||jobsClosed())return null;var 
 /* what you're spraying with: the hose's tank mix, or the product in your hand */
 function curK(){if(HOSE){var t=hoseTank();return t&&t.g>0?t.k:null}return heldP()}
 /* how fast your setup treats this spot: equipment, clothes and the off-hand tool all help */
-function speedMul(k,sp){var p=PRs[k],P=PE[sp.p],m=1+.4*CO.eq.pow,w=CO.wear,o=offTool();
+function speedMul(k,sp){var p=PRs[k],P=PE[sp.p],m=1+.4*CO.eq.pow,w=CO.wear,o=offTool();m*=1+gearSp(p.form,sp);
  if(CO.eq.hose&&sp.zone&&(P.svc==="lawn"||P.svc==="rock"))m*=1.3;
  var hb=CLOTH[w.head].bonus;if(hb&&hb[sp.p])m*=1+hb[sp.p];var hf=CLOTH[w.head].fx;if(hf&&hf[p.form])m*=1+hf[p.form];
  if(CLOTH[w.feet].lawn&&(P.lawn||P.rock||sp.zone&&(P.svc==="lawn"||P.svc==="rock")))m*=1+CLOTH[w.feet].lawn;
@@ -131,3 +131,7 @@ function clearSpot(s,k,remote){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);i
   updateLawn(cu.lot)}
  CO.stats.spots++;addXP(5);goalEv("spot",P.svc);SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");
  if(cu&&cu.job&&cu.job.list.every(function(i){return i.done})){var rv=finishCust(cu,false);toast("🎉 "+cu.name+" complete! +"+money(rv)+(cu.wrong===0&&cu.sat>=60?" (tip included)":""));SFX.play("cash");haptic("success");updateSigns();save();if(!coopGuest()&&!CO.cust.some(function(c){return due(c)&&!c.done}))setTimeout(function(){toast("🏁 All of today's stops are done! Restock, take new calls, or end the day from 📱 Menu → Jobs.")},2600)}}
+
+/* spray gear on your hotbar (backpack sprayers, dusters, granule spreaders) speeds up that kind of product */
+function gearSp(form,sp){var best=0,h=CO.inv.hot;for(var i=0;i<hotSize();i++){var x=h[i];if(!x||!x.t)continue;var t=TOOLS[x.k];if(!t||!t.sp)continue;
+ var f=t.f==="liquid"?(form==="liquid"||form==="fog"):t.f===form;if(!f)continue;var v=t.sp*(t.mos&&sp&&/mosq/.test(sp.p)?1.5:1);if(v>best)best=v}return best}

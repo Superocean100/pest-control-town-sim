@@ -190,3 +190,5 @@ body.steerw #knob{left:0;top:0;width:96px;height:96px;margin:-7px;border-radius:
 body.steerw #knob:after{content:"";position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:#ffffffa8}
 
 .slotc{border-top:1px solid #0001;padding:6px 0}.slotc.cur b{color:#2f7d32}
+
+.brsel{width:100%;margin:4px 0;font-size:12px;padding:3px;border-radius:6px}

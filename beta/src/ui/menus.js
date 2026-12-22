@@ -64,7 +64,7 @@ Office:function(){var h=`<div class="box"><h3>📜 Licenses</h3><div class="m">E
 Shop:function(){return shopHtml()},
 "Workwear":function(){return wearHtml()},
 "Equipment":function(){return equipHtml()},
-"Truck dealer":function(){return dealerHtml()},
+"Truck dealer":function(){return dealerHtml("halstead")},"Chevrel dealer":function(){return dealerHtml("chevrel")},"Ramsey dealer":function(){return dealerHtml("ramsey")},
 "Real estate":function(){return realtyHtml()}};
 function treatsList(k){return Object.keys(PRs[k].ok).map(function(p){return PE[p].e}).join(" ")}
 function copyText(t){function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("📋 Copied")}catch(e){toast("Select the text and copy it")}ta.remove()}

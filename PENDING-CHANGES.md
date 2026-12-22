@@ -64,6 +64,16 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🌧️ Rain: some days have showers (more in spring and fall, almost every day in a Rainy week). Grey sky, rain streaks and a soft rain sound (Effects volume). The top of the screen says when rain is coming.
 - 🛞 Slippery roads: wet roads (during rain and for a while after), snow and ice give less grip. Trucks slide in turns, speed up slower and take longer to stop; your phone gives a little buzz when you skid.
 
+- 🏁 Two rival truck makers, each with its own dealership in the shopping district (either side of the display lot):
+  - **Chevrel:** quicker, lighter trucks with a crate grille and square stacked lamps (S10-Scout, C1500 Silverline, K2500, C3500 dually). It also sells the Kato cabovers, like Chevy dealers once sold Isuzu-built cabovers.
+  - **Ramsey Trucks:** big crosshair grille, heaviest payloads, a bit slower (Dakar compact, 1500, 2500 diesel, 3500 diesel dually).
+  - The original Halstead dealer keeps the Rancher, Hauler and Workhorse.
+- 🚙 Jepson Wrangle 4×4 (25-gal sprayer) and Jepson Gladius pickup (50-gal skid), sold at Ramsey. Both tow trailers better (+30% and +50%).
+- 🛢️ Kato tin-can tanker: a cabover with big round tanks laid sideways (400 + 300 + 200 gal) and 3 hose reels.
+- 🔧 Equipment brands: about 300 brand-name tools with parody names (Mississippi, DeWaltz, Stile, Huskwarden, Ekko, Eggo, Ryobee, Draftsman, Taro, John Steer, Swag, Exmarsh, Hondo, Cub Cadette, Kubono). Each tool card has a brand picker: same job, different price, speed and colour. Battery brands need no gas.
+- 🎒 New spray gear in Equipment from B&Z, FloZen, Chapman, Birchmeyer, Polo and Jacko: 5 backpack sprayers (pump to mist blower), 3 dusters and 2 granule spreaders. Keep one on your hotbar to treat that type of product faster (up to +45%).
+- 🏆 107 new achievements deep into the end game (up to 10,000 jobs, $25 million earned, 10 years in business, 20 trucks, a 5★ all-star tech, 100 achievements…). Existing saves get any they already qualify for.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).
