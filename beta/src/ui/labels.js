@@ -30,7 +30,7 @@ function pestLabel(q){var P=PE[q],f=dexOf().p[q];if(!f)return "";var ks=Object.k
  <div class="lbh">${P.e} ${P.n}</div><div class="lbai">✅ Treated ${f} time${f>1?"s":""}</div>
  <div class="lbsec"><b>Signs:</b> ${P.t}<br><b>Service:</b> ${LIC[P.svc]?LIC[P.svc].e+" "+LIC[P.svc].n:P.svc}${P.at&&WHERE[P.at]?"<br><b>Where:</b> "+WHERE[P.at]:""}${P.zone?"<br><b>Area treatment:</b> treat the whole area, not one spot.":""}${P.mob?"<br><b>Moves around:</b> follow it while you treat.":""}</div>
  <div class="lbsec"><b>PRODUCTS THAT WORK</b>${ks.length?ks.map(function(k){var u=prodUnlocked(k);return `<button class="lbrow" onclick="lbOpen('p','${k}')"><span>${FORMS[PRs[k].form].e} ${PRs[k].n}<br><span class="m">${PRs[k].d}</span></span><span class="m">${u?speedTxt(P.ok[k]):"🔒"}</span></button>`}).join(""):`<div class="m">Nothing on the shelves for this one.</div>`}</div></div>`}
-function labelsTab(){var d=dexOf(),h="";
+function labelsTab(){var d=dexOf(),h="";h+=`<p class="m" style="font-size:12px">Product names in this game are made-up parodies. They aren't real products and the game isn't connected to any manufacturer. Active ingredients are real chemical names.</p>`;
  if(LBSEL)h+=LBSEL.t==="p"&&PRs[LBSEL.k]?prodLabel(LBSEL.k):PE[LBSEL.k]?pestLabel(LBSEL.k):"";
  var nu=PK.filter(prodUnlocked).length,nf=PEK.filter(function(q){return d.p[q]}).length;
  h+=`<div class="box"><h3>📄 Labels</h3><div class="seg" style="--n:2;--i:${LBK==="p"?0:1}"><i></i><button class="${LBK==="p"?"on":""}" onclick="LBK='p';menu('Labels')">🧴 Products ${nu}/${PK.length}</button><button class="${LBK==="b"?"on":""}" onclick="LBK='b';menu('Labels')">🐜 Pests ${nf}/${PEK.length}</button></div>

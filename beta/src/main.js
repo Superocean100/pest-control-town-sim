@@ -24,14 +24,14 @@ function setup(){mode="title";var n=SETMS;show(`<div class="box setup"><h2>🌎 
  <p>Every town gets:<br>🧪 ${n} Supply Store${n>1?"s":""} (products)<br>👕 ${n} Workwear store${n>1?"s":""} (clothes & belts)<br>🔧 ${n} Equipment store${n>1?"s":""}<br>🚚 ${n} Truck dealer${n>1?"s":""}<br>🏡 ${n} Real estate office${n>1?"s":""}<br>🏭 ${3*n} company properties to buy (3 sizes)</p>
  <p class="m">Towns are randomly generated: homes, apartments, farms, shops, hotels, schools, churches, city hall, hospitals, city parks and sports fields, all with their own pests, lawns and trees.</p>
  <button class="b p w" onclick="newG(SETMS)">Create world</button><button class="b w" onclick="window.title()">Back</button></div>`)}
-function newG(ms){ms=ms||1;buildTown(newSeed(),{ms:ms,gen:2});fresh(TOWN_SEED);CO.ms=ms;CO.gen=2;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
+function newG(ms){ms=ms||1;buildTown(newSeed(),{ms:ms,gen:3});fresh(TOWN_SEED);CO.ms=ms;CO.gen=3;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
 var last=0;
 function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;
  try{
  npcTick(dt,fx,fz);buildingsTick(dt,fx,fz);
- if(mode==="play"){fpsTick(dt);CO.t+=dt*1.6;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
+ if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);jobTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
   if(CO.emg){var e=custById(CO.emg);if(!e||CO.t>e.emg.until)emgFail()}
-  if(CO.t>=DAY1)endDay()}
+  if(wasPrep&&CO.t>=OPEN)toast("☀️ 8 AM: you're open for business!");ledger();if(CO.t>=WORKEND){CO.t=WORKEND;if(!CO.night){CO.night=1;nightStart()}}}
   if(frame%4===0)hudTick();if(frame%5===0)drawMini()}
  padTick(dt);toastTick(dt);skyTick(CO?CO.t:600);mpTick(dt);if(frame%30===0)cloudTick(.5);
  }catch(e){if(frame%60===0)logEv("LOOP "+e.message)}

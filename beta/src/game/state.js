@@ -1,9 +1,9 @@
 /* Company state, save/load, small helpers. No rendering code in here. */
 var CO,sel=null,mode="title",/* nothing saves until a company is started or continued */tab="Map",spots=[],drv=-1,cy=0,tt=0,dragT=0,treat=false,joy=null,keys={},near=null,lastW=0,FL=[],tv=0,frame=0,TQ=[],tmr=0;
-var DAY0=480,DAY1=1320,SAVEKEY="pcs6";
+var DAY0=420,OPEN=480,DAY1=1320,WORKEND=1200,SAVEKEY="pcs6";
 function rand(){return Math.random()-.5}
 function season(d){return Math.floor(((d||CO.day)-1)/7)%4}
-function lotKey(L){return L.u?L.u.n:L.prop}
+function lotKey(L){return L.u?L.u.n:(PROP[L.prop].base||L.prop)}
 function lotPrice(L){return L.u?L.u.price:PROP[L.prop].price}
 function lotBuy(L){return L.u?L.u.buy:PROP[L.prop].buy}
 function lotTitle(L){return L.u?L.u.t:PROP[L.prop].n}
@@ -13,6 +13,12 @@ function lotSvc(L){return L.u?L.u.svc:PROP[L.prop].svc}
 function em(c){return lotEmoji(LOTS[c.lot])}
 function custById(id){return CO.cust.find(function(x){return x.id===id})}
 function isNight(){return CO.t>=1140}
+/* after 9 PM the clock stops: no more jobs until you wrap up the day, but stores stay open */
+function afterHours(){return !!CO&&CO.t>=WORKEND}
+/* 7-8 AM is prep time: stock up and get ready, jobs open at 8 */
+function prepHour(){return !!CO&&CO.t<OPEN}
+function jobsClosed(){return afterHours()||prepHour()}
+function openNow(){if(!CO||!prepHour()||coopGuest())return;CO.t=OPEN;toast("☀️ Open for business! Jobs are open until 8 PM.");if(coopHost()){MP.dirty=true;MP.snapT=0}}
 function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;if(OPT.clock24)return (h%24)+":"+(m<10?"0":"")+m;return ((h+11)%12+1)+":"+(m<10?"0":"")+m+(h>=12&&h<24?"pm":"am")}
 function money(n){return "$"+Math.round(n).toLocaleString()}
 function svcIcons(c){return c.svc.map(function(s){return LIC[s].e}).join("")}
@@ -26,7 +32,7 @@ function newSeed(){return (Math.random()*1e9)|0}
 
 function fresh(seed){
  var s=slot(0);
- CO={v:4,seed:seed,town:TOWN_NAME,day:1,t:DAY0,money:600,rep:50,nid:1,xp:0,lvl:1,
+ CO={v:4,seed:seed,town:TOWN_NAME,day:1,t:OPEN,money:600,rep:50,nid:1,xp:0,lvl:1,
   lic:{pest:1,termite:1},eq:{},hand:0,
   cust:[],leads:[],calls:[],staff:[],cands:[],owned:{},debt:0,evt:0,ads:0,deals:{},wp:null,emg:null,
   stats:{jobs:0,earned:0,perfect:0,spots:0,pre:0,emg:0,night:0,earnDay:0,fixes:0},ach:{},goals:[],tut:0,_tutT:0,

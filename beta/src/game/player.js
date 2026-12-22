@@ -35,15 +35,21 @@ function nearestTruck(r){var bi=-1,bd=99;CO.fleet.forEach(function(f,i){var d=Ma
 function gearTruck(){return drv>=0?drv:nearestTruck(8)}
 function nearM(m,r){return !!m&&Math.hypot(pl.position.x-m[0],pl.position.z-m[1])<(r||7)}
 function inspR(){return offTool()==="lens"?6.5:3.4}
+/* PFL = which floor you're on (0 ground, 1 upstairs). Stairs are inside two-story homes. */
+var PFL=0,FLH=2.72;
+function stairNear(){for(var i=0;i<BL.length;i++){var b=BL[i];if(b&&b.stair&&Math.hypot(pl.position.x-b.stair.x,pl.position.z-b.stair.z)<1.9)return b}return null}
+function setFloor(n){PFL=n;pl.position.y=n*FLH;SFX.play("latch");haptic("light")}
+function floorTick(){if(!PFL)return;var b=null;for(var i=0;i<BL.length;i++){var q=BL[i];if(q&&q.st2&&Math.abs(pl.position.x-q.x)<q.hw+.3&&Math.abs(pl.position.z-q.z)<q.hd+.3){b=q;break}}if(!b){PFL=0;pl.position.y=0}}
 function actCtx(){if(drv>=0)return "Exit";var best=null,d0=inspR();
- spots.forEach(function(s){var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z);if(!s.done&&!s.i&&d<d0){d0=d;best=s}});
- if(best)return{s:best,l:"Inspect"};if(nearM(HQM))return "Office";if(SUPS.some(function(m){return nearM(m)}))return "Shop";
+ spots.forEach(function(s){var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z);if(!s.done&&!s.i&&(s.it.fl||0)===PFL&&d<d0){d0=d;best=s}});
+ if(best)return{s:best,l:"Inspect"};var sb=stairNear();if(sb)return{l:PFL?"Down":"Up",stair:sb};if(nearM(HQM))return "Office";if(SUPS.some(function(m){return nearM(m)}))return "Shop";
  var st=storeAt();if(st)return{l:st.n.split(" ")[0],store:st};
  if(atStorage())return{l:"Storage",tab:"Inventory"};
  var ti=nearestTruck(4.5);if(ti>=0)return CO.fleet[ti].prob?{l:"Repair",fix:ti}:"Drive";return null}
 function act(){var c=actCtx();if(!c||mode!=="play")return;
  if(c.s){if(isNight()&&!hasLight()){toast("🔦 Too dark to inspect. Hold a flashlight in your off hand or wear a headlamp.");SFX.play("buzz");return}
   c.s.i=true;c.s.it.i=1;inspectLook(c.s);SFX.play("inspect");haptic("light");toast(PE[c.s.p].e+" <b>"+c.s.n+"</b>: "+PE[c.s.p].t);rebar();return}
+ if(c.stair){setFloor(PFL?0:1);toast(PFL?"⬆️ Upstairs":"⬇️ Downstairs");return}
  if(c.fix!=null){startFix(c.fix);return}
  if(c.store){menu(c.store.n);return}
  if(c.tab){menu(c.tab);return}
@@ -66,7 +72,7 @@ function moveTick(dt){
  if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
  legL.rotation.x=Math.sin(tt)*.7*mg;legR.rotation.x=-Math.sin(tt)*.7*mg;push(pl.position,.55)}
 var THR=0;
-function camUpd(){var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5,t.z)}
+function camUpd(){var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z)}
 /* pick a hotbar slot to hold */
 function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}
 

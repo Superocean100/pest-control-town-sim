@@ -124,7 +124,7 @@ function mpTick(dt){if(!MP.on)return;peersTick(dt);if(!MP.ready||!CO)return;
  MP.posT-=dt;if(MP.posT<=0){var f=drv>=0?CO.fleet[drv]:null,m={t:"p",x:+pl.position.x.toFixed(2),z:+pl.position.z.toFixed(2),r:+pl.rotation.y.toFixed(2),d:drv,h:f?+f.h.toFixed(2):0,tt:f?f.t:"",pc:f?f.paint:0},s=JSON.stringify(m);
   if(s!==MP.lastPos||MP.posT<-2){mpSend(m);MP.lastPos=s;MP.posT=.16}else MP.posT=Math.max(MP.posT,-2.1)}
  if(coopHost()){MP.snapT-=dt;if((MP.dirty&&MP.snapT<3)||MP.snapT<=0){MP.dirty=false;MP.snapT=4;if(Object.keys(MP.peers).length)mpSend({t:"snap",co:shared(CO)})}}
- if(coopGuest()){MP.snapT-=dt;if(MP.snapT<=0){MP.snapT=8;mpSend({t:"pers",to:mpHostId(),pers:persOf(CO)})}if(CO.t>DAY1-1)CO.t=DAY1-1}
+ if(coopGuest()){MP.snapT-=dt;if(MP.snapT<=0){MP.snapT=8;mpSend({t:"pers",to:mpHostId(),pers:persOf(CO)})}if(CO.t>WORKEND)CO.t=WORKEND}
  MP.bkT=(MP.bkT==null?20:MP.bkT)-dt;if(MP.bkT<=0||MP.bkDay!==CO.day){MP.bkT=60;MP.bkDay=CO.day;mpBackup()}
  if(MP.mode==="versus"){MP.claimT=(MP.claimT||0)-dt;if(MP.claimT<=0){MP.claimT=5;mpClaimSend()}}}
 /* big moments the host shares with everyone in co-op */
@@ -177,9 +177,9 @@ function cloudHtml(){if(!mpAcct())return `<div class="box"><h3>☁️ Cloud save
  if(MP.on)return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">You're in a multiplayer world. It backs up to the server automatically under <b>${mpUser()}</b>${MP.bkOK?" (last: "+new Date(MP.bkOK).toLocaleTimeString()+")":""}${coopGuest()?". Your pockets and clothes are saved in the host's company":""}.</div></div>`;
  return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();window.title();cloudRestore()")}</div></div>`}
 function mpHostBtn(md){if(!mpCheckName())return;show(`<div class="box"><h2>Creating world…</h2><div class="btnrow"><button class="b" onclick="mpLeave(1)">✖ Cancel</button></div></div>`);
- buildTown(newSeed(),{ms:SETMS,gen:2});
- mpApi("/api/new",{mode:md,seed:TOWN_SEED,ms:SETMS,gen:2,id:mpId(),name:mpName()}).then(function(j){
-  MP.code=j.code;MP.mode=md;MP.info=j.info;MP.on=true;SAVEKEY="pcs-mp-"+j.code;fresh(TOWN_SEED);CO.ms=SETMS;CO.gen=2;CO.mp={code:j.code,mode:md};
+ buildTown(newSeed(),{ms:SETMS,gen:3});
+ mpApi("/api/new",{mode:md,seed:TOWN_SEED,ms:SETMS,gen:3,id:mpId(),name:mpName()}).then(function(j){
+  MP.code=j.code;MP.mode=md;MP.info=j.info;MP.on=true;SAVEKEY="pcs-mp-"+j.code;fresh(TOWN_SEED);CO.ms=SETMS;CO.gen=3;CO.mp={code:j.code,mode:md};
   if(md==="coop")CO.party={};MP.ready=true;begin();save();mpRemember();mpConnect();
   show(`<div class="box"><h2>🌐 World created</h2><p>Tell your friend this code:</p><p style="font:800 44px monospace;letter-spacing:6px;text-align:center">${j.code}</p>
   <p class="m">They open the game → 🌐 Multiplayer → type the code → Join. ${md==="coop"?"You're the host: keep the game open while they play.":""}</p><div class="btnrow">${btn("📤 Share code",1,`shareText('Join my Pest Control Town Sim world! Code: ${j.code} · '+location.origin+'/?join=${j.code}')`)}${btn("Start playing",1,"resume()",1)}${btn("✖ Cancel world",1,"mpCancelWorld()")}</div></div>`)})

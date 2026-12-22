@@ -28,11 +28,11 @@ function plan(p){return p?"Every "+p+" days":"One-time"}
 function genJob(c){var L=LOTS[c.lot],list=[],s=season(),E=EVT[CO.evt],day=CO.day;
  function wt(p){var w=SEAS[s].w[p];w=w==null?1:w;/* pests you have no product for yet (level/license) almost never come up */if(!Object.keys(PE[p].ok).some(function(k){return canBuyP(k)||stockAll(k)>0}))w*=.0001;if(E.b&&E.b.indexOf(p)>=0)w*=3;if(isNight()&&PE[p].night)w*=2;return w}
  function pickW(arr,mod){var t=0,ws=arr.map(function(p){var w=wt(p)*(mod?mod(p):1);t+=w;return w});if(t<=0)return null;var r=Math.random()*t;for(var i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
- function add(p,pt,name,o){pt=[pt[0],pt[1]];for(var t=0;t<6;t++){var cl=list.some(function(q){return Math.hypot(q.x-pt[0],q.z-pt[1])<(PE[p].zone||PE[q.p].zone?1.2:2.6)});if(!cl)break;var an=Math.random()*6.283;pt[0]+=Math.cos(an)*1.6;pt[1]+=Math.sin(an)*1.6}list.push({p:p,n:name||PE[p].n,x:pt[0],z:pt[1],done:0,hp:(o&&o.hp)||1,lawn:!!(o&&o.lawn)})}
+ function add(p,pt,name,o){pt=[pt[0],pt[1]];for(var t=0;t<6;t++){var cl=list.some(function(q){return Math.hypot(q.x-pt[0],q.z-pt[1])<(PE[p].zone||PE[q.p].zone?1.2:2.6)});if(!cl)break;var an=Math.random()*6.283;pt[0]+=Math.cos(an)*1.6;pt[1]+=Math.sin(an)*1.6}list.push({p:p,n:name||PE[p].n,x:pt[0],z:pt[1],done:0,hp:(o&&o.hp)||1,lawn:!!(o&&o.lawn),fl:(o&&o.fl)||0})}
  function jit(st,a){return[st[1]+(Math.random()-.5)*a,st[2]+(Math.random()-.5)*a]}
  var sites=lotSites(L);
  function fromSites(svc,n,mod){var ss=sites.filter(function(st){return sitePests(st[3]).some(function(p){return PE[p].svc===svc})}).sort(rand);
-  for(var i=0;i<Math.min(n,ss.length);i++){var cand=sitePests(ss[i][3]).filter(function(p){return PE[p].svc===svc&&!PE[p].at}),p=pickW(cand,mod);if(p)add(p,jit(ss[i],1.2),ss[i][0])}}
+  for(var i=0;i<Math.min(n,ss.length);i++){var cand=sitePests(ss[i][3]).filter(function(p){return PE[p].svc===svc&&!PE[p].at}),p=pickW(cand,mod);if(p)add(p,jit(ss[i],1.2),ss[i][0],{fl:ss[i][4]||0})}}
  /* outside pests: lawn, yard or under the eaves */
  function atPt(at){if(at==="lawn")return L.lawn?rectPt(L.lawn,.7):yardPt(L);if(at==="eave"){var ev=sites.filter(function(st){return /wasp/.test(st[3])});if(ev.length)return jit(R(ev),1.4)}return yardPt(L)}
  function outside(svc,n){var pool=PEK.filter(function(p){return PE[p].svc===svc&&PE[p].at&&!(PE[p].at==="lawn"&&!L.lawn&&PE[p].k==="mound")});
@@ -79,13 +79,13 @@ function finishCust(c,tech){var mult=1,E=EVT[CO.evt];
  if(CO.wp===c.id)CO.wp=null;rmSpots(c.id);updateLawn(c.lot);return rev+tip}
 
 /* ---------- emergencies pop up during the day ---------- */
-function emgTick(){if(CO.emg||CO.t>1230||CO.tut>=0&&CO.tut<6)return;
+function emgTick(){if(CO.emg||CO.t>WORKEND-150||CO.t<OPEN||CO.tut>=0&&CO.tut<6)return;
  if(Math.random()>.0007)return;/* checked every frame: roughly 1-2 per day */
  var opts=EMG.filter(function(e){return CO.lic[e.svc]});if(!opts.length)return;var e=R(opts);
  var lots=[];for(var i=0;i<LOTS.length;i++){if(CO.owned[i]||CO.cust.some(function(c){return c.lot===i&&due(c)&&!c.done}))continue;if(lotSvc(LOTS[i]).indexOf(e.svc)>=0)lots.push(i)}if(!lots.length)return;
  var li=R(lots),c=mk(li,[e.svc]),L=LOTS[li];c.plan=0;c.next=CO.day;c.emg={until:CO.t+150,n:e.n};c.price=Math.round(lotPrice(L)*2.2/5)*5;
  var ex=CO.cust.find(function(x){return x.lot===li});if(ex){c.name=ex.name}
- var st=lotSites(L).filter(function(s){return s[3].indexOf(e.p)>=0})[0],pt=PE[e.p].lawn?rectPt(L.lawn||{x:L.x,z:L.z,w:4,d:4}):PE[e.p].rock?rectPt(L.rocks[0]):st?[st[1],st[2]]:yardPt(L);
+ var st=lotSites(L).filter(function(s){return !s[4]&&s[3].indexOf(e.p)>=0})[0],pt=PE[e.p].lawn?rectPt(L.lawn||{x:L.x,z:L.z,w:4,d:4}):PE[e.p].rock?rectPt(L.rocks[0]):st?[st[1],st[2]]:yardPt(L);
  c.job={day:CO.day,list:[{p:e.p,n:e.n,x:pt[0],z:pt[1],done:0,hp:2.5,lawn:!!PE[e.p].lawn}]};
  CO.cust=CO.cust.filter(function(x){return !(x.lot===li&&x.plan===0)});CO.cust.push(c);CO.emg=c.id;if(!CO.wp)CO.wp=c.id;
  logEv("emergency "+e.n);SFX.play("siren");haptic("warn");toast("🚨 EMERGENCY: "+e.n+" at "+c.name+"!<br>2½ hours · pays "+money(c.price*1.5));addSpots(c)}
@@ -148,7 +148,10 @@ function loan(){if((CO.debt||0)>0||CO.money>=300)return;CO.money+=500;CO.debt=55
 function gps(id){CO.wp=id;resume();toast("GPS set. Follow the yellow beacon")}
 
 /* ---------- end of the day ---------- */
-function endDay(){logEv("end day "+CO.day+" money "+Math.round(CO.money));SFX.spray(false);SFX.engine(0,false);
+function nightStart(){treat=false;SFX.spray(false);if(typeof reelIn==="function")reelIn(1);haptic("light");SFX.play("buzz");
+ toast(coopGuest()?"🌙 8 PM: closed for the day. The host wraps up the day.":"🌙 8 PM: closed for the day. Jobs are done, stores are still open. Tap 🌙 Wrap up day when you're ready.")}
+function wrapUp(){if(coopGuest()){toast("The host wraps up the day");return}endDay()}
+function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:{},m0:CO.money}));logEv("end day "+CO.day+" money "+Math.round(CO.money));SFX.spray(false);SFX.engine(0,false);
  var rep=[],tr=0,ms=0,lost=[];
  if(CO.emg)emgFail();
  /* techs, best first, one truck each */
@@ -168,12 +171,13 @@ function endDay(){logEv("end day "+CO.day+" money "+Math.round(CO.money));SFX.sp
  var rv=CO.rival;rv.rep=Math.max(5,Math.min(95,rv.rep+rint(-2,3)+(rv.rep<CO.rep?1:-1)));rv.cust=Math.max(0,rv.cust+rint(-1,2));
  var w=0;CO.staff.forEach(function(s){w+=s.wage});var rn=rent(),pay=Math.min(CO.debt||0,60);CO.debt=(CO.debt||0)-pay;CO.money+=rn-w-pay;
  var earned=CO.stats.earnDay,day=CO.day,goalsDone=CO.goals.filter(function(g){return g.done}).length;
- CO.day++;CO.t=DAY0;var ss=season();CO.evt=EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));
+ CO.day++;CO.t=DAY0;CO.night=0;var ss=season();CO.evt=EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));
  CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
  genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
  var nseas=season(day)!==ss?`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">Different pests and weeds are active now.</span></p>`:"";
- show(`<div class="box"><h2>Day ${day} complete</h2><p>You earned: <b>${money(earned)}</b><br>Tech revenue: ${money(tr)}<br>Wages: −${money(w)}<br>Rent income: +${money(rn)}${pay?"<br>Loan payment: −"+money(pay):""}${ms?"<br>Missed visits: "+ms+" (reputation and satisfaction dropped)":""}<br>Daily goals done: ${goalsDone}/3</p>
+ var LGH=ledHtml(LG0,{inc:{"Rent income":rn},exp:{"Wages":w,"Loan payments":pay},net:CO.money-LG0.m0});
+ show(`<div class="box daysum"><h2>🌙 Day ${day} summary</h2>${LGH}<p class="m">Jobs you finished: ${money(earned)} · Daily goals done: ${goalsDone}/3${ms?" · ⚠️ Missed visits: "+ms+" (reputation and satisfaction dropped)":""}</p>
  ${rep.length?`<div class="m">${rep.join("<br>")}</div>`:""}${lost.length?`<p>${lost.join("<br>")}</p>`:""}
  ${nseas}<p><b>Day ${CO.day} · ${SEAS[ss].e} ${SEAS[ss].n} · ${EVT[CO.evt].n}</b><br><span class="m">${EVT[CO.evt].t}</span></p>
  <p class="m">📞 ${CO.calls.length} new service calls · 🏢 ${CO.leads.length} contract leads at the Office · 🥊 ${CO.rival.n}: ⭐${CO.rival.rep}</p>
- ${tb?`<div class="box warn"><b>🔧 Truck trouble:</b> ${tb}</div>`:""}${warnHtml()}<p>Wallet: <b>${money(CO.money)}</b></p><button class="b p w" onclick="resume()">Start day ${CO.day}</button></div>`)}
+ ${tb?`<div class="box warn"><b>🔧 Truck trouble:</b> ${tb}</div>`:""}${warnHtml()}<p>Wallet: <b>${money(CO.money)}</b></p><button class="b p w" onclick="resume()">✅ Accept and start day ${CO.day}</button></div>`)}

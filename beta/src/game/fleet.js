@@ -73,7 +73,7 @@ function morningLoad(){TW.forEach(function(w){sc.remove(w.g)});TW=[];CO.techLog=
   if(mv-left>0)CO.techLog.push(crew[(ti-1)%crew.length].name+" loaded "+Math.round(mv-left)+" units of "+PRs[k].n)});
  var st=storageSpot();crew.forEach(function(s,j){var f=CO.fleet[trucks[j]],g=person(0xf2a900,sc);box(.5,.4,.4,0x9a6a3a,0,1.3,.4,g);
   g.position.set(st[0],0,st[1]);TW.push({g:g,a:[st[0],st[1]],b:[f.x,f.z],d:j*8})})}
-function techTick(){if(!TW.length)return;var t=CO.t-DAY0;TW.forEach(function(w){var k=Math.max(0,Math.min(1,(t-w.d)/45));
+function techTick(){if(!TW.length||afterHours())return;var t=CO.t-DAY0;TW.forEach(function(w){var k=Math.max(0,Math.min(1,(t-w.d)/45));
  w.g.visible=k<1&&t>=w.d-20;var x=w.a[0]+(w.b[0]-w.a[0])*k,z=w.a[1]+(w.b[1]-w.a[1])*k;w.g.position.set(x,0,z);w.g.rotation.y=Math.atan2(w.b[0]-w.a[0],w.b[1]-w.a[1]);w.g.children[2].rotation.x=Math.sin(t*3)*.4})}
 
 /* ---------- warnings ---------- */
