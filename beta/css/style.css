@@ -168,3 +168,12 @@ button.warnb{background:#c0392b!important;color:#fff!important}
 .lbl.pest{border-color:#2f7d32}
 
 .thrb{display:inline-block;width:56px;height:7px;border-radius:4px;background:rgba(255,255,255,.25);vertical-align:middle;overflow:hidden}.thrb i{display:block;height:100%;background:#7ee08a}
+
+#thl{display:none;position:fixed;right:calc(128px + var(--sr));bottom:calc(var(--sb) + 22px);width:66px;z-index:6;touch-action:none;user-select:none}
+#thtrack{position:relative;width:46px;height:190px;margin:0 auto;border-radius:23px;background:rgba(20,24,20,.55);border:2px solid rgba(255,255,255,.55);touch-action:none}
+#thzero{position:absolute;left:-6px;right:-6px;top:78%;height:2px;background:#fff;opacity:.8}
+#thfill{position:absolute;left:8px;right:8px;top:78%;height:0;border-radius:6px;background:#7ee08a;opacity:.8}
+#thknob{position:absolute;left:-7px;width:56px;height:26px;margin-top:-13px;top:78%;border-radius:8px;background:#f3f3f3;border:2px solid #333;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#thlab{text-align:center;font:700 9px system-ui;color:#fff;margin-top:4px;text-shadow:0 1px 2px #000;letter-spacing:.5px}
+@media (max-height:460px){#thtrack{height:150px}#thl{right:calc(112px + var(--sr))}}
+body.lefty #thl{right:auto;left:calc(112px + var(--sl))}

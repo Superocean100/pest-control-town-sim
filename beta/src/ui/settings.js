@@ -49,6 +49,7 @@ var SETP={
  Controls:function(){return ctlSw()+`<div class="box"><h3>🖐️ On-screen controls</h3>`
   +row("<b>Move and resize buttons</b><br><span class='m'>Drag TREAT, ACT, Menu, minimap, hotbar and the money box where you like.</span>",btn("✏️ Edit layout",1,"layEdit()",1))
   +tg("lefty","Left-handed layout","Buttons on the left, joystick on the right.")
+  +tg("thrLever","Throttle lever while driving","On: a lever on the right sets your speed and stays where you leave it. The stick only steers (pull it all the way back to brake). Off: the stick does both.")
   +tg("fixStk","Fixed joystick","Off: the joystick appears where your thumb lands. On: it stays in one place.")
   +sl("hudA","Button see-through",30,100,5)+sl("uiS","Text and menu size",80,140,5)
   +row("Reset button layout",btn("Reset",1,"OPT.lay={};setO('lefty',0,1)"))+`</div>`
@@ -93,7 +94,7 @@ function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fixStk:0,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
+var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */
