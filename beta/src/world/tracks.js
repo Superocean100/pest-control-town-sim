@@ -9,7 +9,8 @@ var TRKI={speedway:{w:12,g:1,surf:0x3a3a3e,laps:3,n:"Speedway"},kartpark:{w:9,g:
 /* tracks live on a grid of 192 m cells (3x3 chunks). A cell far enough out, flat and dry may hold one.
    Roads that would cross the cell end at its edge, like a road running into the track's parking. */
 function trkCell(gx,gz){var key=gx+","+gz;if(key in TRKC)return TRKC[key];var T0=null,x0=gx*TRS,z0=gz*TRS,X=x0+TRS/2,Z=z0+TRS/2,mid=Math.max(Math.abs(X),Math.abs(Z)),near=GEN>=7?TH+300:1600;TRKC[key]=null;
- if(countryOn()&&mid>=near&&h2(gx,gz,wsd()+91)<.22){var ok=true;for(var i=0;i<=8&&ok;i++)for(var j=0;j<=8&&ok;j++){var x=x0+i*TRS/8,z=z0+j*TRS/8,b=bio(x,z);if(b.t==="mtn"||b.t==="lake"||!flatAt(x,z)||Math.abs(gH(x,z))>.05)ok=false}
+ var lim=typeof LIM!=="undefined"&&LIM?LIM:1e9,inside=Math.max(Math.abs(x0),Math.abs(x0+TRS),Math.abs(z0),Math.abs(z0+TRS))<=lim-8;
+ if(countryOn()&&inside&&mid>=near&&h2(gx,gz,wsd()+91)<.22){var ok=true;for(var i=0;i<=8&&ok;i++)for(var j=0;j<=8&&ok;j++){var x=x0+i*TRS/8,z=z0+j*TRS/8,b=bio(x,z);if(b.t==="mtn"||b.t==="lake"||!flatAt(x,z)||Math.abs(gH(x,z))>.05)ok=false}
   if(ok){var t=TRKT[Math.floor(h2(gx,gz,wsd()+92)*4)];T0={gx:gx,gz:gz,X:X,Z:Z,x0:x0,z0:z0,x1:x0+TRS,z1:z0+TRS,t:t,key:key,prop:t,cx:Math.floor(X/CS),cz:Math.floor((z0+8)/CS)}}}
  TRKC[key]=T0;return T0}
 function tracksNear(cx,cz){var T0=trkCell(Math.floor(cx/TRC),Math.floor(cz/TRC));return T0?[T0]:[]}

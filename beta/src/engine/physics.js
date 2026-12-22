@@ -4,7 +4,7 @@
    Walls, trees and props near you are streamed in as solid bodies, and so are nearby traffic cars:
    hit one and it gets shoved, spins or ends up in the grass, then drives itself back to its lane.
    Bodies use angle = -heading, so the body's +y is the truck's forward direction (sin h, cos h). */
-var HBA=0,HBL=0,HBG=0,HBKT=0,HBS=0,PSCN=0,PW=null,PV=null,TB=null,TBI=-1,TBK="",PSC={},PST=0,PCLA=null,LV=0,STEER=0,HB=false,HBK=false,HBT=false,TVL=0;
+var HBA=0,HBL=0,HBG=0,HBKT=0,HBS=0,PSCN=0,PW=null,PV=null,TB=null,TBI=-1,TBK="",PHSC={},PST=0,PCLA=null,LV=0,STEER=0,HB=false,HBK=false,HBT=false,TVL=0;
 var PHIT=0,PHITB=null,DRS=0,DRT=0,DRC=0,DRMAX=0,DRSURF=1,SKT=0;
 function physOn(){return typeof planck!=="undefined"}
 function physInit(){if(PW||!physOn())return;PV=planck.Vec2;PW=new planck.World({gravity:PV(0,0)});
@@ -27,15 +27,15 @@ function physTruck(i){physInit();var f=CO.fleet[i],key=i+":"+f.t;if(TB&&TBK===ke
 function physDrop(){if(TB&&PW)PW.destroyBody(TB);TB=null;TBI=-1;TBK="";LV=0;DRS=0;drHud(0)}
 
 /* solid things near the truck: the same boxes the game already uses for walls, trees and props */
-function physStatics(x,z){if(typeof clSync==="function")clSync();if(PCLA!==CL){for(var k in PSC)PW.destroyBody(PSC[k].b);PSC={};PCLA=CL}
+function physStatics(x,z){if(typeof clSync==="function")clSync();if(PCLA!==CL){for(var k in PHSC)PW.destroyBody(PHSC[k].b);PHSC={};PCLA=CL}
  PST++;var r=3,gx=Math.floor(x/16),gz=Math.floor(z/16);
  for(var a=gx-r;a<=gx+r;a++)for(var b=gz-r;b<=gz+r;b++){var cell=CLG[a*65536+b];if(!cell)continue;for(var i=0;i<cell.length;i++){var c=cell[i];if(!c.pid)c.pid=++PSCN;
-   var e=PSC[c.pid];if(e){e.s=PST;continue}if(c[2]<.05||c[3]<.05)continue;var bd=PW.createBody({position:PV(c[0],c[1])});bd.createFixture(planck.Box(c[2],c[3]),{friction:.4,restitution:.1,filterCategoryBits:2,filterMaskBits:0xffff});PSC[c.pid]={b:bd,s:PST}}}
+   var e=PHSC[c.pid];if(e){e.s=PST;continue}if(c[2]<.05||c[3]<.05)continue;var bd=PW.createBody({position:PV(c[0],c[1])});bd.createFixture(planck.Box(c[2],c[3]),{friction:.4,restitution:.1,filterCategoryBits:2,filterMaskBits:0xffff});PHSC[c.pid]={b:bd,s:PST}}}
  /* your own parked trucks are solid too */
- if(OPT.parkSolid&&CO&&CO.fleet)CO.fleet.forEach(function(q,j){if(j===drv||typeof RIDE!=="undefined"&&j===RIDE)return;if(Math.abs(q.x-x)>60||Math.abs(q.z-z)>60)return;var key="f"+j,M=TRUCKS[q.t].m,e=PSC[key];
-  if(e&&(Math.abs(e.x-q.x)>.05||Math.abs(e.z-q.z)>.05||e.h!==q.h||e.t!==q.t)){PW.destroyBody(e.b);e=null;delete PSC[key]}
-  if(e){e.s=PST;return}var bd=PW.createBody({position:PV(q.x,q.z),angle:-q.h});bd.createFixture(planck.Box(M.W/2,M.L/2),{friction:.4,restitution:.1,filterCategoryBits:2,filterMaskBits:0xffff});PSC[key]={b:bd,s:PST,x:q.x,z:q.z,h:q.h,t:q.t}});
- for(var k in PSC){if(PSC[k].s!==PST){PW.destroyBody(PSC[k].b);delete PSC[k]}}}
+ if(OPT.parkSolid&&CO&&CO.fleet)CO.fleet.forEach(function(q,j){if(j===drv||typeof RIDE!=="undefined"&&j===RIDE)return;if(Math.abs(q.x-x)>60||Math.abs(q.z-z)>60)return;var key="f"+j,M=TRUCKS[q.t].m,e=PHSC[key];
+  if(e&&(Math.abs(e.x-q.x)>.05||Math.abs(e.z-q.z)>.05||e.h!==q.h||e.t!==q.t)){PW.destroyBody(e.b);e=null;delete PHSC[key]}
+  if(e){e.s=PST;return}var bd=PW.createBody({position:PV(q.x,q.z),angle:-q.h});bd.createFixture(planck.Box(M.W/2,M.L/2),{friction:.4,restitution:.1,filterCategoryBits:2,filterMaskBits:0xffff});PHSC[key]={b:bd,s:PST,x:q.x,z:q.z,h:q.h,t:q.t}});
+ for(var k in PHSC){if(PHSC[k].s!==PST){PW.destroyBody(PHSC[k].b);delete PHSC[k]}}}
 function physAssist(){var a=OPT.assist||"auto";return a==="on"||(a==="auto"&&OPT.drive==="easy")}
 /* hills: gravity pulls you down a slope (slower up, faster down, longer stops downhill) */
 function physHill(f){if(!OPT.hills||typeof gH!=="function"||!TB)return;var fw=TB.getWorldVector(PV(0,1)),p=TB.getPosition(),d=2;

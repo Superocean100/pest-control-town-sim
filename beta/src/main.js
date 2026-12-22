@@ -39,6 +39,6 @@ function loop(t){if(OPT.fcap>0&&last&&t-last<1000/OPT.fcap-1.5){requestAnimation
   if(wasPrep&&CO.t>=OPEN)toast("☀️ 8 AM: you're open for business!");ledger();if(CO.t>=WORKEND){CO.t=WORKEND;if(!CO.night){CO.night=1;nightStart()}}}
   if(frame%4===0)hudTick();if(frame%5===0)drawMini()}
  padTick(dt);toastTick(dt);skyTick(CO?CO.t:600);mpTick(dt);if(frame%30===0)cloudTick(.5);
- }catch(e){if(frame%60===0)logEv("LOOP "+e.message)}
+ }catch(e){if(frame%60===0)logEv("LOOP "+e.message+" @"+String(e.stack||"").split("\n").slice(1,3).join(" <"))}
  camUpd();if(!OPT.save30||frame%2===0)ren.render(sc,cam);requestAnimationFrame(loop)}
 mpWrapAll();buildTown(BOOT?BOOT.seed:newSeed(),BOOT?{ms:BOOT.ms||1,gen:BOOT.gen||1}:{ms:1,gen:2});fresh(TOWN_SEED);CO.t=600;pl.position.set(HQ.x,0,HQ.z+30*HQ.f);cy=HQ.f>0?0:Math.PI;if(!joinLink()&&!newsCheck())title();requestAnimationFrame(loop);
