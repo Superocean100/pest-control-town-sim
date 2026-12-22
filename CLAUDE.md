@@ -5,7 +5,7 @@
 - `beta/` is the BETA game: https://pest-control-sim-beta.pest-control-mp.workers.dev/ (locked with a passcode, the Worker secret PASS). **All new changes go in `beta/` only.**
 - Publish beta after changes: `sh tools/deploy.sh beta`. Publish live only on "push to live": `sh tools/deploy.sh live`. Server changes: `sh tools/deploy.sh server`.
 - The old GitHub Pages link shows a "The game has moved" box that carries the save over.
-- Only when the owner says "push to live": save the current live commit as a `backup-vN` branch (keep the newest 4), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
+- Only when the owner says "push to live": save the current live commit as a `backup-vN` branch (keep the newest 4; this session can't delete GitHub branches, so tell the owner which old backup to delete on GitHub → Branches), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
 - After editing beta files, run `python3 tools/release.py stamp` so phones pick up the update.
 - Saves must survive updates: add a migration step in `src/game/inventory.js` (`migrate`) whenever the save format changes.
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
@@ -16,6 +16,7 @@
 - Small fixes/patches: +0.01 (b-0.01 → b-0.02). Large updates: next whole number (→ 1.0, 2.0).
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
+- If the owner says to keep the current number, don't bump it: keep a running tally of the changes in `PENDING-CHANGES.md` ("For the next patch notes") until the owner agrees a new number, then turn the tally into that version's What's new entry.
 - Current: beta b-0.04, live beta LB-0.04.
 
 ## Accounts, invite codes, admin
