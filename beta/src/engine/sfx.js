@@ -4,6 +4,8 @@ var OPT={snd:1,vib:1,hints:1,
  /* sound levels 0-100 */vM:80,vS:100,vSp:100,vE:100,vU:100,
  /* camera + controls */sens:100,inv:0,camD:100,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},
  /* display */gq:"auto",draw:100,fps:0,calm:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,
+ /* driving feel */drive:"real",fp:0,fcap:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,
+ /* accessibility */txtS:100,cb:0,rm:0,lang:"en",cfm:5000,
  /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null};
 try{var _o=JSON.parse(localStorage.getItem("pcs-opt"));if(_o)for(var _k in _o)OPT[_k]=_o[_k]}catch(e){}
 function saveOpt(){try{localStorage.setItem("pcs-opt",JSON.stringify(OPT))}catch(e){}}
@@ -54,8 +56,9 @@ var SFX=(function(){
   spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11)*OPT.vSp/100:0;
    spF.frequency.setTargetAtTime(fx==="fog"||fx==="steam"?1400:3200,AC.currentTime,.05);spG.gain.setTargetAtTime(v,AC.currentTime,.05)},
   engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?(.05+Math.min(.06,Math.abs(sp)*.004))*OPT.vE/100:0;
-   engG.gain.setTargetAtTime(v,AC.currentTime,.12);engO.frequency.setTargetAtTime(38+Math.abs(sp)*4.5,AC.currentTime,.12)},
-  suspend:function(){try{if(AC)AC.suspend()}catch(e){}}}})();
+   var e=typeof engRpm==="function"?engRpm(sp):{f:38+Math.abs(sp)*4.5,sh:0};if(e.sh&&on){engG.gain.setTargetAtTime(v*.35,AC.currentTime,.02);engG.gain.setTargetAtTime(v,AC.currentTime+.12,.08)}else engG.gain.setTargetAtTime(v,AC.currentTime,.12);engO.frequency.setTargetAtTime(e.f,AC.currentTime,e.sh?.03:.12)},
+  suspend:function(){SFX._hid=Date.now();try{if(AC)AC.suspend()}catch(e){}},
+  wake:function(){var away=SFX._hid?Date.now()-SFX._hid:0;SFX._hid=0;resume();setTimeout(function(){if(ok&&AC&&(AC.state!=="running"||away>20000)){try{AC.close()}catch(e){}AC=null;ok=false;logEv("audio rebuilt after "+Math.round(away/1000)+"s away")}},700)}}})();
 
 /* Vibration: Android supports navigator.vibrate. iPhone Safari doesn't, but iOS 18+ gives a light
    haptic tick when a switch control is toggled, so we toggle a hidden one. Best effort. */

@@ -23,7 +23,7 @@ addEventListener("blur",function(){keys={}});
 /* iOS: sound can only start after a tap */
 ["pointerdown","touchend","click","keydown"].forEach(function(n){document.addEventListener(n,function(){SFX.unlock()},{capture:true,passive:true})});
 /* save when the app is closed or switched away from */
-document.addEventListener("visibilitychange",function(){if(document.hidden){save();SFX.suspend();treat=false;joy=null}else SFX.resume()});
+document.addEventListener("visibilitychange",function(){if(document.hidden){save();SFX.suspend();treat=false;joy=null}else{if(SFX.wake)SFX.wake();else SFX.resume()}});
 addEventListener("pagehide",save);
 /* iOS: stop pinch-zoom, double-tap zoom and rubber-band scrolling while playing */
 ["gesturestart","gesturechange"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()})});

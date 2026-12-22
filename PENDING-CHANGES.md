@@ -96,6 +96,20 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🏁 Racetracks: rare 192 m tracks out in the countryside, each one a different layout. Speedways, kart circuits, dirt ovals (slidey) and figure-8 drift parks, fenced in with gates. Treat the grandstand like any customer, or stop on the start line in a truck and tap RACE: 3 laps against 3 drivers, or a 60-second drift challenge. The first finish each day pays a prize.
 - 🌱 Grass off the road has less grip than pavement.
 
+- 🚛 Trailers swing on the hitch: they cut corners, and they jackknife if you brake hard in a turn or reverse carelessly. Backing up takes skill.
+- ⛰️ Hills matter: slower uphill, faster downhill, longer stops going down.
+- 🌊 Part-full tanks slosh after sharp turns and nudge the truck.
+- 🛡️ Driving assists: anti-lock brakes and traction control (on with Easy grip by default).
+- 🧍 Trucks lean in turns, dip when braking and squat when you speed up.
+- 🔊 The engine note climbs through the gears and drops on each shift.
+- 💥 Big crashes shake the camera and crunch louder.
+- 🚶 People on the sidewalk step aside and wait at the curb when a truck comes.
+- 🅿️ Your own parked trucks are solid.
+- ⚙️ New Settings → 🚚 Driving page: switches for every driving extra above (trailer sway, hills, tank slosh, lean, solid parked trucks, assists, engine sound, camera shake).
+- ♿ New Settings → Accessibility page: text size, colour-blind mode (safe colours plus a ! on customers who need a visit), reduce motion, Spanish menus, and "ask before big purchases" (default: over $5,000).
+- 💾 The game asks the phone to protect its save data from storage cleanup.
+- 🔈 iPhone fix: sound comes back after you've been in another app for a while.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

@@ -40,10 +40,10 @@ function bedMulch(r){var h=Math.floor(Math.abs(r.x*7.31+r.z*3.17))%10;return h<4
 /* ---------- winter gear on trucks ---------- */
 function plowFits(f,k){return TRUCKS[f.t].kg>=PLOWS[k].kg}
 function buyPlow(ti,k){var f=CO.fleet[ti],P=PLOWS[k];if(!f||!P||season()!==3||CO.lvl<P.lvl)return;if(!plowFits(f,k)){toast("That plow is too heavy for this truck");return}
- var tr=f.plow?Math.round(PLOWS[f.plow].price*.3):0;if(CO.money+tr<P.price){toast("Not enough money");return}
+ var tr=f.plow?Math.round(PLOWS[f.plow].price*.3):0;if(CO.money+tr<P.price){toast("Not enough money");return}if(typeof bigBuy==="function"&&!bigBuy(P.price-tr,"the "+P.n))return;
  CO.money-=P.price-tr;ledAdd("Snow gear",-(P.price-tr));f.plow=k;SFX.play("cash");haptic("success");toast("❄️ "+P.n+" mounted on "+TRUCKS[f.t].n+" #"+(ti+1)+(tr?" (old plow traded in for "+money(tr)+")":"")+". Drive over a snowy driveway or lot to plow it.");logEv("buy plow "+k+" truck "+ti);save();menu(tab)}
 function buyBoom(ti,k){var f=CO.fleet[ti],B=BOOMS[k];if(!f||!B||season()!==3||CO.lvl<B.lvl)return;if(!TRUCKS[f.t].tanks.length){toast("Spray booms need a truck with a tank");return}
- var tr=f.boom?Math.round(BOOMS[f.boom].price*.3):0;if(CO.money+tr<B.price){toast("Not enough money");return}
+ var tr=f.boom?Math.round(BOOMS[f.boom].price*.3):0;if(CO.money+tr<B.price){toast("Not enough money");return}if(typeof bigBuy==="function"&&!bigBuy(B.price-tr,"the "+B.n))return;
  CO.money-=B.price-tr;ledAdd("Snow gear",-(B.price-tr));f.boom=k;SFX.play("cash");haptic("success");toast("🧂 "+B.n+" mounted on "+TRUCKS[f.t].n+" #"+(ti+1)+". Mix a liquid de-icer in a tank, then drive over plowed pavement to spray it.");logEv("buy boom "+k+" truck "+ti);save();menu(tab)}
 function plowAisle(){if(season()!==3)return `<div class="aisle"><div class="asign">❄️ Snow plows & brine booms</div><div class="m" style="padding:6px">Back in stock when winter comes. Winter lasts 10 days after fall.</div></div>`;
  var h=`<div class="aisle"><div class="asign">❄️ Snow plows (winter only)</div><div class="m" style="padding:4px 6px">Pick a plow, then tap the truck to mount it on. Heavy blades need heavy trucks. Your old plow is traded in for 30%.</div>`;

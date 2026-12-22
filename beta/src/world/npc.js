@@ -15,7 +15,9 @@ function makeNpcs(){
   var q=cars[cars.length-1],ow=ONEW[q.a+q.c];if(ow){q.d=ow;q.l=(Math.random()<.5?1:-1)*2.6}}}
 /* NPCs only simulate near the player (cheap even with many more) */
 function npcTick(dt,fx,fz){peds.forEach(function(q){var px=q.a==="z"?q.c:q.p,pz=q.a==="z"?q.p:q.c,far=Math.hypot(px-fx,pz-fz)>140;q.g.visible=!far;if(far)return;
-  var al=q.a==="z"?pz:px,ah=((q.a==="z"?fz:fx)-al)*q.d,lt=Math.abs((q.a==="z"?fx:fz)-q.c);if(!(lt<1.2&&ah>0&&ah<1.6))q.p+=q.d*q.s*dt;if(Math.abs(q.p)>180*MS)q.d*=-1;
+  var al=q.a==="z"?pz:px,ah=((q.a==="z"?fz:fx)-al)*q.d,lt=Math.abs((q.a==="z"?fx:fz)-q.c);if(q.c0==null)q.c0=q.c;var trk=drv>=0&&Math.abs(tv)>1,ahT=trk?ah:0,wt=trk&&lt<4.5&&ahT>-2&&ahT<9;
+  var tgt=q.c0;if(trk&&Math.hypot((q.a==="z"?q.c:q.p)-fx,(q.a==="z"?q.p:q.c)-fz)<7){var side=Math.sign(q.c0-(q.a==="z"?fx:fz))||1;tgt=q.c0+side*1.6}q.c+=(tgt-q.c)*Math.min(1,5*dt);
+  if(!(lt<1.2&&ah>0&&ah<1.6)&&!wt)q.p+=q.d*q.s*dt;if(Math.abs(q.p)>180*MS)q.d*=-1;
   if(drv<0){var ex=fx-(q.a==="z"?q.c:q.p),ez=fz-(q.a==="z"?q.p:q.c),ed=Math.hypot(ex,ez);if(ed<.85&&ed>1e-4){pl.position.x+=ex/ed*(.85-ed)*.5;pl.position.z+=ez/ed*(.85-ed)*.5}}var b=Math.abs(Math.sin(q.p*1.5))*.15;
   if(q.a==="z"){q.g.position.set(q.c,b,q.p);q.g.rotation.y=q.d>0?0:Math.PI}else{q.g.position.set(q.p,b,q.c);q.g.rotation.y=q.d>0?Math.PI/2:-Math.PI/2}});
  /* traffic: brakes for you (walking or driving) and for the car ahead, and you can't pass through it */

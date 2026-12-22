@@ -10,7 +10,7 @@ function techFix(s){if(!s.st)s.st=techRoll(s.skill||2,s.spec||"all");s.skill=Mat
 /* stops per tech per day */
 function stopsNow(){return Math.max(5,Math.min(20,CO.stops||5))}
 function stopsCost(){var n=stopsNow();return n>=20?0:Math.round(600*Math.pow(1.55,n-5))}
-function buyStops(){var c=stopsCost();if(!c||CO.money<c||coopGuest())return;CO.money-=c;ledAdd("Crew upgrades",-c);CO.stops=stopsNow()+1;SFX.play("level");toast("🗓️ Every tech can now do "+CO.stops+" stops a day");save();menu(tab)}
+function buyStops(){var c=stopsCost();if(!c||CO.money<c||coopGuest())return;if(typeof bigBuy==="function"&&!bigBuy(c,"the stops-per-day upgrade"))return;CO.money-=c;ledAdd("Crew upgrades",-c);CO.stops=stopsNow()+1;SFX.play("level");toast("🗓️ Every tech can now do "+CO.stops+" stops a day");save();menu(tab)}
 /* garages hold your crew */
 function techCap(){return garageCap()}
 /* training: raise one service by a star */

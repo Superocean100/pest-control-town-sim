@@ -83,7 +83,7 @@ function moveTick(dt){if(rideTick())return;
   f.h-=mx*1.7*dt*Math.min(1,Math.abs(tv)/6)*(tv>=0?1:-1);/* grip: on wet roads, snow and ice the truck keeps sliding the way it was going and turns slowly into the new heading */
   if(DRI!==drv||DRH==null){DRI=drv;DRH=f.h}var dd=Math.atan2(Math.sin(f.h-DRH),Math.cos(f.h-DRH));DRH+=dd*Math.min(1,(1.2+20*GRIP*GRIP)*dt);if(GRIP<.9&&Math.abs(dd)>.18&&Math.abs(tv)>5){tv*=1-Math.min(.5,Math.abs(dd)*.5*dt);if(SKIDT<=0){haptic("light");SKIDT=1.2}}SKIDT-=dt;
   var mh=tv>=0?DRH:f.h,p={x:f.x+Math.sin(mh)*tv*dt,z:f.z+Math.cos(mh)*tv*dt};if(truckPush(f,p)){if(Math.abs(tv)>8){haptic("light");f.cond=Math.max(0,f.cond-.5);SFX.play("thunk");spillCheck(drv,Math.abs(tv))}tv*=.5}}
-  f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
+  f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;if(typeof feelTick==="function")feelTick(dt,drv,f,g);pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
   dragT-=dt;if(dragT<=0){var df=Math.atan2(Math.sin(f.h+Math.PI-cy),Math.cos(f.h+Math.PI-cy));cy+=df*Math.min(1,3*dt)}return}
  var dx=mx*Math.cos(cy)+my*Math.sin(cy),dz=-mx*Math.sin(cy)+my*Math.cos(cy);
  if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*toolSpeed()*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
@@ -96,7 +96,7 @@ function camFP(){var t=pl.position;if(drv>=0){var f=CO.fleet[drv],M=TRUCKS[f.t].
 var FPHID=-1;
 var DRH=null,DRI=-2,SKIDT=0,GRIP=1;
 function camUpd(){var hid=OPT.fp&&drv>=0?drv:-1;if(hid!==FPHID){if(FPHID>=0&&FL[FPHID])FL[FPHID].visible=true;if(hid>=0&&FL[hid])FL[hid].visible=false;FPHID=hid}
- if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z)}
+ if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100,d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z);if(typeof feelCam==="function")feelCam(1/60)}
 /* pick a hotbar slot to hold */
 function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}
 

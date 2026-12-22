@@ -18,7 +18,7 @@ function hudSlots(){if(!CO)return;var tw=twoHanded(),os=offSlot(),k=CO.hand+"|"+
   var hs=held(),hk=hs?(hs.t?"t"+hs.k:hs.k):"";if(hk!==_hnK){_hnK=hk;_hnT=hs?2.5:0;var n=document.getElementById("hname");if(n)n.innerHTML=hs?slotName(hs)+(hs.t?"":"<small> · "+PRs[hs.k].d+"</small>")+(tw?" 🙌":""):""}}
  var n2=document.getElementById("hname");if(n2){_hnT-=.07;n2.style.opacity=_hnT>0?Math.min(1,_hnT):0}}
 function hudTick(){var w=CO.wp&&custById(CO.wp),wt="";bea.visible=!!w;
- if(w){var p=lotDoor(LOTS[w.lot]);bea.position.set(p[0],40,p[1]);bea.material.color.setHex(w.emg?0xff4040:0xffe14d);wt="<br>📍 "+w.name+" "+Math.round(Math.hypot(p[0]-pl.position.x,p[1]-pl.position.z))+"m";gpsArrow(p[0],p[1],w.emg?0xff4040:0xffe14d)}else if(CO.wpP)gpsArrow(CO.wpP[0],CO.wpP[1],0x6fd0ff);else gpsArrow(null)
+ if(w){var p=lotDoor(LOTS[w.lot]);bea.position.set(p[0],40,p[1]);bea.material.color.setHex(accCol(w.emg?"jobE":"job"));wt="<br>📍 "+w.name+" "+Math.round(Math.hypot(p[0]-pl.position.x,p[1]-pl.position.z))+"m";gpsArrow(p[0],p[1],w.emg?0xff4040:0xffe14d)}else if(CO.wpP)gpsArrow(CO.wpP[0],CO.wpP[1],0x6fd0ff);else gpsArrow(null)
  var h=document.getElementById("hint");
  if(near){var P=PE[near.p],works=near.i?CO.inv.hot.filter(function(x){return x&&!x.t&&P.ok[x.k]}):[],tip="";
   if(near.i&&OPT.hints&&pestKnown(near.p)&&!works.length){var any=Object.keys(P.ok).sort(function(a,b){return P.ok[a]-P.ok[b]}),own=any.filter(function(k){return carried(k)>0||stockAll(k)>0});
@@ -38,14 +38,14 @@ function drawMap(c,S,big,view){if(!c)return;var v=view||{cx:0,cz:0,z:1},g=c.getC
  BLOCKS.forEach(function(b){g.fillStyle=season()===3?"#e8edf2":hex(BCOL[b.t]);g.fillRect(X(b.x0),Z(b.z0),(b.x1-b.x0)*k,(b.z1-b.z0)*k)});
  g.fillStyle="#555";var re=186*MS;ROADX.forEach(function(v){g.fillRect(X(v)-5*k,Z(-re),10*k,2*re*k)});ROADZ.forEach(function(v){g.fillRect(X(-re),Z(v)-5*k,2*re*k,10*k)});if(GEN>=4&&typeof MIDX!=="undefined"){/* the middle streets carry on out of town as highways */g.fillRect(X(MIDX)-5*k,Z(-TH),10*k,2*TH*k);g.fillRect(X(-TH),Z(MIDZ)-5*k,2*TH*k,10*k)}
  var cm={};CO.cust.forEach(function(c){cm[c.lot]=c});var vx=W/2/k+30,vz=H/2/k+30;
- LOTI.forEach(function(i){var L=LOTS[i];if(!L||Math.abs(L.x-v.cx)>vx||Math.abs(L.z-v.cz)>vz)return;var c2=cm[i];g.fillStyle=CO.owned[i]?"#2f9d4a":!c2?"#cfc7ad":c2.emg?"#ff2020":(due(c2)&&!c2.done)?"#e0533d":"#3b82d9";
-  var P=PROP[L.prop],w=L.u?11.5:P.fl[0],cx=L.x+(L.u?L.u.dx*L.f:0);g.fillRect(X(cx-w/2),Z(L.z-P.fl[1]/2),Math.max(2,w*k),Math.max(2,P.fl[1]*k))});
+ LOTI.forEach(function(i){var L=LOTS[i];if(!L||Math.abs(L.x-v.cx)>vx||Math.abs(L.z-v.cz)>vz)return;var c2=cm[i];var cbk=CO.owned[i]?"owned":!c2?null:c2.emg?"emg":(due(c2)&&!c2.done)?"due":"cust";g.fillStyle=cbk?accCol(cbk):"#cfc7ad";var cbm=OPT.cb&&(cbk==="emg"||cbk==="due");
+  var P=PROP[L.prop],w=L.u?11.5:P.fl[0],cx=L.x+(L.u?L.u.dx*L.f:0);g.fillRect(X(cx-w/2),Z(L.z-P.fl[1]/2),Math.max(2,w*k),Math.max(2,P.fl[1]*k));if(cbm){var fs=g.fillStyle,fn=g.font;g.fillStyle="#111";g.font="bold 10px sans-serif";g.textAlign="center";g.fillText("!",X(cx),Z(L.z)+4);g.fillStyle=fs;g.font=fn}});
  CO.calls.forEach(function(l){var L=LOTS[l.lot];if(!L)return;var q=Math.max(5,S/70);g.strokeStyle="#ffcc00";g.lineWidth=Math.max(2,S/200);g.strokeRect(X(L.x)-q,Z(L.z)-q,2*q,2*q)});
  var ic=[[HQ,"#3b6ea5","🏢"]];SUPLS.forEach(function(L){ic.push([L,"#8a5cc0","🧪"])});STORES.forEach(function(s2){ic.push([s2.L,"#c07a30",s2.e])});BASEL.forEach(function(L,i){ic.push([L,CO.bases[i]?"#2f9d4a":"#777",BASES[L.i].e])});DUMPS.forEach(function(d){ic.push([{x:d.m[0],z:d.m[1]},"#6a5a3a","🗑️"])});ic.forEach(function(q){var L=q[0];if(!L)return;g.fillStyle=q[1];g.fillRect(X(L.x)-11*k,Z(L.z)-7*k,22*k,14*k);if(big){g.font=Math.round(S/22)+"px sans-serif";g.fillText(q[2],X(L.x)-S/44,Z(L.z)+S/66)}});
  if(big){g.font="bold "+Math.round(S/42)+"px sans-serif";g.fillStyle="rgba(255,255,255,.9)";BLOCKS.forEach(function(b){g.fillText(b.name,X(b.x0)+4,Z(b.z0)+S/36)})}
  var u=Math.max(3,S/110);g.fillStyle="#fff";CO.fleet.forEach(function(f){g.fillRect(X(f.x)-u,Z(f.z)-u,2*u,2*u)});
  mapArrow(g,X(pl.position.x),Z(pl.position.z),drv>=0&&CO.fleet[drv]?CO.fleet[drv].h:pl.rotation.y,Math.max(9,S/(big?40:16)));
- var w=CO.wp&&custById(CO.wp);if(w){var L2=LOTS[w.lot],sx=X(L2.x),sz=Z(L2.z),fs=Math.max(18,S/14),m=fs*.6;g.fillStyle=w.emg?"#ff4040":"#ffe14d";
+ var w=CO.wp&&custById(CO.wp);if(w){var L2=LOTS[w.lot],sx=X(L2.x),sz=Z(L2.z),fs=Math.max(18,S/14),m=fs*.6;g.fillStyle=(OPT.cb?(w.emg?"#cc79a7":"#f0e442"):(w.emg?"#ff4040":"#ffe14d"));
   if(sx<m||sx>W-m||sz<m||sz>H-m){/* GPS target is off the map view: show an edge marker pointing at it */var a=Math.atan2(sz-H/2,sx-W/2),c2=Math.cos(a),s2=Math.sin(a),t=Math.min(Math.abs((W/2-m)/(c2||1e-6)),Math.abs((H/2-m)/(s2||1e-6)));sx=W/2+c2*t;sz=H/2+s2*t;fs*=.8}
   g.font="bold "+fs+"px sans-serif";g.fillText("★",sx-fs/3,sz+fs/3)}}
 /* the player: an arrow pointing the way you face (or the way your truck points) */

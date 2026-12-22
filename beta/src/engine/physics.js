@@ -31,7 +31,22 @@ function physStatics(x,z){if(typeof clSync==="function")clSync();if(PCLA!==CL){f
  PST++;var r=3,gx=Math.floor(x/16),gz=Math.floor(z/16);
  for(var a=gx-r;a<=gx+r;a++)for(var b=gz-r;b<=gz+r;b++){var cell=CLG[a*65536+b];if(!cell)continue;for(var i=0;i<cell.length;i++){var c=cell[i];if(!c.pid)c.pid=++PSCN;
    var e=PSC[c.pid];if(e){e.s=PST;continue}if(c[2]<.05||c[3]<.05)continue;var bd=PW.createBody({position:PV(c[0],c[1])});bd.createFixture(planck.Box(c[2],c[3]),{friction:.4,restitution:.1,filterCategoryBits:2,filterMaskBits:0xffff});PSC[c.pid]={b:bd,s:PST}}}
+ /* your own parked trucks are solid too */
+ if(OPT.parkSolid&&CO&&CO.fleet)CO.fleet.forEach(function(q,j){if(j===drv||typeof RIDE!=="undefined"&&j===RIDE)return;if(Math.abs(q.x-x)>60||Math.abs(q.z-z)>60)return;var key="f"+j,M=TRUCKS[q.t].m,e=PSC[key];
+  if(e&&(Math.abs(e.x-q.x)>.05||Math.abs(e.z-q.z)>.05||e.h!==q.h||e.t!==q.t)){PW.destroyBody(e.b);e=null;delete PSC[key]}
+  if(e){e.s=PST;return}var bd=PW.createBody({position:PV(q.x,q.z),angle:-q.h});bd.createFixture(planck.Box(M.W/2,M.L/2),{friction:.4,restitution:.1,filterCategoryBits:2,filterMaskBits:0xffff});PSC[key]={b:bd,s:PST,x:q.x,z:q.z,h:q.h,t:q.t}});
  for(var k in PSC){if(PSC[k].s!==PST){PW.destroyBody(PSC[k].b);delete PSC[k]}}}
+function physAssist(){var a=OPT.assist||"auto";return a==="on"||(a==="auto"&&OPT.drive==="easy")}
+/* hills: gravity pulls you down a slope (slower up, faster down, longer stops downhill) */
+function physHill(f){if(!OPT.hills||typeof gH!=="function"||!TB)return;var fw=TB.getWorldVector(PV(0,1)),p=TB.getPosition(),d=2;
+ var s=(gH(p.x+fw.x*d,p.y+fw.y*d)-gH(p.x-fw.x*d,p.y-fw.y*d))/(2*d);if(!isFinite(s)||Math.abs(s)<.004)return;s=Math.max(-.35,Math.min(.35,s));
+ var F=-TB.mk*9.8*s;TB.applyForceToCenter(PV(fw.x*F,fw.y*F),true)}
+/* a part-full tank sloshes: after a sharp turn the liquid keeps going and nudges the truck */
+var SLO=0,SLV=0;
+function physSlosh(h,f){if(!OPT.slosh||!TB)return;var lq=0,cap=0,TT=TRUCKS[f.t].tanks||[];(f.tanks||[]).forEach(function(t,j){lq+=(t&&t.g)||0;cap+=TT[j]||0});if(lq<5){SLO=SLV=0;return}
+ var fill=cap?lq/cap:.5,k=4*fill*(1-fill);if(k<.05)return;
+ var fw=TB.getWorldVector(PV(0,1)),rt=PV(fw.y,-fw.x),v=TB.getLinearVelocity(),lat=(v.x*rt.x+v.y*rt.y),aLat=TB.getAngularVelocity()*(v.x*fw.x+v.y*fw.y);
+ SLV+=(-aLat*.8-SLO*5)*h;SLV*=1-2.2*h;SLO+=SLV*h;var mL=lq*3.8,F=SLO*mL*14*k;TB.applyForceToCenter(PV(rt.x*F,rt.y*F),true)}
 
 /* one step of tire forces: front axle steers, rear axle drives; each tire grips up to its limit and slides past it */
 function tireStep(h,f,thr,st,max){var M=TRUCKS[f.t].m,m=TB.mk,a=M.L*.33,mu=tireMu(),N=m*9.8/2,fw=TB.getWorldVector(PV(0,1)),rt=PV(fw.y,-fw.x),v=TB.getLinearVelocity(),vF=v.x*fw.x+v.y*fw.y,sp=Math.abs(vF);
@@ -45,6 +60,8 @@ function tireStep(h,f,thr,st,max){var M=TRUCKS[f.t].m,m=TB.mk,a=M.L*.33,mu=tireM
  /* rear tires: drive force plus whatever grip is left for cornering (friction circle); the handbrake locks them */
  var mr=mu*N,mf=mu*N,Flr=Fe,Flf=0;if(Fb){var bs=-Math.sign(vF)*Fb;Flr+=bs*.45;Flf=bs*.55}
  if(HB){Flr=Fe*(1-.4*HBA)-Math.sign(vF)*Math.min(mr*.22*HBA,Math.abs(vF)*m*2);if(HBA>.5)Flf=0}
+ /* assists: anti-lock brakes and traction control keep some grip for steering */
+ if(physAssist()&&!HB){var cap=.72;Flr=Math.max(-mr*cap,Math.min(mr*cap,Flr));Flf=Math.max(-mf*cap,Math.min(mf*cap,Flf))}
  Flr=Math.max(-mr,Math.min(mr,Flr));Flf=Math.max(-mf,Math.min(mf,Flf));
  var Lr=Math.sqrt(Math.max(0,mr*mr-Flr*Flr))*(1-.78*HBA),Lf=Math.sqrt(Math.max(0,mf*mf-Flf*Flf));
  var pf=TB.getWorldPoint(PV(0,a)),pr=TB.getWorldPoint(PV(0,-a)),vf=TB.getLinearVelocityFromWorldPoint(pf),vr=TB.getLinearVelocityFromWorldPoint(pr);
@@ -62,11 +79,11 @@ function physDrive(dt,f,thr,st,max){var b=physTruck(drv),pos=b.getPosition();
  hbTick(dt);HB=HBA>.02;DRSURF=typeof trackGrip==="function"?trackGrip(f.x,f.z):1;
  physStatics(f.x,f.z);
  var n=Math.min(5,Math.max(1,Math.ceil(dt*60))),h=dt/n,r;PHIT=0;PHITB=null;
- for(var i=0;i<n;i++){trafficPhys(h,f.x,f.z);r=tireStep(h,f,thr,st,max);PW.step(h,8,3)}
+ for(var i=0;i<n;i++){trafficPhys(h,f.x,f.z);r=tireStep(h,f,thr,st,max);physHill(f);physSlosh(h,f);PW.step(h,8,3)}
  pos=b.getPosition();var vv=b.getLinearVelocity(),fw=b.getWorldVector(PV(0,1));tv=vv.x*fw.x+vv.y*fw.y;LV=vv.x*fw.y-vv.y*fw.x;tv=Math.max(-7,tv);TVL=tv;
  f.h=-b.getAngle();
  /* a crash: how hard you hit decides the damage */
- var dv=PHIT/b.mk;if(dv>3.5){haptic(dv>7?"medium":"light");f.cond=Math.max(0,f.cond-Math.min(6,dv*.25));SFX.play("thunk");if(typeof spillCheck==="function")spillCheck(drv,dv*2);if(DRS>0){toast("💥 Drift lost");DRS=0;DRT=0}}
+ var dv=PHIT/b.mk;if(dv>3.5){haptic(dv>7?"medium":"light");f.cond=Math.max(0,f.cond-Math.min(6,dv*.25));SFX.play("thunk");if(dv>7)SFX.play("pop");if(typeof feelShake==="function")feelShake(Math.min(.7,dv*.06));if(typeof spillCheck==="function")spillCheck(drv,dv*2);if(DRS>0){toast("💥 Drift lost");DRS=0;DRT=0}}
  physDrift(dt,r,f);if(typeof raceTick==="function")raceTick(dt,pos.x,pos.y);
  var L=typeof LIM!=="undefined"?LIM:1e9;if(Math.abs(pos.x)>L||Math.abs(pos.y)>L){var cx=Math.max(-L,Math.min(L,pos.x)),cz=Math.max(-L,Math.min(L,pos.y));b.setTransform(PV(cx,cz),b.getAngle());b.setLinearVelocity(PV(0,0));tv=0;pos=b.getPosition()}
  return {x:pos.x,z:pos.y}}
