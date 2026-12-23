@@ -5,7 +5,7 @@
 - `beta/` is the BETA game: https://pest-control-sim-beta.pest-control-mp.workers.dev/ (locked with a passcode, the Worker secret PASS). **All new changes go in `beta/` only.**
 - Publish beta after changes: `sh tools/deploy.sh beta`. Publish live only on "push to live": `sh tools/deploy.sh live`. Server changes: `sh tools/deploy.sh server`.
 - The old GitHub Pages link shows a "The game has moved" box that carries the save over.
-- Only when the owner says "push to live": save the current live commit as a `backup-vN` branch (keep the newest 4; this session can't delete GitHub branches, so tell the owner which old backup to delete on GitHub → Branches), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
+- Only when the owner says "push to live": back up the current live commit (see Backups below), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
 - After editing beta files, run `python3 tools/release.py stamp` so phones pick up the update.
 - Saves must survive updates: add a migration step in `src/game/inventory.js` (`migrate`) whenever the save format changes.
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
@@ -16,6 +16,17 @@
 - Each world stores its generator version (`CO.gen` / `GEN`; 6 = endless with cities, cabins and discovered shops). **Never change what an existing version generates.** Any new or changed land, biome, building or decoration goes behind a new number (`GEN>=7`, used only by new worlds), the same way `CWT6` and the city biome are behind `GEN>=6`.
 - Chunks use their own seeded random numbers (seed + chunk position), so they rebuild identically in any exploring order. Never use `Math.random` or other changing state in chunk building.
 - Before publishing anything that touches `src/world/`, check an explored area rebuilds identically (the persist test: build, leave, return, other order, reload).
+
+## Backups: only ever 4 previous versions (owner's rule)
+- There are exactly 4 backup branches, used as slots. **Never create a new backup branch.** Before a live push, overwrite the slot holding the oldest version: `git push origin <live commit>:refs/heads/<oldest slot>` (a normal fast-forward, no force needed), then update this table.
+- Sessions can't delete GitHub branches (403), which is why slots are reused. backup-v1 to backup-v7 are leftovers the owner is deleting on GitHub; don't use them.
+
+| Slot | Holds |
+|---|---|
+| backup-v8 | LB-0.03 (oldest, overwrite next) |
+| backup-v9 | LB-0.04 |
+| backup-v10 | LB-0.05 |
+| backup-v11 | LB-1.0, first release (before the 2026-12-23 fixes) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
@@ -42,7 +53,7 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
 - **Live (for testers):** https://pest-control-sim.pest-control-mp.workers.dev/
 - **Beta (yours, passcode locked):** https://pest-control-sim-beta.pest-control-mp.workers.dev/
 - Every change goes to **beta first**. Live doesn't change until you say **"push to live"**.
-- On "push to live", the current live version is saved as a backup first (the newest 4 are kept), then beta is copied over.
+- On "push to live", the current live version is saved as a backup first (only 4 previous versions are ever kept), then beta is copied over.
 - Beta and live have **separate saves** and separate Home Screen icons ("PC Beta" has a red BETA stripe).
 - To get an update on your phone: close the app fully and reopen it.
 - Useful phrases: "push to live", "roll back live" (restore the latest backup), "reset beta" (start beta over from live).
