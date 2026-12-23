@@ -127,6 +127,9 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🚚 New trucks that take a skid (350 class and up) now come with a bare bed. Buy a skid and mount it in Fleet. Trucks you already own keep their tanks.
 - ❄️ De-icer booms are now 10 complete snow-brand rigs (SnowEcks, Buyerz, Westerly, Fishur, Meyerson, Hinikker, Bossman), each with its own 100 to 1,000 gal tank and the boom on the rear bumper. A rig replaces the spray skid, which goes back to your shop until spring.
 
+- 🎬 New title screen: the camera slowly circles one of the nicer trucks parked at a shop, with big buttons for Continue, Single player, Multiplayer, Settings, How to play, What's new, Saves and Account. Each opens its own page.
+- 🧊 De-icer haulers (winter, Trailers aisle): 300, 600 and 1,200 gal bulk tanks. Fill them by the gallon at your shop or a Supply store. Tow one with your rig truck and tap 🔁 Pump (key T) to refill the rig while you drive, or grab the hauler hose with ACT and connect it to any truck with a rig.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

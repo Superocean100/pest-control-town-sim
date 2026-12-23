@@ -10,7 +10,7 @@ var ACTS=[
  {id:"treat",n:"TREAT (hold)",k:" ",b:7},{id:"act",n:"ACT (talk, inspect, enter)",k:"f",b:0},
  {id:"menu",n:"Open menu",k:"m",b:9},{id:"inv",n:"Inventory",k:"e",b:3},
  {id:"map",n:"Map",k:"tab",b:8},{id:"back",n:"Back / close menu",k:"escape",b:1},
- {id:"prev",n:"Hotbar: previous slot",k:"z",b:4},{id:"next",n:"Hotbar: next slot",k:"c",b:5},{id:"drift",n:"Handbrake / drift (hold, driving)",k:"shift",b:6}];
+ {id:"prev",n:"Hotbar: previous slot",k:"z",b:4},{id:"next",n:"Hotbar: next slot",k:"c",b:5},{id:"drift",n:"Handbrake / drift (hold, driving)",k:"shift",b:6},{id:"pump",n:"De-icer pump (hauler → rig)",k:"t"}];
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
 var ACT=ACTS.reduce(function(o,a){o[a.id]=a;return o},{});
 var PADN=["A","B","X","Y","LB","RB","LT","RT","View","Menu","Left stick press","Right stick press","D-pad up","D-pad down","D-pad left","D-pad right","Xbox button"];
@@ -153,7 +153,7 @@ function doAct(a){
  if(a==="back"){if(CAPT){CAPT=null;menu("Settings")}else if(mode==="menu")resume();return}
  if(mode==="menu"){if(a==="menu"||a==="inv"&&tab==="Inventory"||a==="map"&&tab==="Map")resume();else if(a==="inv")menu("Inventory");else if(a==="map")menu("Map");else if(a==="prev"||a==="next")menuTab(a==="next"?1:-1);return}
  if(mode!=="play")return;
- if(a==="act")act();else if(a==="menu"){SFX.play("click");menu()}else if(a==="inv")menu("Inventory");else if(a==="map")menu("Map");
+ if(a==="pump"){pumpBtn();return}if(a==="act")act();else if(a==="menu"){SFX.play("click");menu()}else if(a==="inv")menu("Inventory");else if(a==="map")menu("Map");
  else if(a==="prev"||a==="next"){var n=hotSize();selSlot(((CO.hand||0)+(a==="next"?1:-1)+n)%n)}}
 function menuTab(d){var bs=[].slice.call(ui.querySelectorAll(".tabs:not(.sub) .b")).filter(function(b){return !b.classList.contains("x")}),i=bs.findIndex(function(b){return b.classList.contains("p")});
  var b=bs[(i+d+bs.length)%bs.length];if(b)b.click()}

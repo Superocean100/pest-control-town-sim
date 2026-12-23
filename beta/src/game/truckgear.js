@@ -120,10 +120,10 @@ function drainTank(ti,j){var t=CO.fleet[ti].tanks[j];if(!t||!t.g)return;if(!conf
 function grabHose(ti,j){var f=CO.fleet[ti],t=f.tanks[j];if(skidOf(f)&&SKIDS[skidOf(f)].rig){toast("❄️ A de-icer rig sprays from its rear boom: drive over plowed pavement");return}if(!t||!t.g){toast("Mix something in that tank first");return}HOSE={ti:ti,j:j};HOSETIP=0;SFX.play("click");(function(){var c=near&&near.c?near.c:(spots.find(function(s){return !s.done})||{}).c;if(c){var g=custGal(c);if(g>0)setTimeout(function(){toast("🛢️ About "+g+" gal of mix left to spray at this stop · "+NOZZLES[noz()].e+" "+NOZZLES[noz()].n+" tip")},900)}})();haptic("light");logEv("grab hose "+ti+"/"+j);
  resume();toast("🚿 Hose from tank "+(j+1)+": "+PRs[t.k].n+". Hold TREAT to spray. Up to "+TRUCKS[f.t].hose+" m from the truck. Walk lawns in stripes: each pass sprays a 6 ft swath.")}
 function reelIn(q){if(!HOSE)return;HOSE=null;if(HOSEL){sc.remove(HOSEL);HOSEL=null}if(!q){SFX.play("click");toast("🧵 Hose reeled in")}rebar()}
-function hoseTank(){if(!HOSE)return null;var f=CO.fleet[HOSE.ti];return f&&f.tanks?f.tanks[HOSE.j]:null}
-function hoseReelPt(){var f=CO.fleet[HOSE.ti],g=FL[HOSE.ti];if(!g)return null;var r=g.reels[Math.min(HOSE.j,g.reels.length-1)]||new T.Vector3(0,1,-TRUCKS[f.t].m.L/2);var v=r.clone();v.applyAxisAngle(new T.Vector3(0,1,0),f.h);v.x+=f.x;v.z+=f.z;return v}
+function hoseTank(){if(!HOSE||HOSE.haul)return null;var f=CO.fleet[HOSE.ti];return f&&f.tanks?f.tanks[HOSE.j]:null}
+function hoseReelPt(){var f=CO.fleet[HOSE.ti],g=FL[HOSE.ti];if(!g)return null;if(HOSE.haul){var L=TRUCKS[f.t].m.L+5;return new T.Vector3(f.x-Math.sin(f.h)*L/2,1,f.z-Math.cos(f.h)*L/2)}var r=g.reels[Math.min(HOSE.j,g.reels.length-1)]||new T.Vector3(0,1,-TRUCKS[f.t].m.L/2);var v=r.clone();v.applyAxisAngle(new T.Vector3(0,1,0),f.h);v.x+=f.x;v.z+=f.z;return v}
 function hoseTick(dt){if(!HOSE)return;var f=CO.fleet[HOSE.ti];if(!f||drv>=0||mode!=="play"&&mode!=="menu"){reelIn(1);return}
- var a=hoseReelPt();if(!a){reelIn(1);return}var len=TRUCKS[f.t].hose||30,dx=pl.position.x-a.x,dz=pl.position.z-a.z,d=Math.hypot(dx,dz);
+ var a=hoseReelPt();if(!a){reelIn(1);return}var len=HOSE.haul&&haulT(f)?haulHose(haulT(f)):TRUCKS[f.t].hose||30,dx=pl.position.x-a.x,dz=pl.position.z-a.z,d=Math.hypot(dx,dz);
  if(d>len){pl.position.x=a.x+dx/d*len;pl.position.z=a.z+dz/d*len;HOSEW-=dt;if(HOSEW<=0){toast("🧵 That's all the hose there is ("+len+" m)");HOSEW=4}}
  /* draw the hose sagging along the ground */
  var ry=pl.rotation.y,hx=pl.position.x+Math.sin(ry)*.45+Math.cos(ry)*.3,hz=pl.position.z+Math.cos(ry)*.45-Math.sin(ry)*.3,n=24,pts=[];

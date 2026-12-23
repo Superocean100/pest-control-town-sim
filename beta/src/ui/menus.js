@@ -1,6 +1,6 @@
 /* In-game phone + Office + Shop menus (plain DOM, only rebuilt when opened or changed) */
 var ui=document.getElementById("ui"),shopCat="all";
-function show(h){var y=ui.style.display==="block"?ui.scrollTop:0;ui.innerHTML=h;ui.style.display="block";ui.scrollTop=y}
+function show(h){ui.classList.remove("ttl");var y=ui.style.display==="block"?ui.scrollTop:0;ui.innerHTML=h;ui.style.display="block";ui.scrollTop=y}
 function resume(){ui.style.display="none";mode="play";SFX.play("click")}
 function btn(l,on,fn,p){return `<button class="b${p?" p":""}" ${on?"":"disabled"} onclick="${fn}">${l}</button>`}
 function row(a,b){return `<div class="row"><span>${a}</span><span>${b}</span></div>`}
@@ -34,7 +34,7 @@ Fleet:function(){return CO.fleet.map(function(f,i){var T0=TRUCKS[f.t],used=truck
   return `<div class="box${f.prob?" warn":""}"><h3>🚚 ${T0.n} #${i+1}${i===drv?" (driving)":""}</h3>`+row("Condition",`${Math.round(f.cond)}%`)+bar(f.cond/100,f.cond>60?"#6fcf74":f.cond>30?"#f2a900":"#e0533d")
   +(f.prob?`<p><b>${TPROB[f.prob].e} ${TPROB[f.prob].n}</b><br><span class="m">${TPROB[f.prob].t}</span></p><div class="btnrow">${btn("🔧 Fix it myself",nearestTruck(5)===i,`startFix(${i})`,1)}${btn("📞 Mechanic + tow "+money(probCost(f)+100),CO.money>=probCost(f)+100,`mechFix(${i},1)`)}</div><div class="m">Walk up to the truck to fix it yourself for free.</div>`:"")
   +row("Storage",used+"/"+cap+" slots"+(f.shelf?" (shelving)":""))+`<div class="m">${invSummary("tr"+i)}</div></div>`}).join("")
- +`<div class="box"><div class="m">Garage: ${CO.fleet.length}/${garageCap()} trucks. Buy company properties at 🏡 Real estate for more garage space. Techs use products from your trucks and storage room.</div></div>`+skidHtml()},
+ +`<div class="box"><div class="m">Garage: ${CO.fleet.length}/${garageCap()} trucks. Buy company properties at 🏡 Real estate for more garage space. Techs use products from your trucks and storage room.</div></div>`+skidHtml()+haulHtml()},
 Crew:function(){var w=0;CO.staff.forEach(function(s){w+=s.wage});
  return warnHtml()+(CO.techLog&&CO.techLog.length?`<div class="box"><h3>📦 This morning at the storage room</h3><div class="m">${CO.techLog.join("<br>")}</div></div>`:"")+`<div class="box"><h3>👷 Technicians (${CO.staff.length})</h3><div class="m">Each morning techs walk to the storage room and load what today's stops need. At the end of the day they visit stops you didn't finish. Each needs a working truck (${CO.fleet.filter(function(f){return !f.prob}).length} of ${CO.fleet.length}). ★3 techs do 2 stops, ★5 do 3. Wages: ${money(w)}/day.</div>`
  +(CO.staff.map(function(s,i){return `<div class="row"><span><b>${s.name}</b> <span class="star">${stars(s.skill)}</span><br><span class="m">${SPECN[s.spec]} · ${money(s.wage)}/day${i>=CO.fleet.length?" · ⚠️ no truck":""}</span></span><span>${btn("Train "+money(150*s.skill),s.skill<5&&CO.money>=150*s.skill,`train('${s.id}')`,1)} ${btn("Fire",1,`if(confirm('Fire ${s.name}?'))fire('${s.id}')`)}</span></div>`}).join("")||`<div class="m">No technicians yet. Hire them at the 🏢 Office.</div>`)+`</div>`},

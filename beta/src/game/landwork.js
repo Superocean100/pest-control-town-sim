@@ -71,11 +71,14 @@ function loadPile(cu){var i=truckFor(16);if(i<0){toast("🚚 Park a truck (or tr
  toast("🍂 Loaded "+Math.round(mv)+" lb of yard waste on truck #"+(i+1)+" ("+Math.round(f.dl)+"/"+loadCap(f)+" lb)"+(cu.pile>0?". "+Math.round(cu.pile)+" lb still in the pile.":""));save()}
 function buyTrailer(i,k){var f=CO.fleet[i],T0=TRAILERS[k];if(!f||!T0||CO.money<T0.price||CO.lvl<T0.lvl)return;if(typeof bigBuy==="function"&&!bigBuy(T0.price,"the "+T0.n))return;
  if(f.trl&&f.trl.mow&&f.trl.mow.length){toast("Unload the mowers from the old trailer first");return}
- var old=f.trl;CO.money-=T0.price;if(old)CO.money+=Math.round(TRAILERS[old.t].price*.5);f.trl={t:k,mow:[]};f.dl=Math.min(f.dl||0,loadCap(f));trailerLook(i);SFX.play("cash");
+ var old=f.trl;CO.money-=T0.price;if(old)CO.money+=Math.round(TRAILERS[old.t].price*.5);f.trl={t:k,mow:[]};if(T0.tank){f.trl.g=0;f.trl.k=null}if(XFER&&XFER.a===i)xferStop();f.dl=Math.min(f.dl||0,loadCap(f));trailerLook(i);SFX.play("cash");
  toast("🛒 "+T0.n+" hitched to truck #"+(i+1)+(old?" (old trailer traded in for "+money(Math.round(TRAILERS[old.t].price*.5))+")":""));save();menu(tab)}
 function trailerLook(i){var g=FL[i],f=CO.fleet[i];if(!g)return;if(g.trlM){g.remove(g.trlM);g.trlM=null}if(!f.trl)return;
  var T0=TRAILERS[f.trl.t],L=TRUCKS[f.t].m.L,t=new T.Group(),len=f.trl.t==="util"?2.4:f.trl.t==="land"?3.6:4.2,w=f.trl.t==="util"?1.6:2,z0=-L/2-.6-len/2;
  box(.12,.12,1.2,0x333333,0,.45,-L/2-.3,t);/* tongue */
+ if(T0.tank){var ln2=T0.tank>=1200?5:T0.tank>=600?4.2:3.4,rr=T0.tank>=1200?.85:T0.tank>=600?.72:.6,zz=-L/2-.6-ln2/2;box(1.9,.14,ln2,0x444444,0,.55,zz,t);cyl(rr,ln2*.82,0xdfe4e8,0,.65+rr,zz,t,"z");
+  cyl(rr+.03,.08,0x7a7a7a,0,.65+rr,zz+ln2*.38,t,"z");cyl(rr+.03,.08,0x7a7a7a,0,.65+rr,zz-ln2*.38,t,"z");box(.5,.4,.5,0x2a6aaa,0,1.4+rr*2-.6,zz+ln2*.25,t);box(.6,.5,.4,0x222222,.5,.85,zz-ln2/2+.3,t);cyl(.26,.34,0xc0392b,-.5,1.05,zz-ln2/2+.3,t,"x");
+  if(T0.tank>=1200)[-1,1].forEach(function(sd){cyl(.34,.25,0x222222,sd*1.1,.34,zz+.6,t,"x")});[-1,1].forEach(function(sd){cyl(.34,.25,0x222222,sd*1.1,.34,zz-.2,t,"x")});g.add(t);g.trlM=t;return}
  if(f.trl.t==="enc"){box(w,1.9,len,0xe8e8e8,0,1.4,z0,t)}else if(f.trl.t==="chip"){box(1.4,1.2,1.6,0xd8a020,0,1,z0+.4,t);box(.5,.5,1.6,0xd8a020,0,1.9,z0-.6,t);box(.3,.3,1.4,0x555555,0,2.3,z0+.9,t)}
  else{box(w,.12,len,0x555555,0,.55,z0,t);box(.06,f.trl.t==="dump"?.9:.4,len,0x555555,-w/2,.8,z0,t);box(.06,f.trl.t==="dump"?.9:.4,len,0x555555,w/2,.8,z0,t);
   if(f.trl.t!=="dump")box(w,.9,.06,0x555555,0,1,z0-len/2,t);else box(w,.9,.06,0x555555,0,.95,z0-len/2,t)}
