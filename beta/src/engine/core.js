@@ -3,15 +3,19 @@ var T=THREE,sc=new T.Scene();sc.background=new T.Color(0x9fd3f0);sc.fog=new T.Fo
 var cam=new T.PerspectiveCamera(60,1,.1,230),ren=new T.WebGLRenderer({antialias:true});
 ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));document.getElementById("gl").appendChild(ren.domElement);
 /* Landscape only: if the phone is upright (or rotation-locked) the whole game is turned sideways */
-var ROT=false;function VW(){return ROT?innerHeight:innerWidth}function VH(){return ROT?innerWidth:innerHeight}
+/* real screen size: a Home Screen app on iPhone can report a height that is short by the status bar or home bar */
+function scrFix(v,full){var d=full-v;return (typeof navigator!=="undefined"&&navigator.standalone&&/iPhone/.test(navigator.userAgent)&&d>0&&d<=100)?full:v}
+function SCW(){var a=screen.width,b=screen.height;return scrFix(innerWidth,innerWidth>innerHeight?Math.max(a,b):Math.min(a,b))}
+function SCH(){var a=screen.width,b=screen.height;return scrFix(innerHeight,innerWidth>innerHeight?Math.min(a,b):Math.max(a,b))}
+var ROT=false;function VW(){return ROT?SCH():SCW()}function VH(){return ROT?SCW():SCH()}
 function RTL(){return typeof OPT!=="undefined"&&OPT&&OPT.rotDir===1}
-function rs(){ROT=innerHeight>innerWidth*1.05;document.body.classList.toggle("rot",ROT);document.body.classList.toggle("rotL",ROT&&RTL());document.documentElement.style.setProperty("--vh",(ROT?innerWidth:innerHeight)/100+"px");ren.setSize(VW(),VH());cam.aspect=VW()/VH();cam.updateProjectionMatrix()}
-rs();addEventListener("resize",rs);addEventListener("orientationchange",function(){setTimeout(rs,250)});
+function rs(){ROT=innerHeight>innerWidth*1.05;var de=document.documentElement,rt=document.getElementById("root");de.style.height=document.body.style.height=SCH()+"px";if(rt){rt.style.width=VW()+"px";rt.style.height=VH()+"px"}de.style.setProperty("--vw",VW()/100+"px");if(window.scrollX||window.scrollY)scrollTo(0,0);document.body.classList.toggle("rot",ROT);document.body.classList.toggle("rotL",ROT&&RTL());document.documentElement.style.setProperty("--vh",VH()/100+"px");ren.setSize(VW(),VH());cam.aspect=VW()/VH();cam.updateProjectionMatrix()}
+rs();addEventListener("resize",rs);addEventListener("orientationchange",function(){setTimeout(rs,250);setTimeout(rs,900)});addEventListener("pageshow",function(){setTimeout(rs,300)});if(window.visualViewport)visualViewport.addEventListener("resize",function(){setTimeout(rs,60)});
 try{screen.orientation.lock("landscape").catch(function(){})}catch(e){}
 /* screen point -> game point (handles the sideways turn) */
-function LP(e){return ROT?(RTL()?{x:innerHeight-e.clientY,y:e.clientX}:{x:e.clientY,y:innerWidth-e.clientX}):{x:e.clientX,y:e.clientY}}
+function LP(e){return ROT?(RTL()?{x:SCH()-e.clientY,y:e.clientX}:{x:e.clientY,y:SCW()-e.clientX}):{x:e.clientX,y:e.clientY}}
 /* an element's box in game points (matches LP) */
-function LR(el){var r=el.getBoundingClientRect();return ROT?(RTL()?{left:innerHeight-r.bottom,top:r.left,width:r.height,height:r.width}:{left:r.top,top:innerWidth-r.right,width:r.height,height:r.width}):{left:r.left,top:r.top,width:r.width,height:r.height}}
+function LR(el){var r=el.getBoundingClientRect();return ROT?(RTL()?{left:SCH()-r.bottom,top:r.left,width:r.height,height:r.width}:{left:r.top,top:SCW()-r.right,width:r.height,height:r.width}):{left:r.left,top:r.top,width:r.width,height:r.height}}
 var hemi=new T.HemisphereLight(0xffffff,0x6a8a5a,.85);sc.add(hemi);var dl=new T.DirectionalLight(0xfff2cc,.7);dl.position.set(40,80,30);sc.add(dl);
 var ROOT=new T.Group();sc.add(ROOT);
 var BG=new T.BoxGeometry(1,1,1),MC={};

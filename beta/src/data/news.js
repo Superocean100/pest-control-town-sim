@@ -35,7 +35,7 @@ var PATCHES=[
   "📸 Photo mode (hides the screen buttons; on iPhone press and hold the picture to save it).",
   "👀 First-person view, frame rate setting (up to your screen's refresh rate), an Accessibility page (text size, colour-blind mode, reduce motion, Spanish menus) and always-sideways on iPhone.",
   "🏃 Jump and sprint when walking.",
-  "⚡ Faster world building and joining, smoother driving into new areas, and many bug fixes. (including a Supply store job that broke your money)."]},
+  "⚡ Faster world building and joining, smoother driving into new areas, and many bug fixes, including a Supply store job that broke your money."]},
  {v:"0.05",date:"2026-12-22",title:"Throttle, GPS arrow, exit buttons and a save fix",items:[
   "➡️ A GPS arrow floats over your head (or your truck) and points to your GPS job. It hides when you're close.",
   "🎚️ New throttle lever on the right while driving. Slide it up for more speed and it stays where you leave it. The notch is stop; below it is reverse. The stick just steers (pull it all the way back to brake).",

@@ -15,7 +15,7 @@ function deiceLiquids(){return Object.keys(PRs).filter(function(k){var p=PRs[k];
 function haulFill(ti,k,gal){var f=CO.fleet[ti],T0=haulT(f);if(!T0||!PRs[k])return;if(coopGuest()){toast("Only the host can fill haulers in co-op");return}
  if(!(atStorage()||SUPS.some(function(m){return nearM(m,30)}))){toast("Park the hauler at your shop or a Supply store to fill it");return}
  if(f.trl.k&&f.trl.k!==k&&f.trl.g>0){toast("That hauler has "+PRs[f.trl.k].n+" in it. Use it up or drain it first.");return}
- gal=Math.min(gal,T0.tank-(f.trl.g||0));if(gal<1){toast("The hauler is full");return}var c=Math.ceil(gal*PRs[k].price/MIXG);if(CO.money<c){toast("Not enough money");return}
+ gal=Math.min(gal,T0.tank-(f.trl.g||0));if(gal<1){toast("The hauler is full");return}var c=Math.ceil(gal*prodPrice(k)/MIXG);if(CO.money<c){toast("Not enough money");return}
  CO.money-=c;ledAdd("Snow gear",-c);f.trl.k=k;f.trl.g=(f.trl.g||0)+gal;SFX.play("pour");toast("🧊 "+gal+" gal of "+PRs[k].n+" pumped into the hauler for "+money(c));logEv("haul fill "+k+" "+gal);save();menu(tab)}
 function haulDrain(ti){var f=CO.fleet[ti];if(!haulT(f)||!f.trl.g)return;if(!confirm("Drain the hauler? The "+Math.round(f.trl.g)+" gallons are lost."))return;f.trl.g=0;f.trl.k=null;save();menu(tab)}
 /* start or stop pumping from a hauler (ti) into a rig (tj) */
@@ -25,7 +25,7 @@ function xferStart(ti,tj){var f=CO.fleet[ti],r=CO.fleet[tj],T0=haulT(f),rt=rigTa
  if(rt.g>=tankCaps(r)[0]-.5){toast("The rig tank is already full");return}XFER={a:ti,b:tj};XFERT=0;SFX.play("click");haptic("light");toast("🔁 Pumping "+PRs[f.trl.k].n+" into the rig…")}
 function xferStop(m){if(!XFER)return;XFER=null;if(m)toast(m);rebar()}
 function pumpBtn(){if(XFER){xferStop("⏹️ Pump stopped");return}if(drv<0){toast("Grab the hauler hose with ACT, or drive the truck that tows it");return}var f=CO.fleet[drv];if(haulT(f)&&rigTank(f)){xferStart(drv,drv);return}toast("This truck needs both a de-icer rig and a hauler to pump while driving")}
-function xferTick(dt){var b=document.getElementById("pump");if(b){var f0=drv>=0?CO.fleet[drv]:null,sh=mode==="play"&&(XFER||f0&&haulT(f0)&&rigTank(f0));b.style.display=sh?"flex":"none";if(sh)b.classList.toggle("on",!!XFER)}
+function xferTick(dt){var b=document.getElementById("pump");if(b){var f0=drv>=0?CO.fleet[drv]:null,sh=mode==="play"&&(XFER||f0&&haulT(f0)&&rigTank(f0));b.style.display=sh?"flex":"none";if(sh){b.classList.toggle("on",!!XFER);b.classList.toggle("indrv",drv>=0)}}
  if(!XFER||mode!=="play"&&mode!=="menu")return;var f=CO.fleet[XFER.a],r=CO.fleet[XFER.b];if(!f||!r||!haulT(f)||!rigTank(r)){xferStop();return}
  if(XFER.a!==XFER.b&&Math.hypot(f.x-r.x,f.z-r.z)>haulHose(haulT(f))+TRUCKS[f.t].m.L){xferStop("🧵 The hose pulled off: the trucks moved too far apart");return}
  var rt=rigTank(r),cap=tankCaps(r)[0],q=Math.min(haulGPS(haulT(f))*dt,f.trl.g,cap-rt.g);rt.k=f.trl.k;rt.g+=q;f.trl.g-=q;if(f.trl.g<=.01){f.trl.g=0;f.trl.k=null}
@@ -37,7 +37,7 @@ function haulGrab(ti){var f=CO.fleet[ti];if(!f.trl.g){toast("The hauler is empty
 function haulConnect(tj){var a=HOSE.ti;reelIn(1);if(a===tj&&!rigTank(CO.fleet[tj])){toast("That truck has no de-icer rig");return}xferStart(a,tj)}
 /* Fleet page: hauler gauges and bulk fill */
 function haulHtml(){var rows=CO.fleet.map(function(f,i){var T0=haulT(f);if(!T0)return "";var g=Math.round(f.trl.g||0),pct=Math.round(g/T0.tank*100),here=atStorage()||SUPS.some(function(m){return nearM(m,30)});
-  var fills=deiceLiquids().map(function(k){if(f.trl.k&&f.trl.k!==k&&g>0)return "";var need=T0.tank-g,c=Math.ceil(need*PRs[k].price/MIXG);return need<1?"":btn("Fill: "+PRs[k].n+" · "+money(c),here&&CO.money>=c,`haulFill(${i},'${k}',${need})`,1)}).join("");
+  var fills=deiceLiquids().map(function(k){if(f.trl.k&&f.trl.k!==k&&g>0)return "";var need=T0.tank-g,c=Math.ceil(need*prodPrice(k)/MIXG);return need<1?"":btn("Fill: "+PRs[k].n+" · "+money(c),here&&CO.money>=c,`haulFill(${i},'${k}',${need})`,1)}).join("");
   return `<div class="box"><b>🧊 ${T0.n}</b> on ${TRUCKS[f.t].n} #${i+1}<div class="tkbar"><span style="width:${pct}%"></span></div><span class="m">${g} / ${T0.tank} gal${f.trl.k?" of "+PRs[f.trl.k].n:" · empty"} · pumps ${haulGPS(T0)} gal/s · ${haulHose(T0)} m hose</span>
   <div class="btnrow">${fills||'<span class="m">Full</span>'}${g?btn("Drain",1,`haulDrain(${i})`):""}</div>${here?"":`<div class="m">Park at your shop or a Supply store to fill it.</div>`}
   <div class="m">To refill a rig: tow the hauler with the rig truck and tap 🔁 Pump (key T) while driving, or walk to the hauler, press ACT to grab its hose, then ACT at any truck with a rig.</div></div>`}).join("");

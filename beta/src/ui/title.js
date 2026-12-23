@@ -16,8 +16,8 @@ function ttlScene(){var S=new T.Scene(),rnd=Math.random;S.background=new T.Color
  /* the truck: a random pick from the nicer ones, with a skid */
  var picks=[["h550","s3a"],["c5500","s2b"],["r5500","s3b"],["t_d5500","s4a"],["tincan",null],["h450","s2a"],["c4500","s3a"]].filter(function(p){return TRUCKS[p[0]]&&(!p[1]||SKIDS[p[1]])}),p=picks[Math.floor(rnd()*picks.length)]||["h150",null];
  var col=PAINT[[2,3,6,7,9,10,12][Math.floor(rnd()*7)]]||PAINT[0],tm;try{tm=truckModel(p[0],col,p[1]||undefined)}catch(e){tm=truckModel("h150",col)}tm.rotation.y=.5;S.add(tm);
- var C=new T.PerspectiveCamera(42,innerWidth/innerHeight,.3,300);TTL={S:S,C:C,L:TRUCKS[p[0]].m.L||6,n:TRUCKS[p[0]].n};TTLA=rnd()*6}
-function ttlRender(dt){if(!TTL)ttlScene();TTLA+=dt*.12;var C=TTL.C,R=Math.max(9,TTL.L*1.6),w=innerWidth,h=innerHeight;C.aspect=w/h;
+ var C=new T.PerspectiveCamera(42,VW()/VH(),.3,300);TTL={S:S,C:C,L:TRUCKS[p[0]].m.L||6,n:TRUCKS[p[0]].n};TTLA=rnd()*6}
+function ttlRender(dt){if(!TTL)ttlScene();TTLA+=dt*.12;var C=TTL.C,R=Math.max(9,TTL.L*1.6),w=VW(),h=VH();C.aspect=w/h;
  /* wide screens: the menu sits on the right, so frame the truck in the left part of the view */
  if(w>h*1.15&&mode==="title"&&ui.classList.contains("ttl"))C.setViewOffset(w,h,w*.2,0,w,h);else C.clearViewOffset();C.updateProjectionMatrix();
  C.position.set(Math.cos(TTLA)*R,2.6+Math.sin(TTLA*.6)*.5,Math.sin(TTLA)*R);C.lookAt(0,1.3,0);ren.render(TTL.S,C)}

@@ -1,3 +1,19 @@
 # Changes in beta waiting for the live beta
 
-Nothing yet: beta and the live beta are both 1.0 (pushed 2026-12-23).
+Found by playing the 1.0 game by hand (2026-12-23). Version number still to be agreed with the owner.
+
+- 📱 The game now fills the whole iPhone screen, and the frame rate counter sits in the top right corner beside Menu (reported in game).
+- 📱 Holding the phone upright: the street name, Undo, golf bar, save flash and photo viewer turn with the game, small-screen sizes apply, and the title menu sits beside the truck.
+- 📷 The outdoor camera no longer goes inside buildings.
+- 🧊 De-icer haulers can be filled (the price showed "$NaN"), and the pump button is no longer hidden under the throttle.
+- 🏁 Races give the place you really finished in (everyone got 1st). Rivals steer around you, and contact is a soft bump.
+- ⛳ Putting is easier to judge: the meter fits the length of the putt.
+- 🚚 Sell this truck button, with checks for cargo and gear. New trucks no longer park inside each other.
+- 🌱 In spring plows come off and go to the shop, and the same truck gets its plow back in winter.
+- 🔊 Added five missing sounds: jump, golf swing, unloading yard waste, traffic bumps and race contact.
+- 🗑️ Yard waste loads from a truck parked at the curb.
+- 👷 Tech reports say "no mower or string trimmer to use" instead of "no product for mower", and don't repeat a pest twice.
+- 📦 Low-stock warnings count product in truck tanks and skip tool jobs like mowing.
+- 🚿 The hose's Reel in button always reacts.
+- 🌧️ No snow or rain falls indoors.
+- 💬 Pop-ups no longer cover the golf and race bars, and several texts were corrected.

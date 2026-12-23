@@ -53,7 +53,7 @@ function stairWalk(){if(drv>=0||RIDE>=0){ONST=null;return}var px=pl.position.x,p
 function floorTick(){stairWalk();if(ONST)return;if(!PFL)return;var b=null;for(var i=0;i<BL.length;i++){var q=BL[i];if(q&&(q.st2||q.nf>1)&&Math.abs(pl.position.x-q.x)<q.hw+.3&&Math.abs(pl.position.z-q.z)<q.hd+.3){b=q;break}}if(!b){PFL=0;PLY=0;pl.position.y=0;towerSlab(null)}}
 /* office towers: the elevator, and a floor + ceiling drawn on the storey you're on */
 function elevNear(){if(drv>=0)return null;for(var i=0;i<BL.length;i++){var b=BL[i];if(b&&b.elev&&Math.hypot(pl.position.x-b.elev.x,pl.position.z-b.elev.z)<1.6)return b}return null}
-function elevMenu(b){var h=`<div class="box"><h3>🛗 Elevator</h3><div class="m">You're on ${PFL?"floor "+PFL:"the lobby"}. Pick a floor.</div><div class="elevg">`;
+function elevMenu(b){var h=`<div class="box"><h3>🛗 Elevator</h3><div class="m">You're ${PFL?"on floor "+PFL:"in the lobby"}. Pick a floor.</div><div class="elevg">`;
  for(var k=0;k<b.nf;k++){var jobs=spots.filter(function(s){return !s.done&&(s.it.fl||0)===k&&Math.hypot(s.x-b.x,s.z-b.z)<b.r}).length;h+=`<button class="b${k===PFL?" p":""}" onclick="goFloor(${BL.indexOf(b)},${k})">${k?k:"L"}${jobs?" 🐛":""}</button>`}
  show(h+`</div><button class="b g w" onclick="resume()">✖ Close</button></div>`);mode="menu"}
 function goFloor(i,k){var b=BL[i];if(!b)return resume();PFL=k;PLY=towerY(k);pl.position.set(b.elev.x,PLY,b.elev.z);towerSlab(k?b:null);SFX.play("latch");haptic("light");resume();toast(k?"🛗 Floor "+k:"🛗 Lobby")}
