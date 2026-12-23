@@ -166,7 +166,7 @@ export class Users extends DurableObject {
         inv.usedBy = name.toLowerCase(); inv.usedAt = Date.now(); await put("code:" + c, inv);
       }
       const salt = crypto.randomUUID();
-      await put("user:" + name.toLowerCase(), { name, salt, h: await sha(salt + pw), created: Date.now(), last: Date.now(), ch: b.ch === "beta" ? "beta" : "live", code: inv ? String(b.code).trim() : "", label: inv ? inv.label : "", fails: 0 });
+      await put("user:" + name.toLowerCase(), { name, salt, h: await sha(salt + pw), created: Date.now(), last: Date.now(), ch: b.ch === "beta" ? "beta" : "live", code: inv ? String(b.code).trim() : "", label: inv ? inv.label : "", by: inv ? inv.by || "" : "", fails: 0 });
       return json({ ok: true, u: name.toLowerCase(), n: name });
     }
     const rec = uid ? await get("user:" + uid) : null;
@@ -209,14 +209,14 @@ export class Users extends DurableObject {
     }
     /* ----- owner admin ----- */
     if (path === "/admin/list") {
-      const us = [...(await st.list({ prefix: "user:" })).entries()].map(([k, r]) => ({ u: k.slice(5), name: r.name || k.slice(5), created: r.created, last: r.last, ch: r.ch, code: r.code, label: r.label, off: !!r.off }));
-      const cs = [...(await st.list({ prefix: "code:" })).entries()].map(([k, c]) => ({ code: k.slice(5), label: c.label, created: c.created, usedBy: c.usedBy || "", usedAt: c.usedAt || 0, revoked: !!c.revoked }));
+      const us = [...(await st.list({ prefix: "user:" })).entries()].map(([k, r]) => ({ u: k.slice(5), name: r.name || k.slice(5), created: r.created, last: r.last, ch: r.ch, code: r.code, label: r.label, by: r.by || "", off: !!r.off }));
+      const cs = [...(await st.list({ prefix: "code:" })).entries()].map(([k, c]) => ({ code: k.slice(5), label: c.label, by: c.by || "", created: c.created, usedBy: c.usedBy || "", usedAt: c.usedAt || 0, revoked: !!c.revoked }));
       const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].map(([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t, done: !!r.done, note: r.note || "" }));
       return json({ users: us, codes: cs, reports: rs });
     }
     if (path === "/admin/code/new") {
-      const label = String(b.label || "").replace(/[<>&"'`]/g, "").slice(0, 40); let n = Math.max(1, Math.min(20, b.n | 0 || 1)), out = [];
-      while (out.length < n) { const c = String(10000 + Math.floor(Math.random() * 90000)); if (await get("code:" + c)) continue; await put("code:" + c, { label, created: Date.now() }); out.push(c); }
+      const tidy = s => String(s || "").replace(/[<>&"'`]/g, "").slice(0, 40), label = tidy(b.label), by = tidy(b.by); let n = Math.max(1, Math.min(20, b.n | 0 || 1)), out = [];
+      while (out.length < n) { const c = String(10000 + Math.floor(Math.random() * 90000)); if (await get("code:" + c)) continue; await put("code:" + c, { label, by, created: Date.now() }); out.push(c); }
       return json({ ok: true, codes: out });
     }
     if (path === "/admin/code/revoke") { const c = await get("code:" + b.code); if (!c) return json({ error: "no such code" }, 404); c.revoked = !b.undo; await put("code:" + b.code, c); return json({ ok: true }); }
@@ -240,7 +240,8 @@ button.s{background:#eee;color:#222;border:1px solid #ccc}table{width:100%;borde
 <div id="login" class="card"><p>Enter your admin key.</p><input id="key" type="password" placeholder="Admin key" style="width:60%"> <button onclick="go()">Open</button></div>
 <div id="app" style="display:none"><div id="msg"></div>
 <div class="card"><h2>🎟️ New invite codes</h2><p class="m">Each 5-digit code works for one new account on the live game. Write who it's for, so you know who is who.</p>
-<input id="lab" placeholder="Who is it for? e.g. Jake" maxlength="40"> <input id="num" type="number" value="1" min="1" max="20" style="width:70px"> <button onclick="mk()">Create</button></div>
+<input id="lab" placeholder="Who is it for? e.g. Jake" maxlength="40"> <input id="by" placeholder="Recommended by (optional)" maxlength="40"> <input id="num" type="number" value="1" min="1" max="20" style="width:70px"> <button onclick="mk()">Create</button></div>
+<div class="card"><h2>🔎 Search</h2><input id="q" type="search" placeholder="Name, code or who recommended them" oninput="flt()" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"><p class="m" id="qn"></p></div>
 <div class="card"><h2>👤 Accounts</h2><div class="wrap"><table id="ut"></table></div></div>
 <div class="card"><h2>🎟️ Invite codes</h2><div class="wrap"><table id="ct"></table></div></div>
 <div class="card"><h2>🐞 Bug reports</h2><div id="rp"></div></div>
@@ -252,13 +253,14 @@ function d(t){return t?new Date(t).toLocaleString():""}
 function say(h){var m=document.getElementById("msg");m.innerHTML=h;m.style.display="block"}
 function go(){K=K||document.getElementById("key").value.trim();api("list").then(function(j){sessionStorage.setItem("k",K);document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";draw(j)}).catch(function(e){K="";sessionStorage.removeItem("k");alert(e.message)})}
 function draw(j){drawR(j);j.users.sort(function(a,b){return b.created-a.created});j.codes.sort(function(a,b){return b.created-a.created});
- document.getElementById("ut").innerHTML="<tr><th>Username</th><th>Invite code · for</th><th>Joined</th><th>Last sign-in</th><th></th></tr>"+j.users.map(function(u){return "<tr><td><b>"+esc(u.name)+"</b>"+(u.off?" <span class=off>(off)</span>":"")+"<div class=m>"+esc(u.ch)+"</div></td><td>"+(u.code?"<span class=code>"+esc(u.code)+"</span> · "+esc(u.label):"<span class=m>none</span>")+"</td><td>"+d(u.created)+"</td><td>"+d(u.last)+"</td><td><button class=s onclick=\\"rs('"+esc(u.u)+"')\\">Reset password</button> <button class=s onclick=\\"of('"+esc(u.u)+"',"+!u.off+")\\">"+(u.off?"Turn on":"Turn off")+"</button> <button class=s onclick=\\"ud('"+esc(u.u)+"')\\">Delete</button></td></tr>"}).join("");
- document.getElementById("ct").innerHTML="<tr><th>Code</th><th>For</th><th>Status</th><th></th></tr>"+j.codes.map(function(c){return "<tr><td class=code>"+esc(c.code)+"</td><td>"+esc(c.label)+"<div class=m>"+d(c.created)+"</div></td><td>"+(c.revoked?"<span class=off>cancelled</span>":c.usedBy?"used by <b>"+esc(c.usedBy)+"</b><div class=m>"+d(c.usedAt)+"</div>":"unused")+"</td><td>"+(c.usedBy?"":"<button class=s onclick=\\"rv('"+c.code+"',"+c.revoked+")\\">"+(c.revoked?"Restore":"Cancel")+"</button> ")+"<button class=s onclick=\\"cd('"+c.code+"')\\">Delete</button></td></tr>"}).join("")}
+ document.getElementById("ut").innerHTML="<tr><th>Username</th><th>Invite code · for</th><th>Recommended by</th><th>Joined</th><th>Last sign-in</th><th></th></tr>"+j.users.map(function(u){return "<tr><td><b>"+esc(u.name)+"</b>"+(u.off?" <span class=off>(off)</span>":"")+"<div class=m>"+esc(u.ch)+"</div></td><td>"+(u.code?"<span class=code>"+esc(u.code)+"</span> · "+esc(u.label):"<span class=m>none</span>")+"</td><td>"+esc(u.by||"")+"</td><td>"+d(u.created)+"</td><td>"+d(u.last)+"</td><td><button class=s onclick=\\"rs('"+esc(u.u)+"')\\">Reset password</button> <button class=s onclick=\\"of('"+esc(u.u)+"',"+!u.off+")\\">"+(u.off?"Turn on":"Turn off")+"</button> <button class=s onclick=\\"ud('"+esc(u.u)+"')\\">Delete</button></td></tr>"}).join("");
+ document.getElementById("ct").innerHTML="<tr><th>Code</th><th>For</th><th>Recommended by</th><th>Status</th><th></th></tr>"+j.codes.map(function(c){return "<tr><td class=code>"+esc(c.code)+"</td><td>"+esc(c.label)+"<div class=m>"+d(c.created)+"</div></td><td>"+esc(c.by||"")+"</td><td>"+(c.revoked?"<span class=off>cancelled</span>":c.usedBy?"used by <b>"+esc(c.usedBy)+"</b><div class=m>"+d(c.usedAt)+"</div>":"unused")+"</td><td>"+(c.usedBy?"":"<button class=s onclick=\\"rv('"+c.code+"',"+c.revoked+")\\">"+(c.revoked?"Restore":"Cancel")+"</button> ")+"<button class=s onclick=\\"cd('"+c.code+"')\\">Delete</button></td></tr>"}).join("");flt()}
+function flt(){var q=document.getElementById("q").value.trim().toLowerCase().replace(/^@/,""),n=0;["ut","ct"].forEach(function(t){var r=document.getElementById(t).rows;for(var i=1;i<r.length;i++){var c=r[i].cells,s="";for(var k=0;k<c.length-1;k++)s+=c[k].textContent+" ";var ok=!q||s.toLowerCase().indexOf(q)>=0;r[i].style.display=ok?"":"none";if(ok)n++}});document.getElementById("qn").textContent=q?n+(n===1?" match":" matches"):""}
 function re(){api("list").then(draw)}
 function drawR(j){var R=j.reports||[];window.REP=R;document.getElementById("rp").innerHTML=R.length?R.map(function(r,i){return "<div style='border-top:1px solid #eee;padding:8px 0'><b>"+esc(r.u)+"</b> <span class=m>"+d(r.t)+" · "+esc(r.build)+" · "+esc(r.ch)+"</span>"+(r.done?" <b style='color:#2f7d32'>✔ Claude: "+esc(r.note||"handled")+"</b>":"")+"<div style='white-space:pre-wrap;margin:4px 0'>"+esc(r.text)+"</div><button class=s onclick='lg("+i+")'>Technical details</button> <button class=s onclick=\\"dl('"+esc(r.id)+"')\\">Done (delete)</button><pre id=lg"+i+" style='display:none;white-space:pre-wrap;font-size:11px;background:#f6f6f6;padding:6px;max-height:300px;overflow:auto'></pre></div>"}).join(""):"<span class=m>No reports. 🎉</span>"}
 function lg(i){var e=document.getElementById("lg"+i);e.textContent=REP[i].log;e.style.display=e.style.display==="none"?"block":"none"}
 function dl(id){api("report/del",{id:id}).then(re)}
-function mk(){api("code/new",{label:document.getElementById("lab").value,n:+document.getElementById("num").value}).then(function(j){say("New code"+(j.codes.length>1?"s":"")+": <span class=code>"+j.codes.join(", ")+"</span>");re()}).catch(function(e){alert(e.message)})}
+function mk(){api("code/new",{label:document.getElementById("lab").value,by:document.getElementById("by").value,n:+document.getElementById("num").value}).then(function(j){say("New code"+(j.codes.length>1?"s":"")+": <span class=code>"+j.codes.join(", ")+"</span>");re()}).catch(function(e){alert(e.message)})}
 function rs(u){if(!confirm("Give "+u+" a new temporary password?"))return;api("user/reset",{u:u}).then(function(j){say("New password for <b>"+esc(u)+"</b>: <span class=code>"+esc(j.password)+"</span><br><span class=m>Send it to them. They can keep using it.</span>");re()})}
 function of(u,off){if(off&&!confirm("Turn off "+u+"? They won't be able to sign in or play."))return;api("user/off",{u:u,off:off}).then(re)}
 function rv(c,undo){api("code/revoke",{code:c,undo:undo}).then(re)}
