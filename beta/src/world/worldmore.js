@@ -10,7 +10,7 @@ NP("orchard",{n:"Orchard",e:"🍎",price:260,buy:8000,fl:[12,9],yd:18,lawn:1,dri
  sites:sites4(12,9,["Packing shed","rodent fly pantry"],["Cider press","fly fruitfly wasp"],["Farm store","ant roach"],["Tree rows","wasp stinkbug"])});
 NP("winery",{n:"Winery",e:"🍇",price:320,buy:12000,fl:[16,10],yd:16,lawn:1,rock:1,drive:1,svc:["pest","rodent","outdoor","tree","bird","lawn","rock"],
  sites:sites4(16,10,["Tasting room","fruitfly ant fly"],["Barrel cellar","spider silverfish rodent"],["Kitchen","roach ant rodent"],["Patio","wasp ant spider"])});
-NP("motel",{n:"Roadside motel",e:"🛏️",price:300,buy:9500,fl:[20,9],yd:9,pave:1,rock:1,svc:["pest","rodent","bedbug","roach","bird","rock"],
+NP("motel",{n:"Roadside motel",e:"🛏️",price:300,buy:9500,fl:[20,9],yd:9,pave:1,rock:1,svc:["pest","rodent","bedbug","bird","rock"],
  sites:sites4(20,9,["Room 4","bed roach spider"],["Room 9","bed flea roach"],["Laundry","silverfish roach"],["Ice machine","ant roach fly"])});
 NP("diner",{n:"Diner",e:"🍔",price:230,buy:6500,fl:[13,8],yd:9,pave:1,rock:1,svc:["pest","rodent","bird","rock"],
  sites:sites4(13,8,["Kitchen","roach fly rodent"],["Walk-in","rodent fruitfly"],["Counter","ant roach fly"],["Dumpster","rodent fly wasp"])});

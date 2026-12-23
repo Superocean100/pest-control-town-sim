@@ -88,8 +88,8 @@ function planChunk(cx,cz,C,place){var TKS=typeof tracksNear==="function"&&countr
  /* lots beside north-south roads stay away from east-west roads, so they never overlap the lots there */
  function zClear(a,b,c,d){var p=[[a,b],[c,b],[a,d],[c,d]];for(var i=0;i<4;i++){var ks=kNear(p[i][1]);for(var q=0;q<ks.length;q++)if(zLineOn(ks[q],p[i][0])&&Math.abs(p[i][1]-roadZk(ks[q],p[i][0]))<53)return false}return true}
  /* and lots on two parallel roads keep out of each other's way */
- function parClear(a,b,c,d,ew,k){var p=[[a,b],[c,b],[a,d],[c,d]];for(var i=0;i<4;i++){var ks=kNear(ew?p[i][1]:p[i][0]);for(var q=0;q<ks.length;q++){var kk=ks[q];if(kk===k)continue;
-   if(ew?(zLineOn(kk,p[i][0])&&Math.abs(p[i][1]-roadZk(kk,p[i][0]))<50):(xLineOn(kk,p[i][1])&&Math.abs(p[i][0]-roadXk(kk,p[i][1]))<50))return false}}return true}
+ function parClear(a,b,c,d,ew,k){var p=[[a,b],[c,b],[a,d],[c,d]];for(var i=0;i<4;i++){var ks=kNear(ew?p[i][1]:p[i][0]);for(var q=0;q<ks.length;q++){var kk=ks[q];if(kk===k)continue;var lim=GEN>=9&&(Math.abs(kk)%.5||Math.abs(k)%.5)?40:50;/* version 9 town streets are 80 m apart: each side keeps to its own half */
+   if(ew?(zLineOn(kk,p[i][0])&&Math.abs(p[i][1]-roadZk(kk,p[i][0]))<lim):(xLineOn(kk,p[i][1])&&Math.abs(p[i][0]-roadXk(kk,p[i][1]))<lim))return false}}return true}
  function pick(t,first){var W0=GEN>=6&&typeof CWT6!=="undefined"?CWT6:CWT,w=W0[t]||W0.rural,k=first||wpick(w);if(GEN>=3&&HOMEK[k])k=houseVar(k);return k}
  /* on a rebuild the same random numbers make the same variant again: use the one saved the first time */
  function keyFor(key){if(!C.reg){C.keys[j]=key;return key}var k2=C.keys[j];if(k2!==key&&key.indexOf("~")>0)delete PROP[key];return k2}
@@ -98,10 +98,13 @@ function planChunk(cx,cz,C,place){var TKS=typeof tracksNear==="function"&&countr
     so neighbouring chunks never put two lots in the same place */
  kNear(z0+CS/2).forEach(function(k){for(var sx=Math.floor((x0-40)/40);sx*40<x1;sx++){var x=sx*40+2;if(!zLineOn(k,x))continue;var zr=roadZk(k,x+18);if(zr<z0||zr>=z1||x+18<x0||x+18>=x1)continue;
    var b=bio(x+18,zr),t=b.t==="mtn"?null:b.t;
-   for(var s=-1;s<=1;s+=2){if(!t||RN()>((golf||SHOPK)&&!j?1:CPROB[t]||.3))continue;var lk=nearLake(x+18,zr+s*25),tt=lk&&t!=="suburb"?"lake":t;
-    var key=pick(tt,!rects.length?(golf?"golfclub":SHOPK):null),f=s>0?-1:1,W=lotW(key,f),P=PROP[key],D=P.fl[1]+P.yd+1,zx=-1e9,zn=1e9;for(var q=0;q<=4;q++){var zz=roadZk(k,x+W*q/4);zx=Math.max(zx,zz);zn=Math.min(zn,zz)}
-    var edge=s>0?zx+7:zn-7,zc=edge-f*(P.yd+P.fl[1]/2),a=x,c=x+W,bb=s>0?edge:edge-D,d=s>0?edge+D:edge,lx=a+lotLeft(key,f);
-    if(j<24&&W<=37&&free(a,bb,c,d)&&parClear(a,bb,c,d,1,k)&&roadClear(a,bb,c,d,function(px,pz){return Math.abs(pz-roadZk(k,px))<9})){rects.push([a,bb,c,d]);blk.t=tt==="suburb"?"suburb":"rural";place(keyFor(key),lx,zc,f,null,blk);j++}
+   /* version 9 towns: a 40 m slot can hold two narrow town lots */
+   var SS=GEN>=9&&(t==="town"||t==="city")?[[-1,0],[-1,20],[1,0],[1,20]]:[[-1,0],[1,0]];
+   var pe={};/* the second town lot starts where the first one ends */
+   for(var si=0;si<SS.length;si++){var s=SS[si][0],xs=SS[si][1]?(pe[s]||x):x;if(!t||RN()>((golf||SHOPK)&&!j?1:CPROB[t]||.3))continue;var lk=nearLake(xs+18,zr+s*25),tt=lk&&t!=="suburb"?"lake":t;
+    var key=pick(tt,!rects.length?(golf?"golfclub":SHOPK):SS[si][1]&&tt==="town"?"house":null),f=s>0?-1:1,W=lotW(key,f),P=PROP[key],D=P.fl[1]+P.yd+1,zx=-1e9,zn=1e9;for(var q=0;q<=4;q++){var zz=roadZk(k,xs+W*q/4);zx=Math.max(zx,zz);zn=Math.min(zn,zz)}
+    var edge=s>0?zx+7:zn-7,zc=edge-f*(P.yd+P.fl[1]/2),a=xs,c=xs+W,bb=s>0?edge:edge-D,d=s>0?edge+D:edge,lx=a+lotLeft(key,f);
+    if(j<24&&(SS[si][1]?xs+W<=x+40:W<=37)&&free(a,bb,c,d)&&parClear(a,bb,c,d,1,k)&&roadClear(a,bb,c,d,function(px,pz){return Math.abs(pz-roadZk(k,px))<9})){rects.push([a,bb,c,d]);pe[s]=c+3.1;blk.t=tt==="suburb"?"suburb":"rural";place(keyFor(key),lx,zc,f,null,blk);j++}
     else drop(key)}}});
  kNear(x0+CS/2).forEach(function(k){for(var sz=Math.floor((z0-46)/46);sz*46<z1;sz++){var z=sz*46+2;if(!xLineOn(k,z))continue;var xr=roadXk(k,z+20);if(xr<x0||xr>=x1||z+20<z0||z+20>=z1)continue;
    var b=bio(xr,z+20),t=b.t==="mtn"?null:b.t;
@@ -121,7 +124,7 @@ function chunkBuild(cx,cz,mesh){var key=cx+","+cz,C=CHK[key]||(CHK[key]={cx:cx,c
  var G=new T.Group();ROOT=G;WB=new Batch();GB=new Batch();RN=mulberry((wsd()^Math.imul(cx,73856093)^Math.imul(cz,19349663))>>>0);
  if(!first)col=CNOOP;var sp=spiral(cx,cz),n=0,pi=0,newLots=[];
  var rects=planChunk(cx,cz,C,function(k,x,z,f,drv,blk){var len=LOTS.length,b0=BL.length,sS=SUP,sM=SUPM,s1=SUPS.length,s2=SUPLS.length;placeLot(k,x,z,f,blk);SUP=sS;SUPM=sM;if(!first){SUPS.length=s1;SUPLS.length=s2}
-  else if(typeof FOUNDK!=="undefined"&&FOUNDK.indexOf(k)>0){var Ls={x:x,z:z,f:f,prop:k,found:key};STORES.push({k:k,n:PROP[k].n,e:PROP[k].e,L:Ls,m:lw(Ls,0,1),found:1});if(CO&&mode!=="title"&&!CO._fnd)CO._fnd={};if(mesh&&CO&&CO._fnd&&!CO._fnd[key]){CO._fnd[key]=1;toast("🗺️ You found a "+PROP[k].n+" out here!")}}var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
+  else if(typeof FOUNDK!=="undefined"&&FOUNDK.indexOf(k)>0){var Ls={x:x,z:z,f:f,prop:k,found:key};STORES.push({k:k,n:PROP[k].n,e:PROP[k].e,L:Ls,m:lw(Ls,0,1),found:1});if(CO&&mode!=="title"&&!CO._fnd)CO._fnd={};if(mesh&&CO&&CO._fnd&&!CO._fnd[key]){CO._fnd[key]=1;toast("🗺️ New place found: "+PROP[k].n+"!")}}var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
   if(drv)WB.add(Math.abs(drv.x1-drv.x0),.07,3,0xa89c86,(drv.x0+drv.x1)/2,.07,drv.z);
   if(first){BL.push(b);var bi=BL.length-1;made.forEach(function(L){var idx=LOTN+sp*24+n;n++;L.bi=bi;L.ck=key;LOTS[idx]=L;LOTI.push(idx);C.lots.push(idx);newLots.push(idx)});C.bis.push(bi)}
   else{BL[C.bis[pi++]]=b}});
@@ -164,7 +167,7 @@ function decorChunk(C,R){var x0=C.cx*CS,z0=C.cz*CS,b=bio(x0+CS/2,z0+CS/2),t=b.t;
   if(a<x0||c>x0+CS||bb<z0||dd>z0+CS||roadDist(a,bb)<9||roadDist(c,dd)<9||roadDist(a,dd)<9||roadDist(c,bb)<9||!flatAt(a,bb)||!flatAt(c,dd)||inRects(a,bb,R,4)||inRects(c,dd,R,4))continue;
   var crop=rpick([[0x6a9a2a,1.1],[0xd8c060,.5],[0x5a8a3a,.4],[0x8a6a3a,.08]]);WB.add(w,.04,d,0x7a5a3a,p[0],.03,p[1]);for(var x=a+1;x<c-.5;x+=2)WB.add(1.1,crop[1],d-1,crop[0],x,crop[1]/2,p[1]);R.push([a,bb,c,dd]);
   if(RN()<.5)for(var q=0;q<3;q++)WB.add(1.4,1.2,1.4,0xd8c070,a+2+RN()*(w-4),.6,bb-1.5)}
- if(t==="rural"||t==="forest"){/* power poles along the roads */kNear(z0+CS/2).forEach(function(k){if(!zLineOn(k,x0))return;for(var x=x0+((wsd()%20+40)%36);x<x0+CS;x+=36){var z=roadZk(k,x)+9;/* never in a road (curves, side roads and crossings too) */if(inRects(x,z,R,1)||roadDist(x,z)<6.5||ROADX.some(function(w){return Math.abs(x-w)<7})&&Math.abs(z)<TH+20||ROADZ.some(function(w){return Math.abs(z-w)<7})&&Math.abs(x)<TH+20||Math.abs(gH(x,z))>12)continue;var hy=gH(x,z);WB.add(.3,7,.3,0x6a4a2a,x,hy+3.5,z);WB.add(2.4,.2,.2,0x6a4a2a,x,hy+6.6,z);col(x,z,.5,.5)}})}
+ if(t==="rural"||t==="forest"){/* power poles along the roads */kNear(z0+CS/2).forEach(function(k){if(!zLineOn(k,x0))return;for(var x=x0+((wsd()%20+40)%36);x<x0+CS;x+=36){var z=roadZk(k,x)+9;/* never in a road (curves, side roads and crossings too) */if(inRects(x,z,R,1)||roadDist(x,z)<6.5||ROADX.some(function(w){return Math.abs(x-w)<7})&&Math.abs(z)<TH+20||ROADZ.some(function(w){return Math.abs(z-w)<7})&&Math.abs(x)<TH+20||Math.abs(gH(x,z))>12||GEN>=9&&typeof rvE==="function"&&rvE(x,z)<3)continue;var hy=gH(x,z);WB.add(.3,7,.3,0x6a4a2a,x,hy+3.5,z);WB.add(2.4,.2,.2,0x6a4a2a,x,hy+6.6,z);col(x,z,.5,.5)}})}
  if(t==="suburb")kNear(z0+CS/2).forEach(function(k){if(!zLineOn(k,x0))return;for(var x=x0+9;x<x0+CS;x+=18){[-9,9].forEach(function(o){var z=roadZk(k,x)+o;if(!inRects(x,z,R,.5)&&roadDist(x,z)>8)ctree(x,z,.7,false,true)})}});
  if(C.golf){for(var i=0;i<3;i++){var p=spot(8,12);if(!p)continue;var ang=RN()*3.14,L=22+RN()*16;for(var s=-L/2;s<L/2;s+=4){var x=p[0]+Math.cos(ang)*s,z=p[1]+Math.sin(ang)*s;if(x>x0+3&&x<x0+CS-3&&z>z0+3&&z<z0+CS-3&&roadDist(x,z)>10&&!inRects(x,z,R,2))WB.add(7,.05,7,0x8fd05e,x,.05,z)}
    var gx=p[0]+Math.cos(ang)*L/2,gz=p[1]+Math.sin(ang)*L/2;if(roadDist(gx,gz)>10&&!inRects(gx,gz,R,3)&&gx>x0+3&&gx<x0+CS-3&&gz>z0+3&&gz<z0+CS-3){WB.add(6,.07,6,0xa8ea7a,gx,.06,gz);WB.add(.1,2.2,.1,0xeeeeee,gx,1.1,gz);WB.add(.7,.45,.05,0xd03a2a,gx+.35,2,gz)}

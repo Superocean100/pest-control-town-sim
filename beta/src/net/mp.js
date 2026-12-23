@@ -136,7 +136,7 @@ function mpScreen(err){mode="title";var nm=mpName(),rec=mpRecent();
  <div class="row"><span>Playing as <b>${nm}</b><br><span class="m">Your stuff in every world is saved under this username.</span></span>${btn("Account",1,"userScreen(mpScreen)")}</div>
  <h3>Join a friend</h3><div class="btnrow"><input id="mpc" class="ta" style="height:44px;font:20px monospace;text-transform:uppercase" maxlength="5" placeholder="CODE">${btn("Join",1,"mpJoinBtn()",1)}</div>
  <h3>Host a new world</h3><div class="seg">${btn("🤝 Co-op: one shared company",1,"mpHostBtn('coop')",1)}${btn("🥊 Versus: everyone runs their own company",1,"mpHostBtn('versus')")}</div>
- <div class="m">Starting town size for a new world: <b>${SETMS}×</b> <input type="range" min="1" max="3" value="${SETMS}" style="width:50%" oninput="SETMS=+this.value;mpSaveName();mpScreen()"></div>
+ <div class="m">Town &amp; city size for a new world: <b>${SETMS}×</b> <input type="range" min="1" max="10" value="${SETMS}" style="width:50%" oninput="SETMS=+this.value;mpSaveName();mpScreen()"></div>${SETMS>5?`<div class="m" style="color:#e0a030">⚠️ Above 5× big cities may lag on older phones.</div>`:""}
  <p class="m">Co-op: the host's phone runs the company and keeps the save, so the host has to be playing for others to join. Each player has their own pockets and clothes. Versus: everyone's company is saved on their own phone; you compete for the same customers.</p>
  ${rec.length?`<h3>Your worlds</h3>`+rec.map(function(r){return row(`<b>${r.code}</b> · ${r.mode==="coop"?"🤝 Co-op":"🥊 Versus"}${r.host?" (host)":""}<br><span class="m">${r.town||""}${r.day?" · day "+r.day:""}</span>`,btn("Play",1,`mpRejoin('${r.code}')`,1))}).join(""):""}
  <button class="b w" onclick="window.title()">Back</button></div>`)}

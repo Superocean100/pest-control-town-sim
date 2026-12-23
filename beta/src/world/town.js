@@ -41,7 +41,7 @@ function placeLot(key,x,z,f,blk){var BK=PROP[key].base||key,P=PROP[key],W=P.fl[0
  var L0={x:x,z:z,f:f,bi:bi,prop:key,dn:blk.name,bt:blk.t,wc:wc,lawn:null,rocks:[],h0:55+Math.round(RN()*35)};
  function lc(cx,cz,w,d){var p=lw(L0,cx,cz);return{x:p[0],z:p[1],w:w,d:d}}
  function add(cx,cz,w,h,d,c,y,solid){var p=lw(L0,cx,cz);WB.add(w,h,d,c,p[0],y==null?h/2:y,p[1]);if(solid)col(p[0],p[1],w,d)}
- var res=BK==="shack"||BK==="house"||BK==="mansion";
+ var res=(BK==="shack"||BK==="house"||BK==="mansion")&&!P.tight;/* tight town lots (version 9) have no side fences */
  if(P.pave){var pw=key==="hq"?34:W+4;add(0,hd+yd/2+.3,pw,.05,yd-.6,0x56585c,.075);L0.pave=lc(0,hd+yd/2+.3,pw,yd-.6);
   if(key==="hq"){for(var i=0;i<5;i++){add(-14+7*i,hd+9.5,.25,.06,6,0xeeeeee,.1);add(-14+7*i,hd+17.5,.25,.06,6,0xeeeeee,.1)}}
   else for(var i=0;i<Math.floor(pw/5);i++)add(-pw/2+2.5+i*5,hd+yd/2+.5,.25,.06,4,0xeeeeee,.1);

@@ -135,6 +135,20 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 
 - 🏘️ The new-world "Map size" slider is now called "Starting town size", since the world around your town is endless anyway.
 
+- 🏙️ Towns and cities out in the endless world: villages, towns and big cities, each with its own name, welcome sign, town square and shops. The **Town & city size** slider (1×–10×, warning above 5×) sets how big they get: big cities have downtown skylines of tall towers. Your starting town grows up to 3×.
+- 🏘️ Denser towns: narrower town houses, up to two lots per stretch of street, back alleys with trash bins between streets.
+- 🏢 Downtowns are concrete, not lawns: few lawns, lots of rock beds, planters and street trees, so city work is mostly tree & shrub, bed weeds and spot spraying.
+- ⛲ City plaza & park: a fountain, paths, lawn squares, trees and benches; a client for lawn, tree & shrub, beds, pests and birds.
+- 🌊 Rivers with bridges, boats moving on them, docks, boat launches, marinas and bait shops (dock spiders, midges, mosquitoes, gulls).
+- ✈️ Airports (runway, taxiway, tower, hangars, planes, fence), with taxiway-edge and runway-light weed control, birds and rodents.
+- 🏛️ Government sites: police, courthouse, post office, DMV, water and sewer plants, public works yard, armory, ranger station.
+- ⚡ High-voltage power lines on towers across the country, with substations to treat (bare ground inside the fence, right-of-way brush).
+- 🧾 Every place is treatable now: every store, dealer, the real estate office, the mall and all 4 landfills can become clients.
+- 🌿 Every property rolls its own features: some have lawns, some only beds, some both, with yards of different depths, and its services match.
+- 🏢 New Company page: your company name (rename it), home town, date founded and years in business, total money made, best day, clients, jobs, techs, trucks, rigs, properties, reputation, achievements and world seed.
+- 🎨 Logo editor: draw a 32×32 pixel logo (24 colours, pen, fill, eraser, mirror, undo, start from initials). It shows on the Company page and on both doors of every truck you own.
+- 🗺️ "New place found" message reads better; roadside power poles no longer stand in rivers.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).
