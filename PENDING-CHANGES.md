@@ -191,3 +191,12 @@ Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 1
 - 🪧 Signposts at country roads point to the nearest town ("Maple Falls (town) · 0.9 km NE").
 - 🗺️ Map shows town and city names (small places when zoomed in), branch offices, and an arrow to the nearest town when it's off the map. Labels no longer pile on top of each other.
 - 🛋️ Furnished homes: kitchens, living rooms, bedrooms, bathrooms, laundry, offices, kids' rooms, nurseries, game rooms, gyms, libraries, wine cellars and more, upstairs too, kept clear of doorways and pest spots.
+
+## World version 11: real roads (new worlds only; older worlds unchanged)
+- 🛣️ Curved 4-lane highways link neighbouring towns, with a grass median, lane lines, levelled ground, bridges with guardrails over water, streetlights near towns and green exit signs ("Maple Falls EXIT ½ MILE").
+- 🌄 Country roads between towns now wind and curve instead of running in straight lines. Town streets stay a tidy grid.
+- 🚦 Downtown intersections in towns and cities have working traffic lights, and city side streets include one-way streets with ONE WAY signs.
+- 🚻 Highway rest areas and ⚖️ truck weigh stations along highways, both treatable (pest, rodent, birds, lawn, rock beds, vegetation).
+- 🗺️ Highways show on the map in orange.
+- 🚗 Traffic everywhere (all endless worlds, not just the start town): cars on country roads, town streets and highways. They appear at the edge of your view distance and vanish once out of sight, brake for you and the car ahead, stop at red lights, follow one-ways, and get knocked aside if you ram them. Highway cars are faster; town traffic is slower; fewer cars at night.
+- ⚙️ New setting: Traffic (Off / Light / Normal / Heavy) in Settings → Display.

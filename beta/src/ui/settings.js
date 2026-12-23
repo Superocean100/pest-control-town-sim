@@ -72,6 +72,7 @@ var SETP={
   +`<div class="m">Match screen has no cap: the game runs as fast as your display refreshes (120, 144, 240 Hz monitors). Pick a number to save battery or keep a laptop cooler.</div>`
   +ch("draw","View distance",[[60,"Near"],[80,"Medium"],[100,"Normal"],[130,"Far"]])
   +tg("save30","Battery saver","Draws 30 frames a second instead of 60.")
+  +ch("trf","Traffic",[[0,"Off"],[1,"Light"],[2,"Normal"],[3,"Heavy"]])
   +tg("inCam","Close camera indoors","On: inside a building the camera comes in close behind you and the roof stays on. Off: the roof lifts off and the camera stays high.")
   +tg("fp","First-person view","On: see through your own eyes, and from the driver's seat when you drive. Drag the screen to look around.")
   +tg("mmFollow","Minimap follows me","On: the minimap stays centred on you as you move. Off: it shows the whole town and stays still.")+(OPT.mmFollow?ch("mmSpan","Minimap zoom",[[100,"Close"],[160,"Medium"],[260,"Far"]]):"")
