@@ -44,3 +44,37 @@ function starRow(s){techFix(s);return TSTATS.map(function(t){var v=s.sx[t.k]||1,
   var up=`<div class="box"><h3>🗓️ Stops per day</h3><div class="m">Every tech starts with 5 stops a day. Each extra stop raises that tech&#39;s daily pay, and every stop costs more than the last (up to 20). Drop a stop any time to lower their pay again.</div>${CO.staff.length?CO.staff.map(function(t){var n=stopsNow(t);return row(`<b>${t.name}</b> · ${n} stops · ${money(t.wage)}/day${t.stopPay?` <span class="m">(+${money(t.stopPay)} for extra stops)</span>`:""}`,(n<20?btn("+1 stop · +"+money(stopsCost(t))+"/day",!coopGuest(),`buyStops('${t.id}')`,1):'<b>Maxed out!</b>')+(n>5?" "+btn("−1",!coopGuest(),`dropStop('${t.id}')`,1):""))}).join(""):'<div class="m">Hire a tech to upgrade their stops.</div>'}<div class="m">Crew: ${CO.staff.length}/${techCap()} (your garages hold ${techCap()} techs)</div></div>`;
   var sheet=CO.staff.length?`<div class="box"><h3>⭐ Crew skills</h3>${CO.staff.map(function(s){techFix(s);return `<div class="row" style="display:block"><b>${s.name}</b> <span class="m">avg ${techAvg(s).toFixed(1)}★ · ${money(s.wage)}/day</span><div style="line-height:1.7">${starRow(s)}</div><details><summary class="m">Train a skill</summary>${TSTATS.filter(function(t){return (s.sx[t.k]||1)<5}).map(function(t){var v=s.sx[t.k]||1;return btn(t.e+" "+t.n+" → "+(v+1)+"★ · "+money(trainCost(v)),CO.money>=trainCost(v),`trainSvc('${s.id}','${t.k}')`,1)}).join(" ")}</details></div>`}).join("")}</div>`:"";
   return up+sheet+h}})();
+
+/* ---------- each tech's truck: pick one in their profile, or leave it on Auto ----------
+   Trucks get a lasting id (sold trucks and new ones don't shuffle the choices). Each morning techs with a chosen truck take it;
+   if it's broken down they borrow a free one. Everyone on Auto gets the remaining trucks, best techs first. */
+var TKN=0;function truckUid(f){if(!f.uid){var m=0;CO.fleet.forEach(function(g){if(g.uid>m)m=g.uid});f.uid=m+1}return f.uid}
+function techPairs(){var used={},out=[],left=[];CO.fleet.forEach(truckUid);
+ var ok=function(i){var f=CO.fleet[i];return f&&!f.prob&&!used[i]};
+ var crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill});
+ crew.forEach(function(s){if(!s.tk){left.push(s);return}var i=CO.fleet.findIndex(function(f){return f.uid===s.tk});if(i>=0&&ok(i)){used[i]=1;out.push({s:s,ti:i})}else left.push(s)});
+ /* free trucks: not anyone's chosen truck first, then any that are still free */
+ var mine={};CO.staff.forEach(function(s){if(s.tk)mine[s.tk]=1});
+ var free=CO.fleet.map(function(f,i){return i}).filter(function(i){return ok(i)}).sort(function(a,b){return (mine[CO.fleet[a].uid]?1:0)-(mine[CO.fleet[b].uid]?1:0)});
+ left.forEach(function(s){var i=free.shift();if(i!=null&&ok(i)){used[i]=1;out.push({s:s,ti:i,lent:!!s.tk})}});return out}
+function techTruckOf(s){var p=techPairs().filter(function(q){return q.s===s})[0];return p?p.ti:-1}
+function setTechTruck(id,v){if(typeof coopGuest==="function"&&coopGuest())return;var s=CO.staff.filter(function(t){return t.id===id})[0];if(!s)return;v=+v||0;
+ if(v){CO.staff.forEach(function(t){if(t!==s&&t.tk===v){t.tk=0;toast("🚚 "+t.name+" moved to Auto.")}})}s.tk=v;save();menu("Crew")}
+function truckLabel(f,i){return "#"+(i+1)+" "+TRUCKS[f.t].n+(f.prob?" (broken down)":"")}
+var TPF=null;function techProfile(id){TPF=id;menu("Crew")}
+function techProfileHtml(s){techFix(s);var ti=techTruckOf(s),cur=ti>=0?CO.fleet[ti]:null;
+ var opts=`<option value="0"${s.tk?"":" selected"}>Auto: any free truck</option>`+CO.fleet.map(function(f,i){var u=truckUid(f),who=CO.staff.filter(function(t){return t!==s&&t.tk===u})[0];
+   return `<option value="${u}"${s.tk===u?" selected":""}>${truckLabel(f,i)}${who?" · now "+who.name:""}</option>`}).join("");
+ return `<div class="box"><div class="row">${btn("⬅ Crew",1,"TPF=null;menu('Crew')")}<span></span></div><h3>👷 ${s.name} <span class="star">${stars(s.skill)}</span></h3>
+  <div class="m">${SPECN[s.spec]||""} · ${money(s.wage)}/day · ${stopsNow(s)} stops a day · avg skill ${techAvg(s).toFixed(1)}★</div>
+  <h3 style="margin-top:10px">🚚 Assigned truck</h3><select class="tksel" onchange="setTechTruck('${s.id}',this.value)" ${typeof coopGuest==="function"&&coopGuest()?"disabled":""}>${opts}</select>
+  <div class="m" style="margin-top:6px">${cur?"Today: "+truckLabel(cur,ti)+(s.tk&&cur.uid!==s.tk?" (borrowed: their own truck is broken down or gone)":""):"⚠️ No working truck free today. Buy one at the 🚚 Truck dealer or fix a broken one."}</div>
+  ${cur?`<div class="row">${btn("⚙️ Truck equipment",1,`TPF=null;menu('Fleet');gearOpen(${ti})`,1)}<span></span></div>`:""}
+  <h3 style="margin-top:10px">⭐ Skills</h3><div style="line-height:1.7">${starRow(s)}</div>
+  <div class="row">${btn("Stops: +1 · +"+money(stopsCost(s))+"/day",stopsNow(s)<20&&!coopGuest(),`buyStops('${s.id}')`,1)} ${btn("Fire",1,`if(confirm('Fire ${s.name}?')){TPF=null;fire('${s.id}')}`)}</div></div>`}
+(function(){var CR2=TABS.Crew;TABS.Crew=function(){var s=TPF&&CO.staff.filter(function(t){return t.id===TPF})[0];if(s)return techProfileHtml(s);TPF=null;
+ var h=CR2.apply(this,arguments),pr=techPairs();
+ var list=CO.staff.length?`<div class="box"><h3>🚚 Who drives what</h3>${CO.staff.map(function(s){var p=pr.filter(function(q){return q.s===s})[0];
+   return row(`<b>${s.name}</b> · ${p?truckLabel(CO.fleet[p.ti],p.ti)+(s.tk?"":" <span class='m'>(Auto)</span>"):"⚠️ no truck today"}`,btn("👤 Profile",1,`techProfile('${s.id}')`,1))}).join("")}<div class="m">Open a tech's profile to pick their truck.</div></div>`:"";
+ return list+h};
+ var MN=menu;menu=function(t){if(t!=="Crew")TPF=null;return MN.apply(this,arguments)}})();
