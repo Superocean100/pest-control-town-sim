@@ -77,7 +77,7 @@ function g9Apply(g){G9ON=g>=9;CWT6=G9ON?CWT9:CWT6B;g9Shops();
  S9K.forEach(function(k){var P=PROP[k];if(!P||!P.s9)return;if(!P._s0)P._s0={sites:P.sites||[],svc:P.svc};P.sites=G9ON?P.s9:P._s0.sites;P.svc=G9ON?P.v9:P._s0.svc});
  FVK.forEach(function(k){if(G9ON)HOMEK[k]=1;else if(!HOME0[k])delete HOMEK[k]})}
 var BT9=buildTown;buildTown=function(seed,opt){opt=opt||{};var o={};for(var k in opt)o[k]=opt[k];WMS=Math.max(1,Math.min(10,opt.ms||1));if((opt.gen||1)>=9)o.ms=Math.min(3,WMS);
- g9Apply(opt.gen||1);TWC={};APC={};BOATS=null;return BT9(seed,o)};
+ /* G9T must start empty like on a fresh launch, or the last world decides how some houses look here */G9T="";g9Apply(opt.gen||1);TWC={};APC={};BOATS=null;return BT9(seed,o)};
 
 /* each property decides for itself what it has: lawn or not, beds or not, a bigger or smaller yard */
 var HV9=houseVar;houseVar=function(k){if(!G9ON)return HV9(k);var tight=G9T==="town"||G9T==="city";if(HOME0[k]){var key=HV9(k),Q=PROP[key];if(Q.rock&&RN()<.15){Q.rock=0;Q.svc=Q.svc.filter(function(s){return s!=="rock"})}Q.pitch=1;if(tight){Q.tight=1;Q.drive=0;/* narrow town houses, deeper instead of wider */if(Q.fl[0]>15)Q.fl=[15,Math.round(Q.fl[1]*Q.fl[0]/15)]}return key}
