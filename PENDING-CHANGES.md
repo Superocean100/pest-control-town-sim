@@ -130,6 +130,9 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🎬 New title screen: the camera slowly circles one of the nicer trucks parked at a shop, with big buttons for Continue, Single player, Multiplayer, Settings, How to play, What's new, Saves and Account. Each opens its own page.
 - 🧊 De-icer haulers (winter, Trailers aisle): 300, 600 and 1,200 gal bulk tanks. Fill them by the gallon at your shop or a Supply store. Tow one with your rig truck and tap 🔁 Pump (key T) to refill the rig while you drive, or grab the hauler hose with ACT and connect it to any truck with a rig.
 
+- 👥 New Clients tab: every client has their own page with their property, services, plan, price, schedule, protection timers and history. From there you can route there by GPS, do a visit today, change how often you visit, offer another service, send a $50 thank-you gift, or end service.
+- 😄 Very happy recurring clients sometimes sign up for another service on their own (rarely, about once a month at most). They show a NEW SERVICE tag in Clients.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

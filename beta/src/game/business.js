@@ -23,8 +23,8 @@ function genLeads(){var n=Math.min(4,rint(1,2)+(CO.rep>CO.rival.rep?1:0)+(CO.rep
 /* One-time service calls come in by phone every morning: new stops every day */
 function genCalls(){var n=NEWJOBS-(CO._nl!=null?CO._nl:2),fr=freeLots().filter(function(i){return !CO.leads.some(function(l){return l.lot===i})});CO.calls=[];
  for(var i=0;i<Math.min(n,fr.length);i++){var l=mk(fr[i],[R(pickSvcs(LOTS[fr[i]]))]);l.plan=0;l.price=Math.round(l.price*1.25);CO.calls.push(l)}}
-function acceptCall(i){var l=CO.calls.splice(i,1)[0];if(!l)return;l.next=CO.day;CO.cust.push(l);SFX.play("click");addSpots(l);toast("✅ "+l.name+": one-time, due today");save();menu(tab)}
-function acc(i){var l=CO.leads.splice(i,1)[0];if(!l)return;l.next=CO.day+1;CO.cust.push(l);SFX.play("click");toast("✅ "+l.name+": every "+l.plan+" days, first visit tomorrow");save();menu(tab)}
+function acceptCall(i){var l=CO.calls.splice(i,1)[0];if(!l)return;l.next=CO.day;l.hist=[{d:CO.day,t:"📞 Called in for a one-time visit"}];CO.cust.push(l);SFX.play("click");addSpots(l);toast("✅ "+l.name+": one-time, due today");save();menu(tab)}
+function acc(i){var l=CO.leads.splice(i,1)[0];if(!l)return;l.next=CO.day+1;l.hist=[{d:CO.day,t:"✍️ Signed up: every "+l.plan+" days"}];CO.cust.push(l);SFX.play("click");toast("✅ "+l.name+": every "+l.plan+" days, first visit tomorrow");save();menu(tab)}
 function due(c){if(season()===3&&!c.emg)return snowDue(c);return c.next<=CO.day}
 function plan(p){return p?"Every "+p+" days":"One-time"}
 
