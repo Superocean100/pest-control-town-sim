@@ -110,6 +110,8 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 💾 The game asks the phone to protect its save data from storage cleanup.
 - 🔈 iPhone fix: sound comes back after you've been in another app for a while.
 
+- 👷 Techs now have 5 stats, rolled when they apply: 🐜 Bug know-how (general pest, termites, bed bugs, mosquitoes and ticks), 🐀 Critter handling (rodents, wildlife, birds), 🌱 Turf & plants (lawn, rock beds, vegetation, trees), 🚜 Equipment (mowing, snow) and 🤝 Customer care (tips and reputation). Check applicants' stats before you hire; training raises a whole stat. Existing techs keep their skills, converted to the new stats.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).
