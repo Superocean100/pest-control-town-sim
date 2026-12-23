@@ -24,13 +24,15 @@ function golfPlace(){var y=gH(GOLFG.bx,GOLFG.bz);GBALL.position.set(GOLFG.bx,y+.
 function golfQuit(){if(!GOLFG)return;document.body.classList.remove("golfing");sc.remove(GBALL);sc.remove(GAIM);if(MP.on&&GOLFG.ph!=="done")mpSend({t:"golf",ev:"quit"});GOLFG=null;golfHud();toast("⛳ You left the course.")}
 function golfAim(d){if(GOLFG&&GOLFG.ph==="aim"){GOLFG.aim+=d;golfPlace()}}
 function golfClub(){if(!GOLFG||GOLFG.ph!=="aim")return;GOLFG.club=(GOLFG.club+1)%4;SFX.play("click");golfHud()}
-function golfSwing(){if(!GOLFG)return;if(GOLFG.ph==="aim"){GOLFG.ph="power";GOLFG.pow=0;GOLFG.pd=1;SFX.play("click")}else if(GOLFG.ph==="power")golfHit()}
+/* how far a full-power hit goes. The putter's meter fits the putt you're facing, so short putts aren't a split-second tap */
+function gReach(){var g=GOLFG,m=GCLUB[g.club].m;return g.club===3?Math.min(m,Math.max(2.5,gDist()/(GLIEF[g.lie]||.8)*1.6)):m}
+function golfSwing(){if(!GOLFG)return;if(GOLFG.ph==="aim"){GOLFG.ph="power";GOLFG.rm=gReach();GOLFG.pow=0;GOLFG.pd=1;SFX.play("click")}else if(GOLFG.ph==="power")golfHit()}
 function golfHit(){var g=GOLFG,C=GCLUB[g.club],f=GLIEF[g.lie]||.8,p=g.pow;if(g.lie==="sand"&&g.club===0)f*=.6;
  var spread=(Math.random()-.5)*(.05+(p>.95?.12:0)+(g.lie==="rough"?.04:0)+(g.lie==="sand"?.07:0))*(g.club===3?.3:1);
- var carry=C.m*p*f*(.96+Math.random()*.08),a=g.aim+spread,roll=g.club===3?0:carry*(g.club===2?.04:.1);
+ var carry=(g.rm||C.m)*p*f*(.96+Math.random()*.08),a=g.aim+spread,roll=g.club===3?0:carry*(g.club===2?.04:.1);
  g.fly={x0:g.bx,z0:g.bz,a:a,c:carry,r:roll,t:0,T:g.club===3?.6+carry/18:1+carry/110,arc:C.arc*carry,putt:g.club===3};g.px=g.bx;g.pz=g.bz;g.st++;g.ph="fly";SFX.play("whoosh");golfHud()}
 function golfTick(dt){var g=GOLFG;if(!g)return;
- if(g.ph==="power"){g.pow+=g.pd*dt*1.4;if(g.pow>=1){g.pow=1;g.pd=-1}if(g.pow<=0&&g.pd<0){g.pow=0;g.pd=1}golfHud();return}
+ if(g.ph==="power"){g.pow+=g.pd*dt*(g.club===3?1:1.4);if(g.pow>=1){g.pow=1;g.pd=-1}if(g.pow<=0&&g.pd<0){g.pow=0;g.pd=1}golfHud();return}
  if(g.ph==="next"){g.t-=dt;if(g.t<=0){if(g.h<8){g.h++;golfTee();golfHud()}else golfEnd()}return}
  if(g.ph!=="fly")return;var F=g.fly;F.t+=dt;var k=Math.min(1,F.t/F.T),tot=F.c+F.r,d,y;
  if(F.putt){d=tot*(1-Math.pow(1-k,2));y=0}else{var kc=Math.min(1,F.t/(F.T*.85));d=F.c*kc+(F.t>F.T*.85?F.r*Math.min(1,(F.t-F.T*.85)/(F.T*.15)):0);y=Math.sin(Math.PI*kc)*F.arc}
@@ -76,11 +78,11 @@ function golfHud(){var b=document.getElementById("gfb"),h=document.getElementByI
  if(!GOLFG){h.style.display="none";c.style.display="none";return}h.style.display="block";c.style.display="flex";var g=GOLFG,H=gHole();
  var fr=Object.keys(GOLFM).filter(function(k){return k!=="_me"}).map(function(k){var r=GOLFM[k];return r.name+" "+(r.done?r.tot:vpTxt(r.vp||0))}).join(" · ");
  h.innerHTML="⛳ Hole "+H.n+"/9 · Par "+H.par+" · <b>"+Math.round(gDist())+" m</b> · Stroke "+(g.st+1)+" · "+GCLUB[g.club].n+" · "+(g.lie==="tee"?"Tee":g.lie.charAt(0).toUpperCase()+g.lie.slice(1))+" · <b>"+vpTxt(golfVP())+"</b>"+(fr?"<br><span class='sm'>👥 "+fr+"</span>":"")+
-  (g.ph==="power"?"<div class='gpw'><i style='width:"+Math.round(g.pow*100)+"%'></i><u style='left:"+Math.min(100,Math.round(gDist()/(GCLUB[g.club].m*(GLIEF[g.lie]||.8))*100))+"%'></u></div>":"");
+  (g.ph==="power"?"<div class='gpw'><i style='width:"+Math.round(g.pow*100)+"%'></i><u style='left:"+Math.min(100,Math.round(gDist()/((g.rm||GCLUB[g.club].m)*(GLIEF[g.lie]||.8))*100))+"%'></u></div>":"");
  document.getElementById("gfsw").textContent=g.ph==="power"?"Hit!":"Swing";document.getElementById("gfcl").textContent=GCLUB[g.club].n}
 /* the course's buttons */
 (function(){var d=document.createElement("div");d.innerHTML='<button id="gfb" onclick="golfStart()">⛳ Play 9 holes</button><div id="gfh"></div><div id="gfc"><button data-a="-1">◀</button><button data-a="1">▶</button><button id="gfcl" onclick="golfClub()">Club</button><button id="gfsw" onclick="golfSwing()">Swing</button><button onclick="golfQuit()">✖</button></div>';
- while(d.firstChild)document.body.appendChild(d.firstChild);
+ while(d.firstChild)(document.getElementById("root")||document.body).appendChild(d.firstChild);
  /* hold ◀ ▶ to turn */
  document.querySelectorAll("#gfc [data-a]").forEach(function(e){var t=null,a=+e.dataset.a;function go(ev){ev.preventDefault();golfAim(-a*.02);t=setInterval(function(){golfAim(-a*.025)},40)}function st(){clearInterval(t)}
   e.addEventListener("pointerdown",go);e.addEventListener("pointerup",st);e.addEventListener("pointerleave",st);e.addEventListener("pointercancel",st)})})();

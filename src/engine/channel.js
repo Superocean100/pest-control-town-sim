@@ -7,5 +7,5 @@ if(CHANNEL==="beta")(function(){var S=Storage.prototype,g=S.getItem,s=S.setItem,
  S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};
  S.key=function(i){var x=k.call(this,i);return x&&x.indexOf(P)===0?x.slice(P.length):""};
  document.title="Pest Control BETA";var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.setAttribute("content","PC Beta");
- addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent="BETA";
-  d.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 2px);transform:translateX(-50%);z-index:99;background:#e0533d;color:#fff;font:800 11px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;letter-spacing:1px";document.body.appendChild(d)})})();
+ addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent="BETA";d.id="betatag";
+  d.style.cssText="position:fixed;left:50%;top:calc(var(--st,0px) + 2px);transform:translateX(-50%);z-index:99;background:#e0533d;color:#fff;font:800 11px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;letter-spacing:1px";(document.getElementById("root")||document.body).appendChild(d)})})();

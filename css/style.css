@@ -36,7 +36,7 @@ body.rot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);
 .badge{background:#e0533d;border-radius:9px;padding:0 6px;font-size:12px;margin-left:2px}
 .g{height:5px;background:#fff3;border-radius:3px;margin:3px 0}.g i{display:block;height:100%;border-radius:3px}.g.big{height:8px;background:#8884;margin:6px 0}
 /* Short landscape phones: shrink so everything fits */
-@media (max-height:460px){#mb{width:96px;height:40px}#mm{top:calc(var(--st) + 54px);width:88px;height:88px}#tr{width:84px;height:84px;bottom:calc(var(--sb) + 14px)}#act{width:68px;height:68px;right:calc(22px + var(--sr));bottom:calc(var(--sb) + 106px)}.hs{width:46px;height:46px;flex-basis:46px}.hs .mi{font-size:22px}#hname{bottom:58px}
+@media (max-height:460px),(orientation:portrait) and (max-width:460px){#mb{width:96px;height:40px}#mm{top:calc(var(--st) + 54px);width:88px;height:88px}#tr{width:84px;height:84px;bottom:calc(var(--sb) + 14px)}#act{width:68px;height:68px;right:calc(22px + var(--sr));bottom:calc(var(--sb) + 106px)}.hs{width:46px;height:46px;flex-basis:46px}.hs .mi{font-size:22px}#hname{bottom:58px}
  #hint{top:calc(var(--st) + 8px)}#tut{bottom:calc(var(--sb) + 76px);left:calc(50% - 40px)}}
 #ui{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bgc);color:var(--ink);padding:calc(var(--st) + 10px) calc(12px + var(--sr)) calc(var(--sb) + 24px) calc(12px + var(--sl));user-select:text;-webkit-user-select:text;display:none;z-index:8}
 #ui>*{max-width:620px;margin-left:auto;margin-right:auto}
@@ -104,7 +104,7 @@ button.b:disabled{opacity:.4}button.p{background:var(--accent);color:#fff;border
 #ui .b:focus-visible,#ui input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
 .cb,#mb,#mm,#bar{opacity:var(--hudA,1)}
 #ui,#hud,#hint,#tut{zoom:var(--uis,1)}
-#fpsc{position:absolute;left:50%;top:calc(var(--st) + 40px);transform:translateX(-50%);font:700 12px ui-monospace,monospace;background:#0008;color:#9f9;padding:2px 6px;border-radius:6px;pointer-events:none;display:none;z-index:8}
+#fpsc{position:absolute;right:calc(var(--sr) + 118px);top:calc(var(--st) + 8px);font:700 12px ui-monospace,monospace;background:#0008;color:#9f9;padding:2px 6px;border-radius:6px;pointer-events:none;display:none;z-index:8}
 body.fixstk #stick{display:block;left:calc(var(--sl) + 40px);top:auto;bottom:calc(var(--sb) + 36px)}
 body.lefty #zl{left:auto!important;right:0}body.lefty #zr{right:auto!important;left:0}
 body.lefty #tr{right:auto;left:calc(14px + var(--sl))}body.lefty #act{right:auto;left:calc(30px + var(--sl))}
@@ -176,7 +176,7 @@ button.warnb{background:#c0392b!important;color:#fff!important}
 #thfill{position:absolute;left:8px;right:8px;top:78%;height:0;border-radius:6px;background:#7ee08a;opacity:.8}
 #thknob{position:absolute;left:-7px;width:56px;height:26px;margin-top:-13px;top:78%;border-radius:8px;background:#f3f3f3;border:2px solid #333;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 #thlab{text-align:center;font:700 9px system-ui;color:#fff;margin-top:4px;text-shadow:0 1px 2px #000;letter-spacing:.5px}
-@media (max-height:460px){#thtrack{height:150px}#thl{right:calc(112px + var(--sr))}}
+@media (max-height:460px),(orientation:portrait) and (max-width:460px){#thtrack{height:150px}#thl{right:calc(112px + var(--sr))}}
 body.lefty #thl{right:auto;left:calc(112px + var(--sl))}
 
 #endb{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 104px);z-index:7;padding:12px 22px;border-radius:24px;border:2px solid #9fc4ff;background:#1d2b4a;color:#fff;font:800 16px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -201,7 +201,7 @@ body.steerw #knob:after{content:"";position:absolute;left:34px;top:34px;width:28
 .hbknob{position:absolute;left:3px;right:3px;top:3px;height:20px;border-radius:10px;background:rgba(255,255,255,.25)}
 #hb.lk .hbtrack{border-color:#ffd34a}#hb.lk .hblab:after{content:" 🔒"}
 .hblab{text-align:center;font:700 8px system-ui;color:#fff;margin-top:4px;text-shadow:0 1px 2px #000;letter-spacing:.4px}
-@media (max-height:460px){#hb{right:calc(184px + var(--sr))}.hbtrack{height:110px}}
+@media (max-height:460px),(orientation:portrait) and (max-width:460px){#hb{right:calc(184px + var(--sr))}.hbtrack{height:110px}}
 #drs{display:none;position:fixed;left:50%;top:calc(var(--st,0px) + 64px);transform:translateX(-50%);font:900 22px system-ui;color:#ffd34a;text-shadow:0 2px 4px #000;z-index:6;pointer-events:none}
 #rcb{display:none;position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translateX(-50%);padding:10px 22px;border-radius:22px;border:2px solid #fff;background:#d23a2a;color:#fff;font:900 16px system-ui;z-index:7}
 #rch{display:none;position:fixed;left:50%;top:calc(var(--st,0px) + 96px);transform:translateX(-50%);padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:700 14px system-ui;z-index:6;pointer-events:none;white-space:nowrap;text-align:center}
@@ -237,7 +237,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .tnote{font-size:12px;opacity:.85;text-align:center;color:#fff}.tslot .m{color:#ddd}
 .tfoot{width:100%;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 11px system-ui;color:#fffd;text-shadow:1px 1px 0 #000;padding:4px 6px}
 @media (min-aspect-ratio:23/20){#ui.ttl{align-items:flex-end}#ui.ttl .tmenu{margin:auto 2vw auto auto;width:min(380px,46vw)}#ui.ttl .tmenu.wide{width:min(560px,60vw)}}
-@media (max-height:520px){.tl1{font-size:30px}.tl2{font-size:21px}.tsplash{font-size:12px}.tlogo{margin-bottom:2px}#ui.ttl .tmenu{gap:6px;padding:4px 0}.tb{font-size:15px;padding:6px 8px;border-width:2px}.tb small{font-size:10px;margin-top:0}.tbs{font-size:13px;padding:4px}.tph{font-size:19px}}
+@media (max-height:520px),(orientation:portrait) and (max-width:520px){.tl1{font-size:30px}.tl2{font-size:21px}.tsplash{font-size:12px}.tlogo{margin-bottom:2px}#ui.ttl .tmenu{gap:6px;padding:4px 0}.tb{font-size:15px;padding:6px 8px;border-width:2px}.tb small{font-size:10px;margin-top:0}.tbs{font-size:13px;padding:4px}.tph{font-size:19px}}
 #pump{position:absolute;right:124px;bottom:118px;width:62px;height:62px;border-radius:50%;background:#2a6aaa;color:#fff;flex-direction:column;align-items:center;justify-content:center;font-size:22px;z-index:5;box-shadow:0 3px 8px #0006}#pump small{font-size:10px;font-weight:800}#pump.on{background:#2f9a4a;animation:tsp 1s infinite alternate}
 .tkbar{height:10px;border-radius:5px;background:#0002;overflow:hidden;margin:6px 0}.tkbar span{display:block;height:100%;background:#4a9ad8}
 .row.cli{cursor:pointer}.row.cli:active{background:#0001}.tag{background:#2f9a4a;color:#fff;border-radius:6px;padding:1px 5px;font-size:10px;font-weight:800}
@@ -285,3 +285,23 @@ body.photo #hud,body.photo #mm,body.photo #bar,body.photo #act,body.photo #jmp,b
 img.pic{width:1.25em;height:1.25em;vertical-align:-.25em;image-rendering:auto}
 .mi img.pic{width:1.15em;height:1.15em;vertical-align:middle}
 .lbe img.pic{width:30px;height:30px}
+
+/* b-1.01 playthrough fixes */
+#tut{pointer-events:none}#tut button{pointer-events:auto}
+@media (max-height:460px),(orientation:portrait) and (max-width:460px){#tut{left:auto;transform:none;right:calc(250px + var(--sr));width:min(460px,calc(var(--vw,1vw)*100 - 270px - var(--sr) - var(--sl,0px)))}}
+body.photo #mb,body.photo #betatag{display:none!important}
+.tpm{text-shadow:none}
+.tsplash{pointer-events:none}
+@media (max-height:520px),(orientation:portrait) and (max-width:520px){.tsplash{right:auto;left:0;bottom:auto;top:-4px;transform:rotate(-8deg);animation:none}.tlogo{padding-top:11px}#ui.ttl .tmenu{gap:4px}#ui.ttl .tb{padding:5px 8px}}
+#edb{display:block;margin-left:auto;margin-right:auto}
+@media (max-height:520px),(orientation:portrait) and (max-width:520px){#gfh,#rch{top:calc(var(--st,0px) + 26px)!important}}
+/* the pump button sat under the throttle lever while driving: use the free spot under EXIT */
+#pump.indrv{right:calc(24px + var(--sr))!important;bottom:calc(var(--sb) + 22px)!important}
+body.lefty #pump.indrv{right:auto!important;left:calc(24px + var(--sl))!important}
+/* frame rate: top right corner, tucked beside the Menu button */
+@media (max-height:460px),(orientation:portrait) and (max-width:460px){#fpsc{right:calc(var(--sr) + 110px)}}
+body.lefty #fpsc{right:auto;left:calc(var(--sl) + 118px)}
+/* upright phone: the title menu sits on the right there too */
+body.rot #ui.ttl{align-items:flex-end}body.rot #ui.ttl .tmenu{margin:auto 2% auto auto;width:min(380px,46%)}body.rot #ui.ttl .tmenu.wide{width:min(560px,60%)}
+/* hotbar counts: keep the number inside its own slot */
+.hs .mc{right:7px;bottom:7px}

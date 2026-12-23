@@ -123,7 +123,7 @@ TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 /* ---------- layout editor ---------- */
 var LAYSEL=null,LAYD=null;
 function layEdit(){mode="layout";ui.classList.remove("ttl"),ui.style.display="none";document.body.classList.add("lay");LAYSEL=null;
- var p=document.getElementById("layp");if(!p){p=document.createElement("div");p.id="layp";document.body.appendChild(p)}layPanel();}
+ var p=document.getElementById("layp");if(!p){p=document.createElement("div");p.id="layp";(document.getElementById("root")||document.body).appendChild(p)}layPanel();}
 function layPanel(){var p=document.getElementById("layp"),c=LAYSEL&&LAYC.filter(function(x){return x.id===LAYSEL})[0],o=c&&((OPT.lay||{})[c.id]||{});
  p.innerHTML=`<b>✏️ Edit layout</b> <span class="m">Drag a control to move it.</span>`+(c?`<div class="lrow">${c.n}: <button class="b sm" onclick="layS(-.1)">− smaller</button><b>${Math.round((o.s||1)*100)}%</b><button class="b sm" onclick="layS(.1)">+ bigger</button><button class="b sm" onclick="layR()">Reset</button></div>`:`<div class="lrow m">Tap a control to resize it.</div>`)
   +`<div class="lrow"><button class="b" onclick="OPT.lay={};saveOpt();applyLay();layPanel()">Reset all</button><button class="b p" onclick="layDone()">✔ Done</button></div>`;
@@ -189,7 +189,7 @@ function padRumble(ms,s){var p=pads()[0];try{if(p&&p.vibrationActuator&&OPT.vib)
 /* ---------- frame rate counter ---------- */
 var FPC={n:0,t:0};
 function fpcTick(dt){if(!OPT.fps)return;FPC.n++;FPC.t+=dt;if(FPC.t>=.5){var f=document.getElementById("fpsc");if(f)f.textContent=Math.round(FPC.n/FPC.t)+" fps";FPC={n:0,t:0}}}
-(function(){var f=document.createElement("div");f.id="fpsc";document.body.appendChild(f)})();
+(function(){var f=document.createElement("div");f.id="fpsc";(document.getElementById("root")||document.body).appendChild(f)})();
 applyAll();
 
 /* the turn direction applies right away */

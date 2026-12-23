@@ -45,7 +45,7 @@ function mpMsg(m){
   if(coopHost())MP.dirty=true;if(MP.mode==="versus")mpClaimSend();MP.posT=0;return}
  if(m.t==="leave"){var p=MP.peers[m.id];if(p){toast("👋 "+p.name+" left");rmPeer(m.id)}if(m.id===mpHostId()){MP.hostOn=false;if(coopGuest())toast("The host left. Their phone runs the company, so wait for them to come back.")}return}
  if(m.t==="p"){var q=MP.peers[m.from];if(q)peerPos(q,m);return}
- if(m.t==="claim"){MP.claims[m.from]=m.lots||[];MP.score[m.from]=m.s;return}
+ if(m.t==="claim"){MP.claims[m.from]=m.lots||[];MP.score[m.from]=m.s;if(typeof mpSettle==="function")mpSettle(m.from,m);return}
  if(m.t==="saved"){clearTimeout(MP.loadT);mpLoaded(m.data);return}
  if(m.t==="stored"){MP.bkOK=Date.now();return}
  if(m.t==="chat"){var q2=MP.peers[m.from];toast("💬 <b>"+(q2?q2.name:"?")+":</b> "+String(m.s).replace(/</g,"&lt;"));return}
@@ -101,7 +101,7 @@ function mpWait(){show(`<div class="box"><h2>⏳ Waiting for the host</h2><p>${M
 
 /* ---------- versus: claimed customers and scores ---------- */
 function mpClaimSend(){if(!MP.on||MP.mode!=="versus"||!CO)return;var lots=CO.cust.map(function(c){return c.lot}).concat(CO.calls.map(function(c){return c.lot}),CO.leads.map(function(c){return c.lot}),Object.keys(CO.owned).map(Number));
- mpSend({t:"claim",lots:lots,s:{money:Math.round(CO.money),rep:CO.rep,jobs:CO.stats.jobs,lvl:CO.lvl,cust:CO.cust.filter(function(c){return c.plan}).length,day:CO.day}})}
+ mpSend({t:"claim",lots:lots,cu:CO.cust.filter(function(c){return !c.emg}).map(function(c){return c.lot}).concat(Object.keys(CO.owned).map(Number)),s:{money:Math.round(CO.money),rep:CO.rep,jobs:CO.stats.jobs,lvl:CO.lvl,cust:CO.cust.filter(function(c){return c.plan}).length,day:CO.day}})}
 function mpClaimed(){var o={};if(!MP.on||MP.mode!=="versus")return o;for(var id in MP.claims)if(MP.peers[id])MP.claims[id].forEach(function(l){o[l]=id});return o}
 
 /* ---------- other players in the world ---------- */

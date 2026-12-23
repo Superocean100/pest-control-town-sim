@@ -65,7 +65,7 @@ function pileNear(){var best=null,bd=3.2;CO.cust.forEach(function(c){if(!(c.pile
 function bedLbs(f){var t=TRUCKS[f.t];return t.van?150:t.kg>=2000?600:300}
 function loadCap(f){return bedLbs(f)+(f.trl?Math.round(TRAILERS[f.trl.t].lbs*(TRUCKS[f.t].tow||1)):0)}
 function truckFor(r){var bi=-1,bd=r||16;CO.fleet.forEach(function(f,i){var d=Math.hypot(pl.position.x-f.x,pl.position.z-f.z);if(d<bd){bd=d;bi=i}});return bi}
-function loadPile(cu){var i=truckFor(16);if(i<0){toast("🚚 Park a truck (or truck and trailer) next to the pile to load it.");SFX.play("buzz");return}
+function loadPile(cu){var i=truckFor(24);if(i<0){toast("🚚 Park a truck (or truck and trailer) next to the pile to load it.");SFX.play("buzz");return}
  var f=CO.fleet[i],room=loadCap(f)-(f.dl||0);if(room<=0){toast("🚛 Truck #"+(i+1)+" is full ("+loadCap(f)+" lb). Take it to a dump ("+dumpHint()+").");SFX.play("buzz");return}
  var mv=Math.min(room,cu.pile);f.dl=(f.dl||0)+mv;cu.pile-=mv;pileMesh(cu);trailerLook(i);SFX.play("drop");haptic("light");
  toast("🍂 Loaded "+Math.round(mv)+" lb of yard waste on truck #"+(i+1)+" ("+Math.round(f.dl)+"/"+loadCap(f)+" lb)"+(cu.pile>0?". "+Math.round(cu.pile)+" lb still in the pile.":""));save()}

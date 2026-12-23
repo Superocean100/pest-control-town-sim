@@ -49,7 +49,9 @@ function seasonSwap(winter){gearInit();var out=[],miss=[];
    if(!winter&&s&&SKIDS[s].rig){var want=-1;CO.skids.forEach(function(o,si){if(want<0&&!SKIDS[o.k].rig&&o.k===f.sskid&&skidFits(o.k,f.t))want=si});
     if(want<0)CO.skids.forEach(function(o,si){if(want<0&&!SKIDS[o.k].rig&&skidFits(o.k,f.t))want=si});
     var o=want>=0?CO.skids.splice(want,1)[0]:null;mountSkid(ti,o);out.push("🛢️ "+nm+": "+(o?SKIDS[o.k].n:"rig stored, no spray skid to put back"))}}
-  if(winter&&!f.plow){var bp=-1;CO.plows.forEach(function(k,pi){if(plowFits(f,k)&&(bp<0||PLOWS[k].price>PLOWS[CO.plows[bp]].price))bp=pi});
+  /* spring: the plow goes back to the shop, and the same truck gets it again next winter */
+  if(!winter&&f.plow){CO.plows.push(f.plow);f.wplow=f.plow;out.push("❄️ "+nm+": plow stored at your shop");f.plow=null}
+  if(winter&&!f.plow){var bp=CO.plows.indexOf(f.wplow);if(bp>=0&&!plowFits(f,f.wplow))bp=-1;if(bp<0)CO.plows.forEach(function(k,pi){if(plowFits(f,k)&&(bp<0||PLOWS[k].price>PLOWS[CO.plows[bp]].price))bp=pi});
    if(bp>=0){f.plow=CO.plows.splice(bp,1)[0];out.push("❄️ "+nm+": "+PLOWS[f.plow].n)}}
   if(winter&&!f.plow&&!boomOf(f))miss.push(nm)});
  FL.forEach(function(g){if(g)g._sg=null});if(typeof refreshTruck==="function")CO.fleet.forEach(function(f,i){try{refreshTruck(i)}catch(e){}});
@@ -66,7 +68,7 @@ setInterval(function(){if(typeof CO==="undefined"||!CO||!CO.fleet||(mode!=="play
 /* Fleet page: plows and the seasonal setup, under the skids */
 var SKH0=skidHtml;skidHtml=function(){gearInit();var h=SKH0().replace("then swap them here while parked at your shop (tanks empty).","then swap them here from anywhere: your shop crew does it, and product left in a tank stays in it.")
   .replace(/ (✅ You're at your shop\.|🏠 Drive to your shop to swap\.)/,"");
- var g=`<div class="box"><h3>❄️ Plows & seasonal setup</h3><div class="m">Each truck remembers its spray skid and its de-icer rig. ${OPT.autoGear?"When winter starts your crew swaps in the rigs and puts spare plows on trucks that need one; in spring the spray skids go back on.":"Auto-swap is off (Settings → Display): swap gear here yourself."}</div>`;
+ var g=`<div class="box"><h3>❄️ Plows & seasonal setup</h3><div class="m">Each truck remembers its spray skid and its de-icer rig. ${OPT.autoGear?"When winter starts your crew swaps in the rigs and puts spare plows on trucks that need one; in spring the plows come off and the spray skids go back on.":"Auto-swap is off (Settings → Display): swap gear here yourself."}</div>`;
  CO.fleet.forEach(function(f,i){var s=skidOf(f);g+=`<div class="row"><span><b>${TRUCKS[f.t].n} #${i+1}</b><br><span class="m">❄️ ${f.plow?PLOWS[f.plow].n:"no plow"} · summer: ${f.sskid&&SKIDS[f.sskid]?SKIDS[f.sskid].n:(s&&!SKIDS[s].rig?SKIDS[s].n:"—")} · winter: ${f.wrig&&SKIDS[f.wrig]?SKIDS[f.wrig].n:"—"}</span></span>${f.plow?btn("Plow off",1,`plowOff(${i})`,1):""}</div>`;
   var opts=CO.plows.map(function(k,pi){return plowFits(f,k)?btn("Mount "+PLOWS[k].n,1,`plowOn(${i},${pi})`,1):""}).filter(Boolean);if(opts.length)g+=`<div class="btnrow" style="margin:0 0 8px 0">${opts.join(" ")}</div>`});
  g+=`<h3 style="margin-top:10px">Plows at your shop (${CO.plows.length})</h3>`+(CO.plows.length?CO.plows.map(function(k){return `<div class="m">❄️ ${PLOWS[k].n}</div>`}).join(""):`<div class="m">No spare plows. Buy them at a dealer in winter ("📦 To shop").</div>`);

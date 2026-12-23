@@ -23,7 +23,7 @@
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
 - If the owner says to keep the current number, don't bump it: keep a running tally of the changes in `PENDING-CHANGES.md` ("For the next patch notes") until the owner agrees a new number, then turn the tally into that version's What's new entry.
-- Current: beta b-1.0 and live beta LB-1.0 (pushed 2026-12-23, backup-v10 holds LB-0.05). Beta also has the playthrough fixes under the same number b-1.0 (owner chose to keep it; tally in PENDING-CHANGES.md). Ask again before the next beta change.
+- Current: beta b-1.0 and live beta LB-1.0, the same code (live pushed again 2026-12-23 with the playthrough and long-run fixes; the owner kept the number 1.0; backup-v11 holds that version before promoting, backup-v10 holds LB-0.05). Ask for the number again before the next update.
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.

@@ -37,7 +37,7 @@ function starRow(s){techFix(s);return TSTATS.map(function(t){var v=s.sx[t.k]||1,
  /* jobs a tech does: success depends on their stars for that customer's services */
  var td=techDo;techDo=function(tech,c){techFix(tech);var sk=tech.skill,sp=tech.spec;tech.skill=Math.round(techStar(tech,c)*10)/10;tech.spec="none";var r;try{r=td(tech,c)}finally{tech.skill=sk;tech.spec=sp}
   /* customer care: friendly techs earn tips and good word of mouth */
-  if(r&&r.ok&&tech.sx){var cr=tech.sx.care||3,tip=cr>2?Math.round((r.rev||0)*.04*(cr-2)):0;if(tip>0){CO.money+=tip;ledAdd("Tips",tip);r.rev=(r.rev||0)+tip}if(cr>=4&&Math.random()<.12*(cr-3))CO.rep=(CO.rep||0)+1;if(cr<=1&&Math.random()<.15)CO.rep=Math.max(0,(CO.rep||0)-1)}
+  if(r&&r.ok&&tech.sx){var cr=tech.sx.care||3,tip=cr>2?Math.round((r.rev||0)*.04*(cr-2)):0;if(tip>0){CO.money+=tip;ledAdd("Tips",tip);r.rev=(r.rev||0)+tip}if(cr>=4&&Math.random()<.12*(cr-3))CO.rep=Math.min(100,(CO.rep||0)+1);if(cr<=1&&Math.random()<.15)CO.rep=Math.max(0,(CO.rep||0)-1)}
   return r};
  /* the crew page: stars for every service, train any of them, the stops upgrade */
  var CR=TABS.Crew;if(CR)TABS.Crew=function(){var h=CR.apply(this,arguments);
