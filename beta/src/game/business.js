@@ -160,7 +160,7 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  var rep=[],tr=0,ms=0,lost=[];
  if(CO.emg)emgFail();
  /* techs, best first, one truck each */
- var okT=CO.fleet.filter(function(f){return !f.prob}).length,crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill}).slice(0,okT).map(function(s){return{s:s,cap:(typeof stopsNow==="function"?stopsNow():5)+(CO.eq.gps?1:0)}});
+ var okT=CO.fleet.filter(function(f){return !f.prob}).length,crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill}).slice(0,okT).map(function(s){return{s:s,cap:(typeof stopsNow==="function"?stopsNow(s):5)+(CO.eq.gps?1:0)}});
  if(CO.staff.length>okT)rep.push("🔧 "+(CO.staff.length-okT)+" tech(s) had no working truck today");
  CO.cust.slice().forEach(function(c){if(!due(c)||c.done)return;
   var t=crew.filter(function(x){return x.cap>0}).sort(function(a,b){if(typeof techStar==="function")return techStar(b.s,c)-techStar(a.s,c);var ma=a.s.spec==="all"||c.svc.indexOf(a.s.spec)>=0,mb=b.s.spec==="all"||c.svc.indexOf(b.s.spec)>=0;return (mb?1:0)-(ma?1:0)})[0];

@@ -17,7 +17,7 @@
  tier("re","🏘️",["Landlord","Small portfolio","Property manager","Real estate mogul","Town owner"],"Own # rental properties",[1,3,5,10,20],function(v){return v*1500},function(){return Object.keys(CO.owned||{}).length});
  tier("cu","📋",["Ten clients","Steady book","Fifty accounts","Hundred accounts","Two hundred accounts"],"Have # contract customers at once",[10,25,50,100,200],function(v){return v*60},function(){return CO.cust.filter(function(c){return c.plan}).length});
  tier("lb","📖",["Bug spotter","Field guide","Know them all"],"Unlock # pests in your Labels book",[10,25,50],function(v){return v*50},function(){return typeof dexOf==="function"?Object.keys(dexOf().p).length:0});
- tier("so","🗓️",["Longer days","Packed routes","Route optimizer","Maxed out"],"Get # stops per tech per day",[8,12,16,20],function(v){return v*200},function(){return typeof stopsNow==="function"?stopsNow():5});
+ tier("so","🗓️",["Longer days","Packed routes","Route optimizer","Maxed out"],"Get a tech to # stops a day",[8,12,16,20],function(v){return v*200},function(){return typeof stopsNow==="function"?stopsNow():5});
  tier("ts","🌠",["Star tech","Star crew"],"Have # techs with a 5★ skill",[1,5],function(v){return v*600},function(){return CO.staff.filter(function(s){return s.st&&Object.keys(s.st).some(function(k){return s.st[k]>=5})}).length});
  A.push({id:"tsall",e:"🏆",n:"All-star",d:"Train a tech to 5★ in every service",rw:15000,f:function(){return CO.staff.some(function(s){return s.st&&Object.keys(SVC).every(function(k){return (s.st[k]||0)>=5})})}});
  A.push({id:"bs3",e:"🏭",n:"Three locations",d:"Own all three company properties",rw:8000,f:function(){return (CO.bases||[]).filter(Boolean).length>=3}});

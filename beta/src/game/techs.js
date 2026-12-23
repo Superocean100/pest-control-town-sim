@@ -15,9 +15,13 @@ function techAvg(s){var st=s.st||{},ks=techSvcs(),t=0;ks.forEach(function(k){t+=
 function techStar(s,c){var st=s.st||{},v=c.svc.map(function(k){return st[k]||1});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:techAvg(s)}
 function techFix(s){if(!s.sx)s.sx=s.st?techSxFrom(s.st):techRollSx(s.skill||2,s.spec||"all");s.st={};techSvcs().forEach(function(k){s.st[k]=s.sx[tstatOf(k)]||1});s.skill=Math.max(1,Math.min(5,Math.round(techAvg(s))));return s}
 /* stops per tech per day */
-function stopsNow(){return Math.max(5,Math.min(20,CO.stops||5))}
-function stopsCost(){var n=stopsNow();return n>=20?0:Math.round(600*Math.pow(1.55,n-5))}
-function buyStops(){var c=stopsCost();if(!c||CO.money<c||coopGuest())return;if(typeof bigBuy==="function"&&!bigBuy(c,"the stops-per-day upgrade"))return;CO.money-=c;ledAdd("Crew upgrades",-c);CO.stops=stopsNow()+1;SFX.play("level");toast("🗓️ Every tech can now do "+CO.stops+" stops a day");save();menu(tab)}
+function stopsNow(t){if(t)return Math.max(5,Math.min(20,t.stops||5));var m=5;(CO.staff||[]).forEach(function(x){m=Math.max(m,stopsNow(x))});return m}
+/* each extra stop raises that tech's daily pay (paid every day with wages), more for each stop */
+function stopsCost(t){var n=stopsNow(t);return n>=20?0:Math.round(60*Math.pow(1.18,n-5))}
+function stopsRaise(t,n){return Math.round(60*Math.pow(1.18,n-5))}
+function buyStops(id){var t=CO.staff.find(function(x){return x.id===id});if(!t||coopGuest())return;var n=stopsNow(t);if(n>=20)return;var r=stopsRaise(t,n);
+ if(!confirm(t.name+": +1 stop a day for +"+money(r)+"/day pay?"))return;t.stops=n+1;t.wage+=r;t.stopPay=(t.stopPay||0)+r;SFX.play("level");toast("🗓️ "+t.name+" now does "+t.stops+" stops a day · pay "+money(t.wage)+"/day");save();menu(tab)}
+function dropStop(id){var t=CO.staff.find(function(x){return x.id===id});if(!t||coopGuest())return;var n=stopsNow(t);if(n<=5)return;var r=stopsRaise(t,n-1),paid=Math.min(r,t.stopPay||0);t.stops=n-1;t.wage=Math.max(20,t.wage-paid);t.stopPay=Math.max(0,(t.stopPay||0)-paid);toast("🗓️ "+t.name+" back to "+t.stops+" stops a day · pay "+money(t.wage)+"/day");save();menu(tab)}
 /* garages hold your crew */
 function techCap(){return garageCap()}
 /* training: raise one stat by a star (it raises every service under it) */
@@ -37,6 +41,6 @@ function starRow(s){techFix(s);return TSTATS.map(function(t){var v=s.sx[t.k]||1,
   return r};
  /* the crew page: stars for every service, train any of them, the stops upgrade */
  var CR=TABS.Crew;if(CR)TABS.Crew=function(){var h=CR.apply(this,arguments);
-  var up=`<div class="box"><h3>🗓️ Stops per tech per day: ${stopsNow()}</h3><div class="m">Every tech starts with 5 stops a day. Each extra stop costs more than the last (up to 20).</div>${stopsNow()<20?btn("+1 stop · "+money(stopsCost()),CO.money>=stopsCost()&&!coopGuest(),"buyStops()"):'<b>Maxed out!</b>'}<div class="m">Crew: ${CO.staff.length}/${techCap()} (your garages hold ${techCap()} techs)</div></div>`;
+  var up=`<div class="box"><h3>🗓️ Stops per day</h3><div class="m">Every tech starts with 5 stops a day. Each extra stop raises that tech&#39;s daily pay, and every stop costs more than the last (up to 20). Drop a stop any time to lower their pay again.</div>${CO.staff.length?CO.staff.map(function(t){var n=stopsNow(t);return row(`<b>${t.name}</b> · ${n} stops · ${money(t.wage)}/day${t.stopPay?` <span class="m">(+${money(t.stopPay)} for extra stops)</span>`:""}`,(n<20?btn("+1 stop · +"+money(stopsCost(t))+"/day",!coopGuest(),`buyStops('${t.id}')`,1):'<b>Maxed out!</b>')+(n>5?" "+btn("−1",!coopGuest(),`dropStop('${t.id}')`,1):""))}).join(""):'<div class="m">Hire a tech to upgrade their stops.</div>'}<div class="m">Crew: ${CO.staff.length}/${techCap()} (your garages hold ${techCap()} techs)</div></div>`;
   var sheet=CO.staff.length?`<div class="box"><h3>⭐ Crew skills</h3>${CO.staff.map(function(s){techFix(s);return `<div class="row" style="display:block"><b>${s.name}</b> <span class="m">avg ${techAvg(s).toFixed(1)}★ · ${money(s.wage)}/day</span><div style="line-height:1.7">${starRow(s)}</div><details><summary class="m">Train a skill</summary>${TSTATS.filter(function(t){return (s.sx[t.k]||1)<5}).map(function(t){var v=s.sx[t.k]||1;return btn(t.e+" "+t.n+" → "+(v+1)+"★ · "+money(trainCost(v)),CO.money>=trainCost(v),`trainSvc('${s.id}','${t.k}')`,1)}).join(" ")}</details></div>`}).join("")}</div>`:"";
   return up+sheet+h}})();

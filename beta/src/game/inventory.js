@@ -77,5 +77,7 @@ function ensure(s){s.wear=s.wear||{top:"tee",legs:"jeans",belt:"nobelt",back:"no
   /* b-0.04: the old truck types became the new lineup. Anything that no longer fits moves to the storage room. */
   if(!TRUCKS[f.t]){f.t=TRUCK_OLD[f.t]||(f.t==="van"?"van":"rancher");f._re=1}fixTanks(f)});
  s.techLog=s.techLog||[];s.warn=s.warn||[];
+ /* b-1.0: stops per day became per tech; the techs you had keep the upgrade you bought */
+ if(s.stops){(s.staff||[]).forEach(function(t){if(t.stops==null)t.stops=s.stops});delete s.stops}
  /* b-1.0: techs get 5 stats in place of 13 service stars (worked out from their old stars) */
  if(typeof techFix==="function"){(s.staff||[]).forEach(techFix);(s.cands||[]).forEach(techFix)}return s}
