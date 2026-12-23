@@ -17,3 +17,5 @@ Found by playing the 1.0 game by hand (2026-12-23). The owner chose to keep the 
 - 🚿 The hose's Reel in button always reacts.
 - 🌧️ No snow or rain falls indoors.
 - 💬 Pop-ups no longer cover the golf and race bars, and several texts were corrected.
+- 🤝 Co-op: everything a guest does for the company now sticks. Trailers, mowers on trailers, skids, tech training, client gifts and plans, yard waste, company name and logo, and golf and race prizes used to disappear a few seconds later. "Are you sure?" questions show on the phone of whoever tapped, not the host's.
+- ⛳ Your own golf card, race records and planned route are yours in co-op.
