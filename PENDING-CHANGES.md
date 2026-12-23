@@ -200,3 +200,12 @@ Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 1
 - 🗺️ Highways show on the map in orange.
 - 🚗 Traffic everywhere (all endless worlds, not just the start town): cars on country roads, town streets and highways. They appear at the edge of your view distance and vanish once out of sight, brake for you and the car ahead, stop at red lights, follow one-ways, and get knocked aside if you ram them. Highway cars are faster; town traffic is slower; fewer cars at night.
 - ⚙️ New setting: Traffic (Off / Light / Normal / Heavy) in Settings → Display.
+
+## World version 13: roads that connect, country lanes, branches everywhere (new worlds only; older worlds unchanged)
+- 🛣️ Roads connect: town side streets run through to the next cross street instead of stopping in a field, and highways end where they meet a town street.
+- 🌾 Country roads by place: town and city streets are paved, they turn to gravel as you leave town, and open country has winding dirt lanes with wheel ruts. Highways stay paved between towns, and big cities keep their paving further out.
+- 🏷️ Town names mix 2 to 3 parts from about 140 roots, prefixes and endings that suit the land ("Ashford Springs", "New Elmwick", "North Fox Crossing"), so names rarely repeat.
+- 🏢 Every settlement has a company property for sale: a Small branch in villages, hamlets and roadside stops, a Branch office in towns and a Regional office in cities. You and your techs are never far from a base.
+- 🏃 Jump (J or the ⤒ button) and sprint (hold Shift or tap 🏃, with a stamina ring) when walking.
+- 🚚 Tech profiles: tap a tech in Crew to see their skills, stops and wage, and choose which truck they drive (or Auto).
+- ✈️ Fix: airports no longer froze worlds made before version 12.
