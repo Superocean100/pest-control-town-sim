@@ -229,3 +229,9 @@ Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 1
 
 ## Faster
 - ⚡ New worlds build about twice as fast (and joining a friend's world is faster), with every world exactly the same as before.
+
+## Bug hunt fixes
+- 🚶 Fixed: walking and running could stop working (a settings add-on replaced the walking speed by mistake).
+- 💵 Fixed: a Supply store pest job paid "not a number", which broke your money and could ruin the save. Every shop and dealer now has a proper visit price.
+- 🛟 Safety net: if money ever stops being a real number, the game puts back the last good amount and notes it in the debug log sent with bug reports. Saved clients with a missing price are repaired.
+- 🎯 Fixed: some pest spots spawned inside something solid (a storeroom shelf, a ballpark dugout, a townhome laundry, landfill compost rows) and could never be treated. Stuck spots now move to the nearest open floor.
