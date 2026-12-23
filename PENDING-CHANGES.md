@@ -226,3 +226,6 @@ Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 1
 
 ## New product pictures
 - 🧴 Every product now has its own low-poly picture of its real container, in its label colour: gallon jugs, 2.5-gallon jugs, trigger bottles, powder tubs, granule bags, salt bags, aerosol and foam cans, gel syringes, bait stations, bulb dusters, snap traps, glue boards, mole traps, cage traps, bird spikes, mesh rolls, backpack misters and steamers. Wasp spray is a can now, not a fire extinguisher.
+
+## Faster
+- ⚡ New worlds build about twice as fast (and joining a friend's world is faster), with every world exactly the same as before.
