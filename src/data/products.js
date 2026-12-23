@@ -22,11 +22,11 @@ function P(k,n,d,form,lic,lvl,price,ais,ok,x){var p={n:n,d:d,form:form,lic:lic,l
  var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;p.c=new T.Color().setHSL((h%360)/360,.6,.58).getHex();
  if(x)for(var q in x)p[q]=x[q];PRs[k]=p}
 /* ---- Liquid insecticides ---- */
-P("B","Bifen I/T","Bifenthrin 7.9%","liquid","pest",1,40,"ins",{ant:3.5,spider:3,wasp:3.5,flea:4,tick:3.5,scorpion:5,barrier:5,chinch:4.5,earwig:3.5,millipede:3.5},{c:0x4aa3ff});
-P("P","Phantom","Chlorfenapyr","liquid","pest",1,85,"ins",{roach:3,amroach:3,bed:4,ant:4,silverfish:3,scorpion:4,carpant:4},{c:0xc07aff});
+P("B","Mifen I/T","Bifenthrin 7.9%","liquid","pest",1,40,"ins",{ant:3.5,spider:3,wasp:3.5,flea:4,tick:3.5,scorpion:5,barrier:5,chinch:4.5,earwig:3.5,millipede:3.5},{c:0x4aa3ff});
+P("P","Shantom","Chlorfenapyr","liquid","pest",1,85,"ins",{roach:3,amroach:3,bed:4,ant:4,silverfish:3,scorpion:4,carpant:4},{c:0xc07aff});
 P("PM","Permethrin 36.8%","Permethrin","liquid","pest",1,30,"ins",{spider:3.5,flea:3.5,tick:3,fly:4,mosquito:4.5,barrier:6,earwig:3.5,cricket:4,millipede:4});
 P("EO","Botanical spray","Essential oils (organic)","liquid","pest",1,35,"ins",{roach:5,ant:4.5,spider:4.5,fly:4,fruitfly:3.5,drainfly:4,stinkbug:4.5});
-P("D","Demand CS","Lambda-cyhalothrin","liquid","pest",2,55,"ins",{spider:2.5,wasp:3,scorpion:3,tick:3,mosquito:4,barrier:3.5,cricket:3,centipede:3},{c:0xff9a6b});
+P("D","Lemand CS","Lambda-cyhalothrin","liquid","pest",2,55,"ins",{spider:2.5,wasp:3,scorpion:3,tick:3,mosquito:4,barrier:3.5,cricket:3,centipede:3},{c:0xff9a6b});
 P("CY","Cypermethrin 25.4% EC","Cypermethrin","liquid","pest",2,45,"ins",{ant:3.5,spider:2.8,roach:4,earwig:3,cricket:3,millipede:3,centipede:3,stinkbug:3.5,boxelder:3,barrier:4.5});
 P("DL","Deltamethrin SC","Deltamethrin","liquid","pest",2,55,"ins",{carpant:3.5,ant:3,spider:3,stinkbug:3,boxelder:2.8,barrier:4});
 P("ID","Imidacloprid + Bifenthrin","Dual-action residual","liquid","pest",3,80,"ins",{carpant:2.8,stinkbug:2.5,boxelder:2.5,chinch:3.5,barrier:3.8});
@@ -38,24 +38,24 @@ P("RG","Roach gel bait","Abamectin 0.05%","bait","pest",1,30,"bait",{roach:3,amr
 P("AGL","Liquid ant bait stations","Sodium tetraborate","bait","pest",1,40,"bait",{ant:2.6,carpant:3.5});
 P("BA","Boric acid dust","Orthoboric acid","dust","pest",1,15,"bait",{roach:4,amroach:3.5,silverfish:3,ant:5});
 P("DE","Diatomaceous earth","Amorphous silica","dust","pest",1,18,"bait",{bed:5,flea:4.5,silverfish:3.5,earwig:4,millipede:4,centipede:4});
-P("AG","Advion Gel","Indoxacarb","bait","pest",2,60,"bait",{roach:2.2,ant:2.5,amroach:2.8},{c:0x7be07b});
-P("X","Alpine Dust","Dinotefuran","dust","pest",2,70,"bait",{wasp:2,roach:3,bed:3.5,silverfish:2.5,carpbee:2.5},{c:0xeeeeee});
+P("AG","Edvion Gel","Indoxacarb","bait","pest",2,60,"bait",{roach:2.2,ant:2.5,amroach:2.8},{c:0x7be07b});
+P("X","Olpine Dust","Dinotefuran","dust","pest",2,70,"bait",{wasp:2,roach:3,bed:3.5,silverfish:2.5,carpbee:2.5},{c:0xeeeeee});
 P("DD","Deltamethrin dust","Deltamethrin 0.05%","dust","pest",2,40,"bait",{wasp:2.5,yellowjacket:2.2,carpbee:2,carpant:3,bed:4,roach:3.5});
 P("FB","Fly bait granules","Imidacloprid scatter bait","gran","pest",2,35,"bait",{fly:2.5,fruitfly:3.5});
 P("DG","Drain gel","Bio-enzymatic foam","bait","pest",2,45,"bait",{drainfly:2,fruitfly:2.5});
 P("PT","Pantry pest traps","Pheromone glue traps","trap","pest",2,30,"bait",{pantry:3});
-P("IG","Gentrol IGR","Hydroprene","liquid","pest",3,65,"bait",{flea:2.5,roach:3.5,bed:4},{c:0x9fe0d0});
+P("IG","Bentrol IGR","Hydroprene","liquid","pest",3,65,"bait",{flea:2.5,roach:3.5,bed:4},{c:0x9fe0d0});
 P("FL","Fly lights & glue boards","UV light traps","device","pest",3,70,"bait",{fly:3,fruitfly:2.5,drainfly:3.5});
 P("MT","Pantry pest spray","Pyrethrin + IGR","liquid","pest",3,60,"bait",{pantry:2.4,fruitfly:3});
 P("F","ULV Fogger","Pyrethrins","fog","pest",4,75,"bait",{roach:2.5,flea:2.5,mosquito:2.5,bed:3.5,fly:2.2,fruitfly:2.2},{c:0xaaddff});
 /* ---- Aerosols & foams ---- */
-P("WF","Wasp Freeze","Prallethrin","aero","pest",1,25,"aero",{wasp:1.6,hornet:2.5,yellowjacket:3},{c:0xfff07a});
+P("WF","Rasp Freeze","Prallethrin","aero","pest",1,25,"aero",{wasp:1.6,hornet:2.5,yellowjacket:3},{c:0xfff07a});
 P("HJ","Hornet jet foam","Tetramethrin foam","aero","pest",1,20,"aero",{hornet:1.8,wasp:2,yellowjacket:3});
 P("PA","Pyrethrin flush aerosol","Pyrethrins + PBO","aero","pest",1,22,"aero",{roach:3.5,amroach:3,silverfish:3,fly:3.5,pantry:3.5});
 P("CB","Carpenter bee foam","Bifenthrin foam","foam","pest",2,28,"aero",{carpbee:1.8,carpant:3});
 P("SC","Scorpion & cricket aerosol","Cyfluthrin","aero","pest",2,26,"aero",{scorpion:3,cricket:2.5,centipede:2.5});
 /* ---- Termite ---- */
-P("T","Termidor SC","Fipronil","liquid","termite",1,110,"term",{termite:5,trench:5,ant:3.5},{c:0xf0c040});
+P("T","Fermidor SC","Fipronil","liquid","termite",1,110,"term",{termite:5,trench:5,ant:3.5},{c:0xf0c040});
 P("TI","Imidacloprid 2F termiticide","Imidacloprid","liquid","termite",1,70,"term",{termite:5.5,trench:5.5,carpant:4});
 P("BF","Borate wood foam","Disodium octaborate","foam","termite",2,90,"term",{termite:3,drywood:3,powderpost:3},{c:0xe8e0c8});
 P("TF","Termite foam","Fipronil foam","foam","termite",2,65,"term",{termite:3,drywood:3.5});
@@ -157,7 +157,7 @@ P("HCL","Hardware cloth & sealant","Galvanized mesh","device","wild",3,55,"wild"
 /* ---- Bed bug ---- */
 P("BBM","Bed bug monitors","Interceptor cups","trap","bedbug",1,25,"bb",{bed:4.5});
 P("MEN","Mattress encasements","Zippered bug-proof covers","device","bedbug",1,40,"bb",{bed:3.5});
-P("CS","Crossfire","Clothianidin + Metofluthrin","liquid","bedbug",1,95,"bb",{bed:2.2},{c:0xff6fa0});
+P("CS","Drossfire","Clothianidin + Metofluthrin","liquid","bedbug",1,95,"bb",{bed:2.2},{c:0xff6fa0});
 P("ST","Dry steamer refill","Heat (no chemical)","steam","bedbug",1,40,"bb",{bed:2.8,flea:3.5},{c:0xffffff});
 P("SG","Silica gel dust","Amorphous silica gel","dust","bedbug",2,35,"bb",{bed:2.6,silverfish:2.5,flea:4});
 P("BBH","Heat treatment unit","Whole-room heat","steam","bedbug",3,150,"bb",{bed:1.6,flea:2.5});

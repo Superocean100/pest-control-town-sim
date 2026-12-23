@@ -90,7 +90,7 @@ var GOALT=[
 var TUT=[
 {t:"👋 Welcome! Drag on the <b>left side</b> of the screen to walk to your truck.",d:function(){return drv<0&&nearestTruck(5)>=0}},
 {t:"Tap <b>DRIVE</b> to get in.",d:function(){return drv>=0}},
-{t:"Tap <b>📱 Menu → Jobs</b>, then <b>GPS</b> on a customer.",d:function(){return !!CO.wp}},
+{t:"You start with no clients. Tap <b>📱 Menu → Jobs</b>, <b>Accept</b> a new call, then tap <b>GPS</b> on it.",d:function(){return !!CO.wp}},
 {t:"Follow the <b>yellow beacon</b>. Drag the <b>right side</b> to look around.",d:function(){var w=CO.wp&&custById(CO.wp);if(!w)return true;var p=lotDoor(LOTS[w.lot]);return Math.hypot(p[0]-pl.position.x,p[1]-pl.position.z)<22}},
 {t:"Tap <b>EXIT</b>, walk to a glowing hotspot and tap <b>INSPECT</b>.",d:function(){return spots.some(function(s){return s.i&&!PE[s.p].zone})}},
 {t:"Tap a product with a <b>✓</b> on your <b>hotbar</b> to hold it, then <b>hold TREAT</b>.",d:function(){return CO.stats.spots>=1}},

@@ -4,11 +4,14 @@ var cam=new T.PerspectiveCamera(60,1,.1,230),ren=new T.WebGLRenderer({antialias:
 ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));document.getElementById("gl").appendChild(ren.domElement);
 /* Landscape only: if the phone is upright (or rotation-locked) the whole game is turned sideways */
 var ROT=false;function VW(){return ROT?innerHeight:innerWidth}function VH(){return ROT?innerWidth:innerHeight}
-function rs(){ROT=innerHeight>innerWidth*1.05;document.body.classList.toggle("rot",ROT);document.documentElement.style.setProperty("--vh",(ROT?innerWidth:innerHeight)/100+"px");ren.setSize(VW(),VH());cam.aspect=VW()/VH();cam.updateProjectionMatrix()}
+function RTL(){return typeof OPT!=="undefined"&&OPT&&OPT.rotDir===1}
+function rs(){ROT=innerHeight>innerWidth*1.05;document.body.classList.toggle("rot",ROT);document.body.classList.toggle("rotL",ROT&&RTL());document.documentElement.style.setProperty("--vh",(ROT?innerWidth:innerHeight)/100+"px");ren.setSize(VW(),VH());cam.aspect=VW()/VH();cam.updateProjectionMatrix()}
 rs();addEventListener("resize",rs);addEventListener("orientationchange",function(){setTimeout(rs,250)});
 try{screen.orientation.lock("landscape").catch(function(){})}catch(e){}
 /* screen point -> game point (handles the sideways turn) */
-function LP(e){return ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
+function LP(e){return ROT?(RTL()?{x:innerHeight-e.clientY,y:e.clientX}:{x:e.clientY,y:innerWidth-e.clientX}):{x:e.clientX,y:e.clientY}}
+/* an element's box in game points (matches LP) */
+function LR(el){var r=el.getBoundingClientRect();return ROT?(RTL()?{left:innerHeight-r.bottom,top:r.left,width:r.height,height:r.width}:{left:r.top,top:innerWidth-r.right,width:r.height,height:r.width}):{left:r.left,top:r.top,width:r.width,height:r.height}}
 var hemi=new T.HemisphereLight(0xffffff,0x6a8a5a,.85);sc.add(hemi);var dl=new T.DirectionalLight(0xfff2cc,.7);dl.position.set(40,80,30);sc.add(dl);
 var ROOT=new T.Group();sc.add(ROOT);
 var BG=new T.BoxGeometry(1,1,1),MC={};
@@ -19,8 +22,13 @@ function rint(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 /* Seeded random for the map, so a company always gets the same town back */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var CL=[];function col(x,z,w,d){CL.push([x,z,w/2,d/2])}
-function push(o,r){var hit=false;for(var i=0;i<CL.length;i++){var c=CL[i];if(Math.abs(o.x-c[0])>c[2]+r||Math.abs(o.z-c[1])>c[3]+r)continue;
+/* colliders are kept in a 16 m grid so a huge world still checks only the few nearby */
+var CLG={},CLA=null,CLN=0,CLS=1;
+function clAdd(c){var a=Math.floor((c[0]-c[2])/16),b=Math.floor((c[0]+c[2])/16),d=Math.floor((c[1]-c[3])/16),e=Math.floor((c[1]+c[3])/16);for(var x=a;x<=b;x++)for(var z=d;z<=e;z++){var k=x*65536+z;(CLG[k]||(CLG[k]=[])).push(c)}}
+function clSync(){if(CLA!==CL||CL.length<CLN){CLG={};CLA=CL;CLN=0}while(CLN<CL.length)clAdd(CL[CLN++])}
+function push(o,r){var hit=false;clSync();CLS++;var gx0=Math.floor((o.x-r)/16),gx1=Math.floor((o.x+r)/16),gz0=Math.floor((o.z-r)/16),gz1=Math.floor((o.z+r)/16);
+ for(var gx=gx0;gx<=gx1;gx++)for(var gz=gz0;gz<=gz1;gz++){var cell=CLG[gx*65536+gz];if(!cell)continue;for(var i=0;i<cell.length;i++){var c=cell[i];if(c.s===CLS)continue;c.s=CLS;if(Math.abs(o.x-c[0])>c[2]+r||Math.abs(o.z-c[1])>c[3]+r)continue;
  var nx=Math.max(c[0]-c[2],Math.min(o.x,c[0]+c[2])),nz=Math.max(c[1]-c[3],Math.min(o.z,c[1]+c[3])),ex=o.x-nx,ez=o.z-nz,d=Math.hypot(ex,ez);
- if(d<r){hit=true;if(d>0){o.x+=ex/d*(r-d);o.z+=ez/d*(r-d)}else o.x+=r}}
+ if(d<r){hit=true;if(d>0){o.x+=ex/d*(r-d);o.z+=ez/d*(r-d)}else o.x+=r}}}
  o.x=Math.max(-LIM,Math.min(LIM,o.x));o.z=Math.max(-LIM,Math.min(LIM,o.z));return hit}
 var MS=1,LIM=196,GEN=1;/* map scale (1x-3x), edge limit, town generator version */

@@ -1,3 +1,4 @@
+var EQSEL={};
 /* Bag (hotbar, pockets, off hand, truck, storage room, outfit) and the five stores. */
 var BP=null,SHOPA="ins",SD=null;
 function invSummary(a){var o={};invArr(a).forEach(function(x){if(!x)return;var k=x.t?"t:"+x.k:x.k;o[k]=(o[k]||0)+(x.t?1:x.u)});
@@ -59,6 +60,7 @@ function bagTap(a,i){var arr=invArr(a),sl=arr[i];SFX.play("click");CLSEL=null;
  if(!BP){if(sl)BP={a:a,i:i};else if(a==="hot"){CO.hand=i;rebar()}menu("Inventory");return}
  if(BP.a===a&&BP.i===i){if(a==="hot"){CO.hand=i;rebar()}BP=null;menu("Inventory");return}
  if(!invArr(BP.a)[BP.i]){BP=null;menu("Inventory");return}
+ {var mi=invArr(BP.a)[BP.i],di=invArr(a)[i];if(!canPut(a,mi)||(di&&!canPut(BP.a,di))){var tt=TOOLS[(canPut(a,mi)?di:mi).k]||{};toast(tt.big?"🚜 "+tt.n+" is too big for that. Keep it in your hands, the storage room or a trailer.":"🎒 "+tt.n+" won't fit in your pockets.");SFX.play("buzz");BP=null;menu("Inventory");return}}
  if(!kgOK(BP.a,BP.i,a,i)){toast("🏋️ Too heavy: that truck is at its load limit ("+TRUCKS[CO.fleet[+(a.slice(0,2)==="tr"?a:BP.a).slice(2)].t].kg+" kg)");SFX.play("buzz");BP=null;menu("Inventory");return}
  if(coopGuest()&&(isShared(a)||isShared(BP.a)))invMove(BP.a,BP.i,a,i);else mvLocal(BP.a,BP.i,a,i);
  BP=null;rebar();save();if(a.slice(0,2)==="tr"||BP===null)CO.fleet.forEach(function(f,k){bedLoad(k)});menu("Inventory")}
@@ -76,7 +78,7 @@ function topUp(){var from=[];if(atStorage())from.push("st");var ti=bagTruck();if
 /* ---------- 🧪 Supply Store: aisles of shelves ---------- */
 function pkgClass(f){return {liquid:"jug",gran:"bag",bait:"box",dust:"can",aero:"can",foam:"can",trap:"box",device:"kit",fog:"tank",steam:"tank"}[f]}
 function shopHtml(){var e=EVT[CO.evt],h=`<div class="box store"><h3>🧪 Supply Store</h3><div class="m">Purchases go into your hotbar, then pockets, then a truck parked outside. Or ship them to your storage room (+$10 each) for your techs.${e.sale?" <b>Sale today: 20% off everything!</b>":""}</div>`;
- h+=`<div class="tabs">`+Object.keys(AISLES).map(function(a,i){return `<button class="b${a===SHOPA?" p":""}" onclick="SHOPA='${a}';SD=null;menu('Shop')">${i+1}. ${AISLES[a]}</button>`}).join("")+`</div></div>`;
+ if(SHOPA==="ice"&&season()!==3)SHOPA="ins";h+=`<div class="tabs">`+Object.keys(AISLES).filter(function(a){return a!=="ice"||season()===3}).map(function(a,i){return `<button class="b${a===SHOPA?" p":""}" onclick="SHOPA='${a}';SD=null;menu('Shop')">${i+1}. ${AISLES[a]}</button>`}).join("")+`</div></div>`;
  if(SD&&PRs[SD])h+=prodSheet(SD);
  var ks=PK.filter(function(k){return PRs[k].ais===SHOPA}).sort(function(a,b){return PRs[a].lvl-PRs[b].lvl||PRs[a].jug-PRs[b].jug});
  h+=`<div class="aisle"><div class="asign">Aisle ${Object.keys(AISLES).indexOf(SHOPA)+1} · ${AISLES[SHOPA]}</div>`;
@@ -85,7 +87,7 @@ function shopHtml(){var e=EVT[CO.evt],h=`<div class="box store"><h3>🧪 Supply 
  return h+`</div>`}
 function prodSheet(k){var p=PRs[k],F=FORMS[p.form],ok=canBuyP(k),pr=prodPrice(k),have=carried(k),st=stockAll(k);
  var why=!CO.lic[p.lic]?"Needs the "+LIC[p.lic].n+" license (Office)":CO.lvl<p.lvl?"Unlocks at level "+p.lvl:"";
- return `<div class="box sheet"><div class="row"><span><b style="font-size:1.1em">${F.e} ${p.n}</b><br><span class="m">${p.d} · ${F.n} (${p.size} units)</span></span><button class="b" onclick="SD=null;menu('Shop')">✖</button></div>
+ return `<div class="box sheet"><div class="row"><span><b style="font-size:1.1em">${typeof picHtml==="function"?picHtml(k):F.e} ${p.n}</b><br><span class="m">${p.d} · ${F.n} (${p.size} units)</span></span><button class="b" onclick="SD=null;menu('Shop')">✖</button></div>
  <div class="btnrow">${btn("📄 Read the label",1,`lbOpen('p','${k}')`)}</div><div class="m">You carry ${Math.round(have)} units · trucks + storage ${Math.round(st)} units</div>
  ${ok?`<div class="btnrow">${btn("Buy 1 · "+money(pr),CO.money>=pr,`buyProd('${k}',1)`,1)}${btn("Buy "+F.stack+" · "+money(pr*F.stack),CO.money>=pr*F.stack,`buyProd('${k}',${F.stack})`)}${btn("📦 Ship to storage · "+money(pr+10),CO.money>=pr+10,`buyProd('${k}',1,1)`)}</div>`:`<p class="m">🔒 ${why}</p>`}</div>`}
 
@@ -98,7 +100,16 @@ function wearHtml(){var h=`<div class="box store"><h3>👕 Workwear</h3><div cla
 
 /* ---------- 🔧 Equipment ---------- */
 function equipHtml(){var h=`<div class="box store"><h3>🔧 Equipment</h3><div class="m">Tools go in your hotbar or pockets. Keep one on your hotbar (not in your main hand) and your other hand uses it.</div></div><div class="aisle"><div class="asign">Hand tools</div><div class="rack">`;
- TK.forEach(function(k){var t=TOOLS[k],lk=CO.lvl<t.lvl;h+=`<div class="cloth"><span class="ce">${t.e}</span><b>${t.n}</b><span class="m">${t.d}${hasTool(k)?" · you have one":""}</span>${lk?`<span class="m">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price,`buyTool('${k}')`,1)}</div>`});
+ /* one card per model; pick the brand from a list (same job, different price, speed and colour) */
+ function toolCard(root){var grp=TK.filter(function(x){return (TOOLS[x].base||x)===root});if(!grp.length)return "";var k=EQSEL[root]&&TOOLS[EQSEL[root]]?EQSEL[root]:grp[0],t=TOOLS[k],lk=CO.lvl<t.lvl,stat=t.sp?" · "+Math.round(t.sp*100)+"% faster "+(t.f==="liquid"?"spraying":t.f==="dust"?"dusting":"granules")+" on your hotbar":t.rate?" · speed "+t.rate:"";
+  var sel=grp.length>1?`<select class="brsel" onchange="EQSEL['${root}']=this.value;menu(tab)">${grp.map(function(x){var T0=TOOLS[x];return `<option value="${x}"${x===k?" selected":""}>${T0.brand?(EQB[T0.brand]||SPRAYB[T0.brand]).n:"Store brand"} · ${money(T0.price)}${T0.rate?" · "+T0.rate+"×":T0.sp?" · +"+Math.round(T0.sp*100)+"%":""}</option>`}).join("")}</select>`:"";
+  return `<div class="cloth"><span class="ce" ${t.c?`style="text-shadow:0 0 0 #${t.c.toString(16).padStart(6,"0")}"`:""}>${t.e}</span><b>${t.n}</b>${sel}<span class="m">${t.d}${t.deck?" · "+Math.round(t.deck/.0254)+"\" deck":""}${t.big?" · needs a trailer":""}${stat}${hasTool(k)||ownTool(k)?" · you have one":""}</span>${lk?`<span class="m">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price,`buyTool('${k}')`,1)}</div>`}
+ function roots(rx){var o=[];TK.forEach(function(k){var t=TOOLS[k];if(rx?rx.test(t.w||""):!t.w){var r=t.base||k;if(o.indexOf(r)<0)o.push(r)}});return o}
+ roots(null).forEach(function(k){h+=toolCard(k)});
+ var GRX={spray:/^(bpk|dst|gsp)$/,mow:/^mow$/,trim:/trim|edge|blow/,hedge:/hedge|prune/,aer:/aerate|seed/,snow:/^(walk|plow)$/};
+ [["spray","🎒 Sprayers, dusters & spreaders"],["mow","🚜 Mowers"],["trim","🌾 Trimmers, edgers & blowers"],["hedge","🌳 Shrub & tree tools"],["aer","🕳️ Aerators & seeders"],["snow","❄️ Snow tools (winter only)"]].forEach(function(g){h+=`</div></div><div class="aisle"><div class="asign">${g[1]}</div><div class="rack">`;
+  if(g[0]==="snow"&&season()!==3){h+=`<div class="m" style="padding:6px">Shovels and snow blowers are back in stock when winter comes.</div>`;return}
+  roots(GRX[g[0]]).forEach(function(k){h+=toolCard(k)})});
  h+=`</div></div><div class="aisle"><div class="asign">Rigs & upgrades</div><div class="rack">`;
  for(var k in EQUIP){var E=EQUIP[k],own=CO.eq[k]>=E.max,lk=CO.lvl<E.lvl;h+=`<div class="cloth"><span class="ce">${E.e}</span><b>${E.n}</b><span class="m">${E.d}</span>${own?`<span class="m">Installed ✅</span>`:lk?`<span class="m">🔒 Level ${E.lvl}</span>`:btn(money(E.c),CO.money>=E.c,`equip('${k}')`,1)}</div>`}
  h+=`</div></div><div class="aisle"><div class="asign">Truck shelving</div>`;
@@ -106,13 +117,16 @@ function equipHtml(){var h=`<div class="box store"><h3>🔧 Equipment</h3><div c
  return h+`</div>`}
 
 /* ---------- 🚚 Truck dealer ---------- */
-function dealerHtml(){var h=`<div class="box store"><h3>🚚 Truck dealer</h3><div class="m">Garage: ${CO.fleet.length}/${garageCap()} trucks. More garage space comes with company properties at 🏡 Real estate.</div></div><div class="aisle"><div class="asign">New trucks</div>`;
- Object.keys(TRUCKS).sort(function(a,b){return TRUCKS[a].price-TRUCKS[b].price}).forEach(function(k){var t=TRUCKS[k],sl=t.comps.reduce(function(n,c){return n+c.s},0),lk=CO.lvl<t.lvl;
+var DPC=0;function dealerHtml(br){br=br||"halstead";var B0=BRANDS[br];var h=`<div class="box store"><h3>${B0.e} ${B0.n}</h3><div class="m">${{halstead:"Balanced all-rounders: Rancher, Hauler and Workhorse.",chevrel:"Quicker, lighter trucks, plus Kato cabovers and the tin-can tanker.",ramsey:"Heavy payloads and diesel muscle, plus Jepson 4×4s that tow.",tokara:"Japanese-style imports: small cabovers and the most reliable trucks you can buy (far fewer breakdowns)."}[br]} ${br==="tokara"&&GEN<8?"In this town the main dealer sells Tokara imports; newer worlds have a Tokara dealership.":"Other brands have their own dealers in the shopping district."}</div><div class="row"><span>🎨 Colour for a new truck: <b>${PAINTN[DPC]||""}</b></span></div><div class="swr">${PAINT.map(function(c,pi){return `<button class="sw${pi===DPC?" on":""}" title="${PAINTN[pi]||""}" style="background:${hex(c)}" onclick="DPC=${pi};menu(tab)"></button>`}).join("")}</div><div class="m">Garage: ${CO.fleet.length}/${garageCap()} trucks. More garage space comes with company properties at 🏡 Real estate.</div></div><div class="aisle"><div class="asign">New trucks</div>`;
+ Object.keys(TRUCKS).filter(function(k){return (TRUCKS[k].br||"halstead")===br}).sort(function(a,b){return TRUCKS[a].price-TRUCKS[b].price}).forEach(function(k){var t=TRUCKS[k],sl=t.comps.reduce(function(n,c){return n+c.s},0),lk=CO.lvl<t.lvl;
   h+=`<div class="row tdeal"><span><b>${t.e} ${t.n}</b><br><span class="m">${t.d}</span><br><span class="chips">`
    +`<i>🏋️ ${t.kg} kg load</i><i>📦 ${sl} slots</i><i>${t.comps.filter(function(c){return !c.open}).map(function(c){return c.n}).filter(function(n){return n!=="Cab"}).length?"🔒 "+t.comps.filter(function(c){return !c.open&&c.n!=="Cab"}).map(function(c){return c.n.toLowerCase()}).join(", "):"open bed only"}</i>`
-   +(t.tanks.length?`<i>🛢️ ${t.tanks.join(" + ")} gal · ${t.tanks.length} hose${t.tanks.length>1?"s":""}</i>`:"")+`<i>🏁 top speed ${t.spd}</i></span></span>`
+   +(skidOK(k)?`<i>🛢️ Bare bed: takes any spray skid (sold separately)</i>`:t.tanks.length?`<i>🛢️ ${t.tanks.join(" + ")} gal · ${t.tanks.length} hose${t.tanks.length>1?"s":""}</i>`:"")+`<i>🏁 top speed ${t.spd}</i>`+(t.tow?`<i>🔗 tows ${Math.round((t.tow-1)*100)}% more</i>`:"")+(t.rel?`<i>🔧 ${Math.round((1-t.rel)*100)}% fewer breakdowns</i>`:"")+`</span></span>`
    +(lk?`<span class="m" style="white-space:nowrap">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price&&CO.fleet.length<garageCap(),`buyTruck('${k}')`,1))+`</div>`});
- h+=`</div><div class="aisle"><div class="asign">Service bay</div>`;
+ h+=`</div>`+skidShopHtml()+`<div class="aisle"><div class="asign">🛒 Trailers (one per truck)</div>`;
+ CO.fleet.forEach(function(f,i){h+=`<div class="row" style="display:block"><b>${TRUCKS[f.t].n} #${i+1}</b> · ${f.trl?TRAILERS[f.trl.t].e+" "+TRAILERS[f.trl.t].n:"no trailer"} · hauls ${loadCap(f)} lb${f.dl?" ("+Math.round(f.dl)+" lb on now)":""}<div class="btnrow">`
+  +TRLK.map(function(k){var T0=TRAILERS[k];if(T0.winter&&season()!==3&&!(f.trl&&f.trl.t===k))return "";if(f.trl&&f.trl.t===k)return `<span class="m">${T0.e} ${T0.n} ✅</span>`;return CO.lvl<T0.lvl?`<span class="m">🔒 ${T0.n}: level ${T0.lvl}</span>`:btn(T0.e+" "+T0.n+" · "+money(T0.price),CO.money>=T0.price,`buyTrailer(${i},'${k}')`)}).join("")+`</div><div class="m">${TRLK.filter(function(k){return !TRAILERS[k].winter||season()===3}).map(function(k){return TRAILERS[k].n+": "+TRAILERS[k].d}).join("<br>")}</div></div>`});
+ h+=`</div>`+plowAisle()+`<div class="aisle"><div class="asign">Service bay</div>`;
  CO.fleet.forEach(function(f,i){var sw=PAINT.map(function(c,pi){return `<button class="sw" ${CO.money<150?"disabled":""} style="background:${hex(c)}" onclick="paintTruck(${i},${pi})"></button>`}).join("");
   h+=`<div class="row" style="display:block"><b>${TRUCKS[f.t].n} #${i+1}</b> · condition ${Math.round(f.cond)}%${bar(f.cond/100,f.cond>60?"#6fcf74":f.cond>30?"#f2a900":"#e0533d")}<div class="btnrow">`
   +(f.prob?btn("🔧 Fix "+TPROB[f.prob].n+" · "+money(probCost(f)),CO.money>=probCost(f),`mechFix(${i},0)`,1):"")+btn(f.cond>=99?"Tuned up ✅":"🛠️ Tune-up · "+money(tuneCost(f)),f.cond<99&&CO.money>=tuneCost(f),`tuneUp(${i})`)+`</div><div class="m">Paint ($150)</div>${sw}</div>`});
@@ -123,8 +137,14 @@ function realtyHtml(){var h=`<div class="box store"><h3>🏡 Real estate</h3><di
  BASEL.forEach(function(L,i){var B=BASES[L.i],own=CO.bases[i],lk=CO.lvl<B.lvl;
   h+=row(`${B.e} <b>${B.n}</b>${BASEL.length>3?" ("+(Math.floor(i/3)+1)+")":""}<br><span class="m">${B.gar} garage spaces · ${B.sl} storage slots · ${blockOf(L)}</span>`,own?`<span class="m">Yours ✅</span>`:lk?`<span class="m">🔒 Level ${B.lvl}</span>`:btn(money(B.price),CO.money>=B.price,`buyBase(${i})`,1))});
  h+=`</div><div class="aisle"><div class="asign">Rental properties</div>`;
- LOTS.map(function(L,i){return i}).filter(function(i){return !CO.owned[i]&&lotBuy(LOTS[i])>0}).sort(function(a,b){return lotBuy(LOTS[a])-lotBuy(LOTS[b])}).slice(0,14).forEach(function(i){var L=LOTS[i];h+=row(`${lotEmoji(L)} ${lotTitle(L)}<br><span class="m">${lotDist(L)} · +${money(lotBuy(L)*.012)}/day</span>`,btn(money(lotBuy(L)),CO.money>=lotBuy(L),`buyLot(${i})`))});
+ /* every home and business ever found is listed: nearest first, filter by kind, show more as you need */
+ var RES={house:1,shack:1,mansion:1,townhome:1,apartment:1,farmhouse:1,ranch:1,cabin:1,lodge:1},all=LOTI.filter(function(i){var L=LOTS[i];if(!L||CO.owned[i]||!(lotBuy(L)>0))return false;var r=!!RES[(L.prop||"").split("~")[0]];return RFLT==="all"||(RFLT==="home")===r}),px=pl.position.x,pz=pl.position.z;
+ all.sort(function(a,b){return Math.hypot(LOTS[a].x-px,LOTS[a].z-pz)-Math.hypot(LOTS[b].x-px,LOTS[b].z-pz)});
+ h+=`<div class="m" style="padding:4px 8px">${all.length} for sale, nearest first. New homes and businesses join the list as you explore.</div><div class="btnrow" style="padding:0 8px">${[["all","All"],["home","🏠 Homes"],["biz","🏢 Businesses"]].map(function(o){return `<button class="b${RFLT===o[0]?" p":""}" onclick="RFLT='${o[0]}';RLIM=20;menu(tab)">${o[1]}</button>`}).join("")}</div>`;
+ all.slice(0,RLIM).forEach(function(i){var L=LOTS[i];h+=row(`${lotEmoji(L)} ${lotTitle(L)}<br><span class="m">${lotDist(L)} · +${money(rentBase(i))}–${money(Math.round(rentBase(i)*1.5))}/day</span>`,btn(money(lotBuy(L)),CO.money>=lotBuy(L),`buyLot(${i})`))});
+ if(all.length>RLIM)h+=`<div style="padding:8px">${btn("Show 20 more",1,"RLIM+=20;menu(tab)")}</div>`;
  return h+`<div class="m" style="padding:8px">You own ${Object.keys(CO.owned).length} rental(s).</div></div>`}
+var RFLT="all",RLIM=20;
 function blockOf(L){var b=BLOCKS.find(function(b){return L.x>=b.x0-2&&L.x<=b.x1+2&&L.z>=b.z0-2&&L.z<=b.z1+2});return b?b.name:""}
 
 /* ---------- the truck: cabinets you open, load limit, spray tanks ---------- */
@@ -139,9 +159,10 @@ function truckPanel(ti){var f=CO.fleet[ti],T0=TRUCKS[f.t],kg=truckKg(ti),fr=kg/T
   if(op){h+=`<div class="cabin">`+(c.open?`<div class="cabw">⚠️ Open bed: things can bounce out if you hit something hard.</div>`:"")+`<div class="mcg" style="grid-template-columns:repeat(${Math.min(8,Math.max(4,c.s))},1fr)">`;for(var i=c.a;i<c.a+c.s;i++)h+=mcSlot(a,i);h+=`</div></div>`}
   else h+=`<div class="cabdoor"><i></i><i></i></div>`;h+=`</div>`});
  h+=`</div>`;CABJ=null;
- if(T0.tanks.length){var opts=mixOpts(ti);h+=`<div class="mcl">🛢️ Spray tanks · 🧵 ${T0.hose} m hose${T0.tanks.length>1?"s":""}</div><div class="tanks">`;
-  f.tanks.forEach(function(t,j){var cap=T0.tanks[j],fl=t.g/cap,pc=t.k?"#"+(PRs[t.k].c||0x4aa3ff).toString(16).padStart(6,"0"):"#9ad";
-   h+=`<div class="tank"><div class="tkg"><b style="height:${Math.round(fl*100)}%;background:${pc}"></b><span>${Math.round(t.g)}<br>gal</span></div><div class="tki"><b>Tank ${j+1}</b> · ${cap} gal<br><span class="m">${t.k&&t.g>0?PRs[t.k].n+" mix":"Empty"}</span><div class="btnrow">`
+ var TC=tankCaps(f);if(skidOK(f.t)&&!TC.length)h+=`<div class="mcl">🛢️ No spray skid on this truck</div><div class="m">Mount one from Fleet while parked at your shop. Buy skids at any truck dealer.</div>`;
+ if(TC.length){var opts=mixOpts(ti);h+=`<div class="mcl">🛢️ ${skidOf(f)?SKIDS[skidOf(f)].n:"Spray tanks"} · 🧵 ${hoseLen(f)} m hose${TC.length>1?"s":""}</div>${BP&&invArr(BP.a)[BP.i]&&!invArr(BP.a)[BP.i].t&&PRs[invArr(BP.a)[BP.i].k]&&PRs[invArr(BP.a)[BP.i].k].form==="liquid"?`<div class="cabw">👇 Tap a tank to pour this jug in</div>`:""}<div class="tanks">`;
+  f.tanks.forEach(function(t,j){var cap=TC[j],fl=t.g/cap,pc=t.k?"#"+(PRs[t.k].c||0x4aa3ff).toString(16).padStart(6,"0"):"#9ad";
+   h+=`<div class="tank"><div class="tkg" onclick="tankTap(${ti},${j})" style="cursor:pointer"><b style="height:${Math.round(fl*100)}%;background:${pc}"></b><span>${Math.round(t.g)}<br>gal</span></div><div class="tki"><b>Tank ${j+1}</b> · ${cap} gal · fills with ${Math.floor(cap/MIXG)} jugs<br><span class="m">${t.k&&t.g>0?PRs[t.k].n+" mix":"Empty"}</span><div class="btnrow">`
     +btn("🚿 Grab hose",t.g>0,`grabHose(${ti},${j})`,1)+btn("➕ Mix",1,`MIXSEL=MIXSEL==='${ti}/${j}'?null:'${ti}/${j}';menu('Inventory')`)+(t.g>0?btn("Drain",1,`drainTank(${ti},${j})`):"")+`</div>`;
    if(MIXSEL===ti+"/"+j){var ks=Object.keys(opts).filter(function(k){return !t.k||t.g<=0||k===t.k});h+=`<div class="mixl"><div class="m">1 jug of concentrate makes ${MIXG} gal of mix. ${atStorage()?"Using products from your hotbar, pockets, this truck and the storage room.":"Using products from your hotbar, pockets and this truck."}</div>`
     +(ks.length?ks.map(function(k){var jugs=Math.floor(opts[k]/PRs[k].size),room=Math.floor((cap-t.g)/MIXG),mx=Math.min(jugs,room);return `<div class="row"><span>${PRs[k].n}<br><span class="m">${jugs} jug${jugs===1?"":"s"} on hand</span></span><span class="btnrow">${btn("+1 jug",mx>=1,`mixTank(${ti},${j},'${k}',1)`,1)}${btn("Fill ("+mx+")",mx>=1,`mixTank(${ti},${j},'${k}',${mx})`,1)}</span></div>`}).join(""):`<div class="m">No liquid products here${t.k&&t.g>0?" that match this tank":""}. Buy jugs at the Supply Store, or bring them from storage.</div>`)+`</div>`}

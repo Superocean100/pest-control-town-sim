@@ -21,13 +21,14 @@
 <div id="root"><div id="gl"></div>
 <div id="game">
 <div class="z" id="zl" style="left:0"></div><div class="z" id="zr" style="right:0"></div>
-<div id="hud"></div><canvas id="mm" width="220" height="220"></canvas><button id="mb">📱 Menu</button>
+<div id="hud"></div><canvas id="mm" width="220" height="220"></canvas><button id="mb">📱 Menu</button><button id="endb">🌙 Wrap up day</button>
 <div id="hint"></div><div id="bar"></div><div id="tut"></div>
 <div id="stick"><div id="knob"></div></div>
-<div id="thl"><div id="thtrack"><div id="thzero"></div><div id="thfill"></div><div id="thknob"></div></div><div id="thlab">THROTTLE</div></div><div class="cb" id="act">ACT</div><div class="cb" id="tr">TREAT</div>
+<div id="hb"><div class="hbtrack"><div id="hbfill"></div></div><div class="hblab">HANDBRAKE</div></div><div id="drs"></div><div id="rch"></div><button id="rcb" onclick="raceStart()">🏁 RACE</button><div id="thl"><div id="thtrack"><div id="thzero"></div><div id="thfill"></div><div id="thknob"></div></div><div id="thlab">THROTTLE</div></div><div class="cb" id="act">ACT</div><div class="cb" id="jmp" style="display:none">⤒<small>jump</small></div><div class="cb" id="spr" style="display:none">🏃<small>sprint</small></div><div class="cb" id="pump" onclick="pumpBtn()" style="display:none">🔁<small>pump</small></div><div class="cb" id="noz" onclick="nozNext()" style="display:none"></div><div class="cb" id="tr">TREAT</div>
 </div>
 <div id="toast"></div><div id="ui"></div></div>
 <script src="lib/three.min.js"></script>
+<script src="lib/planck.min.js"></script>
 <script src="src/engine/log.js"></script>
 <script src="src/engine/core.js"></script>
 <script src="src/engine/batch.js"></script>
@@ -36,31 +37,52 @@
 <script src="src/data/pests.js"></script>
 <script src="src/data/services.js"></script>
 <script src="src/data/trucks.js"></script>
+<script src="src/data/brands.js"></script><script src="src/data/brands2.js"></script>
 <script src="src/data/properties.js"></script>
 <script src="src/data/gear.js"></script>
+<script src="src/data/landscape.js"></script>
+<script src="src/data/winter.js"></script>
+<script src="src/data/eqbrands.js"></script>
+<script src="src/data/ach2.js"></script>
 <script src="src/world/buildings.js"></script>
 <script src="src/world/town.js"></script>
 <script src="src/world/shops.js"></script>
 <script src="src/data/places.js"></script>
+<script src="src/world/country.js"></script>
+<script src="src/world/worldmore.js"></script>
+<script src="src/world/tracks.js"></script>
 <script src="src/world/npc.js"></script>
 <script src="src/world/sky.js"></script>
 <script src="src/game/state.js"></script>
 <script src="src/game/inventory.js"></script>
 <script src="src/game/progress.js"></script>
 <script src="src/game/business.js"></script>
+<script src="src/engine/physics.js"></script>
+<script src="src/engine/feel.js"></script>
 <script src="src/game/player.js"></script>
+<script src="src/game/racing.js"></script>
 <script src="src/game/jobs.js"></script>
 <script src="src/game/fleet.js"></script>
-<script src="src/game/truckgear.js"></script>
+<script src="src/game/truckgear.js"></script><script src="src/game/skids.js"></script><script src="src/game/nozzles.js"></script>
+<script src="src/game/landwork.js"></script>
+<script src="src/game/hauler.js"></script><script src="src/world/gen9.js"></script>
+<script src="src/game/snow.js"></script>
 <script src="src/ui/menus.js"></script>
+<script src="src/game/techs.js"></script>
 <script src="src/ui/stores.js"></script>
+<script src="src/game/upkeep.js"></script>
+<script src="src/game/rain.js"></script><script src="src/game/seasongear.js"></script>
 <script src="src/ui/hud.js"></script>
 <script src="src/ui/input.js"></script>
 <script src="src/net/mp.js"></script>
-<script src="src/ui/settings.js"></script>
-<script src="src/ui/labels.js"></script>
+<script src="src/ui/settings.js"></script><script src="src/game/move.js"></script>
+<script src="src/ui/access.js"></script>
+<script src="src/ui/labels.js"></script><script src="src/ui/icons.js"></script>
+<script src="src/game/ledger.js"></script>
 <script src="src/data/news.js"></script>
-<script src="src/main.js"></script>
+<script src="src/ui/clients.js"></script><script src="src/ui/company.js"></script>
+<script src="src/ui/title.js"></script>
+<script src="src/world/gen10.js"></script><script src="src/world/gen11.js"></script><script src="src/world/gen12.js"></script><script src="src/world/gen12props.js"></script><script src="src/world/gen13.js"></script><script src="src/world/gen13dirt.js"></script><script src="src/world/gen14golf.js"></script><script src="src/world/fastcache.js"></script><script src="src/game/golf.js"></script><script src="src/game/qol.js"></script><script src="src/game/guard.js"></script><script src="src/main.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
