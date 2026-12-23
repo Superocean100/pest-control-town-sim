@@ -26,7 +26,7 @@ function cityAP(t){if(t.ap!==undefined)return t.ap;t.ap=null;var s=wsd(),a0=h2(t
   for(var di=0;di<(sz?6:12)&&!t.ap;di++)for(var k=0;k<16&&!t.ap;k++){var a=a0+k*.3927,d=t.R+(sz?120:60)+di*(sz?150:110),cx=t.X+Math.cos(a)*d,cz=t.Z+Math.sin(a)*d,x0=Math.round((cx-Z.W/2)/8)*8,z0=Math.round((cz-Z.D/2)/8)*8,
    gx=Math.floor(x0/APS),gz=Math.floor(z0/APS);if(Math.floor((x0+Z.W)/APS)!==gx||Math.floor((z0+Z.D)/APS)!==gz||x0-gx*APS<48||(gx+1)*APS-(x0+Z.W)<48||z0-gz*APS<48||(gz+1)*APS-(z0+Z.D)<48)continue;
    if(apFits(x0,z0,Z.W,Z.D,t)&&!apTaken(t,gx,gz))t.ap=apMake(gx,gz,x0,z0,sz,t.name.replace(/ (Metro|City)$/,""))}}return t.ap}
-var APC11=apCell;apCell=function(gx,gz){var key=gx+","+gz;if(!G12ON)return APC11(gx,gz);if(key in APC)return APC[key];APC[key]=null;var s=wsd(),A=null;
+var APC12=apCell;apCell=function(gx,gz){var key=gx+","+gz;if(!G12ON)return APC12(gx,gz);if(key in APC)return APC[key];APC[key]=null;var s=wsd(),A=null;
  /* a city airport in this cell wins (if two cities pick the same cell, the first by name keeps it) */
  var S=twS(),cx0=Math.floor((gx*APS-1800)/S),cx1=Math.floor(((gx+1)*APS+1800)/S),cz0=Math.floor((gz*APS-1800)/S),cz1=Math.floor(((gz+1)*APS+1800)/S),best=null;
  for(var i=cx0;i<=cx1;i++)for(var j=cz0;j<=cz1;j++){var t=twCell(i,j);if(!t||t.kind!=="city")continue;var C=cityAP(t);if(C&&C.gx===gx&&C.gz===gz&&(!best||cid(t)<cid(best))){best=t;A=C}}
