@@ -95,13 +95,15 @@ var SWTIP=0;function jobTick(dt){
   else if(!hk){if(HOSE){}else if(lastW<=0){toast(hs?"That's a tool. Pick a product on your hotbar.":"Your hand is empty. Tap a product on your hotbar.");lastW=1.6}}
   else{var p=PRs[hk],ok=PE[near.p].ok[hk];
    {var sw=isSwath(near);did=true;if(!sw)pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);
-    if(HOSE){tk.g=Math.max(0,tk.g-.5*dt);if(tk.g<=0){toast("🛢️ Tank "+(HOSE.j+1)+" is empty");SFX.play("buzz")}}
+    var p0=near.prog||0,nr0=near;SWADD=0;
+    if(HOSE){}
     else{hs.u=Math.max(0,hs.u-p.r*dt);if(hs.u<=0){CO.inv.hot[CO.hand]=null;toast("🫙 "+p.n+" is used up");SFX.play("buzz");rebar()}}
     if(ok&&tooCold(hk)){did=false;if(lastW<=0){toast("🥶 "+p.n+" doesn't work at "+CO.temp+"°F. Use calcium or magnesium chloride.");SFX.play("buzz");lastW=2}}
     else if(ok&&sw){var cov=swathPaint(near,hk,dt);near.prog=cov/SWNEED;near.idle=0;if(!SWTIP){SWTIP=1;toast("🟩 Walk the lawn in stripes: each pass covers a "+(HOSE?"6":swathWidth(hk)>2?"8":"4")+" ft swath. Covered: watch the job bar.")}if(near.prog>=1){swathClear(near);clearSpot(near,hk)}}
-    else if(ok){near.prog+=dt/(ok*near.hp)*speedMul(hk,near)*(HOSE?1.5:1);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near,hk)}
+    else if(ok){near.prog+=dt/(ok*near.hp)*speedMul(hk,near)*(HOSE?1.5:1)*(HOSE||p.form==="liquid"?nozSpd(near):1);near.idle=0;near.scat=1;if(p.ns&&near.lawn)near.ns=1;if(near.prog>=1)clearSpot(near,hk)}
     else{if(lastW<=0){logEv("WRONG product "+hk+" on "+near.p);toast("✋ "+p.n+" doesn't work on "+PE[near.p].n.toLowerCase()+"."+(pestKnown(near.p)?" Check its page in 📄 Labels.":" Try another product."));SFX.play("buzz");haptic("warn");lastW=1.6;
-     if(!near.wc&&cu){near.wc=1;if(coopGuest())mpCall("mpWrong",[cu.id]);else{cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}}}}
+     if(!near.wc&&cu){near.wc=1;if(coopGuest())mpCall("mpWrong",[cu.id]);else{cu.wrong++;cu.sat=Math.max(0,cu.sat-4)}}}}
+    if(HOSE&&tk&&did){var gu=ok?hoseUse(sw,SWADD,(nr0.prog||0)-p0,nr0):.3*dt;tk.g=Math.max(0,tk.g-gu);if(tk.g<=0){toast("🛢️ Tank "+(HOSE.j+1)+" is empty");SFX.play("buzz")}}}}}
  else if(hold&&drv<0&&lastW<=0){toast("Walk up to a glowing hotspot to treat it");lastW=2}
  SFX.spray(did,did?(HOSE?"spray":PRs[hk].fx):null);if(did)emit(HOSE?Object.assign({},PRs[hk],{fx:"spray"}):PRs[hk],near&&!isSwath(near)?near:null,dt);
  partTick(dt);

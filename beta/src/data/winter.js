@@ -40,6 +40,9 @@ bm7:{n:"16' two-section boom",w:4.88,gpa:.65,price:6900,lvl:4,d:"Turn each half 
 bm8:{n:"20' hydraulic swing boom",w:6.1,gpa:.6,price:8900,lvl:5,d:"Swings out wide, folds for travel."},
 bm9:{n:"3-lane 24' boom",w:7.32,gpa:.55,price:11500,lvl:6,d:"Treats three 8 ft lanes at once. Big lots in one pass."},
 bm10:{n:"40' dual spray bar (combi)",w:9.5,gpa:.5,price:16000,lvl:7,d:"Highway-size twin bars. Huge lots in a few passes, least brine used."}};
+/* b-1.0: every boom is a complete de-icer rig from a snow brand (made-up names): its own tank, pump and the boom on the rear bumper.
+   On 350-class and bigger trucks it mounts in place of the spray skid. */
+[["bm1","SnowEcks",100],["bm2","Buyerz",150],["bm3","Westerly",200],["bm4","Fishur",300],["bm5","Meyerson",300],["bm6","Hinikker",400],["bm7","Bossman",500],["bm8","Westerly",600],["bm9","Fishur",750],["bm10","Bossman",1000]].forEach(function(q){var B=BOOMS[q[0]];B.br=q[1];B.tank=q[2];B.n=q[1]+" "+B.n+" rig"});
 var BMK=Object.keys(BOOMS);
 
 /* ---------- new tools ---------- */

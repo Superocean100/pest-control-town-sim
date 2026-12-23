@@ -121,6 +121,12 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - 🛢️ Interchangeable spray skids for 350-class and bigger trucks: 12 skids with 1 to 4 tanks (100 to 750 gal) at any truck dealer. Each has a closed locker that keeps spares from bouncing out, and its contents stay with the skid. Swap skids in Fleet while parked at your shop. A truck's own tanks become its factory skid.
 - 🫙 Tap a jug, then tap a tank, to pour it in.
 
+- 🔫 Spray nozzles: tap the nozzle button while holding a hose or sprayer to switch fan (wide, even lawn passes), cone (trees, shrubs, perimeters) or pin stream (wasp nests, eaves).
+- 💧 Realistic spray use: lawns use about 1 gallon per 1,000 sq ft you actually cover, and spot jobs use a set amount for the job. Grabbing a hose tells you roughly how much the job needs.
+- 🫙 Tanks show how many jugs fill them; tap a stack of jugs to pour them all in.
+- 🚚 New trucks that take a skid (350 class and up) now come with a bare bed. Buy a skid and mount it in Fleet. Trucks you already own keep their tanks.
+- ❄️ De-icer booms are now 10 complete snow-brand rigs (SnowEcks, Buyerz, Westerly, Fishur, Meyerson, Hinikker, Bossman), each with its own 100 to 1,000 gal tank and the boom on the rear bumper. A rig replaces the spray skid, which goes back to your shop until spring.
+
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.
 - Discord link (waiting for the invite link).

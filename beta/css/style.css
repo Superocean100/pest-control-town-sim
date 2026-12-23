@@ -208,3 +208,5 @@ body.steerw #knob:after{content:"";position:absolute;left:34px;top:34px;width:28
 body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
 
 .swr{display:flex;flex-wrap:wrap}.sw.on{outline:3px solid #222;outline-offset:1px}
+
+#noz{width:62px;height:62px;right:calc(124px + var(--sr));bottom:calc(var(--sb) + 30px);background:#7a5a1a;font-size:20px;line-height:1.05;flex-direction:column}#noz small{font-size:10px;font-weight:700}

@@ -67,14 +67,16 @@ function truckModel(k,col,sk){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,SK=sk===unde
    B(W,.14,bl2,0x7a5534,0,r+.7,bz);if(!t.tanks.length)g.bed={x:0,y:r+.77,z:bz,w:W*.9,d:bl2*.9};for(var q=0;q<5;q++)[-1,1].forEach(function(s){B(.07,.6,.07,0x4a3520,s*(W/2-.04),r+1.05,b0-.1-q*(bl2-.2)/4)});
    [-1,1].forEach(function(s){B(.06,.08,bl2,0x4a3520,s*(W/2-.04),r+1.3,bz)});
    [-1,1].forEach(function(s){B(.5,.45,1.5,0xd5d8da,s*(W/2-.3),r+.32,b0-1.1);B(.04,.06,.2,CHR,s*(W/2-.03),r+.42,b0-1.1)});
-   tankM(g,t.tanks[0],-.48,r+.8,bz+.6,"z");tankM(g,t.tanks[1],.55,r+.8,bz+.4,"z");[-.5,.5].forEach(function(x){reel(g,x,r+1.05,-L/2+.4)})}}
- if(SK&&SK!=="none"&&SK!=="fac_"+k&&SKIDS[SK]&&g.bed)skidM(g,SKIDS[SK]);
+   tankM(g,t.tanks[0],-.48,r+.8,bz+.6,"z");tankM(g,t.tanks[1],.55,r+.8,bz+.4,"z");if(t.tanks.length)[-.5,.5].forEach(function(x){reel(g,x,r+1.05,-L/2+.4)})}}
+ if(SK&&SK!=="none"&&SK!=="fac_"+k&&SKIDS[SK]&&g.bed)skidM(g,SKIDS[SK],M);
  return g}
 /* a bought skid on the deck: frame, tanks side by side or 2 by 2, a closed aluminium locker at the front, one reel per tank */
-function skidM(g,S){var b=g.bed,y=b.y,n=S.tanks.length,fz=b.z+b.d/2,bk=b.z-b.d/2;box(b.w*.98,.1,b.d,0x3a3a3a,b.x,y+.05,b.z,g);
+function skidM(g,S,M){var b=g.bed,y=b.y,n=S.tanks.length,fz=b.z+b.d/2,bk=b.z-b.d/2;box(b.w*.98,.1,b.d,0x3a3a3a,b.x,y+.05,b.z,g);
  if(S.lock)box(b.w*.96,.55,.55,0xd5d8da,b.x,y+.38,fz-.3,g);var z0=fz-(S.lock?.65:.1),rows=n>2?2:1,cols=n>1?2:1,len=Math.min(1.7,(z0-bk-.5)/rows-.1);
  S.tanks.forEach(function(gal,i){var c=i%cols,rw=Math.floor(i/cols),x=cols>1?(c?1:-1)*b.w*.24:0,z=z0-len/2-rw*(len+.1),rad=Math.min(cols>1?b.w*.22:b.w*.36,gal>=300?.58:gal>=200?.5:gal>=100?.4:.32),m=cyl(rad,len,0xf1efe4,x,y+.1+rad,z,g,"z");g.tankM.push(m)});
- S.tanks.forEach(function(gal,i){reel(g,(i-(n-1)/2)*Math.min(.62,b.w/n),y+.15,bk+.3)});g.bed=null}
+ if(S.boom){/* de-icer rig: pump at the back of the tank, boom across the rear bumper with nozzles */var B=BOOMS[S.boom],ry=.5;box(.5,.35,.4,0x2a2a2a,b.x,y+.25,bk+.25,g);box(B.w,.1,.1,0x8a8a8a,0,ry,-M.L/2-.38,g);box(.1,.4,.1,0x555555,-.5,ry+.2,-M.L/2-.25,g);box(.1,.4,.1,0x555555,.5,ry+.2,-M.L/2-.25,g);
+  for(var x=-B.w/2+.2;x<=B.w/2;x+=.45)box(.06,.12,.06,0x2a6aaa,x,ry-.1,-M.L/2-.38,g);if(B.w>3.2)[-1,1].forEach(function(s){box(.08,.08,.5,0x8a8a8a,s*B.w/2,ry,-M.L/2-.2,g)})}
+ else S.tanks.forEach(function(gal,i){reel(g,(i-(n-1)/2)*Math.min(.62,b.w/n),y+.15,bk+.3)});g.bed=null}
 function tankM(g,gal,x,y,z,ax){if(!gal)return;var r=gal>=300?.6:gal>=200?.52:.4,len=gal>=300?2.1:gal>=200?1.7:1.1;
  var m=cyl(r,len,0xf1efe4,x,y+r,z,g,ax);g.tankM.push(m);[-1,1].forEach(function(s){box(r*2.05,.06,.08,0x555555,x,y+r,z+s*len*.35,g)})}
 function reel(g,x,y,z){var d=cyl(.26,.34,0xc0392b,x,y+.26,z,g,"x"),d2=cyl(.12,.36,0x2a2a2a,x,y+.26,z,g,"x");(g.reelMs=g.reelMs||[]).push(d,d2);g.reels.push(new T.Vector3(x,y+.3,z-.1))}
@@ -115,7 +117,7 @@ function mixTank(ti,j,k,jugs){var f=CO.fleet[ti],t=f.tanks[j],cap=tankCaps(f)[j]
  var need=jugs*PRs[k].size,have=mixOpts(ti)[k]||0;if(have<need){jugs=Math.floor(have/PRs[k].size);need=jugs*PRs[k].size}if(jugs<1){toast("You need a full jug of "+PRs[k].n+" for each 25 gallons");return}
  useFrom(mixSrc(ti),k,need);t.k=k;t.g+=jugs*MIXG;SFX.play("pour");haptic("light");toast("🛢️ Mixed "+jugs*MIXG+" gal of "+PRs[k].n+" in tank "+(j+1));logEv("mix "+k+" "+jugs+" tank "+j);rebar();save();menu("Inventory")}
 function drainTank(ti,j){var t=CO.fleet[ti].tanks[j];if(!t||!t.g)return;if(!confirm("Drain and rinse tank "+(j+1)+"? The "+Math.round(t.g)+" gallons of mix are lost."))return;t.g=0;t.k=null;SFX.play("pour");save();menu("Inventory")}
-function grabHose(ti,j){var f=CO.fleet[ti],t=f.tanks[j];if(!t||!t.g){toast("Mix something in that tank first");return}HOSE={ti:ti,j:j};HOSETIP=0;SFX.play("click");haptic("light");logEv("grab hose "+ti+"/"+j);
+function grabHose(ti,j){var f=CO.fleet[ti],t=f.tanks[j];if(skidOf(f)&&SKIDS[skidOf(f)].rig){toast("❄️ A de-icer rig sprays from its rear boom: drive over plowed pavement");return}if(!t||!t.g){toast("Mix something in that tank first");return}HOSE={ti:ti,j:j};HOSETIP=0;SFX.play("click");(function(){var c=near&&near.c?near.c:(spots.find(function(s){return !s.done})||{}).c;if(c){var g=custGal(c);if(g>0)setTimeout(function(){toast("🛢️ About "+g+" gal of mix left to spray at this stop · "+NOZZLES[noz()].e+" "+NOZZLES[noz()].n+" tip")},900)}})();haptic("light");logEv("grab hose "+ti+"/"+j);
  resume();toast("🚿 Hose from tank "+(j+1)+": "+PRs[t.k].n+". Hold TREAT to spray. Up to "+TRUCKS[f.t].hose+" m from the truck. Walk lawns in stripes: each pass sprays a 6 ft swath.")}
 function reelIn(q){if(!HOSE)return;HOSE=null;if(HOSEL){sc.remove(HOSEL);HOSEL=null}if(!q){SFX.play("click");toast("🧵 Hose reeled in")}rebar()}
 function hoseTank(){if(!HOSE)return null;var f=CO.fleet[HOSE.ti];return f&&f.tanks?f.tanks[HOSE.j]:null}
@@ -145,11 +147,11 @@ function swathOf(s){var key=s.c+"/"+s.p;if(SWATH[key]&&SWATH[key].s===s)return S
  var m=new T.Mesh(new T.PlaneGeometry(R0.w,R0.d),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(R0.x,.15,R0.z);sc.add(m);
  if(PE[s.p].snow==="cover"){cx.fillStyle="#f4f7fa";cx.fillRect(0,0,nx,nz);tx.needsUpdate=true}
  var o={s:s,R:R0,nx:nx,nz:nz,grid:grid,tot:Math.max(1,tot),done:0,cx:cx,tx:tx,m:m,dirty:0};SWATH[key]=o;return o}
-function swathWidth(k){if(TOOLS[k])return TOOLS[k].deck||2.4;if(HOSE)return 1.83;var f=PRs[k].form;return f==="gran"?2.44:f==="fog"?1.5:1.22}
-function swathPaint(s,k,dt){var o=swathOf(s),w=swathWidth(k),ry=pl.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),px=pl.position.x,pz=pl.position.z,gr=!!(PRs[k]&&PRs[k].form==="gran"),added=0,mw=TOOLS[k]&&TOOLS[k].w==="mow";
+function swathWidth(k){if(TOOLS[k])return TOOLS[k].deck||2.4;if(HOSE)return 1.83*nozW();var f=PRs[k].form;return f==="gran"?2.44:f==="fog"?1.5:f==="liquid"?1.22*Math.max(.5,nozW()):1.22}
+var SWADD=0;function swathPaint(s,k,dt){var o=swathOf(s),w=swathWidth(k),ry=pl.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),px=pl.position.x,pz=pl.position.z,gr=!!(PRs[k]&&PRs[k].form==="gran"),added=0,mw=TOOLS[k]&&TOOLS[k].w==="mow";
  var col=PE[s.p].snow?"rgba(70,110,170,.35)":mw?(Math.abs(fz)>=Math.abs(fx)?(fz>0?"rgba(170,230,140,.55)":"rgba(40,110,40,.5)"):(fx>0?"rgba(170,230,140,.55)":"rgba(40,110,40,.5)")):TOOLS[k]?"rgba(120,170,80,.45)":gr?"rgba(235,235,215,.55)":"rgba(20,80,30,.42)";o.cx.fillStyle=col;
  for(var a=.3;a<=1.5;a+=.3)for(var b=-w/2;b<=w/2+1e-6;b+=SWC*.8){var x=px+fx*a+fz*b,z=pz+fz*a-fx*b,xi=Math.floor((x-(o.R.x-o.R.w/2))/SWC),zi=Math.floor((z-(o.R.z-o.R.d/2))/SWC);
-  if(xi<0||zi<0||xi>=o.nx||zi>=o.nz)continue;var id=zi*o.nx+xi;if(o.grid[id])continue;o.grid[id]=1;o.done++;added++;if(PE[s.p].snow==="cover")o.cx.clearRect(xi,zi,1,1);else o.cx.fillRect(xi,zi,1,1)}
+  if(xi<0||zi<0||xi>=o.nx||zi>=o.nz)continue;var id=zi*o.nx+xi;if(o.grid[id])continue;o.grid[id]=1;o.done++;added++;SWADD++;if(PE[s.p].snow==="cover")o.cx.clearRect(xi,zi,1,1);else o.cx.fillRect(xi,zi,1,1)}
  if(added){o.tx.needsUpdate=true}return o.done/o.tot}
 function swathClear(s){var key=s.c+"/"+s.p,o=SWATH[key];if(!o)return;delete SWATH[key];var m=o.m;setTimeout(function(){sc.remove(m)},60000)}
 function swathReset(){for(var k in SWATH){sc.remove(SWATH[k].m)}SWATH={}}
