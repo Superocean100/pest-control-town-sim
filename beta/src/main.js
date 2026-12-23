@@ -13,7 +13,7 @@ function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5
 function cont(){CO=BOOT;if(TOWN_SEED!==CO.seed||MS!==(CO.ms||1)||GEN!==(CO.gen||1))buildTown(CO.seed,{ms:CO.ms||1,gen:CO.gen||1});if(!CO.opt)CO.opt=1;SFX.unlock();begin();if(CO.tut>=0&&CO.tut<TUT.length)toast("Welcome back!")}
 /* New world: pick the map size. Each step up adds another Supply Store and shopping district (with 3 more company properties). */
 var SETMS=1;
-function setup(){mode="title";SETWT=11;var n=SETMS;show(`<div class="box setup"><h2>🌎 New world</h2><label>Town &amp; city size: <b>${n}×</b></label>
+function setup(){mode="title";SETWT=12;var n=SETMS;show(`<div class="box setup"><h2>🌎 New world</h2><label>Town &amp; city size: <b>${n}×</b></label>
  <input type="range" min="1" max="10" step="1" value="${n}" oninput="SETMS=+this.value;setup()">${n>5?`<div class="m" style="color:#e0a030">⚠️ Above 5× the biggest cities get very large, with many tall towers. They may lag on older phones or slower devices.</div>`:""}
  <div class="m">♾️ Every world is endless: drive any direction and new suburbs, city centres, farms, orchards, lakes, wooded mountains with log cabins, golf courses and shops keep appearing. You'll also come across other towns and cities, each with its own name, streets, shops and town square, and some with airports, rivers and docks nearby. Town &amp; city size sets how big they get: at high sizes, big cities have downtowns full of tall towers. The town you start in grows up to 3×.</div>
  <label>World seed <span class="m">(blank = random)</span></label><input id="seedin" class="seedin" value="${SETSEED.replace(/"/g,"")}" placeholder="e.g. 12345 or bugtown" oninput="SETSEED=this.value" maxlength="24">
@@ -22,7 +22,7 @@ function setup(){mode="title";SETWT=11;var n=SETMS;show(`<div class="box setup">
  <p class="m">Towns are randomly generated: homes, apartments, farms, shops, hotels, schools, churches, city hall, hospitals, city parks and sports fields, all with their own pests, lawns and trees.</p>
  <button class="b p w" onclick="newG(SETMS)">Create world</button><button class="b w" onclick="window.title()">Back</button></div>`)}
 /* world seeds: a number is used as it is, words are turned into a number (like Minecraft) */
-var SETWT=11,SETSEED="";
+var SETWT=12,SETSEED="";
 function seedOf(s){s=(s||"").trim();if(!s)return newSeed();if(/^-?\d{1,9}$/.test(s))return parseInt(s,10)|0;var h=0;for(var i=0;i<s.length;i++)h=(Math.imul(31,h)+s.charCodeAt(i))|0;return h}
 function newG(ms){ms=ms||1;var gn=SETWT||4;buildTown(seedOf(SETSEED),{ms:ms,gen:gn});fresh(TOWN_SEED);CO.ms=ms;CO.gen=gn;SFX.unlock();begin();save();toast("🏙️ Welcome to "+CO.town+"!")}
 var last=0;
