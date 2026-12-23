@@ -24,6 +24,10 @@ for top in ["index.html", "sw.js", "manifest.webmanifest", "css", "src", "lib", 
             files[rel] = [TYPES[ext], base64.b64encode(b).decode(), 1] if ext == ".png" else [TYPES[ext], b.decode("utf-8")]
 import re
 m = re.search(r"-pcts-(\d+)", open(os.path.join(src, "sw.js")).read()); BUILD = m.group(1) if m else ""
+# every file in the offline list must really be on the site, or phones can't save the game for offline play
+_l = re.findall(r'^\s*"([^"]+)"', re.search(r"const FILES = \[(.*?)\];", open(os.path.join(src, "sw.js")).read(), re.S).group(1), re.M)
+_m = [x for x in _l if x != "./" and "/" + x not in files and x not in files]
+if _m: sys.exit("offline list names files that aren't published: " + ", ".join(_m))
 LOCK = ch == "beta"          # beta also needs the owner's passcode (Worker secret PASS)
 NEEDCODE = ch == "live"      # live sign-ups need a 5-digit invite code
 js = "const F=" + json.dumps(files, ensure_ascii=False) + ";\nconst LOCK=" + ("true" if LOCK else "false") + ",NEEDCODE=" + ("true" if NEEDCODE else "false") + ",CH=" + json.dumps(ch) + ",BUILD=" + json.dumps(BUILD) + ";\n" + r"""

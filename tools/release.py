@@ -24,9 +24,10 @@ def stamp(base):
     files = []
     for dp, dn, fn in os.walk(base):
         rel = os.path.relpath(dp, base)
-        dn[:] = [d for d in dn if not (rel == "." and d in (".git", "beta", "server", "tools", ".github"))]
+        # only what build_site.py publishes: one extra file here (404 on the site) stops offline play from installing
+        if rel == ".": dn[:] = [d for d in dn if d in ("css", "src", "lib", "icons")]
         for f in fn:
-            if f.endswith(EXT) and f != "sw.js":
+            if f.endswith(EXT) and (rel != "." or f in ("index.html", "manifest.webmanifest")):
                 files.append(os.path.normpath(os.path.join(rel, f)).replace(os.sep, "/"))
     files.sort()
     p = os.path.join(base, "sw.js"); s = open(p).read()

@@ -23,8 +23,8 @@
 
 | Slot | Holds |
 |---|---|
-| backup-v8 | LB-0.03 (oldest, overwrite next) |
-| backup-v9 | LB-0.04 |
+| backup-v8 | LB-1.0 before the text size and offline fix (2026-12-23, newest) |
+| backup-v9 | LB-0.04 (oldest, overwrite next) |
 | backup-v10 | LB-0.05 |
 | backup-v11 | LB-1.0, first release (before the 2026-12-23 fixes) |
 
@@ -34,7 +34,8 @@
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
 - If the owner says to keep the current number, don't bump it: keep a running tally of the changes in `PENDING-CHANGES.md` ("For the next patch notes") until the owner agrees a new number, then turn the tally into that version's What's new entry.
-- Current: beta b-1.0 and live beta LB-1.0, the same code (live pushed again 2026-12-23 with the playthrough and long-run fixes; the owner kept the number 1.0; backup-v11 holds that version before promoting, backup-v10 holds LB-0.05). Ask for the number again before the next update.
+- **Owner's rule (2026-12-23): the number stays 1.0 (b-1.0 / LB-1.0) until the game is released on Steam.** Don't raise it and don't ask before each update; add new bullets to the top of the 1.0 entry in news.js. This overrides the +0.01 rules above until then.
+- Current: beta b-1.0 and live beta LB-1.0, the same code (live pushed again 2026-12-23 with the playthrough and long-run fixes; the owner kept the number 1.0; backup-v11 holds that version before promoting, backup-v10 holds LB-0.05).
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.

@@ -3,6 +3,7 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "📶 Offline play works again from the Home Screen app, and text no longer grows by itself on iPhone.",
   "🔧 Latest fixes: the game fills the whole iPhone screen, works better when the phone is held upright, and the frame rate counter sits in the top right corner.",
   "🤝 Co-op: everything a friend does for your company now sticks, including trailers, skids, tech training, client gifts, yard waste, the company name and logo, and golf and race prizes. Half-done treatments no longer start over.",
   "🛩️ Ending the day can no longer crash because of a client at an airport control tower, and reputation stops at 100. In versus, two companies can no longer sign the same client.",

@@ -1,11 +1,9 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
 const CH = self.location.pathname.includes("/beta/") || self.location.hostname.includes("-beta.") ? "beta" : "live";
-const VERSION = CH + "-pcts-20261223201234";
+const VERSION = CH + "-pcts-20261223204600";
 const FILES = [
   "./",
   "css/style.css",
-  "gen10-furniture.png",
-  "gen10-map.png",
   "icons/icon-1024.png",
   "icons/icon-180.png",
   "icons/icon-192.png",
@@ -14,8 +12,6 @@ const FILES = [
   "lib/planck.min.js",
   "lib/three.min.js",
   "manifest.webmanifest",
-  "site/beta/worker.js",
-  "site/live/worker.js",
   "src/data/ach2.js",
   "src/data/brands.js",
   "src/data/brands2.js",
