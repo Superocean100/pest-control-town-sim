@@ -36,7 +36,7 @@ CWT6.suburb.diner=.25;CWT6.suburb.autoshop=.25;CWT6.suburb.stripmall=.2;CWT6.sub
 CWT6.rural.orchard=.8;CWT6.rural.winery=.4;CWT6.rural.motel=.3;CWT6.rural.diner=.3;CWT6.rural.autoshop=.25;CWT6.rural.storage=.15;
 CWT6.forest.cabin=1.6;CWT6.forest.lodge=.15;CWT6.lake.cabin=.8;CWT6.lake.lodge=.3;
 /* shops you find while exploring: a chunk now and then fronts a supply outlet, workwear, equipment, truck dealer or realtor */
-var FOUNDK=["supply","equip","apparel","dealer","dealer2","dealer3","realty"];
+var FOUNDK=["supply","equip","apparel","dealer","dealer2","dealer3","realty"],FOUNDK8=FOUNDK.concat(["dealer4"]);
 function chunkShop(cx,cz){if(GEN<6)return null;var b=bio(cx*CS+CS/2,cz*CS+CS/2);if(["suburb","city","rural"].indexOf(b.t)<0)return null;
- if(Math.max(Math.abs(cx*CS),Math.abs(cz*CS))<TH+200)return null;if(h2(cx,cz,wsd()+41)>.04)return null;return FOUNDK[Math.floor(h2(cx,cz,wsd()+43)*FOUNDK.length)]}
-FOUNDK.forEach(function(k){var P=PROP[k];if(!P)return;if(!WALLC[k])WALLC[k]=[P.wc||0xd8d8d0];if(!ROOFC[k])ROOFC[k]=[P.rc||0x5a5a62];if(!NAMES[k])NAMES[k]=[P.n]});
+ if(Math.max(Math.abs(cx*CS),Math.abs(cz*CS))<TH+200)return null;if(h2(cx,cz,wsd()+41)>.04)return null;var FK=GEN>=8?FOUNDK8:FOUNDK;return FK[Math.floor(h2(cx,cz,wsd()+43)*FK.length)]}
+FOUNDK8.forEach(function(k){var P=PROP[k];if(!P)return;if(!WALLC[k])WALLC[k]=[P.wc||0xd8d8d0];if(!ROOFC[k])ROOFC[k]=[P.rc||0x5a5a62];if(!NAMES[k])NAMES[k]=[P.n]});

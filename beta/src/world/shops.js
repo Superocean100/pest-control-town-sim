@@ -10,6 +10,8 @@ PROP.dealer={n:"Truck dealer",e:"🚚",fl:[11,8],gap:3.4,fc:0xd8d8d8,wc:0xc8d8e8
  bx:[[3,-2.5,3,1,1,0x8a5a3a]]};
 PROP.dealer2={n:"Chevrel dealer",e:"🏁",fl:[11,8],gap:3.4,fc:0xd8d4c8,wc:0xe8e0c0,rc:0xc8a020,sign:0xc8a020,iw:[],yd:5,pave:1,sites:[],bx:[[3,-2.5,3,1,1,0x8a5a3a]]};
 PROP.dealer3={n:"Ramsey dealer",e:"🐏",fl:[11,8],gap:3.4,fc:0xd0c8c8,wc:0xe0c8c0,rc:0x8a2a2a,sign:0x8a2a2a,iw:[],yd:5,pave:1,sites:[],bx:[[3,-2.5,3,1,1,0x8a5a3a]]};
+/* the 4th dealer (world version 8+) */
+PROP.dealer4={n:"Tokara dealer",e:"⛩️",fl:[11,8],gap:3.4,fc:0xe0dcd4,wc:0xf0ece4,rc:0xb02a2a,sign:0xb02a2a,iw:[],yd:5,pave:1,sites:[],bx:[[3,-2.5,3,1,1,0x8a5a3a]]};
 PROP.realty={n:"Real estate",e:"🏡",fl:[11,8],gap:2.6,fc:0xc8b8a0,wc:0xe8e0c8,rc:0x8a6a2a,sign:0xd0a030,iw:[],yd:5,pave:1,sites:[],
  bx:[[-2.5,-2,2.6,.9,1.2,0x6b4f3a],[2.5,-2,2.6,.9,1.2,0x6b4f3a]]};
 BASES.forEach(function(B,i){var W=B.fl[0],D=B.fl[1],sh=[],rows=i+1;
@@ -29,6 +31,10 @@ function buildShops(b){var W=b.x1-b.x0,x0=b.x0;b.t="shops";b.name=b.name.split("
  var lw2=Math.min(30,W-6);["dealer2","dealer3"].forEach(function(k,i){var P=PROP[k],x=i?Math.min(b.x1-P.fl[0]/2-1.5,x0+W/2+lw2/2+P.fl[0]/2+1.5):Math.max(b.x0+P.fl[0]/2+1.5,x0+W/2-lw2/2-P.fl[0]/2-1.5),z=cz-1,L={x:x,z:z,f:1,prop:k};
   BL.push(buildProp(k,x,z,1));STORES.push({k:k,n:P.n,e:P.e,L:L,m:lw(L,0,1)});WB.add(P.fl[0]+2,.1,P.yd,0x8f8f8a,x,.07,z+P.fl[1]/2+P.yd/2);
   var sm=i?["r3500",0x8a2a2a]:["c1500",0xc8a020],g2=truckModel(sm[0],sm[1]);ROOT.add(g2);g2.position.set(x+3,0,z+P.fl[1]/2+P.yd/2);g2.rotation.y=Math.PI/2;col(x+3,z+P.fl[1]/2+P.yd/2,TRUCKS[sm[0]].m.L,TRUCKS[sm[0]].m.W)});
+ /* world version 8+: the Tokara dealer sits behind the display lot, facing it */
+ if(GEN>=8){var P4=PROP.dealer4,x4=x0+W/2,z4=Math.max(b.z0+P4.fl[1]/2+1.5,cz-15),L4={x:x4,z:z4,f:1,prop:"dealer4"};
+  BL.push(buildProp("dealer4",x4,z4,1));STORES.push({k:"dealer4",n:P4.n,e:P4.e,L:L4,m:lw(L4,0,1)});WB.add(P4.fl[0]+2,.1,P4.yd,0x8f8f8a,x4,.07,z4+P4.fl[1]/2+P4.yd/2);
+  var g4=truckModel("t_t100",0xb02a2a);ROOT.add(g4);g4.position.set(x4+3.4,0,z4+P4.fl[1]/2+P4.yd/2);g4.rotation.y=Math.PI/2;col(x4+3.4,z4+P4.fl[1]/2+P4.yd/2,TRUCKS.t_t100.m.L,TRUCKS.t_t100.m.W)}
  var lot=[["rancher",0xd9534f],["h150",0x3b6ea5],["h250",0xffffff],["h350",0x2f7d32],["h450",0xffffff],["h650",0xf2a900]],sp=Math.min(3.6,(Math.min(30,W-6)-2)/lot.length);
  lot.forEach(function(q,i){var g=truckModel(q[0],q[1]);ROOT.add(g);g.position.set(x0+W/2+(i-(lot.length-1)/2)*sp,0,cz);col(g.position.x,cz,TRUCKS[q[0]].m.W,TRUCKS[q[0]].m.L)});
  /* company properties facing the back street, with a garage apron */

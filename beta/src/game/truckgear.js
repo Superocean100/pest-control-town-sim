@@ -5,7 +5,7 @@
 var CYLG=null;function cyl(r,len,c,x,y,z,p,axis){if(!CYLG)CYLG=new T.CylinderGeometry(1,1,1,14);var m=new T.Mesh(CYLG,mat(c));m.scale.set(r,len,r);
  if(axis==="x")m.rotation.z=Math.PI/2;else if(axis==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);p.add(m);return m}
 function darker(c,k){var o=new T.Color(c);o.multiplyScalar(k||.72);return o.getHex()}
-function truckModel(k,col){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,g=new T.Group(),L=M.L,W=M.W,r=M.dual?.46:.42,pm=[],pm2=[];g.pm=pm;g.pm2=pm2;g.reels=[];g.tankM=[];
+function truckModel(k,col,sk){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,SK=sk===undefined||!skidOK(k)?null:(sk||"none");if(SK&&SK!=="fac_"+k)t=Object.assign({},t,{tanks:[]});g=new T.Group(),L=M.L,W=M.W,r=M.dual?.46:.42,pm=[],pm2=[];g.pm=pm;g.pm2=pm2;g.reels=[];g.tankM=[];
  var CHR=0xcfd3d6,BLK=0x1c1c1c,GL=0xa9d4ea,dk=darker(col);
  function B(w,h,d,c,x,y,z){return box(w,h,d,c,x,y,z,g)}
  function P(w,h,d,x,y,z){var m=B(w,h,d,col,x,y,z);pm.push(m);return m}
@@ -29,7 +29,7 @@ function truckModel(k,col){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,g=new T.Group()
   B(W*.92,1,.6,0xd5d8da,0,r+1.3,d0-.33);B(W*.6,.02,.02,0x9aa0a4,0,r+1.5,d0-.64);
   if(M.tin){var zz=d0-.7;t.tanks.forEach(function(gal,i){var rr=gal>=400?.8:gal>=300?.72:.62;var m=cyl(rr,W*.94,0xc9ccce,0,r+.85+rr,zz-rr,g,"x");g.tankM.push(m);[-1,1].forEach(function(s){cyl(rr+.02,.06,0x777777,s*W*.4,r+.85+rr,zz-rr,g,"x")});B(.5,.06,.5,0x777777,0,r+.85+rr*2,zz-rr);zz-=rr*2+.12})}
   else{tankM(g,t.tanks[0],0,r+.82,d0-1.55,"z");tankM(g,t.tanks[1],-.5,r+.82,-L/2+1.35,"z");tankM(g,t.tanks[2],.5,r+.82,-L/2+1.35,"z")}
-  [-.7,0,.7].forEach(function(x){reel(g,x,r+1.05,-L/2+.35)})}
+  if(t.tanks.length)[-.7,0,.7].forEach(function(x){reel(g,x,r+1.05,-L/2+.35)});else g.bed={x:0,y:r+.81,z:dz-.3,w:W*.85,d:dl*.8}}
  else if(M.b==="van"){
   P(W,.9,M.hood,0,r+.55,L/2-M.hood/2);B(W*.7,.3,.05,BLK,0,r+.6,L/2+.01);
   [-1,1].forEach(function(s){B(.3,.18,.05,0xfff3c4,s*W*.33,r+.62,L/2+.02);B(.08,.3,.12,BLK,s*(W/2+.12),r+1.35,L/2-M.hood-.2)});
@@ -51,6 +51,7 @@ function truckModel(k,col){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,g=new T.Group()
   B(W*.72,.4,.05,BLK,0,r+.62,L/2+.01);
   if(M.gr==="crate"){/* crate grille, a centre bar and square stacked lamps */for(var i=0;i<4;i++)B(.03,.38,.06,CHR,(i-1.5)*W*.16,r+.62,L/2+.015);B(W*.72,.07,.07,CHR,0,r+.64,L/2+.02);B(.16,.1,.07,0xd8b030,0,r+.64,L/2+.03)}
   else if(M.gr==="cross"){/* big-rig crosshair grille that stands up past the hood */B(W*.62,.62,.06,CHR,0,r+.72,L/2+.01);B(W*.58,.06,.08,CHR,0,r+.72,L/2+.03);B(.07,.58,.08,CHR,0,r+.72,L/2+.03);for(var i=0;i<2;i++)[-1,1].forEach(function(s){B(.03,.5,.07,0x777777,s*W*(.08+i*.1),r+.72,L/2+.02)})}
+  else if(M.gr==="tok"){B(W*.76,.44,.05,CHR,0,r+.62,L/2+.008);B(W*.7,.38,.06,BLK,0,r+.62,L/2+.012);for(var i=0;i<3;i++)B(W*.66,.025,.07,0x9a9a9a,0,r+.5+i*.12,L/2+.02);B(.22,.16,.08,CHR,0,r+.63,L/2+.035);B(.12,.08,.09,0xb02a2a,0,r+.63,L/2+.04)}
   else for(var i=0;i<3;i++)B(W*.7,.03,.06,CHR,0,r+.5+i*.12,L/2+.015);
   [-1,1].forEach(function(s){if(M.gr==="crate"){B(.3,.12,.06,0xfff3c4,s*W*.36,r+.74,L/2+.02);B(.3,.1,.06,0xfff3c4,s*W*.36,r+.6,L/2+.02)}else B(.34,.2,.06,0xfff3c4,s*W*.34,r+.68,L/2+.02);B(.12,.2,.06,0xffa020,s*(W/2-.06),r+.68,L/2+.02);B(.08,.3,.14,BLK,s*(W/2+.14),r+1.45,L/2-M.hood-.1)});
   P(W,.8,M.cab,0,r+.65,cb2);P(W*.94,.7,M.cab*.86,0,r+1.4,cb2-.05);B(W*.84,.5,.05,GL,0,r+1.42,L/2-M.hood-.04);
@@ -63,11 +64,17 @@ function truckModel(k,col){var t=TRUCKS[k]||TRUCKS.rancher,M=t.m,g=new T.Group()
    B(W-cw*2,.08,bl2,0x2e2e2e,0,r+.6,bz);P(W-cw*2,.4,.06,0,r+.75,-L/2+.03);
    if(t.tanks.length){tankM(g,t.tanks[0],0,r+.95,bz+.15,"z");reel(g,0,r+.95,-L/2+.45)}else g.bed={x:0,y:r+.65,z:bz,w:W-cw*2-.1,d:bl2*.85}}
   else{/* stake bed with underbody toolboxes */
-   B(W,.14,bl2,0x7a5534,0,r+.7,bz);for(var q=0;q<5;q++)[-1,1].forEach(function(s){B(.07,.6,.07,0x4a3520,s*(W/2-.04),r+1.05,b0-.1-q*(bl2-.2)/4)});
+   B(W,.14,bl2,0x7a5534,0,r+.7,bz);if(!t.tanks.length)g.bed={x:0,y:r+.77,z:bz,w:W*.9,d:bl2*.9};for(var q=0;q<5;q++)[-1,1].forEach(function(s){B(.07,.6,.07,0x4a3520,s*(W/2-.04),r+1.05,b0-.1-q*(bl2-.2)/4)});
    [-1,1].forEach(function(s){B(.06,.08,bl2,0x4a3520,s*(W/2-.04),r+1.3,bz)});
    [-1,1].forEach(function(s){B(.5,.45,1.5,0xd5d8da,s*(W/2-.3),r+.32,b0-1.1);B(.04,.06,.2,CHR,s*(W/2-.03),r+.42,b0-1.1)});
    tankM(g,t.tanks[0],-.48,r+.8,bz+.6,"z");tankM(g,t.tanks[1],.55,r+.8,bz+.4,"z");[-.5,.5].forEach(function(x){reel(g,x,r+1.05,-L/2+.4)})}}
+ if(SK&&SK!=="none"&&SK!=="fac_"+k&&SKIDS[SK]&&g.bed)skidM(g,SKIDS[SK]);
  return g}
+/* a bought skid on the deck: frame, tanks side by side or 2 by 2, a closed aluminium locker at the front, one reel per tank */
+function skidM(g,S){var b=g.bed,y=b.y,n=S.tanks.length,fz=b.z+b.d/2,bk=b.z-b.d/2;box(b.w*.98,.1,b.d,0x3a3a3a,b.x,y+.05,b.z,g);
+ if(S.lock)box(b.w*.96,.55,.55,0xd5d8da,b.x,y+.38,fz-.3,g);var z0=fz-(S.lock?.65:.1),rows=n>2?2:1,cols=n>1?2:1,len=Math.min(1.7,(z0-bk-.5)/rows-.1);
+ S.tanks.forEach(function(gal,i){var c=i%cols,rw=Math.floor(i/cols),x=cols>1?(c?1:-1)*b.w*.24:0,z=z0-len/2-rw*(len+.1),rad=Math.min(cols>1?b.w*.22:b.w*.36,gal>=300?.58:gal>=200?.5:gal>=100?.4:.32),m=cyl(rad,len,0xf1efe4,x,y+.1+rad,z,g,"z");g.tankM.push(m)});
+ S.tanks.forEach(function(gal,i){reel(g,(i-(n-1)/2)*Math.min(.62,b.w/n),y+.15,bk+.3)});g.bed=null}
 function tankM(g,gal,x,y,z,ax){if(!gal)return;var r=gal>=300?.6:gal>=200?.52:.4,len=gal>=300?2.1:gal>=200?1.7:1.1;
  var m=cyl(r,len,0xf1efe4,x,y+r,z,g,ax);g.tankM.push(m);[-1,1].forEach(function(s){box(r*2.05,.06,.08,0x555555,x,y+r,z+s*len*.35,g)})}
 function reel(g,x,y,z){var d=cyl(.26,.34,0xc0392b,x,y+.26,z,g,"x"),d2=cyl(.12,.36,0x2a2a2a,x,y+.26,z,g,"x");(g.reelMs=g.reelMs||[]).push(d,d2);g.reels.push(new T.Vector3(x,y+.3,z-.1))}
@@ -95,13 +102,13 @@ var DROPW=0;function dropsTick(dt){DROPW-=dt;if(drv>=0||!CO.drops||!CO.drops.len
 
 /* ---------- spray tanks and hoses ---------- */
 var HOSE=null,HOSEL=null,HOSEW=0,HOSETIP=0;
-function tankName(f,j){var t=f.tanks[j];return "Tank "+(j+1)+" ("+TRUCKS[f.t].tanks[j]+" gal)"+(t.k&&t.g>0?": "+PRs[t.k].n+" mix, "+Math.round(t.g)+" gal":": empty")}
+function tankName(f,j){var t=f.tanks[j];return "Tank "+(j+1)+" ("+tankCaps(f)[j]+" gal)"+(t.k&&t.g>0?": "+PRs[t.k].n+" mix, "+Math.round(t.g)+" gal":": empty")}
 /* liquid products you can mix from here: hotbar, pockets, this truck, and the storage room if you're at it */
 function mixSrc(ti){var a=["hot","pk","tr"+ti];if(atStorage())a.push("st");return a}
 function mixOpts(ti){var have={};mixSrc(ti).forEach(function(a){invArr(a).slice(0,invCap(a)).forEach(function(s){if(s&&!s.t&&PRs[s.k].form==="liquid")have[s.k]=(have[s.k]||0)+s.u})});return have}
 /* 1 jug of concentrate makes 25 gallons of spray mix */
 var MIXG=25;
-function mixTank(ti,j,k,jugs){var f=CO.fleet[ti],t=f.tanks[j],cap=TRUCKS[f.t].tanks[j];if(!t||!PRs[k])return;if(coopGuest()){toast("Only the host can mix tanks in co-op");return}
+function mixTank(ti,j,k,jugs){var f=CO.fleet[ti],t=f.tanks[j],cap=tankCaps(f)[j];if(!t||!PRs[k])return;if(coopGuest()){toast("Only the host can mix tanks in co-op");return}
  if(t.k&&t.k!==k&&t.g>0){toast("That tank has a different mix in it. Drain it first.");return}
  var room=Math.floor((cap-t.g)/MIXG);jugs=Math.min(jugs,room);if(jugs<1){toast("That tank is full");return}
  var kgRoom=truckRoomKg(ti);jugs=Math.min(jugs,Math.floor((kgRoom+jugs*FORMKG.liquid)/(MIXG*GALKG)));if(jugs<1){toast("Too heavy: this truck is at its load limit");return}
@@ -150,5 +157,5 @@ function swathReset(){for(var k in SWATH){sc.remove(SWATH[k].m)}SWATH={}}
 /* the hose chip above the hotbar: which tank, what's in it, how much is left */
 var HHT=0;function hoseHud(dt){var el=document.getElementById("hoseb");if(!HOSE||mode!=="play"){if(el)el.style.display="none";return}
  if(!el){el=document.createElement("div");el.id="hoseb";document.getElementById("game").appendChild(el)}HHT-=dt;if(HHT>0&&el.style.display==="flex")return;HHT=.25;
- var f=CO.fleet[HOSE.ti],t=f.tanks[HOSE.j],cap=TRUCKS[f.t].tanks[HOSE.j],a=hoseReelPt(),d=a?Math.hypot(pl.position.x-a.x,pl.position.z-a.z):0;
+ var f=CO.fleet[HOSE.ti],t=f.tanks[HOSE.j],cap=tankCaps(f)[HOSE.j],a=hoseReelPt(),d=a?Math.hypot(pl.position.x-a.x,pl.position.z-a.z):0;
  el.style.display="flex";el.innerHTML=`<span>🚿 <b>Tank ${HOSE.j+1}</b> · ${t.k&&t.g>0?PRs[t.k].n:"empty"} · ${Math.round(t.g)}/${cap} gal · 🧵 ${Math.round(d)}/${TRUCKS[f.t].hose} m</span><button onclick="reelIn()">Reel in</button>`}

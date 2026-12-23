@@ -17,8 +17,8 @@ function techFix(s){if(!s.sx)s.sx=s.st?techSxFrom(s.st):techRollSx(s.skill||2,s.
 /* stops per tech per day */
 function stopsNow(t){if(t)return Math.max(5,Math.min(20,t.stops||5));var m=5;(CO.staff||[]).forEach(function(x){m=Math.max(m,stopsNow(x))});return m}
 /* each extra stop raises that tech's daily pay (paid every day with wages), more for each stop */
-function stopsCost(t){var n=stopsNow(t);return n>=20?0:Math.round(60*Math.pow(1.18,n-5))}
-function stopsRaise(t,n){return Math.round(60*Math.pow(1.18,n-5))}
+function stopsCost(t){var n=stopsNow(t);return n>=20?0:stopsRaise(t,n)}
+function stopsRaise(t,n){return Math.round(25*Math.pow(1.08,n-5))}
 function buyStops(id){var t=CO.staff.find(function(x){return x.id===id});if(!t||coopGuest())return;var n=stopsNow(t);if(n>=20)return;var r=stopsRaise(t,n);
  if(!confirm(t.name+": +1 stop a day for +"+money(r)+"/day pay?"))return;t.stops=n+1;t.wage+=r;t.stopPay=(t.stopPay||0)+r;SFX.play("level");toast("🗓️ "+t.name+" now does "+t.stops+" stops a day · pay "+money(t.wage)+"/day");save();menu(tab)}
 function dropStop(id){var t=CO.staff.find(function(x){return x.id===id});if(!t||coopGuest())return;var n=stopsNow(t);if(n<=5)return;var r=stopsRaise(t,n-1),paid=Math.min(r,t.stopPay||0);t.stops=n-1;t.wage=Math.max(20,t.wage-paid);t.stopPay=Math.max(0,(t.stopPay||0)-paid);toast("🗓️ "+t.name+" back to "+t.stops+" stops a day · pay "+money(t.wage)+"/day");save();menu(tab)}

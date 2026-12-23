@@ -112,7 +112,14 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 
 - 👷 Techs now have 5 stats, rolled when they apply: 🐜 Bug know-how (general pest, termites, bed bugs, mosquitoes and ticks), 🐀 Critter handling (rodents, wildlife, birds), 🌱 Turf & plants (lawn, rock beds, vegetation, trees), 🚜 Equipment (mowing, snow) and 🤝 Customer care (tips and reputation). Check applicants' stats before you hire; training raises a whole stat. Existing techs keep their skills, converted to the new stats.
 
-- 🗓️ Stops per day are per tech now: each tech has their own stop count (5 to 20). Each extra stop raises that tech's daily pay, starting at +$60/day and climbing with every stop, so a fully booked crew is expensive. Drop a stop any time to lower their pay. Techs who already had upgraded stops keep them.
+- 🗓️ Stops per day are per tech now: each tech has their own stop count (5 to 20). Each extra stop raises that tech's daily pay: +$25/day for the 6th stop, 8% more for each stop after, about +$680/day at 20 stops. Drop a stop any time to lower their pay. Techs who already had upgraded stops keep them.
+
+- 📋 New clients tab: up to 5 people call each morning, one-time jobs and recurring plans mixed in one list. It's luck which kind you get, so grab recurring ones when they come. New companies start with just a truck.
+- ⛩️ New 4th truck brand, Tokara (Japanese-import style): Hilo compact, T-100, Stoutline 2500 and 3500, and Dyno 4500, 5500 and 6500 cabovers. The most reliable trucks (40–45% fewer breakdowns), with less payload. New worlds get a Tokara dealership in the shopping district; older worlds sell Tokara at the main Truck dealer.
+- 🚛 Full lines for every brand: Chevrel adds the Grizzly 4500, 5500 and 6500; Ramsey adds the 4500, 5500 and Brute 6500. Each brand now runs from a compact pickup to a 6500 medium-duty.
+- 🎨 16 truck colours, and you pick the colour before you buy (repaint any time in Fleet).
+- 🛢️ Interchangeable spray skids for 350-class and bigger trucks: 12 skids with 1 to 4 tanks (100 to 750 gal) at any truck dealer. Each has a closed locker that keeps spares from bouncing out, and its contents stay with the skid. Swap skids in Fleet while parked at your shop. A truck's own tanks become its factory skid.
+- 🫙 Tap a jug, then tap a tank, to pour it in.
 
 ## Still to come for 1.0
 - The owner's list of new pests, products and service styles.

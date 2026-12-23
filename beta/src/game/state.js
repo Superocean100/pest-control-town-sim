@@ -43,7 +43,7 @@ function fresh(seed){
  var s=slot(0);
  CO={v:4,seed:seed,town:TOWN_NAME,day:1,t:OPEN,money:600,rep:50,nid:1,xp:0,lvl:1,
   lic:{pest:1,termite:1},eq:{},hand:0,
-  cust:[],leads:[],calls:[],staff:[],cands:[],owned:{},debt:0,evt:0,ads:0,deals:{},wp:null,emg:null,
+  cust:[],skids:[],leads:[],calls:[],staff:[],cands:[],owned:{},debt:0,evt:0,ads:0,deals:{},wp:null,emg:null,
   stats:{jobs:0,earned:0,perfect:0,spots:0,pre:0,emg:0,night:0,earnDay:0,fixes:0},ach:{},goals:[],tut:0,_tutT:0,
   rival:{n:R(RIVALS),rep:45,cust:14},
   fleet:[{t:"rancher",tanks:[],paint:0,x:s[0],z:s[1],h:slotH(),cond:100,prob:null}],

@@ -6,8 +6,8 @@
 function truckDay(){var out="";CO.fleet.forEach(function(f){f.cond=Math.max(0,f.cond-1.5-(f.odo||0)/400);f.odo=0});
  if(CO.day<3)return out;
  var ok=CO.fleet.filter(function(f){return !f.prob});if(!ok.length)return out;
- var avg=0;ok.forEach(function(f){avg+=f.cond});avg/=ok.length;var ch=avg>80?.2:avg<40?.45:.3;
- if(Math.random()<ch){var t=0;ok.forEach(function(f){t+=110-f.cond});var r=Math.random()*t,f=ok[0];for(var i=0;i<ok.length;i++){r-=110-ok[i].cond;if(r<=0){f=ok[i];break}}
+ var avg=0;ok.forEach(function(f){avg+=f.cond});avg/=ok.length;var ch=avg>80?.2:avg<40?.45:.3,rl=0;ok.forEach(function(f){rl+=(TRUCKS[f.t]&&TRUCKS[f.t].rel)||1});ch*=rl/ok.length;
+ if(Math.random()<ch){var t=0;function wt(f){return (110-f.cond)*((TRUCKS[f.t]&&TRUCKS[f.t].rel)||1)}ok.forEach(function(f){t+=wt(f)});var r=Math.random()*t,f=ok[0];for(var i=0;i<ok.length;i++){r-=wt(ok[i]);if(r<=0){f=ok[i];break}}
   var k=R(TPK);f.prob=k;var i2=CO.fleet.indexOf(f);logEv("truck "+i2+" problem "+k);
   out=TPROB[k].e+" "+TRUCKS[f.t].n+" #"+(i2+1)+": <b>"+TPROB[k].n+"</b>. Walk up to it and tap REPAIR to fix it yourself, or pay the Truck dealer's mechanic."}
  return out}

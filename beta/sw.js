@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
 const CH = self.location.pathname.includes("/beta/") || self.location.hostname.includes("-beta.") ? "beta" : "live";
-const VERSION = CH + "-pcts-20261223012253";
+const VERSION = CH + "-pcts-20261223020000";
 const FILES = [
   "./",
   "css/style.css",
@@ -14,6 +14,7 @@ const FILES = [
   "manifest.webmanifest",
   "src/data/ach2.js",
   "src/data/brands.js",
+  "src/data/brands2.js",
   "src/data/eqbrands.js",
   "src/data/gear.js",
   "src/data/landscape.js",
@@ -42,6 +43,7 @@ const FILES = [
   "src/game/progress.js",
   "src/game/racing.js",
   "src/game/rain.js",
+  "src/game/skids.js",
   "src/game/snow.js",
   "src/game/state.js",
   "src/game/techs.js",

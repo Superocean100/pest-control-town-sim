@@ -43,7 +43,7 @@ function physHill(f){if(!OPT.hills||typeof gH!=="function"||!TB)return;var fw=TB
  var F=-TB.mk*9.8*s;TB.applyForceToCenter(PV(fw.x*F,fw.y*F),true)}
 /* a part-full tank sloshes: after a sharp turn the liquid keeps going and nudges the truck */
 var SLO=0,SLV=0;
-function physSlosh(h,f){if(!OPT.slosh||!TB)return;var lq=0,cap=0,TT=TRUCKS[f.t].tanks||[];(f.tanks||[]).forEach(function(t,j){lq+=(t&&t.g)||0;cap+=TT[j]||0});if(lq<5){SLO=SLV=0;return}
+function physSlosh(h,f){if(!OPT.slosh||!TB)return;var lq=0,cap=0,TT=tankCaps(f);(f.tanks||[]).forEach(function(t,j){lq+=(t&&t.g)||0;cap+=TT[j]||0});if(lq<5){SLO=SLV=0;return}
  var fill=cap?lq/cap:.5,k=4*fill*(1-fill);if(k<.05)return;
  var fw=TB.getWorldVector(PV(0,1)),rt=PV(fw.y,-fw.x),v=TB.getLinearVelocity(),lat=(v.x*rt.x+v.y*rt.y),aLat=TB.getAngularVelocity()*(v.x*fw.x+v.y*fw.y);
  SLV+=(-aLat*.8-SLO*5)*h;SLV*=1-2.2*h;SLO+=SLV*h;var mL=lq*3.8,F=SLO*mL*14*k;TB.applyForceToCenter(PV(rt.x*F,rt.y*F),true)}
