@@ -55,3 +55,8 @@ function mpSettle(from,m){if(!MP.on||MP.mode!=="versus"||!CO||!MP.me||!m.cu)retu
  if(lost.length){var p=MP.peers[from];toast("🥊 "+lost[0].name+(lost.length>1?" and "+(lost.length-1)+" more":"")+" signed with "+((p&&p.name)||"the other company")+" first");updateSigns();save()}
  if((lost.length||n!==CO.leads.length+CO.calls.length)&&mode==="menu"&&(tab==="Jobs"||tab==="Clients"))menu(tab)}
 ["genCalls","acc","acceptCall"].forEach(function(n){var f=window[n];window[n]=function(){var r=f.apply(this,arguments);if(MP.on&&MP.mode==="versus")MP.claimT=0;return r}});
+
+/* The job spots get rebuilt whenever the host's company changes. Keep the spot you're working on (inspected, half treated,
+   swaths already sprayed) instead of starting it over. */
+var SPN1=spawn;spawn=function(){var old=spots.filter(function(s){return !s.done&&(s.prog>0||s.i||s.sw)});SPN1.apply(this,arguments);
+ old.forEach(function(s){for(var i=0;i<spots.length;i++)if(spots[i].c===s.c&&spots[i].it===s.it){spg.remove(spots[i].g);spots[i]=s;spg.add(s.g);return}})};

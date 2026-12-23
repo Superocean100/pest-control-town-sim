@@ -22,3 +22,4 @@ Found by playing the 1.0 game by hand (2026-12-23). The owner chose to keep the 
 - 🛩️ A client at an airport control tower could crash the end of the day (its room listed a pest that isn't in the game). Fixed, and an unknown pest name can no longer crash a night.
 - ⭐ Reputation no longer goes over 100.
 - 🥊 Versus: two companies can no longer end up with the same client. Whoever signed first keeps it, and new clients are shared between players right away.
+- 🧪 Co-op: a friend's half-done treatment no longer starts over when something else changes in the company.
