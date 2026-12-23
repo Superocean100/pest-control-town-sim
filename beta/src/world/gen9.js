@@ -33,7 +33,7 @@ NP("boatramp",{n:"Boat launch",e:"🚤",price:200,buy:0,civ:1,fl:[6,5],yd:14,pav
 NP("baitshop",{n:"Bait & tackle",e:"🎣",price:190,buy:5600,fl:[10,8],yd:9,pave:1,rock:1,svc:["pest","rodent","bird","rock","outdoor"],
  sites:sites4(10,8,["Minnow tanks","fly drainfly"],["Back room","rodent roach"],["Counter","ant roach"],["Boat rack","wasp spider"])});
 NP("skyscraper",{n:"Office tower",e:"🏙️",price:620,buy:42000,fl:[16,14],yd:7,pave:1,rock:1,svc:["pest","rodent","bird","bedbug","rock"],
- sites:sites4(16,14,["Lobby","ant roach"],["Food court","roach fly rodent"],["Floor 12 offices","spider silverfish"],["Loading dock","rodent fly pigeon"])});
+ sites:sites4(16,14,["Lobby","ant roach"],["Food court","roach fly rodent"],["Mail room","spider silverfish"],["Loading dock","rodent fly pigeon"]).concat([["Floor 2 break room",-4,-3,"roach ant",2],["Floor 3 restrooms",4,-2,"fly silverfish",3],["Floor 4 offices",-3,3,"spider silverfish",4]])});
 NP("substation",{n:"Electrical substation",e:"⚡",price:340,buy:0,civ:1,fl:[6,5],yd:22,rock:1,svc:["rock","rodent","bird","pest","wild"],
  sites:[["Control house",0,0,"spider rodent cricket"],["Gravel yard",-6,7,"bedweed bedgrass thistle"],["Transformer pads",5,8,"ant fireant wasp"],["Fence line",9,14,"vines bedweed wasp"],["Right-of-way span",0,-23,"vines thistle bedweed"]]});
 NP("airport",{n:"Regional airport",e:"✈️",price:900,buy:0,civ:1,fl:[30,14],yd:14,pave:1,lawn:1,rock:1,svc:["pest","rodent","bird","lawn","rock","wild","outdoor"],
@@ -80,7 +80,7 @@ var BT9=buildTown;buildTown=function(seed,opt){opt=opt||{};var o={};for(var k in
  g9Apply(opt.gen||1);TWC={};APC={};BOATS=null;return BT9(seed,o)};
 
 /* each property decides for itself what it has: lawn or not, beds or not, a bigger or smaller yard */
-var HV9=houseVar;houseVar=function(k){if(!G9ON)return HV9(k);var tight=G9T==="town"||G9T==="city";if(HOME0[k]){var key=HV9(k),Q=PROP[key];if(Q.rock&&RN()<.15){Q.rock=0;Q.svc=Q.svc.filter(function(s){return s!=="rock"})}if(tight){Q.tight=1;Q.drive=0;/* narrow town houses, deeper instead of wider */if(Q.fl[0]>15)Q.fl=[15,Math.round(Q.fl[1]*Q.fl[0]/15)]}return key}
+var HV9=houseVar;houseVar=function(k){if(!G9ON)return HV9(k);var tight=G9T==="town"||G9T==="city";if(HOME0[k]){var key=HV9(k),Q=PROP[key];if(Q.rock&&RN()<.15){Q.rock=0;Q.svc=Q.svc.filter(function(s){return s!=="rock"})}Q.pitch=1;if(tight){Q.tight=1;Q.drive=0;/* narrow town houses, deeper instead of wider */if(Q.fl[0]>15)Q.fl=[15,Math.round(Q.fl[1]*Q.fl[0]/15)]}return key}
  var P=PROP[k],Q={};for(var q in P)Q[q]=P[q];Q.base=k;var city=G9T==="city",lawn=city?P.lawn&&RN()<.15:P.lawn?RN()<.85:RN()<.3,rock=city?RN()<.95:P.rock?RN()<.85:RN()<.35;if(city&&!P.pave&&!P.drive)Q.pave=1;Q.lawn=lawn?1:0;Q.rock=rock?1:0;
  Q.yd=Math.max(6,Math.round(P.yd*rr(.9,1.25)));var sv=P.svc.filter(function(s){return (s!=="lawn"||lawn)&&(s!=="rock"||rock)});if(lawn&&sv.indexOf("lawn")<0)sv.push("lawn");if(rock&&sv.indexOf("rock")<0)sv.push("rock");Q.svc=sv;
  if(tight)Q.tight=1;var key=k+"~"+(VARN++);PROP[key]=Q;return key};
@@ -258,7 +258,9 @@ var DC8=decorChunk;decorChunk=function(C,R){DC8(C,R);if(!G9ON)return;var x0=C.cx
 var BP8=buildProp;buildProp=function(key,x,z,f,wc,rc){var b=BP8(key,x,z,f,wc,rc),P=PROP[key];if(!P||(P.base||key)!=="skyscraper")return b;
  var tw=townAt(x,z),core=tw?Math.max(0,1-TWd):.3,n=Math.max(4,Math.round(4+h2(Math.round(x),Math.round(z),wsd()+77)*(4+3.2*WMS)*(.5+core))),W=P.fl[0]-.6,D=P.fl[1]-.6,H=n*3.2,y0=2.95,B=new Batch(),c=b.wc||0xa9b7c2;
  B.add(W,H,D,c,x,y0+H/2,z);/* windows hide with the tower when you walk in */for(var i=0;i<n;i++){var y=y0+1.6+i*3.2;B.add(W*.86,1.2,.1,0xa8cfe4,x,y,z+D/2+.06);B.add(W*.86,1.2,.1,0xa8cfe4,x,y,z-D/2-.06);B.add(.1,1.2,D*.86,0xa8cfe4,x+W/2+.06,y,z);B.add(.1,1.2,D*.86,0xa8cfe4,x-W/2-.06,y,z)}
- B.add(W*.6,2,D*.6,0x6a6a72,x,y0+H+1,z);if(n>14)B.add(.3,6,.3,0xcccccc,x,y0+H+5,z);B.mesh(b.Ro);b.r+=2;return b};
+ B.add(W*.6,2,D*.6,0x6a6a72,x,y0+H+1,z);if(n>14)B.add(.3,6,.3,0xcccccc,x,y0+H+5,z);B.mesh(b.Ro);b.r+=2;
+ /* an elevator in the lobby goes to every floor */b.nf=n+1;b.tower=1;b.tw=W;b.td=D;var ex=x+(-W/2+1.6)*f,ez=z+(-D/2+1.6)*f;b.elev={x:ex,z:ez};
+ var E=new Batch();E.add(2,2.5,.2,0x8a8f99,ex,1.25,ez-1*f);E.add(.9,2.1,.06,0xc9ccd0,ex,1.05,ez-.88*f);E.add(.3,.3,.06,0xffd24a,ex+.8,1.3,ez-.88*f);E.mesh(b.S);return b};
 
 /* landfills are clients too */
 var BD8=buildDumps;buildDumps=function(){BD8();if(GEN<9)return;DUMPS.forEach(function(d){placeLot("landfill",d.m[0]+8,d.m[1]-9,1,{name:d.n,t:"rural"})})};

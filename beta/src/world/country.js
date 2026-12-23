@@ -201,7 +201,7 @@ function snapObj(id,o,isTruck){var h=gH(o.x,o.z),p=SNAP[id];
  SNAP[id]={x:o.x,z:o.z,h:h};return {h:h}}
 function worldSnap(){if(!countryOn())return;
  if(drv>=0){var f=CO.fleet[drv],r=snapObj("d"+drv,f,true);if(r.blocked){tv=0;FL[drv].position.x=f.x;FL[drv].position.z=f.z;pl.position.x=f.x;pl.position.z=f.z;if(performance.now()-SNAPT>2500){SNAPT=performance.now();toast("⛰️ Too steep (or too deep) for the truck")}}FL[drv].position.y=r.h;pl.position.y=r.h}
- else if(typeof RIDE==="undefined"||RIDE<0){var r=snapObj("p",pl.position,false);pl.position.y=Math.max(-.7,r.h)+(typeof PFL!=="undefined"?PFL*FLH:0)}
+ else if(typeof RIDE==="undefined"||RIDE<0){var r=snapObj("p",pl.position,false);pl.position.y=Math.max(-.7,r.h)+(typeof PFL!=="undefined"?(typeof ONST!=="undefined"&&ONST?STAIRH:typeof PLY!=="undefined"?PLY:PFL*FLH):0)}
  for(var i=0;i<CO.fleet.length;i++)if(i!==drv&&FL[i]){FL[i].position.y=gH(FL[i].position.x,FL[i].position.z)}
  if(typeof MP!=="undefined"&&MP.peers)for(var k in MP.peers){var q=MP.peers[k];if(q.g.visible)q.g.position.y=gH(q.g.position.x,q.g.position.z);if(q.t&&q.t.visible)q.t.position.y=gH(q.t.position.x,q.t.position.z)}}
 

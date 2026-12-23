@@ -105,7 +105,7 @@ function houseVar(k){var P=PROP[k],big=k==="mansion",sh=k==="shack";
  var bx=[];cells.forEach(function(c){if(stc&&c===stc)return;if(RN()<.7){var w=rr(1.4,2.4),d=rr(.7,1);bx.push([c[0]-cw/2+w/2+.4,c[1]-cd/2+d/2+.4,w,rr(.7,1.6),d,[0x8a8f99,0x6b4f3a,0xd8d0e8,0x5b6b8a,0x9a7a5a][Math.floor(RN()*5)]])}});
  var key=k+"~"+(VARN++),Q={};for(var q in P)Q[q]=P[q];
  Q.base=k;Q.fl=[W,D];Q.iw=iw;Q.sites=sites;Q.bx=bx;Q.st2=st2;Q.yd=P.yd;
- if(st2){Q.stair=[stc[0]+cw/2-1,stc[1]];Q.n="Two-story "+P.n.toLowerCase()}
+ if(st2){if(GEN>=9){Q.stair=[stc[0],stc[1]+cd/2-.85];Q.stairX=1}else Q.stair=[stc[0]+cw/2-1,stc[1]];Q.n="Two-story "+P.n.toLowerCase()}
  var area=W*D/(P.fl[0]*P.fl[1])*(st2?1.4:1);Q.price=Math.round(P.price*area/5)*5;Q.buy=Math.round(P.buy*area/100)*100;
  PROP[key]=Q;return key}
 function fillRow(blk,front,depth,first){var f=front?1:-1,edge=front?blk.z1:blk.z0,cur=blk.x0+1,wt=(GEN>=2?BTYPES2:BTYPES)[blk.t]||BTYPES.suburb,guard=0;

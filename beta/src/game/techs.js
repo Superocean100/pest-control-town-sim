@@ -26,7 +26,7 @@ function dropStop(id){var t=CO.staff.find(function(x){return x.id===id});if(!t||
 function techCap(){return garageCap()}
 /* training: raise one stat by a star (it raises every service under it) */
 function trainCost(v){return 300*v}
-function trainSvc(id,k){var s=CO.staff.find(function(x){return x.id===id});if(!s)return;techFix(s);var g=TSTATS.some(function(t){return t.k===k})?k:tstatOf(k),v=s.sx[g]||1;if(v>=5)return;var cost=trainCost(v);if(CO.money<cost)return;CO.money-=cost;ledAdd("Tech training",-cost);s.sx[g]=v+1;s.wage+=6;techFix(s);SFX.play("level");save();menu(tab)}
+function trainSvc(id,k){var s=CO.staff.find(function(x){return x.id===id});if(!s)return;techFix(s);var g=TSTATS.some(function(t){return t.k===k})?k:tstatOf(k),v=s.sx[g]||1;if(v>=5)return;var cost=trainCost(v);if(CO.money<cost)return buyNo("💸 Not enough money: you need "+money(cost)+".");CO.money-=cost;ledAdd("Tech training",-cost);s.sx[g]=v+1;s.wage+=6;techFix(s);SFX.play("level");save();menu(tab)}
 function starRow(s){techFix(s);return TSTATS.map(function(t){var v=s.sx[t.k]||1,sv=t.svc.length?t.svc.filter(function(k){return SVC[k]}).map(function(k){return TSVE[k]||""}).join(""):"tips & reputation";
  return `<span class="tstar" title="${t.n}: ${t.svc.length?t.svc.filter(function(k){return SVC[k]}).map(function(k){return SVC[k].n}).join(", "):"tips and reputation"}">${t.e} <b>${t.n}</b> ${"★".repeat(v)}<span class="m">${"★".repeat(5-v)} ${sv}</span></span>`}).join("<br>")}
 (function(){

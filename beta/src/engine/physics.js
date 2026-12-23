@@ -109,8 +109,8 @@ function skidClear(){SKN=0;if(SKM)SKM.count=0}
    Push the knob sideways while holding it to lock it at that level; tap it to unlock. */
 function hbBtn(on){var e=document.getElementById("hb");if(e)e.style.display=on&&!(OPT&&OPT.ctl==="pad")?"block":"none";if(!on){HBTV=0;HBL=0;HBS=0;HBK=false;var k=document.getElementById("hb");if(k)k.classList.remove("lk")}}
 (function(){var e=document.getElementById("hb");if(!e)return;var tr=e.querySelector(".hbtrack"),dn=false,x0=0,lk=false;
- function set(ev){var r=tr.getBoundingClientRect(),v=1-(ev.clientY-r.top)/r.height;HBTV=Math.max(0,Math.min(1,v));if(ev.clientX-x0>22&&!lk&&HBTV>.05){lk=true;e.classList.add("lk");haptic("light")}}
- e.addEventListener("pointerdown",function(ev){ev.preventDefault();if(lk){lk=false;e.classList.remove("lk");HBTV=0;return}dn=true;x0=ev.clientX;e.setPointerCapture&&e.setPointerCapture(ev.pointerId);set(ev)});
+ function set(ev){var r=LR(tr),q=LP(ev),v=1-(q.y-r.top)/r.height;HBTV=Math.max(0,Math.min(1,v));if(q.x-x0>22&&!lk&&HBTV>.05){lk=true;e.classList.add("lk");haptic("light")}}
+ e.addEventListener("pointerdown",function(ev){ev.preventDefault();if(lk){lk=false;e.classList.remove("lk");HBTV=0;return}dn=true;x0=LP(ev).x;e.setPointerCapture&&e.setPointerCapture(ev.pointerId);set(ev)});
  e.addEventListener("pointermove",function(ev){if(dn&&!lk)set(ev)});
  function up(){dn=false;if(!lk)HBTV=0}e.addEventListener("pointerup",up);e.addEventListener("pointercancel",up)})();
 

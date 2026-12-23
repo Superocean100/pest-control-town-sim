@@ -18,7 +18,7 @@ function sbox(w,h,d,c,x,y,z,p){var m=new T.Mesh(BG,mat(c));m.scale.set(w,h,d);m.
 
 function makeSpot(c,it){var P=PE[it.p],g=new T.Group(),s={c:c.id,it:it,p:it.p,n:it.n,x:it.x,z:it.z,ox:it.x,oz:it.z,i:!!(P.zone||P.task||P.snow||it.i),prog:0,done:false,pe:[],hp:it.hp||1,
   zone:!!P.zone,lawn:it.lawn,vx:0,vz:0,turn:0,idle:9,scat:0,g:g};
- g.position.set(s.x,(it.fl||0)*FLH,s.z);spg.add(g);
+ g.position.set(s.x,FYs(it.fl||0),s.z);spg.add(g);
  if(s.zone){s.m=new T.Mesh(ringG,new T.MeshBasicMaterial({color:P.c,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));s.m.rotation.x=-Math.PI/2;s.m.position.y=.22;g.add(s.m);
   for(var i=0;i<3;i++){var q={a:i*2.1,r:2.85,s:.5,fx:1};q.m=sbox(.35,.35,.35,P.c,0,.5,0,g);s.pe.push(q)}}
  else{s.m=new T.Mesh(mkg,new T.MeshBasicMaterial({color:s.hp>1?0xff3030:0xff9a2e,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));s.m.position.y=1.3;if(s.hp>1)s.m.scale.set(1.4,1.3,1.4);g.add(s.m)}
@@ -113,7 +113,7 @@ var SWTIP=0;function jobTick(dt){
   if(s.idle>3&&s.prog>0&&!s.zone)s.prog=Math.max(0,s.prog-.05*dt);
   /* wanderers: follow them! they scatter faster when sprayed */
   if(P.mob&&!s.zone){s.turn-=dt;if(s.turn<=0){var a=Math.random()*6.28;s.vx=Math.cos(a);s.vz=Math.sin(a);s.turn=1+Math.random()*2}
-   var dx=s.x-s.ox,dz=s.z-s.oz,dd=Math.hypot(dx,dz);if(dd>3){s.vx=-dx/dd;s.vz=-dz/dd}var sp=(s.scat?1.4:.45)*(1-s.prog*.5);s.x+=s.vx*sp*dt;s.z+=s.vz*sp*dt;s.g.position.set(s.x,(s.it.fl||0)*FLH,s.z)}
+   var dx=s.x-s.ox,dz=s.z-s.oz,dd=Math.hypot(dx,dz);if(dd>3){s.vx=-dx/dd;s.vz=-dz/dd}var sp=(s.scat?1.4:.45)*(1-s.prog*.5);s.x+=s.vx*sp*dt;s.z+=s.vz*sp*dt;s.g.position.set(s.x,FYs(s.it.fl||0),s.z)}
   if(s.idle>.5)s.scat=0;
   var f=Math.max(.15,1-s.prog*.85);
   s.pe.forEach(function(q){if(q.plant){q.m.scale.set(q.bs.x*(.6+.4*f),q.bs.y*f,q.bs.z*(.6+.4*f));return}

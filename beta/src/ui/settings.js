@@ -72,8 +72,11 @@ var SETP={
   +`<div class="m">Match screen has no cap: the game runs as fast as your display refreshes (120, 144, 240 Hz monitors). Pick a number to save battery or keep a laptop cooler.</div>`
   +ch("draw","View distance",[[60,"Near"],[80,"Medium"],[100,"Normal"],[130,"Far"]])
   +tg("save30","Battery saver","Draws 30 frames a second instead of 60.")
+  +tg("inCam","Close camera indoors","On: inside a building the camera comes in close behind you and the roof stays on. Off: the roof lifts off and the camera stays high.")
   +tg("fp","First-person view","On: see through your own eyes, and from the driver's seat when you drive. Drag the screen to look around.")
   +tg("mmFollow","Minimap follows me","On: the minimap stays centred on you as you move. Off: it shows the whole town and stays still.")+(OPT.mmFollow?ch("mmSpan","Minimap zoom",[[100,"Close"],[160,"Medium"],[260,"Far"]]):"")
+  +ch("rotDir","Phone held upright: turn the game",[[0,"↻ Right"],[1,"↺ Left"]])
+  +`<div class="m">📱 To stop the screen flipping while you play: open Control Center and turn on <b>Portrait Orientation Lock</b>. The game then always draws itself sideways. Pick the way that matches how you hold your phone.</div>`
   +tg("fps","Show frame rate")+tg("clock24","24-hour clock")+`</div>`},
  Driving:function(){return `<div class="box"><h3>🚚 Driving</h3>`
   +ch("drive","Driving",[["real","Semi-realistic"],["easy","Easy grip"]])
@@ -113,12 +116,12 @@ function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,drive:"real",lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null,calm:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,txtS:100,cb:0,rm:0,lang:"en",cfm:5000});
+var OPT_DEF=JSON.stringify({rotDir:0,inCam:1,snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,drive:"real",lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null,calm:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,txtS:100,cb:0,rm:0,lang:"en",cfm:5000});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */
 var LAYSEL=null,LAYD=null;
-function layEdit(){mode="layout";ui.style.display="none";document.body.classList.add("lay");LAYSEL=null;
+function layEdit(){mode="layout";ui.classList.remove("ttl"),ui.style.display="none";document.body.classList.add("lay");LAYSEL=null;
  var p=document.getElementById("layp");if(!p){p=document.createElement("div");p.id="layp";document.body.appendChild(p)}layPanel();}
 function layPanel(){var p=document.getElementById("layp"),c=LAYSEL&&LAYC.filter(function(x){return x.id===LAYSEL})[0],o=c&&((OPT.lay||{})[c.id]||{});
  p.innerHTML=`<b>✏️ Edit layout</b> <span class="m">Drag a control to move it.</span>`+(c?`<div class="lrow">${c.n}: <button class="b sm" onclick="layS(-.1)">− smaller</button><b>${Math.round((o.s||1)*100)}%</b><button class="b sm" onclick="layS(.1)">+ bigger</button><button class="b sm" onclick="layR()">Reset</button></div>`:`<div class="lrow m">Tap a control to resize it.</div>`)
@@ -187,3 +190,6 @@ var FPC={n:0,t:0};
 function fpcTick(dt){if(!OPT.fps)return;FPC.n++;FPC.t+=dt;if(FPC.t>=.5){var f=document.getElementById("fpsc");if(f)f.textContent=Math.round(FPC.n/FPC.t)+" fps";FPC={n:0,t:0}}}
 (function(){var f=document.createElement("div");f.id="fpsc";document.body.appendChild(f)})();
 applyAll();
+
+/* the turn direction applies right away */
+var AA9=applyAll;applyAll=function(){AA9.apply(this,arguments);if(typeof rs==="function")rs()};

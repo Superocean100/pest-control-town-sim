@@ -49,7 +49,7 @@ function logoDraw(){var c=document.getElementById("lgc");if(!c)return;var x=c.ge
 function logoSet(px,py,v){if(px<0||py<0||px>=LOGOW||py>=LOGOW)return;LOGOBUF[py*LOGOW+px]=v;if(LOGOMIR)LOGOBUF[py*LOGOW+(LOGOW-1-px)]=v}
 function logoFill(px,py,v){var t=LOGOBUF[py*LOGOW+px];if(t===v)return;var st=[[px,py]];while(st.length){var p=st.pop(),i=p[1]*LOGOW+p[0];if(p[0]<0||p[1]<0||p[0]>=LOGOW||p[1]>=LOGOW||LOGOBUF[i]!==t)continue;LOGOBUF[i]=v;st.push([p[0]+1,p[1]],[p[0]-1,p[1]],[p[0],p[1]+1],[p[0],p[1]-1])}}
 function logoBind(){var c=document.getElementById("lgc");if(!c||c._b)return;c._b=1;logoDraw();var down=false;
- function at(e){var r=c.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*LOGOW),Math.floor((e.clientY-r.top)/r.height*LOGOW)]}
+ function at(e){var r=LR(c),q=LP(e);return [Math.floor((q.x-r.left)/r.width*LOGOW),Math.floor((q.y-r.top)/r.height*LOGOW)]}
  function paint(e){var p=at(e),v=LOGOTOOL==="erase"?0:LOGOC;if(LOGOTOOL==="fill"){logoFill(p[0],p[1],v);if(LOGOMIR)logoFill(LOGOW-1-p[0],p[1],v)}else logoSet(p[0],p[1],v);logoDraw()}
  c.addEventListener("pointerdown",function(e){e.preventDefault();down=true;logoPush();c.setPointerCapture&&c.setPointerCapture(e.pointerId);paint(e)});
  c.addEventListener("pointermove",function(e){if(down&&LOGOTOOL!=="fill"){e.preventDefault();paint(e)}});

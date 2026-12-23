@@ -91,7 +91,7 @@ function mpApply(m){var sidx=spots.map(function(x){var c=custById(x.c);return c&
  CO.cust.forEach(function(c){var o=c.job&&oldI[c.id+"/"+c.job.day];if(o)c.job.list.forEach(function(i,j){if(o[j])i.i=1})});
  spots.forEach(function(x,j){var c=custById(x.c);if(c&&c.job&&sidx[j]>=0&&c.job.list[sidx[j]])x.it=c.job.list[sidx[j]]});
  if(keepF&&CO.fleet[drvT]){CO.fleet[drvT].x=keepF.x;CO.fleet[drvT].z=keepF.z;CO.fleet[drvT].h=keepF.h}
- if(!MP.ready){MP.ready=true;ui.style.display="none";begin();toast("🤝 Joined "+(MP.info.hostName||"the host")+"'s company");return}
+ if(!MP.ready){MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();toast("🤝 Joined "+(MP.info.hostName||"the host")+"'s company");return}
  if(CO.fleet.length!==nf0||CO.fleet.some(function(f,i){return paints[i]!==f.paint+f.t})){clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)})}
  else CO.fleet.forEach(function(f,i){if(i===drv||peerDriving(i))return;var g=FL[i];if(g){g.position.set(f.x,0,f.z);g.rotation.y=f.h}});
  fleetMarks();updateBaseSigns();resizeInv();
@@ -199,13 +199,13 @@ function mpJoin(code){show(`<div class="box"><h2>Joining ${code}…</h2><div cla
  .catch(function(e){MP.on=false;mpScreen(e.message==="Failed to fetch"?"Can't reach the multiplayer server. Check your internet.":e.message)})}
 /* the world's cloud backup answered: carry on with your saved company, or start a new one */
 function mpLoaded(d){if(MP.ready)return;var I=MP.info,mine=I.hostId===mpId(),o=null;try{o=d&&JSON.parse(d)}catch(e){}if(o&&o.v>=3)o=migrate(o);else o=null;
- if(o){CO=o;MP.ready=true;ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});if(MP.mode==="versus")mpClaimSend();toast("☁️ Welcome back, "+mpName()+"! Your company was restored.");return}
+ if(o){CO=o;MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});if(MP.mode==="versus")mpClaimSend();toast("☁️ Welcome back, "+mpName()+"! Your company was restored.");return}
  if(MP.mode==="versus"&&!mine){setTimeout(vsFresh,1500);return}
- fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:I.mode};if(I.mode==="coop")CO.party={};MP.ready=true;ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day})}
+ fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:I.mode};if(I.mode==="coop")CO.party={};MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day})}
 /* every minute (and each new day) your world save is backed up to the server under your username */
 function mpBackup(){if(!MP.ready||coopGuest()||!CO)return;save();var d=JSON.stringify(CO);if(d.length<1030000)mpSend({t:"store",data:d})}
 /* a new versus company starts once we know which customers the others already have */
-function vsFresh(){var I=MP.info;fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:"versus"};MP.ready=true;ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});mpClaimSend();toast("🥊 Versus world "+MP.code+": win the town's customers!")}
+function vsFresh(){var I=MP.info;fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:"versus"};MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});mpClaimSend();toast("🥊 Versus world "+MP.code+": win the town's customers!")}
 /* in-game Party tab */
 function partyHtml(){if(!MP.on)return `<div class="box"><h3>🌐 Multiplayer</h3><p class="m">You're playing solo. Multiplayer worlds are started from the title screen.</p></div>`;
  var ps=[{id:MP.me.id,name:MP.me.name+" (you)",slot:MP.me.slot,host:MP.me.host}].concat(Object.keys(MP.peers).map(function(k){return MP.peers[k]}));

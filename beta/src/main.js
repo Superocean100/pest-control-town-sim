@@ -6,7 +6,7 @@ var BOOT=loadSave();
 function moveSave(){var c=BOOT?exportCode():"";location.href=HOME_URL[CHANNEL]+(c?"#move="+encodeURIComponent(c):"")}
 function begin(){CLOUD.live=true;logEv("begin day "+CO.day+" seed "+CO.seed+" ms "+MS+" gen "+GEN);ensure(CO);needLots();while(CO.bases.length<BASEL.length)CO.bases.push(0);resizeInv();dress();_heldK=null;document.getElementById("game").style.display="block";clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)});reelIn(1);swathReset();buildDrops();buildPiles();
  for(var i in CO.owned)if(CO.owned[i].c)recolor(BL[LOTS[i].bi],CO.owned[i].c);
- pl.position.set(CO.pp[0],0,CO.pp[1]);pl.visible=true;drv=-1;cy=CO.pp?Math.atan2(CO.pp[0]-HQ.x,CO.pp[1]-HQ.z):Math.PI;spawn();fleetMarks();updateBaseSigns();rebar();mode="play";ui.style.display="none"}
+ pl.position.set(CO.pp[0],0,CO.pp[1]);pl.visible=true;drv=-1;cy=CO.pp?Math.atan2(CO.pp[0]-HQ.x,CO.pp[1]-HQ.z):Math.PI;spawn();fleetMarks();updateBaseSigns();rebar();mode="play";ui.classList.remove("ttl"),ui.style.display="none"}
 function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5")}catch(e){}
  var moved=/github\.io$/.test(location.hostname)?`<div class="box warn"><h3>🚚 The game has moved!</h3><p>Tap below to open the new home${BOOT?" and bring your company with you":""}. Then add the new page to your Home Screen (Share → Add to Home Screen) and delete this old icon.</p><button class="b p w" onclick="moveSave()">Move to the new home${BOOT?" with my save":""}</button></div>`:"";
  ttlMain(moved)}

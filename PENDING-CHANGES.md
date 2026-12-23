@@ -159,6 +159,15 @@ Beta is numbered **b-1.0** (owner decided 2026-12-22; live beta is LB-0.05 and b
 - Country lots have fixed numbers (LOTN + chunk spiral number × 24 + n) so saves and multiplayer agree.
 - Product names are parody names now; change them further before any store release.
 
+- 🪜 Stairs you walk up and down for real (no button); stairs in new houses no longer block hallways or doorways.
+- 🏙️ Office towers: an elevator in the lobby goes to every floor, with jobs on floors 2-4.
+- 🏠 Pitched roofs on houses in new worlds.
+- 🎥 Close camera indoors: the camera comes in behind you and the roof stays on (Settings → Display, can turn off).
+- 📱 Always sideways: with Portrait Orientation Lock on, the game stays landscape. New setting picks which way it turns.
+- 🖼️ Fixed: the title screen stayed on top of the game after pressing Continue.
+- 👥 Clients page shows each visit's full price and what's due today (the old "a day" figure was an average and looked like the pay).
+- 💸 Buying something you can't afford or haven't unlocked now tells you why.
+
 ## Owner's beta reports (2026-12-22), agreed plan for 1.0
 Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 17 of 40 runs + 20 multiplayer configs).
 - Bugs: power lines in roads; pulling the stick down reverses the truck → left-side semi-clear steering wheel; map/minimap roads that don't connect; minimap won't scroll in endless; trees you can drive through; snow texture glitch.

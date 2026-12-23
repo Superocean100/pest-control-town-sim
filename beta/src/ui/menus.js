@@ -1,7 +1,7 @@
 /* In-game phone + Office + Shop menus (plain DOM, only rebuilt when opened or changed) */
 var ui=document.getElementById("ui"),shopCat="all";
 function show(h){ui.classList.remove("ttl");var y=ui.style.display==="block"?ui.scrollTop:0;ui.innerHTML=h;ui.style.display="block";ui.scrollTop=y}
-function resume(){ui.style.display="none";mode="play";SFX.play("click")}
+function resume(){ui.classList.remove("ttl");ui.style.display="none";mode="play";SFX.play("click")}
 function btn(l,on,fn,p){return `<button class="b${p?" p":""}" ${on?"":"disabled"} onclick="${fn}">${l}</button>`}
 function row(a,b){return `<div class="row"><span>${a}</span><span>${b}</span></div>`}
 function bar(p,c){return `<div class="g big"><i style="width:${Math.round(Math.max(0,Math.min(1,p))*100)}%;background:${c||"#6fcf74"}"></i></div>`}
