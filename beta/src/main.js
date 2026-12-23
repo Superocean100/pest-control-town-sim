@@ -13,9 +13,9 @@ function title(){mode="title";var old=false;try{old=!!localStorage.getItem("pcs5
 function cont(){CO=BOOT;if(TOWN_SEED!==CO.seed||MS!==(CO.ms||1)||GEN!==(CO.gen||1))buildTown(CO.seed,{ms:CO.ms||1,gen:CO.gen||1});if(!CO.opt)CO.opt=1;SFX.unlock();begin();if(CO.tut>=0&&CO.tut<TUT.length)toast("Welcome back!")}
 /* New world: pick the map size. Each step up adds another Supply Store and shopping district (with 3 more company properties). */
 var SETMS=1;
-function setup(){mode="title";SETWT=8;var n=SETMS;show(`<div class="box setup"><h2>🌎 New world</h2><label>Map size: <b>${n}×</b></label>
+function setup(){mode="title";SETWT=8;var n=SETMS;show(`<div class="box setup"><h2>🌎 New world</h2><label>Starting town size: <b>${n}×</b></label>
  <input type="range" min="1" max="3" step="1" value="${n}" oninput="SETMS=+this.value;setup()">
- <div class="m">♾️ Every world is endless: drive any direction and new suburbs, city centres, farms, orchards, lakes, wooded mountains with log cabins, golf courses and shops keep appearing. Map size sets how big your starting town is.</div>
+ <div class="m">♾️ Every world is endless: drive any direction and new suburbs, city centres, farms, orchards, lakes, wooded mountains with log cabins, golf courses and shops keep appearing. Starting town size sets how big the town you start in is: bigger towns have more Supply Stores, shopping districts and traffic. The world around it is endless either way.</div>
  <label>World seed <span class="m">(blank = random)</span></label><input id="seedin" class="seedin" value="${SETSEED.replace(/"/g,"")}" placeholder="e.g. 12345 or bugtown" oninput="SETSEED=this.value" maxlength="24">
  <div class="m">${n===1?"Classic town (about 9-16 blocks).":n===2?"Twice as wide: about 4× the area. ":"Three times as wide: about 9× the area. Best on newer phones. "}</div>
  <p>Every town gets:<br>🧪 ${n} Supply Store${n>1?"s":""} (products)<br>👕 ${n} Workwear store${n>1?"s":""} (clothes & belts)<br>🔧 ${n} Equipment store${n>1?"s":""}<br>🚚 ${n} Truck dealer${n>1?"s":""}<br>🏡 ${n} Real estate office${n>1?"s":""}<br>🏭 ${3*n} company properties to buy (3 sizes)</p>
