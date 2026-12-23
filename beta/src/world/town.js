@@ -97,14 +97,14 @@ function houseVar(k){var P=PROP[k],big=k==="mansion",sh=k==="shack";
  function nm(n){cnt[n]=(cnt[n]||0)+1;return cnt[n]>1?n+" "+cnt[n]:n}
  /* stairs go in a front corner cell, away from the front door */
  var stc=null;if(st2){stc=cells.filter(function(c){return c[3]===rows-1&&c[2]!==Math.floor(cols/2)})[0]||cs[0]}
- cs.forEach(function(c,i){var n=g[i%g.length];sites.push([nm(n),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n]])});
- if(st2){cnt={};shuf(cells.slice()).forEach(function(c,i){var n=up[i%up.length];sites.push([nm("Upstairs "+n.toLowerCase()).replace("Upstairs bathroom","Upstairs bath"),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n],1])})}
+ var rc10=[],up10=[];cs.forEach(function(c,i){var n=g[i%g.length];if(GEN>=10)rc10.push([c[0],c[1],n]);sites.push([nm(n),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n]])});
+ if(st2){cnt={};shuf(cells.slice()).forEach(function(c,i){var n=up[i%up.length];if(GEN>=10)up10.push([c[0],c[1],n]);sites.push([nm("Upstairs "+n.toLowerCase()).replace("Upstairs bathroom","Upstairs bath"),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n],1])})}
  /* outside spots keep their kind, moved to the new walls */
  P.sites.forEach(function(s){if(ROOMS[s[0].replace(/^Master /,"")]||/Kitchen|Bedroom|Bathroom|cellar/.test(s[0]))return;var ox=s[1],oz=s[2],ohw=P.fl[0]/2,ohd=P.fl[1]/2;
   var nx=Math.abs(ox)>=ohw-.2?Math.sign(ox)*(hw+(Math.abs(ox)-ohw)):ox*sx,nz=Math.abs(oz)>=ohd-.2?Math.sign(oz)*(hd+(Math.abs(oz)-ohd)):oz*sz;sites.push([s[0],nx,nz,s[3]])});
  var bx=[];cells.forEach(function(c){if(stc&&c===stc)return;if(RN()<.7){var w=rr(1.4,2.4),d=rr(.7,1);bx.push([c[0]-cw/2+w/2+.4,c[1]-cd/2+d/2+.4,w,rr(.7,1.6),d,[0x8a8f99,0x6b4f3a,0xd8d0e8,0x5b6b8a,0x9a7a5a][Math.floor(RN()*5)]])}});
  var key=k+"~"+(VARN++),Q={};for(var q in P)Q[q]=P[q];
- Q.base=k;Q.fl=[W,D];Q.iw=iw;Q.sites=sites;Q.bx=bx;Q.st2=st2;Q.yd=P.yd;
+ Q.base=k;Q.fl=[W,D];Q.iw=iw;Q.sites=sites;Q.bx=bx;Q.st2=st2;Q.yd=P.yd;if(GEN>=10){Q.rc10=rc10;Q.up10=up10;Q.cw=cw;Q.cd=cd;Q.gap=gap;Q.stc=stc}
  if(st2){if(GEN>=9){Q.stair=[stc[0],stc[1]+cd/2-.85];Q.stairX=1}else Q.stair=[stc[0]+cw/2-1,stc[1]];Q.n="Two-story "+P.n.toLowerCase()}
  var area=W*D/(P.fl[0]*P.fl[1])*(st2?1.4:1);Q.price=Math.round(P.price*area/5)*5;Q.buy=Math.round(P.buy*area/100)*100;
  PROP[key]=Q;return key}

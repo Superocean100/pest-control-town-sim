@@ -76,7 +76,7 @@ var CPROB={suburb:.9,rural:.55,forest:.28,lake:.6};
 function nearLake(x,z){for(var a=0;a<8;a++){var px=x+Math.cos(a*.785)*38,pz=z+Math.sin(a*.785)*38;if(bio(px,pz).l>.5)return [px,pz]}return null}
 /* lay out this chunk's lots. place(key,x,z,f,drive,blk) is called for each one; returns the lot rectangles */
 function planChunk(cx,cz,C,place){var TKS=typeof tracksNear==="function"&&countryOn()?tracksNear(cx,cz):[];C.trk=null;
- var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=[],golf=!TKS.length&&h2(cx,cz,wsd()+21)<.045,SHOPK=golf||typeof chunkShop!=="function"?null:chunkShop(cx,cz),j=0,blk={name:regionName(cx,cz),t:"suburb"};
+ var x0=cx*CS,z0=cz*CS,x1=x0+CS,z1=z0+CS,rects=[],golf=!TKS.length&&h2(cx,cz,wsd()+21)<(typeof golfP==="function"?golfP(cx,cz):.045),SHOPK=golf||typeof chunkShop!=="function"?null:chunkShop(cx,cz),j=0,blk={name:regionName(cx,cz),t:"suburb"};
  /* a racetrack's square: nothing else is built on it; the grandstand lot belongs to the chunk at its centre */
  TKS.forEach(function(T0){rects.push([T0.x0,T0.z0,T0.x1,T0.z1]);C.trk=T0;if(T0.cx===cx&&T0.cz===cz){var P=PROP[T0.prop];place(T0.prop,T0.X,T0.z0+4+P.fl[1]/2,1,null,{name:regionName(cx,cz),t:"rural"});j++}});
  /* a lot belongs to the chunk its stretch of road is in, and may reach into the next chunk sideways */

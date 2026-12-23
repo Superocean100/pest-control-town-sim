@@ -181,3 +181,13 @@ Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 1
 - Equipment brands with parody names (e.g. Milwaukee → Mississippi), hundreds of options (sprayers, backpacks, spreaders...).
 - 100 more achievements into the late game.
 - Always-endless worlds: inner city, suburbs, country, deep wooded mountains with rare log cabins, lakes; shops appear as you explore; every new home/business joins the real estate list; more property types.
+
+## World version 10 (new worlds only; older worlds unchanged)
+- 🏘️ A town every 1.2–1.8 km: big cities with skylines, mid-size towns, small farm towns (church, gas station, diner), hamlets and crossroads stops (gas, diner, motel). You're never more than about 2 minutes' drive from the next one.
+- 🏙️ Skyscrapers are now common downtown in big cities (they were very rare before), with more offices, apartments and plazas in towns.
+- 🏢 Branch offices: every town and city has one for sale in Real estate (from $7,500 / $18,750 / level 4+). Each adds garage spaces for more trucks and techs.
+- 🛒 Every town has customers, and more often a supply shop, dealer or other shop to discover.
+- 🏕️ Lake camps: campgrounds now sit on a pond shore with a boat ramp and bait shop; marinas on lake shores; fairgrounds near farm towns; golf courses and racetracks more often near towns.
+- 🪧 Signposts at country roads point to the nearest town ("Maple Falls (town) · 0.9 km NE").
+- 🗺️ Map shows town and city names (small places when zoomed in), branch offices, and an arrow to the nearest town when it's off the map. Labels no longer pile on top of each other.
+- 🛋️ Furnished homes: kitchens, living rooms, bedrooms, bathrooms, laundry, offices, kids' rooms, nurseries, game rooms, gyms, libraries, wine cellars and more, upstairs too, kept clear of doorways and pest spots.
