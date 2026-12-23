@@ -95,7 +95,7 @@ NP("intlterminal",{n:"International airport terminal",e:"✈️",price:1800,buy:
 NP("cargo",{n:"Air cargo center",e:"📦",price:620,buy:0,civ:1,fl:[30,14],yd:10,pave:1,rock:1,svc:["pest","rodent","bird","rock","outdoor","veg","snow"],
  sites:sites4(30,14,["Loading docks","rodent pigeon"],["Cold storage","rodent roach"],["Dispatch office","ant roach"],["Pallet yard","wasp spider"])});
 NP("ctower",{n:"Air traffic control tower",e:"🗼",price:340,buy:0,civ:1,fl:[8,8],yd:6,pave:1,rock:1,svc:["pest","rodent","bird","rock","snow"],
- sites:[["Tower cab",0,0,"fly spider ladybug"],["Stairwell",-2.5,1,"spider cricket"],["Equipment room",2.5,1.5,"rodent silverfish"],["Base plantings",0,-5,"ant wasp"]]});
+ sites:[["Tower cab",0,0,"fly spider boxelder"],["Stairwell",-2.5,1,"spider cricket"],["Equipment room",2.5,1.5,"rodent silverfish"],["Base plantings",0,-5,"ant wasp"]]});
 WALLC.airfield=[0xd8d0c0,0xc8d0d8];WALLC.intlterminal=[0xe8eef2,0xd8e0e8];WALLC.cargo=[0xc8ccd0,0xb0b8c0];WALLC.ctower=[0xd8d8d8];
 ["airfield","intlterminal","cargo","ctower"].forEach(function(k){ROOFC[k]=[0x5a5a62,0x4a4a52];NAMES[k]=[PROP[k].n];PROP[k].svc=PROP[k].svc.filter(function(v){return typeof SVC==="undefined"||SVC[v]})});
 /* version 12 copies of the regional terminal and hangar, furnished (older worlds keep theirs exactly as they were) */

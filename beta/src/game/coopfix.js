@@ -44,3 +44,14 @@ setInterval(function(){if(!coopGuest()||!MP.hostOn)return;for(var k in GTK){if(G
 /* a guest sees new trailers, mowers on them and logos right away */
 var MAP1=mpApply;mpApply=function(m){var sig=function(f){return JSON.stringify([f.trl&&f.trl.t,f.trl&&f.trl.mow,f.dl>0])},a=CO&&CO.fleet?CO.fleet.map(sig):[],l=CO&&CO.logo;MAP1(m);
  CO.fleet.forEach(function(f,i){if(a[i]!==undefined&&a[i]!==sig(f)&&FL[i])trailerLook(i)});if(l!==CO.logo){LOGOURL="";LOGOTEX=null;logoTrucks()}};
+
+/* Versus: two companies can't keep the same client. A signed client beats a call; if both have it the same way,
+   the player whose id sorts first keeps it. New calls and sign-ups are shared right away instead of every 5 seconds. */
+function mpSettle(from,m){if(!MP.on||MP.mode!=="versus"||!CO||!MP.me||!m.cu)return;var C={},A={},first=String(MP.me.id)<String(from),lost=[],n=CO.leads.length+CO.calls.length;
+ m.cu.forEach(function(l){C[l]=1});(m.lots||[]).forEach(function(l){A[l]=1});
+ var keep=function(l){return !(C[l.lot]||(A[l.lot]&&!first))};CO.leads=CO.leads.filter(keep);CO.calls=CO.calls.filter(keep);
+ if(!first)CO.cust=CO.cust.filter(function(c){if(!C[c.lot]||c.emg||CO.owned[c.lot])return true;lost.push(c);return false});
+ lost.forEach(function(c){rmSpots(c.id);if(CO.wp===c.id)CO.wp=null});
+ if(lost.length){var p=MP.peers[from];toast("🥊 "+lost[0].name+(lost.length>1?" and "+(lost.length-1)+" more":"")+" signed with "+((p&&p.name)||"the other company")+" first");updateSigns();save()}
+ if((lost.length||n!==CO.leads.length+CO.calls.length)&&mode==="menu"&&(tab==="Jobs"||tab==="Clients"))menu(tab)}
+["genCalls","acc","acceptCall"].forEach(function(n){var f=window[n];window[n]=function(){var r=f.apply(this,arguments);if(MP.on&&MP.mode==="versus")MP.claimT=0;return r}});

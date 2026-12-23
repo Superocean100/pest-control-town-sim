@@ -3,6 +3,12 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "🔧 Latest fixes: the game fills the whole iPhone screen, works better when the phone is held upright, and the frame rate counter sits in the top right corner.",
+  "🤝 Co-op: everything a friend does for your company now sticks, including trailers, skids, tech training, client gifts, yard waste, the company name and logo, and golf and race prizes.",
+  "🛩️ Ending the day can no longer crash because of a client at an airport control tower, and reputation stops at 100. In versus, two companies can no longer sign the same client.",
+  "🏁 Races give the place you really finished in, rivals steer around you, and golf putting is easier to judge.",
+  "🚚 You can sell a truck, new trucks no longer park inside each other, de-icer haulers can be filled, and in spring plows go back to the shop until winter.",
+  "📷 The camera stays out of buildings, it no longer snows or rains indoors, and five missing sounds are in.",
   "🌍 Endless worlds: every new world keeps going in every direction, loaded in chunks around you. Type a seed to share the exact same world with a friend.",
   "🗺️ Explored land never changes: land, roads, buildings and trees stay exactly the same when you come back. Jobs, pests, weather and traffic still change.",
   "🏙️ Towns and cities out in the world, each with its own name, welcome sign, shops and customers. The Town & city size slider (1×–10×) makes big cities with skylines of tall towers.",

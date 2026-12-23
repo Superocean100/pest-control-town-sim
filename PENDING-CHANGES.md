@@ -19,3 +19,6 @@ Found by playing the 1.0 game by hand (2026-12-23). The owner chose to keep the 
 - 💬 Pop-ups no longer cover the golf and race bars, and several texts were corrected.
 - 🤝 Co-op: everything a guest does for the company now sticks. Trailers, mowers on trailers, skids, tech training, client gifts and plans, yard waste, company name and logo, and golf and race prizes used to disappear a few seconds later. "Are you sure?" questions show on the phone of whoever tapped, not the host's.
 - ⛳ Your own golf card, race records and planned route are yours in co-op.
+- 🛩️ A client at an airport control tower could crash the end of the day (its room listed a pest that isn't in the game). Fixed, and an unknown pest name can no longer crash a night.
+- ⭐ Reputation no longer goes over 100.
+- 🥊 Versus: two companies can no longer end up with the same client. Whoever signed first keeps it, and new clients are shared between players right away.
