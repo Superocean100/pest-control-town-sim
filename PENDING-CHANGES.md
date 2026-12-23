@@ -209,3 +209,20 @@ Order: bugs, then quick wins, then the big ideas, then stress tests (remaining 1
 - 🏃 Jump (J or the ⤒ button) and sprint (hold Shift or tap 🏃, with a stamina ring) when walking.
 - 🚚 Tech profiles: tap a tech in Crew to see their skills, stops and wage, and choose which truck they drive (or Auto).
 - ✈️ Fix: airports no longer froze worlds made before version 12.
+
+## World version 14: real 9-hole golf courses (new worlds only; older worlds unchanged)
+- ⛳ Golf courses just outside almost every town and city, the starting town and many villages: 9 holes (par about 33) with tee boxes, striped fairways, greens with flags, sand bunkers, ponds, cart paths, tree lines, a clubhouse, a parking lot and a drive out to the road.
+- 🏌️ Golf mini game: walk onto a course and tap "⛳ Play 9 holes". Aim with ◀ ▶ (or A / D), tap Swing to start the power meter and tap again to hit (Space works too). Driver, iron, wedge and putter are picked for the distance; tap Club to change. Water and out of bounds cost a stroke.
+- 🏆 Play against friends in multiplayer: everyone's score shows as you play, and the winner is announced when all of you finish. Scorecard at the end, your best round is saved, and the club pays a prize for your first round each day.
+- 🧑‍🌾 The golf course is a client with 35+ spots to treat (greens, fairways, tee boxes, bunker edges, pond banks, clubhouse), but it only calls a company with a reputation of 60 or more.
+
+## Quality of life
+- ↩️ Undo: a 10-second "Undo" after letting a tech go or selling a spray skid.
+- 🧭 Plan route: one tap in the Jobs tab orders today's stops into the shortest drive (emergencies first), shows the order, and the GPS moves to the next stop by itself as you finish each one.
+- ⚠️ Missing products: each morning, a warning (and a box in the Jobs tab) if a client due today has a pest you have no product for in storage, your trucks or your pockets.
+- 🧭 Compass on the minimap, and the name of the street you're on under it (town streets, county roads, highways). Can be turned off in Settings.
+- 💾 A small save icon flashes when the game saves.
+- 📸 Photo mode (Settings, or Shift+P): hides the HUD so you can take a clean picture. On iPhone, press and hold the picture to save it to Photos.
+
+## New product pictures
+- 🧴 Every product now has its own low-poly picture of its real container, in its label colour: gallon jugs, 2.5-gallon jugs, trigger bottles, powder tubs, granule bags, salt bags, aerosol and foam cans, gel syringes, bait stations, bulb dusters, snap traps, glue boards, mole traps, cage traps, bird spikes, mesh rolls, backpack misters and steamers. Wasp spray is a can now, not a fire extinguisher.

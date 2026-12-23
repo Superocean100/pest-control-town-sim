@@ -256,3 +256,32 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 #jmp{width:58px;height:58px;right:calc(124px + var(--sr));bottom:calc(var(--sb) + 102px);background:#4a7a3a;font-size:20px;line-height:1;flex-direction:column}
 #spr{width:52px;height:52px;right:calc(128px + var(--sr));bottom:calc(var(--sb) + 172px);font-size:18px;line-height:1;flex-direction:column;border-color:#fff8}#spr.on{border-color:#ffd54a;box-shadow:0 0 12px #ffd54a}
 #jmp small,#spr small{font-size:9px;font-weight:700}
+
+/* golf */
+#gfb{display:none;position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translateX(-50%);padding:10px 22px;border-radius:22px;border:2px solid #fff;background:#2f8a3a;color:#fff;font:900 16px system-ui;z-index:7}
+#gfh{display:none;position:fixed;left:50%;top:calc(var(--st,0px) + 96px);transform:translateX(-50%);padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:700 14px system-ui;z-index:6;pointer-events:none;white-space:nowrap;text-align:center}
+#gfc{display:none;position:fixed;left:50%;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);gap:10px;z-index:8}
+#gfc button{min-width:58px;height:58px;border-radius:16px;border:2px solid #fff;background:rgba(20,60,30,.85);color:#fff;font:900 18px system-ui;touch-action:none}
+#gfc #gfsw{min-width:110px;background:#2f8a3a}
+.gpw{position:relative;width:240px;height:14px;margin:6px auto 2px;border-radius:7px;background:#333;overflow:hidden}
+.gpw i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7ee08a,#ffe14a,#ff6a4a)}
+.gpw u{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fff}
+table.gsc{width:100%;border-collapse:collapse;margin:6px 0}table.gsc td,table.gsc th{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left}
+body.golfing #act,body.golfing #jmp,body.golfing #spr,body.golfing #pump,body.golfing #noz,body.golfing #bar,body.golfing #stick,body.golfing #hint,body.golfing #endb{display:none!important}
+
+/* quality of life */
+#undo{display:none;position:fixed;left:50%;bottom:calc(var(--sb) + 150px);transform:translateX(-50%);padding:8px 10px 8px 16px;border-radius:14px;background:rgba(20,20,24,.9);color:#fff;font:700 14px system-ui;z-index:60;white-space:nowrap}
+#undo button{margin-left:10px;padding:6px 12px;border-radius:10px;border:0;background:#ffe14a;color:#222;font:900 14px system-ui}
+#stn{display:none;position:absolute;right:calc(8px + var(--sr));top:calc(var(--st) + 170px);max-width:180px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.5);color:#fff;font:700 11px system-ui;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:5}
+#svf{position:fixed;right:calc(14px + var(--sr));bottom:calc(var(--sb) + 10px);font-size:18px;opacity:0;pointer-events:none;z-index:9}
+#svf.on{animation:svf 1.4s ease-out}@keyframes svf{0%{opacity:0}15%{opacity:.9}70%{opacity:.9}100%{opacity:0}}
+#pho{display:none;position:fixed;right:calc(16px + var(--sr));bottom:calc(var(--sb) + 16px);gap:10px;z-index:70}
+#pho button{width:60px;height:60px;border-radius:30px;border:3px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:26px}
+#phv{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font:700 15px system-ui}
+#phv img{max-width:92vw;max-height:70vh;border-radius:10px}#phv button{padding:10px 26px;border-radius:14px;border:0;font:900 16px system-ui}
+body.photo #hud,body.photo #mm,body.photo #bar,body.photo #act,body.photo #jmp,body.photo #spr,body.photo #pump,body.photo #noz,body.photo #stick,body.photo #hint,body.photo #endb,body.photo #stn,body.photo #tut,body.photo #thl,body.photo #rcb,body.photo #gfb,body.photo #drs,body.photo #hb,body.photo #tr,body.photo .beta,body.photo #toast{display:none!important}
+
+/* product pictures */
+img.pic{width:1.25em;height:1.25em;vertical-align:-.25em;image-rendering:auto}
+.mi img.pic{width:1.15em;height:1.15em;vertical-align:middle}
+.lbe img.pic{width:30px;height:30px}

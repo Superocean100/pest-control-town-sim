@@ -87,7 +87,7 @@ function shopHtml(){var e=EVT[CO.evt],h=`<div class="box store"><h3>🧪 Supply 
  return h+`</div>`}
 function prodSheet(k){var p=PRs[k],F=FORMS[p.form],ok=canBuyP(k),pr=prodPrice(k),have=carried(k),st=stockAll(k);
  var why=!CO.lic[p.lic]?"Needs the "+LIC[p.lic].n+" license (Office)":CO.lvl<p.lvl?"Unlocks at level "+p.lvl:"";
- return `<div class="box sheet"><div class="row"><span><b style="font-size:1.1em">${F.e} ${p.n}</b><br><span class="m">${p.d} · ${F.n} (${p.size} units)</span></span><button class="b" onclick="SD=null;menu('Shop')">✖</button></div>
+ return `<div class="box sheet"><div class="row"><span><b style="font-size:1.1em">${typeof picHtml==="function"?picHtml(k):F.e} ${p.n}</b><br><span class="m">${p.d} · ${F.n} (${p.size} units)</span></span><button class="b" onclick="SD=null;menu('Shop')">✖</button></div>
  <div class="btnrow">${btn("📄 Read the label",1,`lbOpen('p','${k}')`)}</div><div class="m">You carry ${Math.round(have)} units · trucks + storage ${Math.round(st)} units</div>
  ${ok?`<div class="btnrow">${btn("Buy 1 · "+money(pr),CO.money>=pr,`buyProd('${k}',1)`,1)}${btn("Buy "+F.stack+" · "+money(pr*F.stack),CO.money>=pr*F.stack,`buyProd('${k}',${F.stack})`)}${btn("📦 Ship to storage · "+money(pr+10),CO.money>=pr+10,`buyProd('${k}',1,1)`)}</div>`:`<p class="m">🔒 ${why}</p>`}</div>`}
 
