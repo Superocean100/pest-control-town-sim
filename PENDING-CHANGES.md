@@ -1,6 +1,6 @@
 # Changes in beta waiting for the live beta
 
-Found by playing the 1.0 game by hand (2026-12-23). Version number still to be agreed with the owner.
+Found by playing the 1.0 game by hand (2026-12-23). The owner chose to keep the number b-1.0 for these; list them in the next patch notes.
 
 - 📱 The game now fills the whole iPhone screen, and the frame rate counter sits in the top right corner beside Menu (reported in game).
 - 📱 Holding the phone upright: the street name, Undo, golf bar, save flash and photo viewer turn with the game, small-screen sizes apply, and the title menu sits beside the truck.
