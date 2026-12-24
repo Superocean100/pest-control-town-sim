@@ -67,24 +67,29 @@ function applyZone(c,p,k){var d=CO.day,du=k&&PRs[k]&&PRs[k].dur;
  if(p==="lawnpre"){c.preL=d+(du||21);CO.stats.pre++}else if(p==="rockpre"){c.preR=d+(du||21);CO.stats.pre++}
  else if(p==="barrier")c.bar=d+10;else if(p==="rodstn")c.rst=d+(du||30);else if(p==="bareground"){c.preV=d+(du||60);CO.stats.pre++}else if(p==="trench")c.tr=d+(du||60);else if(p==="feed")c.health=Math.min(100,c.health+20);
  goalEv("zone");updateLawn(c.lot)}
-function finishCust(c,tech){var mult=1,E=EVT[CO.evt];
+/* days in a row this client's visit was missed (snow work has its own daily schedule) */
+function lateDays(c){return !c||c.emg||season()===3?0:c.late||0}
+function lateHit(n){return Math.min(25,10+5*n)}/* happiness lost: 15 the first missed day, then 20, then 25 */
+function finishCust(c,tech){var late=lateDays(c);var mult=1,E=EVT[CO.evt];
  if(E.pay&&E.pay.indexOf(c.prop)>=0)mult*=1.25;if(E.paySvc&&c.svc.some(function(s){return E.paySvc.indexOf(s)>=0}))mult*=1.25;
  var night=!tech&&isNight();if(night)mult*=1.2;
- var rev=Math.round(jobBase(c)*mult*(tech?.8:1+(CO.rep-50)/200)),perfect=!tech&&c.wrong===0,tip=perfect&&c.sat>=60?Math.round(rev*.15):0;
+ var rev=Math.round(jobBase(c)*mult*(tech?.8:1+(CO.rep-50)/200)),perfect=!tech&&c.wrong===0,tip=perfect&&!late&&c.sat>=60?Math.round(rev*.15):0;
  if(c.emg)rev=Math.round(rev*1.5);
  var weedy=c.job?c.job.list.filter(function(i){return PE[i.p].weed}).length:0,preOn=(c.svc.indexOf("lawn")>=0&&c.preL>=CO.day)||(c.svc.indexOf("rock")>=0&&c.preR>=CO.day);
- if(tech)c.sat=Math.min(100,c.sat+(tech.skill-3)*3+2);else c.sat=Math.min(100,c.sat+(perfect?8:3)+(preOn&&weedy<=1?5:0)+(CO.wear.top==="hivis"&&!CLOTH[CO.wear.legs].full?2:0));
+ var gain=tech?(tech.skill-3)*3+2:(perfect?8:3)+(preOn&&weedy<=1?5:0)+(CO.wear.top==="hivis"&&!CLOTH[CO.wear.legs].full?2:0);
+ if(late&&gain>0)gain/=2;/* a late visit wins back only half */c.sat=Math.max(0,Math.min(100,c.sat+gain));
+ if(late&&c.plan&&typeof cliHist==="function")cliHist(c,"⏰ Visited "+late+" day"+(late>1?"s":"")+" late");c.late=0;
  if(c.svc.indexOf("lawn")>=0)c.health=Math.min(100,c.health+6);
  logEv("job done "+c.name+" +$"+(rev+tip)+(tech?" (tech "+tech.name+")":"")+" wrong "+c.wrong);
  CO.money+=rev+tip;CO.stats.jobs++;CO.stats.earned+=rev+tip;CO.stats.earnDay+=rev+tip;goalEv("earn",null,rev+tip);
- if(!tech){CO.rep=Math.min(100,CO.rep+(perfect?3:1));addXP(perfect?30:20);goalEv("job");if(perfect){CO.stats.perfect++;goalEv("perfect")}if(night){CO.stats.night++;goalEv("night")}}
+ if(!tech){CO.rep=Math.min(100,CO.rep+(perfect&&!late?3:1));addXP(perfect?30:20);goalEv("job");if(perfect){CO.stats.perfect++;goalEv("perfect")}if(night){CO.stats.night++;goalEv("night")}}
  if(c.emg){CO.stats.emg++;addXP(40);goalEv("emg");CO.emg=null}
  c.done=true;c.job=null;if(c.plan)c.next=CO.day+c.plan;else CO.cust=CO.cust.filter(function(x){return x!==c});
  if(CO.wp===c.id)CO.wp=null;rmSpots(c.id);updateLawn(c.lot);return rev+tip}
 
 /* ---------- emergencies pop up during the day ---------- */
-function emgTick(){if(season()===3||CO.emg||CO.t>WORKEND-150||CO.t<OPEN||CO.tut>=0&&CO.tut<6)return;
- if(Math.random()>.0007)return;/* checked every frame: roughly 1-2 per day */
+function emgTick(dt){if(season()===3||CO.emg||CO.t>WORKEND-150||CO.t<OPEN||CO.tut>=0&&CO.tut<6)return;
+ if(Math.random()>=1-Math.pow(1-.0007,dt*60))return;/* by game time, not by frame: the same odds at 30, 60 or 120 fps */
  var opts=EMG.filter(function(e){return CO.lic[e.svc]});if(!opts.length)return;var e=R(opts);
  var lots=[];LOTI.forEach(function(i){if(!LOTS[i]||CO.owned[i]||CO.cust.some(function(c){return c.lot===i&&due(c)&&!c.done}))return;if(lotSvc(LOTS[i]).indexOf(e.svc)>=0)lots.push(i)});if(!lots.length)return;
  var li=R(lots),c=mk(li,[e.svc]),L=LOTS[li];c.plan=0;c.next=CO.day;c.emg={until:CO.t+150,n:e.n};c.price=Math.round(lotPrice(L)*2.2/5)*5;
@@ -101,7 +106,8 @@ function genCands(){CO.cands=[];var mx=CO.lvl>=4?5:4;for(var i=0;i<3;i++){var sk
  CO.cands.push({id:"t"+(CO.nid++),name:R(TECHN),skill:sk,spec:sp,wage:40+sk*15+rint(0,10)})}}
 function hire(i){var c=CO.cands[i];if(!c||CO.money<c.wage*3||CO.staff.length>=hireMax())return;CO.money-=c.wage*3;CO.staff.push(c);CO.cands.splice(i,1);logEv("hire "+c.name);SFX.play("cash");if(CO.staff.length>CO.fleet.length)toast("👷 "+c.name+" hired. Heads up: you have more techs than trucks, so someone will sit out. Buy a truck at the 🚚 Truck dealer.");save();menu("Office")}
 function fire(id){CO.staff=CO.staff.filter(function(s){return s.id!==id});save();menu("Crew")}
-function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s||s.skill>=5)return;var cost=150*s.skill;if(CO.money<cost)return buyNo("💸 Not enough money: you need "+money(cost)+".");CO.money-=cost;s.skill++;s.wage+=12;SFX.play("level");save();menu("Crew")}
+/* the old one-star Train is gone (skills are worked out from the five stats now): train the tech's weakest work stat instead */
+function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s)return;techFix(s);var k=TSTATS.filter(function(t){return t.svc.length}).sort(function(a,b){return (s.sx[a.k]||1)-(s.sx[b.k]||1)})[0].k;trainSvc(id,k)}
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
 /* A tech works one stop: needs the right products in the fleet's trucks */
 function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],need=[],zones=[];
@@ -159,7 +165,7 @@ function nightStart(){treat=false;SFX.spray(false);if(typeof reelIn==="function"
  toast(coopGuest()?"🌙 8 PM: closed for the day. The host wraps up the day.":"🌙 8 PM: closed for the day. Jobs are done, stores are still open. Tap 🌙 Wrap up day when you're ready.")}
 function wrapUp(){if(coopGuest()){toast("The host wraps up the day");return}if(!afterHours())return;/* only once a night */var eb=document.getElementById("endb");if(eb)eb.style.display="none";endDay()}
 function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:{},m0:CO.money}));logEv("end day "+CO.day+" money "+Math.round(CO.money));SFX.spray(false);SFX.engine(0,false);
- var rep=[],tr=0,ms=0,lost=[];
+ var rep=[],tr=0,ms=0,lost=[],missed=[];
  if(CO.emg)emgFail();
  /* techs, best first, one truck each */
  var okT=techPairs().length,crew=techPairs().map(function(p){return{s:p.s,cap:(typeof stopsNow==="function"?stopsNow(p.s):5)+(CO.eq.gps?1:0)}});
@@ -169,7 +175,7 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
   if(t){t.cap--;var r=techDo(t.s,c);if(r.ok){tr+=r.rev;rep.push("✅ "+t.s.name+" finished "+c.name+" (+"+money(r.rev)+")")}
    else{c.sat=Math.max(0,c.sat-8);c.next=CO.day+1;c.job=null;rmSpots(c.id);if(!c.plan)c._drop=1;rep.push("❌ "+t.s.name+" couldn't finish "+c.name+": "+r.why)}}
   else if(season()===3&&!c.emg){ms++;c.sat=Math.max(0,c.sat-2);c.job=null;rmSpots(c.id)}
-  else{ms++;c.sat=Math.max(0,c.sat-15);CO.rep=Math.max(0,CO.rep-4);c.next=CO.day+1;c.job=null;rmSpots(c.id);if(!c.plan)c._drop=1;
+  else{ms++;c.late=(c.late||0)+1;var hit=lateHit(c.late);c.sat=Math.max(0,c.sat-hit);missed.push(c.name+" (−"+hit+")");if(c.plan&&typeof cliHist==="function")cliHist(c,"⏰ Missed visit (−"+hit+" happiness)");CO.rep=Math.max(0,CO.rep-4);c.next=CO.day+1;c.job=null;rmSpots(c.id);if(!c.plan)c._drop=1;
    if(c.svc.indexOf("lawn")>=0)c.health=Math.max(0,c.health-10)}});
  CO.cust=CO.cust.filter(function(c){return !c._drop});/* missed one-time calls are gone */
  /* unhappy customers leave; the rival poaches the shaky ones */
@@ -181,14 +187,14 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  var w=0;CO.staff.forEach(function(s){w+=s.wage});var rn=rent(),pay=Math.min(CO.debt||0,60);CO.debt=(CO.debt||0)-pay;CO.money+=rn-w-pay;
  var earned=CO.stats.earnDay,day=CO.day,goalsDone=CO.goals.filter(function(g){return g.done}).length;
  CO.day++;CO.t=DAY0;CO.night=0;var ss=season();CO.evt=EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));winterWx();
- CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
+ CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(ss===3)c.late=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
  genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
  var nseas=season(day)!==ss?(ss===3?`<p><b>❄️ Winter has arrived!</b> <span class="m">10 days of snow and ice. Pest and lawn work stops: plow driveways and lots, de-ice, shovel walks and salt steps. Plows and de-icer rigs are at the truck dealers, snow tools at the Equipment store, and ice melt at the Supply Store.</span></p>`:`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">${season(day)===3?"The snow is over. Pest, lawn and yard work is back.":"Different pests and weeds are active now."}</span></p>`):"";
  /* costs charged during the wrap-up itself (yard waste left out, refuels, truck trouble) belong to the day that just ended */
  if(LG){LG0.inc=JSON.parse(JSON.stringify(LG.inc));LG0.exp=JSON.parse(JSON.stringify(LG.exp))}
  var NL=CO.led;if(NL&&NL!==LG&&NL.d===CO.day){["inc","exp"].forEach(function(b){for(var k in NL[b])LG0[b][k]=(LG0[b][k]||0)+NL[b][k]});CO.led={d:CO.day,m0:CO.money,inc:{},exp:{}}}
  var LGH=ledHtml(LG0,{inc:{"Rent income":rn},exp:{"Wages":w,"Loan payments":pay},net:CO.money-LG0.m0});
- show(`<div class="box daysum"><h2>🌙 Day ${day} summary</h2>${LGH}<p class="m">Jobs you finished: ${money(earned)} · Daily goals done: ${goalsDone}/3${ms?" · ⚠️ Missed visits: "+ms+" (reputation and satisfaction dropped)":""}</p>
+ show(`<div class="box daysum"><h2>🌙 Day ${day} summary</h2>${LGH}<p class="m">Jobs you finished: ${money(earned)} · Daily goals done: ${goalsDone}/3${ms?" · ⚠️ Missed visits: "+ms+" (reputation and happiness dropped)":""}</p>${missed.length?`<div class="m">⏰ Missed: ${missed.slice(0,8).join(", ")}${missed.length>8?" and "+(missed.length-8)+" more":""}</div>`:""}
  ${rep.length?`<div class="m">${rep.join("<br>")}</div>`:""}${lost.length?`<p>${lost.join("<br>")}</p>`:""}
  ${nseas}<p><b>Day ${CO.day} · ${SEAS[ss].e} ${SEAS[ss].n} (day ${seasonDay()} of ${SEASL[ss]})${ss===3?" · "+wxText():""} · ${EVT[CO.evt].n}</b><br><span class="m">${EVT[CO.evt].t}</span></p>
  <p class="m">📋 ${CO.calls.length+CO.leads.length} new clients called (${CO.leads.length} recurring) · 🥊 ${CO.rival.n}: ⭐${CO.rival.rep}</p>

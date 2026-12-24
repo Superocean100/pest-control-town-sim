@@ -33,7 +33,7 @@ function jsProp(c){var L=LOTS[c.lot],P=PROP[L.prop]||{},rk=(L.rocks||[]),me=drv>
  ${P.fl?row("Building",jsNum(jsFt(P.fl[0]*P.fl[1]))+" sq ft"+(fl>1?" · "+fl+" floors":"")):""}${row("Outside",out.join("<br>")||"No lawn or beds")}${L.lawn&&c.health!=null?row("Lawn health",Math.round(c.health)+"%"):""}
  ${rooms.length?`<div class="row jsd"><span>Places to check</span><div class="m">${rooms.join(" · ")}</div></div>`:""}
  ${custById(c.id)?row("Happiness",satFace(c.sat)+" "+Math.round(c.sat)+" / 100"):""}</div>`}
-function jsWhen(c){if(jsNew(c.id))return c.plan?"First visit tomorrow":"Today, if you accept";if(c.done)return c.plan?"Done today · next on day "+c.next:"Done today";if(due(c))return "Due today";
+function jsWhen(c){if(jsNew(c.id))return c.plan?"First visit tomorrow":"Today, if you accept";if(c.done)return c.plan?"Done today · next on day "+c.next:"Done today";if(lateDays(c))return "⏰ "+lateDays(c)+" day"+(lateDays(c)>1?"s":"")+" late";if(due(c))return "Due today";
  if(!c.plan)return c.next<=CO.day?"Waiting":"Day "+c.next;return "In "+Math.max(1,c.next-CO.day)+" day"+(c.next-CO.day>1?"s":"")+" (day "+Math.max(c.next,CO.day+1)+")"}
 function jsJob(c){var L=LOTS[c.lot],win=season()===3&&!c.emg,j=c.job&&c.job.day>=CO.day&&!c.done?c.job:null,own=ownedProds(),pr=cliProt(c),h="";
  if(j){var g={},ord=[];j.list.forEach(function(it){var o=g[it.p];if(!o){o=g[it.p]={n:0,d:0,at:[],big:0};ord.push(it.p)}o.n++;if(it.done)o.d++;if(it.hp>1)o.big=1;if(it.n!==PE[it.p].n&&o.at.indexOf(it.n)<0)o.at.push(it.n)});

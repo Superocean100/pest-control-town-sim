@@ -25,9 +25,9 @@
 
 | Slot | Holds |
 |---|---|
-| backup-v8 | LB-1.0 before the job sheet and landscape lock (2026-12-24, newest) |
-| backup-v9 | LB-1.0 before the world seed fix (2026-12-23, oldest, overwrite next) |
-| backup-v10 | LB-1.0 before the save-wipe and Back button fixes (2026-12-24) |
+| backup-v8 | LB-1.0 before the job sheet and landscape lock (2026-12-24) |
+| backup-v9 | LB-1.0 before the dealer trucks, lateness and world version 15 (2026-12-24, newest) |
+| backup-v10 | LB-1.0 before the save-wipe and Back button fixes (2026-12-24, oldest, overwrite next) |
 | backup-v11 | LB-1.0 before cloud sync on Save and exit (2026-12-24) |
 
 ## Version numbers
