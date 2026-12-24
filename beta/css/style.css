@@ -307,3 +307,11 @@ body.lefty #fpsc{right:auto;left:calc(var(--sl) + 118px)}
 body.rot #ui.ttl{align-items:flex-end}body.rot #ui.ttl .tmenu{margin:auto 2% auto auto;width:min(380px,46%)}body.rot #ui.ttl .tmenu.wide{width:min(560px,60%)}
 /* hotbar counts: keep the number inside its own slot */
 .hs .mc{right:7px;bottom:7px}
+
+/* back and close always in reach: the tab row stays at the top while a page scrolls */
+#ui .top+.tabs{position:sticky;top:0;z-index:6;background:var(--bgc);box-shadow:0 -40px 0 var(--bgc),0 5px 7px -6px #0006;padding:4px 0}
+.tabs .xg{position:sticky;left:0;z-index:4;display:flex;gap:6px;flex:0 0 auto;background:var(--bgc);padding-right:4px;box-shadow:6px 0 8px -4px #0004}
+.tabs .xg .x{position:static;box-shadow:none}
+.tabs .bk{background:#2f5d8a;border-color:#2f5d8a}
+#ui.ttl .tmenu.wide .tbk{position:sticky;top:0;z-index:5}
+.nback{position:sticky;top:0;z-index:5}

@@ -119,5 +119,5 @@ function newsTab(){newsMark();var L=PATCHES.slice(0,10);
 function newsCheck(){var seen="";try{seen=localStorage.getItem("pcs-news")||""}catch(e){}if(seen===BUILD)return false;try{localStorage.setItem("pcs-news",BUILD)}catch(e){}
  var p=PATCHES[0];if(!p)return false;
  show(`<div class="box"><h2>📰 What's new · ${patchName(p)}</h2><div class="m">${p.title} · ${patchDate(p)}</div><ul>${p.items.map(function(n){return "<li>"+n+"</li>"}).join("")}</ul><div class="btnrow"><button class="b p" onclick="window.title()">Let's go</button>${PATCHES.length>1?`<button class="b" onclick="newsAll()">Earlier updates</button>`:""}</div></div>`);return true}
-function newsAll(){show(`<div class="box"><button class="b" onclick="window.title()">◀ Back</button></div>`+newsTab())}
+function newsAll(){show(`<div class="box nback"><button class="b" onclick="window.title()">◀ Back</button></div>`+newsTab())}
 TABS.News=newsTab;newsDot();
