@@ -10,6 +10,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pest Control">
+<script>
+/* for a second or so after an update the site can serve new and old files mixed: if a game file is missing, try again */
+(function(){var K="pcs-retry",bad=false;addEventListener("error",function(e){var t=e.target;if(bad||!t||t.tagName!=="SCRIPT"||!t.src)return;bad=true;
+ var n=0;try{n=+sessionStorage.getItem(K)||0;sessionStorage.setItem(K,n+1)}catch(x){n=9}if(n<4)setTimeout(function(){location.reload()},1500)},true);
+addEventListener("load",function(){if(!bad)try{sessionStorage.removeItem(K)}catch(x){}})})();
+</script>
 <script src="src/engine/channel.js"></script>
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
