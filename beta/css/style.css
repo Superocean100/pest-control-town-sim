@@ -318,3 +318,12 @@ body.rot #ui.ttl{align-items:flex-end}body.rot #ui.ttl .tmenu{margin:auto 2% aut
 
 /* cloud save question: both saves side by side */
 .csask h2,.csask p{margin:0 0 8px}.csr{display:flex;gap:10px;margin-bottom:10px}.csc{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px}.csc .m{margin:2px 0 8px}.csc .b{margin:0}
+
+/* job sheet */
+#ui>.jsh,#ui>.jsg,#ui>.jss{max-width:860px}#ui:has(>.jsh)>.tabs{max-width:860px}
+.jsg{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.jsg>.box{flex:1 1 300px;min-width:0;margin:0}
+.jsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 12px}.jsh h3{margin:0}.jsh h3 .m{font-weight:400;font-size:.8em}.jsh .btnrow{margin:0}
+.jsg,.jss{font-size:.93em}.jsg .row{padding:4px 0}.jss .row{padding:5px 0}.box h4{margin:8px 0 0;font-size:.95em}.row.jsd{display:block}.jsdone{opacity:.6}
+.jsg .row>span:last-child{text-align:right}.jsg .row.jsd>span{text-align:left}
+.jsvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));column-gap:24px}.jsv>:last-child{flex:none;text-align:right}
+@media (max-width:360px){.jsvs{grid-template-columns:1fr}}

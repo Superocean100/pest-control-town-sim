@@ -174,7 +174,7 @@ function padTick(dt){var p=pads()[0];PADV=null;PADT=false;if(!p||OPT.ctl==="touc
  else if(mode==="menu"){if(down(12)||down(13))menuFocus(down(13)?1:-1);if(Math.abs(ly)>.2||Math.abs(ax(3))>.2)ui.scrollTop+=(ly+ax(3))*700*dt;
   if(down(0)&&document.activeElement&&ui.contains(document.activeElement)){document.activeElement.click();return}}
  ACTS.forEach(function(a){var b=padOf(a.id);if(b>=0&&a.id!=="treat"&&down(b))doAct(a.id)})}
-function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disabled]),input,textarea")),i=bs.indexOf(document.activeElement),b=bs[i<0?0:Math.max(0,Math.min(bs.length-1,i+d))];
+function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disabled]),input,textarea,.row.cli")),i=bs.indexOf(document.activeElement),b=bs[i<0?0:Math.max(0,Math.min(bs.length-1,i+d))];
  if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}}
 function padSeen(){if(!PADUSE){PADUSE=true;applyLay()}}
 addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch")toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
