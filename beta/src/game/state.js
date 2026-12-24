@@ -7,7 +7,7 @@ function slotKey(n){return n>1?"pcs6-"+n:"pcs6"}function soloKey(){return slotKe
 var SAVEKEY=soloKey();
 /* a save that is missing the basics would crash on Continue: set it aside (kept under "<key>-damaged", nothing is deleted) and treat the slot as empty */
 function saveOK(s,key){if(!s||!(s.v>=3))return false;var ok=isFinite(s.day)&&isFinite(s.money)&&isFinite(s.seed)&&Array.isArray(s.cust)&&Array.isArray(s.fleet)&&s.fleet.length>0;
- if(!ok&&key){try{if(!localStorage.getItem(key+"-damaged"))localStorage.setItem(key+"-damaged",localStorage.getItem(key));localStorage.removeItem(key)}catch(e){}logEv("damaged save set aside: "+key)}return ok}
+ if(!ok&&key){try{var raw=localStorage.getItem(key),k=key+"-damaged",i=2;while(localStorage.getItem(k)!=null&&localStorage.getItem(k)!==raw)k=key+"-damaged"+i++;if(raw!=null){localStorage.setItem(k,raw);if(localStorage.getItem(k)===raw)localStorage.removeItem(key)}}catch(e){}logEv("damaged save set aside: "+key)}return ok}
 function slotInfo(n){try{var s=JSON.parse(localStorage.getItem(slotKey(n)));if(s&&s.v>=3&&saveOK(s,slotKey(n)))return {town:s.town||"",day:s.day,money:s.money,lvl:s.lvl,gen:s.gen}}catch(e){}return null}
 function useSlot(n){SLOT=n;try{localStorage.setItem("pcs-slot",n)}catch(e){}SAVEKEY=soloKey();BOOT=loadSave()}
 function slotPlay(n){useSlot(n);if(BOOT)cont();else setup()}

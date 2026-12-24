@@ -1,0 +1,6 @@
+/* damaged saves are always kept, even several in one slot or with storage full.  node damaged.js */
+const L=require('./lib');(async()=>{const b=await L.browser();const notes=[];const {p,e}=await L.open(b,'desk','dmg');let ok=0;const is=(n,v)=>{if(v)ok++;else notes.push('FAIL '+n);console.error(v?'ok':'FAIL',n)};
+ const r=await p.evaluate(()=>{const o={},K=slotKey(3),g=k=>localStorage.getItem(k),put=m=>{localStorage.setItem(K,JSON.stringify({v:4,money:m}));return slotInfo(3)};localStorage.removeItem(K);const a=put(5),d=put(6),c=put(7);o.empty=!a&&!d&&!c&&g(K)===null;o.kept=[g(K+'-damaged'),g(K+'-damaged2'),g(K+'-damaged3')].map(x=>x&&JSON.parse(x).money).join();put(6);o.dup=g(K+'-damaged4')===null;
+  const S=Storage.prototype.setItem;localStorage.setItem(K,'{"v":4,"money":8}');Storage.prototype.setItem=function(k,v){if(/damaged/.test(k))throw new Error('full');return S.call(this,k,v)};slotInfo(3);Storage.prototype.setItem=S;o.full=!!g(K);[K,K+'-damaged',K+'-damaged2',K+'-damaged3'].forEach(k=>localStorage.removeItem(k));return o});
+ is('slot shows as empty',r.empty);is('all three kept '+r.kept,r.kept==='5,6,7');is('same one is not stored twice',r.dup);is('storage full: nothing deleted',r.full);
+ console.log(JSON.stringify({ok,notes,errs:[...new Set(e)]}));await b.close()})();
