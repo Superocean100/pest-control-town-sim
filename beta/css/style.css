@@ -346,3 +346,5 @@ img.trpic{width:34px;height:34px;vertical-align:middle}
 
 /* pickup tables and the desk computer */
 .tblb{display:flex;gap:6px;flex:none}.tblb .b{min-height:44px;margin:0}.tblnote{border:2px solid #f2a900}
+.hndsh{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.hndsh .b{margin:0;min-height:52px;text-align:left;flex:1 1 150px}.hndsh .b.on{outline:3px solid #2f7d32;outline-offset:-3px}
+.tmb{color:#b3401f;white-space:nowrap}.tmr{display:block;text-align:right}

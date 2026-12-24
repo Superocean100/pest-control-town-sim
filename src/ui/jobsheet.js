@@ -8,7 +8,7 @@ function jsTake(id){var i=(CO.leads||[]).findIndex(function(c){return c.id===id}
 /* Decide what a new client is calling about before they sign, so the sheet can say it and the first visit matches it.
    Contracts start tomorrow, calls start today. Not in winter or on the last day before it: those visits are snow work. */
 function jsPrep(){if(!CO||coopGuest()||season()===3)return;
- (CO.leads||[]).forEach(function(c){if(LOTS[c.lot]&&season(CO.day+1)!==3&&(!c.job||c.job.day!==CO.day+1)){c.job=genJob(c);c.job.day=CO.day+1}});
+ (CO.leads||[]).forEach(function(c){if(LOTS[c.lot]&&season(CO.day+1)!==3&&(!c.job||c.job.day!==CO.day+1)){c.job=tmJob(c)}});
  (CO.calls||[]).forEach(function(c){if(LOTS[c.lot]&&(!c.job||c.job.day!==CO.day))c.job=genJob(c)})}
 (function(){var G0=genCalls;genCalls=function(){var r=G0.apply(this,arguments);try{jsPrep()}catch(e){logEv("jobsheet "+e.message)}return r};})();
 
@@ -64,5 +64,5 @@ function jsPage(){var c=JSH&&jsCust(JSH.id);if(!c||!LOTS[c.lot]){JSH=null;return
  ${nw?btn("✅ Accept"+(c.plan?" contract":" job"),!coopGuest(),`jsTake('${c.id}')`,1):btn("📍 GPS",1,`gps('${c.id}')`,1)+btn("👥 Client page",1,`JSH=null;cliOpen('${c.id}')`)}</div>${nw&&coopGuest()?'<div class="m">Only the host can accept new clients.</div>':""}</div>${jsBody(c)}`}
 /* once every file has loaded; last, so nothing else adds boxes under an open sheet */
 document.addEventListener("DOMContentLoaded",function(){var BJ0=begin;begin=function(){var r=BJ0.apply(this,arguments);try{jsPrep()}catch(e){logEv("jobsheet "+e.message)}return r};
- setTimeout(function(){["Jobs","New"].forEach(function(t){var T0=TABS[t];TABS[t]=function(){if(t==="New")try{jsPrep()}catch(e){}
+ setTimeout(function(){["Jobs","New","Tomorrow"].forEach(function(t){var T0=TABS[t];TABS[t]=function(){if(t==="New")try{jsPrep()}catch(e){}
  var h=JSH&&JSH.tab===t?jsPage():"";return h||T0.apply(this,arguments)}})},0)});

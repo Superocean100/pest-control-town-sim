@@ -5,6 +5,7 @@
 /* ---------- weather ---------- */
 /* each winter day: inches of new snow, an ice morning, and the low temperature (°F) */
 function winterWx(){if(season()!==3){CO.snowIn=0;CO.ice=0;CO.temp=null;return}
+ /* the forecast from yesterday (tomorrow.js) */if(CO.tmr&&CO.tmr.d===CO.day&&CO.tmr.w){CO.snowIn=CO.tmr.w[0];CO.ice=CO.tmr.w[1];CO.temp=CO.tmr.w[2];return}
  var r=Math.random();CO.snowIn=r<.7?R([1,2,3,4,4,5,6,6,8,10,12,14]):0;CO.ice=CO.snowIn===0&&r<.9?1:0;CO.temp=Math.round(-8+Math.random()*38)}
 function wxText(){if(season()!==3)return "";return (CO.snowIn?"🌨️ "+CO.snowIn+"\" snow":CO.ice?"🧊 Icy morning":"☁️ No new snow")+" · 🌡️ "+CO.temp+"°F"}
 /* the customers who have a snow contract (most homes, nearly every business) */
