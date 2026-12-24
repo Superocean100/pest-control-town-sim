@@ -1,3 +1,4 @@
 # Changes in beta waiting for the live beta
 
-Nothing. Beta and live are the same 1.0 build.
+- Pickup tables at Supply and Equipment stores, desk computer in owned shops (src/game/pickup.js)
+- Shop hand no longer buys anything: picks up orders, hauls yard waste, tows trucks home
