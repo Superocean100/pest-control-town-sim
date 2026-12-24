@@ -28,7 +28,7 @@ function heldMesh(){var s=held(),k=s?(s.t?"t"+s.k:s.k):null,ok=offTool();
    else if(f==="dust"){box(.25,.25,.25,c,0,0,.15,PM.hand);box(.06,.06,.4,0x333333,0,0,.45,PM.hand)}
    else box(.35,.25,.3,c,0,0,.15,PM.hand)}}
  if(ok!==_offK){_offK=ok;while(PM.off.children.length)PM.off.remove(PM.off.children[0]);if(ok)box(.12,.12,.4,ok==="uv"?0x7a3ac0:0x333333,0,0,.15,PM.off)}}
-function mkFleet(i){var f=CO.fleet[i],g=truckModel(f.t,PAINT[f.paint],skidOK(f.t)?(skidOf(f)||"none"):undefined);sc.add(g);g.position.set(f.x,0,f.z);g.rotation.y=f.h;setTimeout(function(){trailerLook(i)},0);
+function mkFleet(i){var f=CO.fleet[i],g=truckModel(f.t,PAINT[f.paint],isCar(f.t)?carLook(f):skidOK(f.t)?(skidOf(f)||"none"):undefined);sc.add(g);g.position.set(f.x,0,f.z);g.rotation.y=f.h;setTimeout(function(){trailerLook(i)},0);
  g.mk=box(.6,.6,.6,0xff3030,0,3.6,0,g);g.mk.material=new T.MeshBasicMaterial({color:0xff3030});g.mk.position.y=TRUCKS[f.t].m.H+1.6;g.mk.visible=!!f.prob;FL[i]=g;bedLoad(i)}
 function clearFleet(){FL.forEach(function(g){sc.remove(g)});FL=[]}
 function applyPaint(i){var c=PAINT[CO.fleet[i].paint];FL[i].pm.forEach(function(m){m.material=mat(c)});(FL[i].pm2||[]).forEach(function(m){m.material=mat(darker(c))})}
@@ -93,7 +93,8 @@ function moveTick(dt){if(rideTick())return;
  var mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0);if(joy){mx+=joy.x;my+=joy.y}if(PADV){mx+=PADV.x;my+=PADV.y}
  var mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg;mg=1}
  if(keys.q)camTurn(1.8*dt);if(keys.r)camTurn(-1.8*dt);
- GRIP=typeof gripNow==="function"&&CO?gripNow():1;if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=OPT.thrLever&&!(keys.w||keys.s||(PADV&&Math.abs(PADV.y)>.15))?(LEV<0?LEV/.35:LEV):-my,max=TRUCKS[f.t].spd*(f.cond<30?.8:1)*(1-.08*Math.min(1,truckKg(drv)/TRUCKS[f.t].kg));/* throttle: how far you push sets the speed you're aiming for (gentle at the start of the stick), so you can creep along or cruise */
+ GRIP=typeof gripNow==="function"&&CO?gripNow():1;if(drv>=0){var f=CO.fleet[drv],g=FL[drv],thr=OPT.thrLever&&!(keys.w||keys.s||(PADV&&Math.abs(PADV.y)>.15))?(LEV<0?LEV/.35:LEV):-my,WH=WHI.on&&!keys.w&&!keys.s&&!keys.a&&!keys.d,max=TRUCKS[f.t].spd*(f.cond<30?.8:1)*(1-.08*Math.min(1,truckKg(drv)/TRUCKS[f.t].kg));/* throttle: how far you push sets the speed you're aiming for (gentle at the start of the stick), so you can creep along or cruise */
+  if(WH){thr=WHI.thr;mx=WHI.st}
   if(physOn()){var p=physDrive(dt,f,thr,mx,max);THR=thr}else{
   if(Math.abs(thr)<.08){tv*=1-1.4*dt;if(Math.abs(tv)<.15)tv=0}
   else{var tgt=thr>0?Math.pow(thr,1.6)*max:-Math.pow(-thr,1.6)*6,brk=(tv>.5&&thr<0)||(tv<-.5&&thr>0),acc=(brk?30:(Math.abs(tgt)>Math.abs(tv)?13:9))*Math.max(.35,GRIP);
@@ -115,7 +116,7 @@ function camFP(){var t=pl.position;if(drv>=0){var f=CO.fleet[drv],M=TRUCKS[f.t].
 var FPHID=-1;
 var DRH=null,DRI=-2,SKIDT=0,GRIP=1;
 function camUpd(){var hid=OPT.fp&&drv>=0?drv:-1;if(hid!==FPHID){if(FPHID>=0&&FL[FPHID])FL[FPHID].visible=true;if(hid>=0&&FL[hid])FL[hid].visible=false;FPHID=hid}
- if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100;if(OPT.inCam&&drv<0&&RIDE<0&&camIn(t,k))return;var d=(drv>=0?11*Math.max(1,camLen(drv)/5):7.5)*k,hh=(drv>=0?5.5+camUp(drv):5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z);if(typeof feelCam==="function")feelCam(1/60)}
+ if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100;if(OPT.inCam&&drv<0&&RIDE<0&&camIn(t,k))return;var cr=carOn(),d=(cr?8.8:drv>=0?11*Math.max(1,camLen(drv)/5):7.5)*k,hh=(cr?3.9:drv>=0?5.5+camUp(drv):5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z);if(typeof feelCam==="function")feelCam(1/60)}
 /* pick a hotbar slot to hold */
 function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}
 

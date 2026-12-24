@@ -162,22 +162,20 @@ function menuTab(d){var bs=[].slice.call(ui.querySelectorAll(".tabs:not(.sub) .b
 /* ---------- game controller (Gamepad API: Xbox, PlayStation, MFi) ---------- */
 var PADHV=0,PADV=null,PADT=false,PADP=[],PADUSE=false;
 function pads(){try{return [].slice.call(navigator.getGamepads?navigator.getGamepads():[]).filter(function(p){return p&&p.connected})}catch(e){return []}}
-/* Steering wheels: axis 0 is the wheel and the other axes are pedals, which rest at full (1), not at 0. They must never be read as sticks. */
-function isWheel(p){return /wheel|racing|driving force|\bG(25|27|29|920|923)\b|Vendor: 046d Product: c2(4f|6[0-9a-f]|9[0-9a-f])|046d-c2(4f|6[0-9a-f]|9[0-9a-f])/i.test(p.id||"")}
+/* wheels and pedals are read in wheel.js and never get here (ctlPads) */
 /* PADST: what we know about each connected device. ok[i] = axis i has been seen near the middle, so it is a stick and not a pedal or trigger; off[i] = it stayed pinned, so ignore it */
 var PADST={},PADI=null;
-function padSt(p){var k=p.index+"|"+p.id;return PADST[k]||(PADST[k]={ok:[],off:[],pin:[],was:[],ax0:p.axes[0]||0,wheel:isWheel(p)})}
+function padSt(p){var k=p.index+"|"+p.id;return PADST[k]||(PADST[k]={ok:[],off:[],pin:[],was:[]})}
 /* the device in use: the last one with a button pressed or a stick moved, so a wheel left plugged in doesn't block a controller */
-function padNow(dt){var L=pads();L.forEach(function(p){var S=padSt(p),used=false;
+function padNow(dt){var L=ctlPads();L.forEach(function(p){var S=padSt(p),used=false;
   p.buttons.forEach(function(b,i){var n=!!b&&(b.pressed||b.value>.5);if(n&&!S.was[i])used=true;S.was[i]=n});
   p.axes.forEach(function(v,i){if(Math.abs(v)<.5)S.ok[i]=true;
    if(p.mapping!=="standard"&&i>1){S.pin[i]=Math.abs(v)>.9?(S.pin[i]||0)+(dt||0):0;if(S.pin[i]>3)S.off[i]=true}});
-  if(S.wheel){if(Math.abs((p.axes[0]||0)-S.ax0)>.08){used=true;S.ax0=p.axes[0]||0}}
-  else if([0,1,2].some(function(i){return S.ok[i]&&!S.off[i]&&Math.abs(p.axes[i]||0)>.5}))used=true;
+  if([0,1,2].some(function(i){return S.ok[i]&&!S.off[i]&&Math.abs(p.axes[i]||0)>.5}))used=true;
   if(used&&PADI!==p.index){PADI=p.index;PADP=p.buttons.map(function(){return false})}});
- return L.filter(function(p){return p.index===PADI})[0]||L.filter(function(p){return !padSt(p).wheel})[0]||L[0]}
+ return L.filter(function(p){return p.index===PADI})[0]||L[0]}
 function padTick(dt){var p=padNow(dt);PADV=null;PADT=false;PADHV=0;if(!p||OPT.ctl==="touch")return;
- var S=padSt(p),dz=OPT.padDz/100,ax=function(i){if(!S.ok[i]||S.off[i]||S.wheel&&(i>0||drv<0))return 0;var v=p.axes[i]||0;return Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(1-dz)},pr=function(i){var b=p.buttons[i];return !!b&&(b.pressed||b.value>.5)};
+ var S=padSt(p),dz=OPT.padDz/100,ax=function(i){if(!S.ok[i]||S.off[i])return 0;var v=p.axes[i]||0;return Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(1-dz)},pr=function(i){var b=p.buttons[i];return !!b&&(b.pressed||b.value>.5)};
  var now=p.buttons.map(function(b,i){return pr(i)}),was=PADP;PADP=now;var down=function(i){return now[i]&&!was[i]};
  if(now.some(Boolean)||Math.abs(ax(0))>.4||Math.abs(ax(1))>.4)padSeen();
  if(CAPT&&CAPT.kind==="pad"){for(var i=0;i<now.length;i++)if(down(i)){OPT.padMap=OPT.padMap||{};var id=CAPT.id;
@@ -191,8 +189,8 @@ function padTick(dt){var p=padNow(dt);PADV=null;PADT=false;PADHV=0;if(!p||OPT.ct
 function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disabled]),input,textarea,.row.cli")),i=bs.indexOf(document.activeElement),b=bs[i<0?0:Math.max(0,Math.min(bs.length-1,i+d))];
  if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}}
 function padSeen(){if(!PADUSE){PADUSE=true;applyLay()}}
-addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch")toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
-addEventListener("gamepaddisconnected",function(e){if(e.gamepad){delete PADST[e.gamepad.index+"|"+e.gamepad.id];if(PADI===e.gamepad.index)PADI=null}toast("🎮 Controller disconnected");PADUSE=false;applyLay()});
+addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch"&&!isWheel(e.gamepad))toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
+addEventListener("gamepaddisconnected",function(e){if(e.gamepad){delete PADST[e.gamepad.index+"|"+e.gamepad.id];if(PADI===e.gamepad.index)PADI=null}toast(e.gamepad&&isWheel(e.gamepad)?"🏎️ Wheel disconnected":"🎮 Controller disconnected");PADUSE=false;applyLay()});
 document.addEventListener("pointerdown",function(e){if(PADUSE&&e.pointerType!=="mouse"){PADUSE=false;applyLay()}},{capture:true,passive:true});
 function camTurn(a){cy-=a*OPT.sens/100*(OPT.inv?-1:1)}
 function padRumble(ms,s){var p=padNow(0);try{if(p&&p.vibrationActuator&&OPT.vib)p.vibrationActuator.playEffect("dual-rumble",{duration:ms,strongMagnitude:s,weakMagnitude:s})}catch(e){}}

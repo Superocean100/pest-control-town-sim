@@ -7,7 +7,7 @@ var DLB={dealer:"halstead",dealer2:"chevrel",dealer3:"ramsey",dealer4:"tokara"},
 /* one coloured mesh per truck instead of about 70 parts */
 function dlGeo(k,c){var id=k+c;if(DLGEO[id])return DLGEO[id];var g=truckModel(k,c),p=[],n=[],q=[];g.updateMatrixWorld(true);
  g.traverse(function(o){if(!o.isMesh||o.visible===false||!o.geometry||!o.geometry.attributes.normal)return;var e=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();e.applyMatrix4(o.matrixWorld);
-  var a=e.attributes.position.array,b=e.attributes.normal.array,m=o.material.color||{r:1,g:1,b:1};for(var i=0;i<a.length;i++){p.push(a[i]);n.push(b[i])}for(var j=0;j<a.length/3;j++)q.push(m.r,m.g,m.b);e.dispose()});
+  var a=e.attributes.position.array,b=e.attributes.normal.array,m=o.material.color||{r:1,g:1,b:1},v=o.material.vertexColors&&e.attributes.color?e.attributes.color.array:null;for(var i=0;i<a.length;i++){p.push(a[i]);n.push(b[i])}for(var j=0;j<a.length/3;j++)q.push(m.r*(v?v[j*3]:1),m.g*(v?v[j*3+1]:1),m.b*(v?v[j*3+2]:1));e.dispose()});
  var G=new T.BufferGeometry();G.setAttribute("position",new T.Float32BufferAttribute(p,3));G.setAttribute("normal",new T.Float32BufferAttribute(n,3));G.setAttribute("color",new T.Float32BufferAttribute(q,3));return DLGEO[id]=G}
 /* is this patch (centre x,z; half sizes a,b) empty ground? */
 function dlFree(s,x,z,a,b,near,own){var i;

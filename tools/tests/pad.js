@@ -25,5 +25,5 @@ const L=require('./lib');(async()=>{const b=await L.browser();const notes=[];con
  const base=await p.evaluate(async()=>{rs0();GP=[];const f=CO.fleet[0];const w=ms=>new Promise(r=>setTimeout(r,ms));drv=0;pl.visible=false;await w(1200);const x0=f.x,z0=f.z;await w(1200);const r=Math.hypot(f.x-x0,f.z-z0);drv=-1;pl.visible=true;await w(300);return r});console.error('no pad roll',base);
  /* driving with the wheel: it steers, pedals at rest don't drive the truck */
  const d=await p.evaluate(async([id,a])=>{rs0();GP=[mk(0,id,'',a.slice(),25)];const f=CO.fleet[0];drv=0;pl.visible=false;const w=ms=>new Promise(r=>setTimeout(r,ms));await w(1200);const x0=f.x,z0=f.z;await w(1200);const roll=Math.hypot(f.x-x0,f.z-z0);GP[0].axes[0]=.6;await w(200);const v=PADV&&PADV.x;GP[0].axes[0]=0;drv=-1;pl.visible=true;return {roll,v}},[G29,w]);console.error('driving',JSON.stringify(d));
- if(d.roll>base+.1)notes.push('truck rolls by itself with a wheel '+d.roll);if(!(d.v>.2))notes.push('wheel does not steer '+d.v);
+ if(d.roll>base+.1)notes.push('truck rolls by itself with a wheel '+d.roll);/* without the button mapping, a wheel only steers after its guided setup */if(await p.evaluate(()=>typeof whTakes==='function'||typeof whReady!=='function')&&!(d.v>.2))notes.push('wheel does not steer '+d.v);
  console.log(JSON.stringify({notes,errs:[...new Set(e)]}));await b.close()})();
