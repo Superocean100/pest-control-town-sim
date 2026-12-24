@@ -11,6 +11,12 @@
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
 - Cloud sessions: this environment's network adds the bug key to requests for the server's own host, which breaks WebSockets there. Test multiplayer through the game sites' addresses, never the server's host.
 
+## 1.0 is finished (owner, 2026-12-24)
+- Commit 2fc5f82 is the final 1.0 web build: live, beta and GitHub all match, and it's the build the Unity port matches.
+- From here on: bug fixes only, in `beta/` first. No new features unless the owner asks for one.
+- When the Unity port is done, the owner starts debugging and a full Unity playtest.
+- Every web fix after this commit must be reported to the Unity port, so both stay the same.
+
 ## World generation is frozen per world version
 - Once a player explores a chunk, its physical world (terrain, biomes, roads, lots and their buildings, trees, decorations) must never change. Jobs, customers, pests, weather, traffic and prices may change.
 - Each world stores its generator version (`CO.gen` / `GEN`; 6 = endless with cities, cabins and discovered shops). **Never change what an existing version generates.** Any new or changed land, biome, building or decoration goes behind a new number (`GEN>=7`, used only by new worlds), the same way `CWT6` and the city biome are behind `GEN>=6`.
