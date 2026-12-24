@@ -30,7 +30,7 @@ function sellTruck(i){var f=CO.fleet[i];if(!f)return;var T0=TRUCKS[f.t],why="";
  var v=truckWorth(f);if(!confirm("Sell the "+T0.n+" #"+(i+1)+(f.trl?" and its trailer":"")+" for "+money(v)+"?"))return;
  reelIn(1);if(typeof XFER!=="undefined")XFER=null;
  CO.fleet.splice(i,1);if(drv>i)drv--;CO.money+=v;ledAdd("Truck sales",v);clearFleet();CO.fleet.forEach(function(g,j){mkFleet(j)});resizeInv();SFX.play("cash");GTI=-1;logEv("sell truck "+f.t);save();menu("Fleet");
- undoOffer("💰 Sold the "+T0.n+" for "+money(v)+".",function(){if(CO.money<v){toast("Not enough money to buy it back");return}CO.money-=v;ledAdd("Truck sales",-v);var at=Math.min(i,CO.fleet.length);CO.fleet.splice(at,0,f);if(drv>=at)drv++;clearFleet();CO.fleet.forEach(function(g,j){mkFleet(j)});resizeInv();toast("↩️ The "+T0.n+" is back")})}
+ undoOffer("💰 Sold the "+T0.n+" for "+money(v)+".",function(){if(CO.money<v){toast("Not enough money to buy it back");return}CO.money-=v;ledBack("Truck sales",v);var at=Math.min(i,CO.fleet.length);CO.fleet.splice(at,0,f);if(drv>=at)drv++;clearFleet();CO.fleet.forEach(function(g,j){mkFleet(j)});resizeInv();toast("↩️ The "+T0.n+" is back")})}
 var GPF1=gearPage;gearPage=function(i){var h=GPF1(i),f=CO.fleet[i];if(!f||GTI<0)return h;return h+`<div class="box"><h3>💰 Sell this truck</h3><div class="m">Pays about half the new price, less for wear. Frees a garage space.</div>${btn("Sell for "+money(truckWorth(f)),CO.fleet.length>1,"sellTruck("+i+")")}</div>`};
 
 /* ---------- 3. a new truck never parks inside another one ---------- */

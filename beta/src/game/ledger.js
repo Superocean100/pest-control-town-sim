@@ -9,6 +9,8 @@ function ledger(){if(!CO)return null;var L=CO.led;if(!L||L.d!==CO.day){L=CO.led=
 var LEDIN=0;
 function ledAdd(cat,amt){if(!CO||!amt)return;LEDIN+=amt;ledRec(cat,amt)}
 function ledRec(cat,amt){if(!CO||!amt)return;/* first money change of a new day: the day started before it */if(!CO.led||CO.led.d!==CO.day)CO.led={d:CO.day,m0:CO.money-amt,inc:{},exp:{}};var L=ledger();if(!L||!amt)return;var b=amt>0?L.inc:L.exp;b[cat]=Math.round(((b[cat]||0)+Math.abs(amt))*100)/100}
+/* undo a sale: take it back out of today's income instead of adding a made-up expense */
+function ledBack(cat,amt){if(!CO||!amt)return;var L=CO.led;if(!L||L.d!==CO.day||(L.inc[cat]||0)<amt)return ledAdd(cat,-amt);LEDIN-=amt;L.inc[cat]=Math.round((L.inc[cat]-amt)*100)/100;if(L.inc[cat]<.01)delete L.inc[cat]}
 function ledWrap(){Object.keys(LEDCAT).forEach(function(n){var f=window[n];if(typeof f!=="function"||f._led)return;
  var w=function(){return ledRun(LEDCAT[n],f,this,arguments)};w._led=1;window[n]=w})
  /* jobs: you vs your techs */

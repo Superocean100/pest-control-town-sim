@@ -29,7 +29,7 @@ var last=0;
 function loop(t){if(OPT.fcap>0&&last&&t-last<1000/OPT.fcap-1.5){requestAnimationFrame(loop);return}var dt=Math.min(.05,(t-last)/1000||0);last=t;frame++;fpcTick(dt);var fx=pl.position.x,fz=pl.position.z;
  try{
  npcTick(dt,fx,fz);buildingsTick(dt,fx,fz);
- if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();landTick(dt);/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);worldSnap();chunkTick(dt);if(frame%120===0)needLots();jobTick(dt);nozHud();xferTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick();achTick(dt);tutTick(dt);
+ if(mode==="play"){fpsTick(dt);CO.t+=dt*1.2;floorTick();landTick(dt);/* the 12-hour workday lasts about 10 real minutes */var wasPrep=CO.t<OPEN;moveTick(dt);worldSnap();chunkTick(dt);if(frame%120===0)needLots();jobTick(dt);nozHud();xferTick(dt);techTick();heldMesh();if(!coopGuest()){emgTick(dt);achTick(dt);tutTick(dt);
   if(CO.emg){var e=custById(CO.emg);if(!e||CO.t>e.emg.until)emgFail()}
   if(wasPrep&&CO.t>=OPEN)toast("☀️ 8 AM: you're open for business!");ledger();if(CO.t>=WORKEND){CO.t=WORKEND;if(!CO.night){CO.night=1;nightStart()}}}
   if(frame%4===0)hudTick();if(frame%5===0)drawMini()}

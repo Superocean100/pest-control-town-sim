@@ -13,7 +13,7 @@ function undoDo(){var u=document.getElementById("undo");u.style.display="none";i
 var FIRE0=fire;fire=function(id){var i=CO.staff.findIndex(function(s){return s.id===id}),s=CO.staff[i];if(!s)return FIRE0(id);var copy=JSON.parse(JSON.stringify(s));FIRE0(id);
  undoOffer("👋 "+copy.name+" was let go.",function(){if(CO.staff.some(function(x){return x.id===copy.id}))return;CO.staff.splice(Math.min(i,CO.staff.length),0,copy);toast("↩️ "+copy.name+" is back on the crew")})};
 var SSK0=sellSkid;sellSkid=function(si){var o=CO.skids[si];if(!o)return SSK0(si);var copy=JSON.parse(JSON.stringify(o)),m0=CO.money,n0=CO.skids.length;SSK0(si);if(CO.skids.length===n0)return;var got=CO.money-m0,nm=SKIDS[copy.k]?SKIDS[copy.k].n:"skid";
- undoOffer("💰 Sold the "+nm+" for "+money(got)+".",function(){if(CO.money<got){toast("Not enough money to buy it back");return}CO.money-=got;if(typeof ledAdd==="function")ledAdd("Skid sales",-got);CO.skids.splice(Math.min(si,CO.skids.length),0,copy);toast("↩️ The "+nm+" is back")})};
+ undoOffer("💰 Sold the "+nm+" for "+money(got)+".",function(){if(CO.money<got){toast("Not enough money to buy it back");return}CO.money-=got;ledBack("Skid sales",got);CO.skids.splice(Math.min(si,CO.skids.length),0,copy);toast("↩️ The "+nm+" is back")})};
 
 /* ---------- 2. route ---------- */
 function stopXZ(c){var L=LOTS[c.lot];return L?[L.x,L.z]:null}
