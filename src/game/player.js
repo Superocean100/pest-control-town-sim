@@ -35,7 +35,7 @@ function applyPaint(i){var c=PAINT[CO.fleet[i].paint];FL[i].pm.forEach(function(
 function nearestTruck(r){var bi=-1,bd=99;CO.fleet.forEach(function(f,i){var d=Math.hypot(pl.position.x-f.x,pl.position.z-f.z)-Math.max(0,TRUCKS[f.t].m.L/2-2.3);if(d<r&&d<bd){bd=d;bi=i}});return bi}
 function gearTruck(){return drv>=0?drv:nearestTruck(8)}
 function nearM(m,r){return !!m&&Math.hypot(pl.position.x-m[0],pl.position.z-m[1])<(r||7)}
-function inspR(){return offTool()==="lens"?6.5:3.4}
+function inspR(){var o=offTool();return Math.max(3.4,o&&TOOLS[o].look||0,CLOTH[CO.wear.head].look||0)}
 /* PFL = which floor you're on (0 ground, 1 upstairs). Stairs are inside two-story homes. */
 var PFL=0,FLH=2.72;
 function stairNear(){for(var i=0;i<BL.length;i++){var b=BL[i];if(b&&b.stair&&Math.hypot(pl.position.x-b.stair.x,pl.position.z-b.stair.z)<1.9)return b}return null}
@@ -105,7 +105,7 @@ function moveTick(dt){if(rideTick())return;
   f.odo=(f.odo||0)+Math.abs(tv)*dt;f.x=p.x;f.z=p.z;g.position.set(f.x,0,f.z);g.rotation.y=f.h;if(typeof feelTick==="function")feelTick(dt,drv,f,g);pl.position.set(f.x,0,f.z);SFX.engine(tv,true);
   dragT-=dt;if(dragT<=0){var df=Math.atan2(Math.sin(f.h+Math.PI-cy),Math.cos(f.h+Math.PI-cy));cy+=df*Math.min(1,3*dt)}return}
  var dx=mx*Math.cos(cy)+my*Math.sin(cy),dz=-mx*Math.sin(cy)+my*Math.cos(cy);
- if(mg>.1){var sp=5.2*(1+(CLOTH[CO.wear.feet].spd||0))*toolSpeed()*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
+ if(mg>.1){var sp=5.2*(1+wornSum("spd"))*toolSpeed()*dt;pl.position.x+=dx*sp;pl.position.z+=dz*sp;var ty=Math.atan2(dx,dz),df=Math.atan2(Math.sin(ty-pl.rotation.y),Math.cos(ty-pl.rotation.y));pl.rotation.y+=df*Math.min(1,12*dt);tt+=dt*10}
  legL.rotation.x=Math.sin(tt)*.7*mg;legR.rotation.x=-Math.sin(tt)*.7*mg;push(pl.position,.55)}
 var THR=0;
 /* first person: the camera sits at your eyes (or the driver's seat) and looks the way you face */
@@ -115,7 +115,7 @@ function camFP(){var t=pl.position;if(drv>=0){var f=CO.fleet[drv],M=TRUCKS[f.t].
 var FPHID=-1;
 var DRH=null,DRI=-2,SKIDT=0,GRIP=1;
 function camUpd(){var hid=OPT.fp&&drv>=0?drv:-1;if(hid!==FPHID){if(FPHID>=0&&FL[FPHID])FL[FPHID].visible=true;if(hid>=0&&FL[hid])FL[hid].visible=false;FPHID=hid}
- if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100;if(OPT.inCam&&drv<0&&RIDE<0&&camIn(t,k))return;var d=(drv>=0?11*Math.max(1,TRUCKS[CO.fleet[drv].t].m.L/5):7.5)*k,hh=(drv>=0?5.5:5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z);if(typeof feelCam==="function")feelCam(1/60)}
+ if(OPT.fp){camFP();if(pl.visible&&drv<0&&RIDE<0)pl.visible=false;return}else if(!pl.visible&&drv<0&&RIDE<0)pl.visible=true;var t=pl.position,k=OPT.camD/100;if(OPT.inCam&&drv<0&&RIDE<0&&camIn(t,k))return;var d=(drv>=0?11*Math.max(1,camLen(drv)/5):7.5)*k,hh=(drv>=0?5.5+camUp(drv):5)*(.4+.6*k);cam.position.set(t.x+Math.sin(cy)*d,hh+t.y,t.z+Math.cos(cy)*d);cam.lookAt(t.x,1.5+t.y,t.z);if(typeof feelCam==="function")feelCam(1/60)}
 /* pick a hotbar slot to hold */
 function selSlot(i){if(i<0||i>=hotSize())return;CO.hand=i;SFX.play("click");rebar()}
 

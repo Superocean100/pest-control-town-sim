@@ -1,0 +1,76 @@
+/* Cosmetic clothes ("looks"). v:1 = looks only: no pockets, no bonuses. They go in the look slots (CO.van: head, top,
+   legs, feet). Work clothes stay in CO.wear, which every bonus and pocket still reads. What people see is the look slot,
+   or the work clothes when that look slot is empty. Belts and backpacks always show.
+   k(D) draws the item: D.t = a box on the body, D.l = the same box on both legs (x from the leg's middle; y from the ground). */
+var LOOKS={
+/* shirts */
+ctee:{s:"top",n:"Company tee",e:"🎨",price:30,c:0xf4f4f4,d:"Your company logo, front and back.",k:function(D){D.logo(.44,.44,0,1.28,.21,0);D.logo(.56,.56,0,1.26,-.21,Math.PI)}},
+polo:{s:"top",n:"Polo shirt",e:"👕",price:35,c:0x1f6f5a,k:function(D){D.t(.4,.08,.44,0xffffff,0,1.63,0);D.t(.08,.22,.02,0xffffff,0,1.5,.21);D.logo(.16,.16,.2,1.42,.21,0)}},
+striped:{s:"top",n:"Striped tee",e:"👕",price:25,c:0xf4f4f4,k:function(D){[.84,1.02,1.2,1.38,1.56].forEach(function(y){D.t(.71,.08,.41,0x1f3f7a,0,y,0)})}},
+flannel:{s:"top",n:"Flannel shirt",e:"👔",price:45,c:0xa83232,k:function(D){[.9,1.2,1.5].forEach(function(y){D.t(.71,.07,.41,0x2a1a1a,0,y,0)});[-.24,0,.24].forEach(function(x){D.t(.06,.9,.415,0x2a1a1a,x,1.2,0)});D.t(.36,.07,.43,0xa83232,0,1.65,0)}},
+hoodie:{s:"top",n:"Hoodie",e:"🧥",price:55,c:0x5a5f6a,k:function(D){D.t(.56,.2,.24,0x4a4f5a,0,1.64,-.16);D.t(.44,.22,.04,0x4a4f5a,0,.98,.21);D.t(.03,.2,.02,0xffffff,-.08,1.5,.21);D.t(.03,.2,.02,0xffffff,.08,1.5,.21)}},
+denimj:{s:"top",n:"Denim jacket",e:"🧥",price:70,c:0x4a6fa5,k:function(D){D.t(.16,.9,.02,0xf0f0f0,0,1.2,.2);D.t(.18,.14,.03,0x3a5a8a,-.21,1.42,.205);D.t(.18,.14,.03,0x3a5a8a,.21,1.42,.205);D.t(.5,.09,.46,0x3a5a8a,0,1.63,0)}},
+leather:{s:"top",n:"Leather jacket",e:"🧥",price:140,lvl:2,c:0x1c1a1a,k:function(D){D.t(.14,.9,.02,0xe8e8e8,0,1.2,.2);D.t(.14,.3,.04,0x2e2a2a,-.14,1.46,.21);D.t(.14,.3,.04,0x2e2a2a,.14,1.46,.21);D.t(.74,.1,.44,0x2e2a2a,0,.8,0);D.t(.03,.5,.02,0xc0c0c8,.09,1.05,.21)}},
+hawaii:{s:"top",n:"Hawaiian shirt",e:"🌺",price:45,c:0x18a0a8,k:function(D){[[-.22,1.48,.21,0xff6f61],[.2,1.3,.21,0xffd23f],[-.12,1.08,.21,0xff8fb0],[.24,.92,.21,0xff6f61],[.2,1.5,-.21,0xffd23f],[-.2,1.28,-.21,0xff6f61],[.05,1.0,-.21,0xff8fb0],[-.05,1.32,.21,0x2f9d4a]].forEach(function(q){D.t(.14,.05,.02,q[3],q[0],q[1],q[2]);D.t(.05,.14,.02,q[3],q[0],q[1],q[2])});D.t(.5,.07,.44,0x18a0a8,0,1.64,0)}},
+jersey:{s:"top",n:"Sports jersey",e:"🏈",price:60,c:0x5a2a8a,k:function(D){D.t(.72,.08,.42,0xf2c230,0,1.6,0);D.t(.72,.06,.42,0xf2c230,0,.8,0);[.21,-.21].forEach(function(z){D.t(.05,.34,.02,0xffffff,-.12,1.24,z);D.t(.18,.05,.02,0xffffff,.1,1.39,z);D.t(.05,.17,.02,0xffffff,.03,1.32,z);D.t(.18,.05,.02,0xffffff,.1,1.24,z);D.t(.05,.17,.02,0xffffff,.17,1.16,z);D.t(.18,.05,.02,0xffffff,.1,1.08,z)})}},
+tank:{s:"top",n:"Tank top",e:"🎽",price:20,c:0xf2a900,k:function(D){D.t(.16,.14,.405,0xe0b090,-.28,1.6,0);D.t(.16,.14,.405,0xe0b090,.28,1.6,0);D.t(.2,.1,.41,0xe0b090,0,1.62,0)}},
+camot:{s:"top",n:"Camo shirt",e:"🪖",price:40,c:0x5f6a3a,k:function(D){[[-.2,1.45,0x3a4424],[.18,1.3,0x8a8358],[-.1,1.1,0x3a3222],[.22,.95,0x3a4424],[.05,1.55,0x3a3222],[-.25,.9,0x8a8358]].forEach(function(q){D.t(.22,.13,.41,q[2],q[0],q[1],0);D.t(.71,.09,.16,q[2],0,q[1]+.08,q[0]*.5)})}},
+bugtee:{s:"top",n:"Ladybug tee",e:"🐞",price:35,c:0x7ac15a,k:function(D){[.205,-.205].forEach(function(z){D.t(.34,.36,.02,0xd23a2a,0,1.24,z);D.t(.24,.12,.022,0x1a1a1a,0,1.47,z);D.t(.03,.36,.024,0x1a1a1a,0,1.24,z);[[-.1,1.33],[.1,1.33],[-.1,1.14],[.1,1.14]].forEach(function(q){D.t(.07,.07,.026,0x1a1a1a,q[0],q[1],z)})})}},
+xmas:{s:"top",n:"Holiday sweater",e:"🎄",price:40,c:0xb02a2a,k:function(D){D.t(.72,.06,.42,0xffffff,0,.95,0);D.t(.72,.06,.42,0xffffff,0,1.52,0);D.t(.3,.08,.02,0x2f8a3a,0,1.1,.21);D.t(.22,.08,.02,0x2f8a3a,0,1.18,.21);D.t(.13,.08,.02,0x2f8a3a,0,1.26,.21);D.t(.06,.06,.03,0xffd23f,0,1.34,.21);D.t(.4,.12,.44,0xffffff,0,1.65,0)}},
+varsity:{s:"top",n:"Varsity jacket",e:"🧥",price:90,c:0x1f3f7a,k:function(D){D.t(.1,.72,.42,0xf0ece0,-.31,1.28,0);D.t(.1,.72,.42,0xf0ece0,.31,1.28,0);D.t(.72,.1,.42,0xf2c230,0,.8,0);D.t(.14,.14,.02,0xf2c230,.14,1.42,.21);D.t(.03,.8,.02,0xf0ece0,0,1.2,.205)}},
+puffer:{s:"top",n:"Puffer jacket",e:"🧥",price:95,c:0xe8702a,k:function(D){[.86,1.06,1.26,1.46].forEach(function(y){D.t(.82,.16,.52,0xe8702a,0,y,0)});D.t(.5,.14,.5,0xe8702a,0,1.62,0);D.t(.04,.8,.02,0x333333,0,1.18,.265)}},
+labcoat:{s:"top",n:"Lab coat",e:"🥼",price:75,c:0xf8f8f8,k:function(D){D.t(.74,.34,.44,0xf8f8f8,0,.66,0);D.t(.14,.42,.02,0x4a90c0,0,1.42,.21);D.t(.16,.14,.03,0xe4e4e4,-.2,1.02,.21);D.t(.16,.14,.03,0xe4e4e4,.2,1.02,.21);D.t(.03,.1,.03,0x2f5d9a,.2,1.42,.215)}},
+suit:{s:"top",n:"Business suit",e:"🕴️",price:220,lvl:3,c:0x2c3440,k:function(D){D.t(.2,.4,.02,0xffffff,0,1.45,.2);D.t(.07,.38,.03,0xb02a2a,0,1.43,.205);D.t(.12,.4,.03,0x3a4452,-.15,1.42,.205);D.t(.12,.4,.03,0x3a4452,.15,1.42,.205);D.t(.04,.04,.03,0xd8c060,0,1.08,.21)}},
+tux:{s:"top",n:"Tuxedo",e:"🤵",price:400,lvl:5,c:0x111114,k:function(D){D.t(.26,.5,.02,0xffffff,0,1.4,.2);D.t(.2,.09,.05,0x111114,0,1.6,.215);D.t(.06,.12,.055,0x333338,0,1.6,.216);[1.46,1.34,1.22].forEach(function(y){D.t(.035,.035,.03,0x111114,0,y,.205)});D.t(.07,.07,.03,0xd23a4a,.22,1.46,.21)}},
+/* pants */
+shorts:{s:"legs",n:"Khaki shorts",e:"🩳",price:25,c:0xe0b090,k:function(D){D.l(.32,.44,.32,0xc8b080,0,.6,0)}},
+swim:{s:"legs",n:"Swim trunks",e:"🩳",price:25,c:0xe0b090,k:function(D){D.l(.33,.4,.33,0x2f9dd0,0,.62,0);D.l(.335,.06,.335,0xffffff,0,.5,0);D.l(.335,.06,.335,0xff8f4a,0,.7,0)}},
+khaki:{s:"legs",n:"Khakis",e:"👖",price:30,c:0xc8b080},
+slacks:{s:"legs",n:"Black slacks",e:"👖",price:45,c:0x1e1e22},
+suitp:{s:"legs",n:"Suit pants",e:"👖",price:90,lvl:3,c:0x2c3440,k:function(D){D.l(.02,.78,.31,0x3f4a5a,.145,.4,0)}},
+sweats:{s:"legs",n:"Track pants",e:"👖",price:30,c:0x20242c,k:function(D){D.l(.31,.78,.05,0xffffff,0,.4,.05);D.l(.31,.78,.05,0xffffff,0,.4,-.05)}},
+ripped:{s:"legs",n:"Ripped jeans",e:"👖",price:40,c:0x4a6a9a,k:function(D){D.l(.2,.09,.02,0xe0b090,.01,.42,.15);D.l(.16,.05,.02,0xe0b090,-.03,.6,.15);D.l(.12,.04,.02,0xe0b090,.05,.24,.15)}},
+camop:{s:"legs",n:"Camo pants",e:"🪖",price:40,c:0x5f6a3a,k:function(D){D.l(.31,.14,.31,0x3a4424,0,.62,0);D.l(.31,.1,.31,0x8a8358,0,.38,0);D.l(.31,.12,.31,0x3a3222,0,.16,0)}},
+overall:{s:"legs",n:"Overalls",e:"👖",price:60,c:0x3a5f95,k:function(D){D.t(.72,.16,.42,0x3a5f95,0,.82,0);D.t(.46,.42,.03,0x3a5f95,0,1.1,.21);D.t(.09,.5,.03,0x3a5f95,-.2,1.42,.21);D.t(.09,.5,.03,0x3a5f95,.2,1.42,.21);D.t(.09,.9,.03,0x3a5f95,-.2,1.2,-.21);D.t(.09,.9,.03,0x3a5f95,.2,1.2,-.21);D.t(.06,.06,.04,0xd8c060,-.2,1.3,.22);D.t(.06,.06,.04,0xd8c060,.2,1.3,.22);D.t(.2,.15,.04,0x2f4f80,0,1.12,.215)}},
+pajama:{s:"legs",n:"Plaid pajamas",e:"🛌",price:25,c:0xb84a5a,k:function(D){[.12,.32,.52,.72].forEach(function(y){D.l(.31,.05,.31,0xf0d0d0,0,y,0)});D.l(.05,.8,.31,0x6a2030,0,.4,0)}},
+kilt:{s:"legs",n:"Kilt",e:"🏴",price:70,c:0xe0b090,k:function(D){D.t(.76,.42,.46,0x2f5a3a,0,.62,0);[.5,.68].forEach(function(y){D.t(.77,.04,.47,0xb02a2a,0,y,0)});[-.25,0,.25].forEach(function(x){D.t(.04,.43,.47,0x1a2a4a,x,.62,0)});D.t(.14,.14,.05,0x3a2a1a,0,.62,.24);D.l(.31,.22,.31,0xf0ece0,0,.2,0)}},
+chaps:{s:"legs",n:"Cowboy chaps",e:"🤠",price:85,c:0x3a5a8a,k:function(D){D.l(.33,.74,.2,0x7a4a26,.02,.38,.04);D.l(.04,.7,.34,0x9a6a3a,.17,.38,0)}},
+/* hats and faces */
+bare:{s:"head",n:"No hat",e:"🙂",price:0,c:0xe0b090,k:function(D){D.t(.44,.12,.44,0x5a3a22,0,2.13,-.03);D.t(.46,.24,.14,0x5a3a22,0,2.0,-.2)}},
+backcap:{s:"head",n:"Backwards cap",e:"🧢",price:20,c:0xb02a2a,k:function(D){D.t(.58,.2,.58,0xb02a2a,0,2.15,0);D.t(.4,.06,.28,0x8a1f1f,0,2.09,-.4)}},
+trucker:{s:"head",n:"Trucker cap",e:"🧢",price:25,c:0xf4f4f4,k:function(D){D.t(.58,.24,.28,0xf4f4f4,0,2.17,.15);D.t(.58,.22,.3,0x1f6f3f,0,2.16,-.14);D.t(.44,.06,.32,0x1f6f3f,0,2.08,.42);D.logo(.2,.2,0,2.19,.3,0)}},
+beanie:{s:"head",n:"Beanie",e:"🧶",price:20,c:0x2f5d9a,k:function(D){D.t(.6,.14,.6,0x24497a,0,2.08,0);D.t(.52,.18,.52,0x2f5d9a,0,2.22,0);D.t(.16,.14,.16,0xf4f4f4,0,2.37,0)}},
+hardhat:{s:"head",n:"Hard hat",e:"⛑️",price:35,c:0xf2c230,k:function(D){D.t(.7,.05,.76,0xf2c230,0,2.08,.04);D.t(.58,.22,.58,0xf2c230,0,2.2,0);D.t(.12,.06,.6,0xd8a820,0,2.33,0)}},
+cowboy:{s:"head",n:"Cowboy hat",e:"🤠",price:60,c:0x8a5a32,k:function(D){D.t(1,.05,.8,0x8a5a32,0,2.09,0);D.t(.12,.12,.7,0x8a5a32,-.48,2.13,0);D.t(.12,.12,.7,0x8a5a32,.48,2.13,0);D.t(.5,.28,.5,0x8a5a32,0,2.25,0);D.t(.52,.06,.52,0x3a2412,0,2.14,0)}},
+straw:{s:"head",n:"Straw hat",e:"👒",price:25,c:0xe0c878,k:function(D){D.t(.96,.05,.96,0xe0c878,0,2.08,0);D.t(.5,.2,.5,0xe0c878,0,2.2,0);D.t(.52,.06,.52,0xb02a2a,0,2.13,0)}},
+bucket:{s:"head",n:"Bucket hat",e:"🪣",price:25,c:0x7a8a5a,k:function(D){D.t(.76,.09,.76,0x7a8a5a,0,2.06,0);D.t(.56,.22,.56,0x86966a,0,2.2,0)}},
+tophat:{s:"head",n:"Top hat",e:"🎩",price:180,lvl:3,c:0x111114,k:function(D){D.t(.8,.05,.8,0x111114,0,2.1,0);D.t(.5,.52,.5,0x111114,0,2.38,0);D.t(.52,.08,.52,0xb02a2a,0,2.18,0)}},
+chef:{s:"head",n:"Chef hat",e:"👨‍🍳",price:30,c:0xffffff,k:function(D){D.t(.52,.24,.52,0xffffff,0,2.2,0);D.t(.68,.22,.68,0xf4f4f4,0,2.42,0)}},
+party:{s:"head",n:"Party hat",e:"🥳",price:15,c:0xe04a9a,k:function(D){[[.42,0x2f9dd0],[.32,0xffd23f],[.22,0xe04a9a],[.12,0x7ac15a]].forEach(function(q,i){D.t(q[0],.14,q[0],q[1],0,2.18+i*.13,0)});D.t(.1,.1,.1,0xffffff,0,2.68,0)}},
+crown:{s:"head",n:"Gold crown",e:"👑",price:1500,lvl:7,c:0xf2c230,k:function(D){D.t(.56,.14,.56,0xf2c230,0,2.14,0);[-.22,0,.22].forEach(function(a){[-.22,0,.22].forEach(function(b){if(!a&&!b)return;D.t(.1,.16,.1,0xf2c230,a,2.28,b)})});D.t(.09,.08,.03,0xd0204a,0,2.14,.285);D.t(.07,.07,.03,0x2f6fd0,-.18,2.14,.285);D.t(.07,.07,.03,0x2f9d4a,.18,2.14,.285)}},
+santa:{s:"head",n:"Santa hat",e:"🎅",price:25,c:0xc02a2a,k:function(D){D.t(.62,.12,.62,0xffffff,0,2.09,0);D.t(.5,.18,.5,0xc02a2a,0,2.22,0);D.t(.32,.16,.32,0xc02a2a,.08,2.36,-.05);D.t(.2,.14,.2,0xc02a2a,.22,2.44,-.08);D.t(.15,.15,.15,0xffffff,.36,2.38,-.08)}},
+sband:{s:"head",n:"Sweatband",e:"🎾",price:12,c:0xffffff,k:function(D){D.t(.44,.14,.44,0x5a3a22,0,2.14,-.02);D.t(.54,.09,.54,0xffffff,0,2.03,0);D.t(.545,.03,.545,0xd23a2a,0,2.03,0)}},
+shades:{s:"head",n:"Sunglasses",e:"😎",price:45,c:0x111111,k:function(D){D.t(.44,.12,.44,0x5a3a22,0,2.13,-.03);D.t(.46,.24,.14,0x5a3a22,0,2.0,-.2);D.t(.2,.11,.06,0x111114,-.12,1.95,.26);D.t(.2,.11,.06,0x111114,.12,1.95,.26);D.t(.08,.03,.05,0x111114,0,1.97,.27);D.t(.03,.03,.34,0x111114,-.24,1.97,.09);D.t(.03,.03,.34,0x111114,.24,1.97,.09)}},
+stache:{s:"head",n:"Big mustache",e:"🥸",price:30,c:0x3a2412,k:function(D){D.t(.44,.12,.44,0x3a2412,0,2.13,-.03);D.t(.46,.24,.14,0x3a2412,0,2.0,-.2);D.t(.3,.07,.07,0x3a2412,0,1.83,.25);D.t(.06,.1,.06,0x3a2412,-.16,1.8,.23);D.t(.06,.1,.06,0x3a2412,.16,1.8,.23)}},
+mohawk:{s:"head",n:"Green mohawk",e:"🦖",price:50,c:0x35c04a,k:function(D){[[-.2,.18],[-.08,.28],[.05,.32],[.17,.24]].forEach(function(q){D.t(.1,q[1],.11,0x35c04a,0,2.14+q[1]/2,q[0])})}},
+bughat:{s:"head",n:"Bug antennae",e:"🐜",price:35,c:0x1a1a1a,k:function(D){D.t(.58,.07,.12,0x1a1a1a,0,2.16,0);[-1,1].forEach(function(s){D.t(.03,.3,.03,0x1a1a1a,s*.14,2.32,0);D.t(.1,.1,.1,0x7ac15a,s*.18,2.5,0)})}},
+viking:{s:"head",n:"Viking helmet",e:"🪓",price:160,lvl:3,c:0x8a8f96,k:function(D){D.t(.58,.24,.58,0x8a8f96,0,2.17,0);D.t(.6,.06,.6,0xb08a3a,0,2.07,0);[-1,1].forEach(function(s){D.t(.16,.12,.12,0xf0ece0,s*.36,2.18,0);D.t(.1,.2,.1,0xf0ece0,s*.44,2.32,0);D.t(.06,.12,.06,0xf0ece0,s*.42,2.47,0)})}},
+pumpkin:{s:"head",n:"Pumpkin head",e:"🎃",price:75,c:0xe8802a,k:function(D){D.t(.7,.58,.66,0xe8802a,0,1.95,0);D.t(.5,.62,.68,0xf09a3a,0,1.95,0);D.t(.12,.16,.12,0x3a6a2a,0,2.32,0);D.t(.12,.11,.03,0x201008,-.15,2.04,.34);D.t(.12,.11,.03,0x201008,.15,2.04,.34);D.t(.36,.09,.03,0x201008,0,1.81,.34);D.t(.06,.05,.035,0xf09a3a,-.07,1.84,.342);D.t(.06,.05,.035,0xf09a3a,.08,1.79,.342)}},
+grad:{s:"head",n:"Graduation cap",e:"🎓",price:55,c:0x15151a,k:function(D){D.t(.5,.14,.5,0x15151a,0,2.13,0);D.t(.8,.04,.8,0x15151a,0,2.23,0);D.t(.03,.03,.36,0xf2c230,.2,2.26,.18);D.t(.05,.22,.05,0xf2c230,.2,2.15,.37)}},
+/* shoes */
+hightop:{s:"feet",n:"Red high-tops",e:"👟",price:45,k:function(D){D.l(.33,.24,.4,0xc02a2a,0,.16,.03);D.l(.35,.07,.46,0xffffff,0,.04,.05);D.l(.18,.06,.05,0xffffff,0,.15,.235)}},
+runner:{s:"feet",n:"Neon runners",e:"👟",price:50,k:function(D){D.l(.33,.14,.44,0x7aff3a,0,.12,.05);D.l(.35,.07,.48,0x222222,0,.04,.05);D.l(.34,.04,.2,0xff4aa0,0,.12,.02)}},
+wkick:{s:"feet",n:"Clean white sneakers",e:"👟",price:60,k:function(D){D.l(.33,.15,.44,0xffffff,0,.13,.05);D.l(.35,.06,.48,0xe0e0e0,0,.03,.05)}},
+cboot:{s:"feet",n:"Cowboy boots",e:"👢",price:90,k:function(D){D.l(.34,.38,.34,0x7a4422,0,.2,0);D.l(.3,.14,.2,0x7a4422,0,.08,.22);D.l(.345,.04,.345,0xd8b060,0,.37,0);D.l(.3,.06,.12,0x2a1810,0,.03,-.12)}},
+dress:{s:"feet",n:"Dress shoes",e:"👞",price:80,lvl:3,k:function(D){D.l(.32,.12,.46,0x141014,0,.07,.06);D.l(.33,.03,.47,0x4a2a1a,0,.015,.06)}},
+flip:{s:"feet",n:"Flip-flops",e:"🩴",price:10,k:function(D){D.l(.32,.16,.32,0xe0b090,0,.09,.02);D.l(.35,.04,.48,0x2fb0c0,0,.02,.06);D.l(.33,.05,.05,0xff8f4a,0,.15,.14)}},
+sockss:{s:"feet",n:"Socks & sandals",e:"🧦",price:15,k:function(D){D.l(.315,.34,.33,0xffffff,0,.19,0);D.l(.36,.05,.48,0x6a4a2a,0,.03,.05);D.l(.35,.05,.09,0x6a4a2a,0,.14,.13);D.l(.35,.05,.09,0x6a4a2a,0,.14,-.05)}},
+bunny:{s:"feet",n:"Bunny slippers",e:"🐰",price:35,k:function(D){D.l(.38,.18,.5,0xf8c8d8,0,.1,.08);D.l(.07,.2,.05,0xf8c8d8,-.08,.28,.18);D.l(.07,.2,.05,0xf8c8d8,.08,.28,.18);D.l(.05,.05,.03,0x222222,-.09,.14,.335);D.l(.05,.05,.03,0x222222,.09,.14,.335);D.l(.06,.05,.05,0xff6a8a,0,.1,.34)}},
+snowb:{s:"feet",n:"Snow boots",e:"🥾",price:55,k:function(D){D.l(.37,.32,.4,0x5a6a7a,0,.17,.02);D.l(.4,.09,.44,0xf4f4f4,0,.35,.01);D.l(.39,.06,.5,0x222222,0,.03,.05)}},
+clown:{s:"feet",n:"Clown shoes",e:"🤡",price:65,k:function(D){D.l(.36,.18,.46,0xd23a2a,0,.1,.08);D.l(.42,.2,.36,0xf2c230,0,.11,.44);D.l(.44,.05,.86,0xffffff,0,.025,.2)}}};
+for(var lk0 in LOOKS){LOOKS[lk0].v=1;LOOKS[lk0].pk=0;CLOTH[lk0]=LOOKS[lk0]}
+/* the working hats and boots get real shapes too */
+CLOTH.lamp.k=function(D){D.t(.44,.12,.44,0x5a3a22,0,2.13,-.03);D.t(.56,.08,.56,0x333333,0,2.06,0);D.t(.18,.14,.12,0x555555,0,2.07,.32);D.t(.12,.09,.04,0xfff6b0,0,2.07,.39)};
+CLOTH.veil.k=function(D){D.t(.98,.05,.98,0xf0f0e0,0,2.13,0);D.t(.5,.18,.5,0xf0f0e0,0,2.23,0);D.net(.78,.5,.78,0,1.86,0)};
+CLOTH.resp.k=function(D){D.t(.44,.12,.44,0x5a3a22,0,2.13,-.03);D.t(.46,.24,.14,0x5a3a22,0,2.0,-.2);D.t(.3,.2,.14,0x4a4f56,0,1.82,.24);[-1,1].forEach(function(s){D.t(.13,.13,.1,0xd04a7a,s*.2,1.79,.27)});D.t(.56,.04,.56,0x222222,0,1.9,0)};
+CLOTH.boots.k=function(D){D.l(.34,.3,.42,0x5a3a1a,0,.15,.04)};CLOTH.rubber.k=function(D){D.l(.34,.34,.42,0x2a5a2a,0,.17,.04);D.l(.36,.05,.46,0xd8c060,0,.03,.05)};

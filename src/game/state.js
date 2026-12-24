@@ -32,7 +32,7 @@ function fmt(t){t=Math.floor(t);var h=Math.floor(t/60),m=t%60;if(OPT.clock24)ret
 function money(n){return "$"+Math.round(n).toLocaleString()}
 function svcIcons(c){return c.svc.map(function(s){return LIC[s].e}).join("")}
 function satFace(s){return s>=80?"😄":s>=60?"🙂":s>=40?"😐":s>=25?"😟":"😡"}
-function canBuyP(k){var p=PRs[k];if(p.ais==="ice"&&season()!==3)return false;return (CO.lic[p.lic]||p.lic==="snow")&&CO.lvl>=p.lvl}
+function canBuyP(k){var p=PRs[k];if(p.ais==="ice"&&season()!==3)return false;return (CO.lic[p.lic]||p.lic==="snow")&&!lkd(p)}
 function prodPrice(k){var e=EVT[CO.evt];return Math.round(PRs[k].jug*(CO.deals[k]||1)*(e.sale||1))}
 function toast(s){if(typeof MP!=="undefined"&&MP.exec){MP.toasts.push(s);return}if(TQ.length&&TQ[TQ.length-1]===s)return;TQ.push(s);if(TQ.length>4)TQ.shift();if(tmr<=0)nextToast()}
 function nextToast(){var e=document.getElementById("toast");if(!TQ.length){e.style.display="none";return}e.innerHTML=TQ.shift();e.style.display="block";tmr=TQ.length?1.6:2.4}
@@ -42,7 +42,7 @@ function newSeed(){return (Math.random()*1e9)|0}
 function fresh(seed){
  var s=slot(0);
  CO={v:4,seed:seed,town:TOWN_NAME,day:1,t:OPEN,money:600,rep:50,nid:1,xp:0,lvl:1,
-  lic:{pest:1,termite:1},eq:{},hand:0,
+  lic:{pest:1},eq:{},hand:0,
   cust:[],skids:[],leads:[],calls:[],staff:[],cands:[],owned:{},debt:0,evt:0,ads:0,deals:{},wp:null,emg:null,
   stats:{jobs:0,earned:0,perfect:0,spots:0,pre:0,emg:0,night:0,earnDay:0,fixes:0},ach:{},goals:[],tut:0,_tutT:0,
   rival:{n:R(RIVALS),rep:45,cust:14},

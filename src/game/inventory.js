@@ -2,9 +2,9 @@
    A slot is null, a product {k:"B",u:units} or a tool {t:1,k:"flash"}.
    A product slot holds up to FORMS[form].stack containers (size units each). */
 function hotSize(){return 2+(CLOTH[CO.wear.belt].hot||0)}
-function pocketSize(){var w=CO.wear,l=CLOTH[w.legs];return (l.full?0:CLOTH[w.top].pk||0)+(l.pk||0)+(CLOTH[w.back].pk||0)}
+function pocketSize(){var w=CO.wear,l=CLOTH[w.legs];return (l.full?0:CLOTH[w.top].pk||0)+(l.pk||0)+(CLOTH[w.back].pk||0)+(CLOTH[w.belt].pk||0)}
 /* truck compartments: [{n,s,open,a(first slot)}]; the shelving upgrade adds one closed compartment */
-function truckComps(i){var f=CO.fleet[i],T0=TRUCKS[f.t],a=0,out=[];T0.comps.concat(f.shelf?[{n:"Added shelving",s:8}]:[]).concat(typeof skidLock==="function"&&skidLock(f)?[{n:"Skid locker",s:skidLock(f)}]:[]).forEach(function(c){out.push({n:c.n,s:c.s,open:!!c.open,a:a});a+=c.s});return out}
+function truckComps(i){var f=CO.fleet[i],T0=TRUCKS[f.t],a=0,out=[];T0.comps.concat(f.shelf?[{n:"Added shelving",s:8*f.shelf}]:[]).concat(typeof skidLock==="function"&&skidLock(f)?[{n:"Skid locker",s:skidLock(f)}]:[]).forEach(function(c){out.push({n:c.n,s:c.s,open:!!c.open,a:a});a+=c.s});return out}
 function truckSlots(i){return truckComps(i).reduce(function(n,c){return n+c.s},0)}
 /* weight */
 function slotKg(s){if(!s)return 0;if(s.t)return (TOOLS[s.k]&&TOOLS[s.k].kg)||TOOLKG;var p=PRs[s.k];if(!p)return 0;return s.u/p.size*(FORMKG[p.form]||2)}
@@ -47,7 +47,7 @@ function twoHanded(){var k=heldP();return !!(k&&PRs[k].hands>1)}
 /* your other hand holds the first tool on your hotbar that isn't in your main hand */
 function offTool(){if(twoHanded())return null;var h=CO.inv.hot;for(var i=0;i<hotSize();i++){if(i!==CO.hand&&h[i]&&h[i].t)return h[i].k}return null}
 function offSlot(){if(twoHanded())return -1;var h=CO.inv.hot;for(var i=0;i<hotSize();i++){if(i!==CO.hand&&h[i]&&h[i].t)return i}return -1}
-function hasLight(){var o=offTool(),h=held(),m=h&&h.t?h.k:null;return CLOTH[CO.wear.head].light||o==="flash"||o==="uv"||m==="flash"||m==="uv"}
+function hasLight(){var o=offTool(),h=held(),m=h&&h.t?h.k:null;return CLOTH[CO.wear.head].light||o&&TOOLS[o].light||m&&TOOLS[m].light}
 /* everything in trucks and the storage room: what your techs can use */
 function placesAll(){var a=["st"];CO.fleet.forEach(function(f,i){a.push("tr"+i)});return a}
 function stockAll(k){var s=0;placesAll().forEach(function(a){s+=countIn(a,k)});return s}

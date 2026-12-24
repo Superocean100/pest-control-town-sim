@@ -192,7 +192,7 @@ function chunkTick(dt){if(!countryOn())return;CTT-=dt;if(CTT>0)return;CTT=.2;var
  for(var dx=-2;dx<=2;dx++)for(var dz=-2;dz<=2;dz++){var cx=pcx+dx,cz=pcz+dz;if(!chunkIn(cx,cz))continue;var C=CHK[cx+","+cz];if(!C||!C.g)want.push([dx*dx+dz*dz,cx,cz])}
  want.sort(function(a,b){return a[0]-b[0]});/* one area per pass keeps frames smooth; only a gap right next to you builds extra at once */for(var i=0;i<want.length;i++){if(i>0&&(want[i][0]>2||performance.now()-t0>9))break;chunkBuild(want[i][1],want[i][2],true)}if(want.length>1)CTT=.08
  for(var k in CHK){var C=CHK[k];if(C.g&&(Math.abs(C.cx-pcx)>3||Math.abs(C.cz-pcz)>3))chunkDrop(C)}
- if(Math.max(Math.abs(px),Math.abs(pz))>=TH){var rn=regionName(pcx,pcz);if(rn!==CREG){CREG=rn;var b=bio(px,pz);toast(BIOE[b.t]+" "+rn)}}else if(CREG){CREG="";toast("🏙️ "+TOWN_NAME)}}
+ if(Math.max(Math.abs(px),Math.abs(pz))>=TH){var rn=regionName(pcx,pcz);if(rn!==CREG){CREG=rn;var b=bio(px,pz);toast((BIOE[b.t]||"🏘️")+" "+rn)}}else if(CREG){CREG="";toast("🏙️ "+TOWN_NAME)}}
 
 /* keep people and trucks on the ground; too steep or too deep to drive stops the truck */
 var SNAP={},SNAPT=0;

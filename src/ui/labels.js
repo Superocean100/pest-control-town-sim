@@ -15,7 +15,7 @@ function lbFilter(){var q=(document.getElementById("lbq")||{}).value||"";LBQ=q;q
  document.querySelectorAll(".lbi").forEach(function(b){var hit=!q||q.split(/\s+/).every(function(w){return b.dataset.q.indexOf(w)>=0});b.style.display=hit?"":"none";if(hit)n++});
  var c=document.getElementById("lbn");if(c)c.textContent=n+" shown"}
 function speedTxt(sec){return sec<=2.5?"⚡⚡⚡ fast":sec<=3.5?"⚡⚡ good":"⚡ slow"}
-function prodLabel(k){var p=PRs[k],F=FORMS[p.form],ok=prodUnlocked(k),why=!CO.lic[p.lic]?"Needs the "+LIC[p.lic].n+" license (Office)":CO.lvl<p.lvl?"Unlocks at level "+p.lvl:"";
+function prodLabel(k){var p=PRs[k],F=FORMS[p.form],ok=prodUnlocked(k),why=!CO.lic[p.lic]?"Needs the "+LIC[p.lic].n+" license (Office)":lkd(p)?"Unlocks at level "+p.lvl:"";
  var tg=Object.keys(p.ok).filter(function(q){return PE[q]}).sort(function(a,b){return p.ok[a]-p.ok[b]});
  return `<div class="lbl"><div class="lbt"><span class="lbn">${prodNo(k)}</span><button class="b" onclick="LBSEL=null;menu('Labels')">✖</button></div>
  <div class="lbh">${F.e} ${p.n}</div><div class="lbai"><b>ACTIVE INGREDIENT:</b> ${p.d}</div>

@@ -40,7 +40,7 @@ var BTF1=buyTruck;buyTruck=function(k){var n=CO.fleet.length;BTF1(k);if(CO.fleet
 
 /* saves that already have trucks parked inside each other: move the extra one to a free space */
 setInterval(function(){if(mode!=="play"||!CO||!CO.fleet||typeof parkSpot!=="function"||(typeof coopGuest==="function"&&coopGuest()))return;
- for(var i=1;i<CO.fleet.length;i++){var f=CO.fleet[i];if(i===drv)continue;var hit=false;for(var k=0;k<i;k++){var g=CO.fleet[k];if(k!==drv&&Math.hypot(f.x-g.x,f.z-g.z)<1.2)hit=true}if(!hit)continue;
+ for(var i=1;i<CO.fleet.length;i++){var f=CO.fleet[i];if(i===drv||f.on!=null)continue;var hit=false;for(var k=0;k<i;k++){var g=CO.fleet[k];if(g.on!=null)continue;if(k!==drv&&Math.hypot(f.x-g.x,f.z-g.z)<1.2)hit=true}if(!hit)continue;
   for(var j=0;j<garageCap();j++){var s=parkSpot(j);if(!s||!spotFree(s.p,i))continue;f.x=s.p[0];f.z=s.p[1];f.h=s.h;if(FL[i]){FL[i].position.set(f.x,0,f.z);FL[i].rotation.y=f.h}break}}},4000);
 
 /* ---------- 4. trucks are sold with a bare bed: don't describe tanks they don't come with ---------- */

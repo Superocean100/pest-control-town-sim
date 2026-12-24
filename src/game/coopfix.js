@@ -42,7 +42,7 @@ setInterval(function(){if(!coopGuest()||!MP.hostOn)return;for(var k in GTK){if(G
 ["haulGrab","haulDrain","xferStart"].forEach(function(n){var f=window[n];if(typeof f!=="function")return;window[n]=function(){if(coopGuest()){toast("Only the host can pump de-icer in co-op");SFX.play("buzz");return}return f.apply(this,arguments)}});
 
 /* a guest sees new trailers, mowers on them and logos right away */
-var MAP1=mpApply;mpApply=function(m){var sig=function(f){return JSON.stringify([f.trl&&f.trl.t,f.trl&&f.trl.mow,f.dl>0])},a=CO&&CO.fleet?CO.fleet.map(sig):[],l=CO&&CO.logo;MAP1(m);
+var MAP1=mpApply;mpApply=function(m){var sig=function(f){return JSON.stringify([f.trl&&f.trl.t,f.trl&&f.trl.mow,f.dl>0,f.on])},a=CO&&CO.fleet?CO.fleet.map(sig):[],l=CO&&CO.logo;MAP1(m);
  CO.fleet.forEach(function(f,i){if(a[i]!==undefined&&a[i]!==sig(f)&&FL[i])trailerLook(i)});if(l!==CO.logo){LOGOURL="";LOGOTEX=null;logoTrucks()}};
 
 /* Versus: two companies can't keep the same client. A signed client beats a call; if both have it the same way,
