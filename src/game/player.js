@@ -75,7 +75,7 @@ function actCtx(){if(RIDE>=0)return{l:"Hop out",unride:1};if(drv>=0)return "Exit
  var ti=nearestTruck(4.5);if(ti>=0&&MP.on&&MP.mode==="coop"&&peerDriving(ti))return{l:"Ride",ride:ti};if(ti>=0)return CO.fleet[ti].prob?{l:"Repair",fix:ti}:"Drive";return null}
 function act(){var c=actCtx();if(!c||mode!=="play")return;if(c.elev){elevMenu(c.elev);return}
  if(c.s){if(isNight()&&!hasLight()){toast("🔦 Too dark to inspect. Hold a flashlight in your off hand or wear a headlamp.");SFX.play("buzz");return}
-  c.s.i=true;c.s.it.i=1;inspectLook(c.s);SFX.play("inspect");haptic("light");toast(PE[c.s.p].e+" <b>"+c.s.n+"</b>: "+PE[c.s.p].t);rebar();return}
+  c.s.i=true;c.s.it.i=1;inspectLook(c.s);SFX.play("inspect");haptic("light");toast((plHas(c.s.p)?pestImg(c.s.p,"pestsm"):PE[c.s.p].e)+" <b>"+c.s.n+"</b>: "+PE[c.s.p].t);rebar();return}
  if(c.unride){hopOut();return}
  if(c.ride!=null){if(!bigOnBoard(c.ride))return;RIDE=c.ride;reelIn(1);SFX.play("door");toast("🚙 Riding along. Tap Hop out when you get there.");return}
  if(c.pile){loadPile(c.pile);return}

@@ -10,7 +10,7 @@ function picKind(P){var n=P.n,f=P.form;
  if(f==="aero")return /jet|foam/i.test(n)?"jetcan":"can";if(f==="foam")return "foamcan";
  if(f==="trap"){if(/snap|rat/i.test(n))return "snap";if(/glue|monitor|pantry/i.test(n))return "glue";if(/mole|harpoon|scissor|gopher/i.test(n))return "scissor";if(/cage|live/i.test(n))return "cage";return "mbox"}
  if(f==="device"){if(/spike/i.test(n))return /tree/i.test(n)?"stakes":"spikes";if(/net/i.test(n))return "roll";if(/cartridge|CO₂/i.test(n))return "canister";if(/cloth|exclusion|door/i.test(n))return "roll";if(/light/i.test(n))return "light";if(/encase/i.test(n))return "pack";if(/termite/i.test(n))return "tube";return "box"}
- if(f==="fog")return "backpack";if(f==="steam")return "steamer";return "box"}
+ if(f==="mulch")return "bag";if(f==="fog")return "backpack";if(f==="steam")return "steamer";return "box"}
 function prodPic(k){if(PICS[k])return PICS[k];var P=PRs[k];if(!P)return "";var cv=document.createElement("canvas");cv.width=cv.height=96;var g=cv.getContext("2d");g.scale(1.5,1.5);
  var C=P.c||0x888888,L=pcol(C,.25),M=pcol(C,0),D=pcol(C,-.35),W="#f4f4f0",Wd="#c9c9c2",K="#2a2a2e";
  function poly(col,pts){g.fillStyle=col;g.beginPath();g.moveTo(pts[0],pts[1]);for(var i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fill()}

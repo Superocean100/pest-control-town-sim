@@ -7,20 +7,19 @@ function lawnEdgePt(L,side){var r=L.lawn;if(!r)return yardPt(L);var t=Math.rando
  var fz=L.f>0?1:-1;if(side==="front")return[r.x+t*r.w*.8,r.z+fz*(r.d/2-.3)];
  var e=Math.floor(Math.random()*3);if(e===0)return[r.x-r.w/2+.3,r.z+t*r.d*.8];if(e===1)return[r.x+r.w/2-.3,r.z+t*r.d*.8];return[r.x+t*r.w*.8,r.z-fz*(r.d/2-.3)]}
 function landJob(c,L,sv,add,s){
- if(sv==="mow"){if(!L.lawn)return;c.gh=c.gh||3.6;
-  if(c.gh>=3.1){var tall=c.gh>5;add("mow",[L.lawn.x,L.lawn.z],tall?"Mow the lawn (tall grass)":null,{lawn:1,hp:tall?1.5:1});
-   for(var i=0,n=rint(1,3);i<n;i++)add("trim",lawnEdgePt(L,"side"));add("edge",lawnEdgePt(L,"front"));add("blow",lawnEdgePt(L,"front"))}
-  else if(Math.random()<.5)add("trim",lawnEdgePt(L,"side"));
+ if(sv==="mow"){if(!L.lawn)return;/* a mowing visit always has mowing to do; somebody calling once has usually let it go */c.gh=Math.max(3.2,c.gh||(c.plan?3.6:3.6+Math.random()*3));
+  {var tall=c.gh>5;add("mow",[L.lawn.x,L.lawn.z],tall?"Mow the lawn (tall grass)":null,{lawn:1,hp:tall?1.5:1});
+   add("trim",lawnEdgePt(L,"front"),null,{bd:1});add("blow",lawnEdgePt(L,"front"))}
   if(s===2&&Math.random()<.75)add("leaves",[L.lawn.x+.5,L.lawn.z+.5],null,{lawn:1})}
  if(sv==="tree"){var hasBed=L.rocks&&L.rocks.length;
-  if(hasBed||Math.random()<.6)for(var i=0,n=rint(1,2);i<n;i++)add("hedge",hasBed?rectPt(R(L.rocks),.8):lawnEdgePt(L,"side"));
+  if(hasBed||Math.random()<.6)shrubPts(L,rint(1,3)).forEach(function(t){add("hedge",[t.x,t.z],"Shape the "+spName(t.k).toLowerCase(),{sp:t.k})});
   var w={cclean:3,craise:2.5,cthin:2,creduce:1},tot=0,k;for(k in w)tot+=w[k];
-  for(var j=0,m=rint(1,2);j<m;j++){var r=Math.random()*tot,p="cclean";for(k in w){r-=w[k];if(r<=0){p=k;break}}add(p,yardPt(L))}}}
+  for(var j=0,m=rint(1,2);j<m;j++){var r=Math.random()*tot,p="cclean";for(k in w){r-=w[k];if(r<=0){p=k;break}}var tt=lotTrees(L).filter(function(t){return !spShrub(t.k)&&t.k!=="palm"&&t.k!=="cypress"}),tq=tt.length?tt[(j+Math.floor(Math.random()*tt.length))%tt.length]:null;if(tq)add(p,[tq.x,tq.z],null,{sp:tq.k});else add(p,yardPt(L))}}}
 function grassGrow(c){if(c.pile>0){c.sat=Math.max(0,c.sat-8);var fee=Math.round(c.pile/100*DUMPFEE*2*100)/100;CO.money-=fee;ledAdd("Dump fees & mulch",-fee);CO.pileMsg=(CO.pileMsg||0)+1;c.pile=0;pileMesh(c)}
  if(c.svc.indexOf("mow")<0)return;c.gh=Math.min(8,(c.gh||3)+(SEAS[season()].grow||.4)*(.8+Math.random()*.6)*7/Math.max(3,c.plan||7))}
 
 /* ---------- looks ---------- */
-function taskLook(s,P,g){var p=s.p;
+function taskLook(s,P,g){var p=s.p;if(isBorder(s))return;/* the border grass itself is drawn by mowing.js */
  if(p==="trim"){for(var i=0;i<7;i++)sbox(.08,.4+Math.random()*.3,.08,0x6aa040,(Math.random()-.5)*1.4,.25,(Math.random()-.5)*.5,g)}
  else if(p==="edge"){sbox(1.8,.12,.3,0x5aa040,0,.12,0,g)}
  else if(p==="blow"){for(var i=0;i<6;i++)sbox(.3,.05,.3,0x8fc060,(Math.random()-.5)*1.6,.09,(Math.random()-.5)*1.2,g)}
@@ -30,8 +29,9 @@ function taskLook(s,P,g){var p=s.p;
   var lc=p==="cclean"?0x7a5a3a:0x3f7a35;for(var i=0;i<3;i++){var a=i*2.1,lb=sbox(1.4,.18,.18,lc,Math.cos(a)*1.2,p==="craise"?1.4:3+i*.4,Math.sin(a)*1.2,g);lb.rotation.y=a;s.pe.push({m:lb,st:1})}}}
 
 /* ---------- doing the work ---------- */
-var LANDW=0,LANDTIP={};
+var LANDW=0,LANDTIP={},BDT=0;
 function taskTool(){var s=held(),t=toolOf(s);return t&&t.w?{s:s,t:t,k:s.k}:null}
+var SHT=0;
 function landTreat(near,cu,dt){var P=PE[near.p],ht=taskTool();LANDW-=dt;
  if(!ht||(ht.t.w!==P.task&&!(ht.t.also&&ht.t.also.indexOf(P.task)>=0))){if(LANDW<=0){toast("🧰 "+P.n+" needs a "+TASKW[P.task]+" in your hand."+(P.task==="mow"?" Buy one at 🔧 Equipment.":""));SFX.play("buzz");LANDW=1.8}return false}
  var t=ht.t,s=ht.s;
@@ -39,10 +39,14 @@ function landTreat(near,cu,dt){var P=PE[near.p],ht=taskTool();LANDW-=dt;
  if(t.gas){s.f=s.f==null?100:s.f;if(s.f<=0){if(LANDW<=0){toast("⛽ Out of gas. Walk back to your truck to refuel.");SFX.play("buzz");LANDW=2}return false}s.f=Math.max(0,s.f-dt*(t.ride?.9:.6))}
  var rate=t.rate*(1+.1*Math.max(0,CO.lvl-1)*.2);if(t.gas&&/mow|trim|hedge/.test(t.w)){s.b=s.b==null?100:s.b;s.b=Math.max(0,s.b-dt*.25);if(s.b<30){rate*=.6;if(!LANDTIP.dull){LANDTIP.dull=1;toast("🔪 The blade is dull: work is slower. Sharpen it at your storage room.")}}}
  if(P.task==="prune"&&t.rough&&P.min<4&&!near.rough){near.rough=1;cu.sat=Math.max(0,cu.sat-6);toast("⚠️ A chainsaw is too rough for "+P.n.toLowerCase()+". The customer saw big ugly cuts (−satisfaction). Use the right tool.");SFX.play("buzz");haptic("warn")}
- if(P.swath){var cov=swathPaint(near,ht.k,dt);near.prog=cov/SWNEED;near.idle=0;
+ if(P.swath){MWS=t;var cov=swathPaint(near,ht.k,dt);near.prog=cov/SWNEED;near.idle=0;
   if(!LANDTIP[near.p]){LANDTIP[near.p]=1;toast(P.task==="plow"?"❄️ Push the snow in passes. Your "+(t.n||"tool")+" clears a "+Math.round(t.deck/.3048*10)/10+" ft path each pass.":P.task==="aerate"||P.task==="seed"?"🕳️ Walk the lawn in passes. Each pass covers "+Math.round(t.deck/.3048*10)/10+" ft.":P.task==="mow"?"🟩 Mow in stripes. Your "+Math.round(t.deck/.0254)+"\" deck cuts a "+Math.round(t.deck/.3048*10)/10+" ft stripe each pass.":"🍂 Walk the lawn in stripes to blow the leaves into a pile.")}
   if(P.task==="mow"&&!near.sprk&&Math.random()<dt*.004){near.sprk=1;CO.money-=35;ledAdd("Damage repairs",-35);cu.sat=Math.max(0,cu.sat-3);toast("💥 You clipped a sprinkler head! −$35 to fix it.");SFX.play("buzz");haptic("warn")}}
- else{if(Math.hypot(near.x-pl.position.x,near.z-pl.position.z)>.2)pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);near.prog+=dt/(6*near.hp)*rate;near.idle=0}
+ else if(isBorder(near)){var bc=borderCut(near,t);near.idle=0;MWS=t;if(!LANDTIP.bd){LANDTIP.bd=1;toast("🌿 Keep it running and walk around the edge of the lawn. It trims the tall grass and cuts a clean brown line.")}
+  if(bc)BDT=0;else if((BDT=(BDT||0)+dt)>5&&LANDW<=0){LANDW=5;toast("🌿 "+Math.round(Math.min(1,near.prog)*100)+"% edged. Follow the tall grass that's left along the edge.")}}
+ else if(isShrub(near)){MWS=t;near.idle=0;near.tk=ht.k;var sc=shrubCut(near,t,rate,dt);if(sc>0){SHT=0}else if((SHT+=dt)>1.6&&LANDW<=0){LANDW=4;toast(sc<0?"✂️ Step up to the bush.":"✂️ This side is done ("+Math.round(near.prog*100)+"%). Walk around to the shaggy side.")}
+  if(!LANDTIP.sh){LANDTIP.sh=1;toast("✂️ Hold it and walk around the bush. The blades cut the shaggy growth back to a clean square.")}}
+ else{MWS=t;if(Math.hypot(near.x-pl.position.x,near.z-pl.position.z)>.2)pl.rotation.y=Math.atan2(near.x-pl.position.x,near.z-pl.position.z);near.prog+=dt/(6*near.hp)*rate;near.idle=0}
  if(near.prog>=1){if(P.swath)swathClear(near);clearSpot(near,ht.k)}
  if(Math.random()<dt*3)haptic("light");return true}
 /* finishing a task: grass is short again, yard waste piles up */
@@ -85,7 +89,7 @@ function trailerLook(i){var g=FL[i],f=CO.fleet[i];if(!g)return;if(g.trlM){g.remo
  [-1,1].forEach(function(sd){cyl(.34,.25,0x222222,sd*(w/2+.15),.34,z0,t,"x")});
  /* the load and the mowers you can see */
  var fill=Math.min(1,(f.dl||0)/Math.max(1,loadCap(f)));if(fill>.02&&f.trl.t!=="enc"&&f.trl.t!=="chip")box(w*.9,.9*fill,len*.85,0x6a7a3a,0,.6+.45*fill,z0,t);
- (f.trl.mow||[]).forEach(function(k,j){if(f.trl.t==="enc")return;var tz=z0+len/2-.9-j*1.3;box(.9,.35,1,0xd84a2a,0,.85,tz,t);if(TOOLS[k].ride)box(.5,.5,.5,0x222222,0,1.2,tz-.2,t)});
+ if((f.trl.mow||[]).length){var ts=trlSpots(f);f.trl.mow.forEach(function(k,j){if(f.trl.t!=="enc"&&ts[j])mowOnTrl(k,ts[j],t)})}
  g.add(t);g.trlM=t}
 
 /* mowers on and off the trailer */

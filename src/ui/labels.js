@@ -27,7 +27,7 @@ function prodLabel(k){var p=PRs[k],F=FORMS[p.form],ok=prodUnlocked(k),why=!CO.li
  <div class="lbf">Game label: simplified for play. In real life the label is the law. Always read and follow the real product label.</div></div>`}
 function pestLabel(q){var P=PE[q],f=dexOf().p[q];if(!f)return "";var ks=Object.keys(P.ok).sort(function(a,b){return P.ok[a]-P.ok[b]});
  return `<div class="lbl pest"><div class="lbt"><span class="lbn">${pestNo(q)}</span><button class="b" onclick="LBSEL=null;menu('Labels')">✖</button></div>
- <div class="lbh">${P.e} ${P.n}</div><div class="lbai">✅ Treated ${f} time${f>1?"s":""}</div>
+ ${plHas(q)||q==="ratburrow"?`<div class="lbpic">${pestImg(q,"pestbig")}</div>`:""}<div class="lbh">${P.e} ${P.n}</div><div class="lbai">✅ Treated ${f} time${f>1?"s":""}</div>
  <div class="lbsec"><b>Signs:</b> ${P.t}<br><b>Service:</b> ${LIC[P.svc]?LIC[P.svc].e+" "+LIC[P.svc].n:P.svc}${P.at&&WHERE[P.at]?"<br><b>Where:</b> "+WHERE[P.at]:""}${P.zone?"<br><b>Area treatment:</b> treat the whole area, not one spot.":""}${P.mob?"<br><b>Moves around:</b> follow it while you treat.":""}</div>
  <div class="lbsec"><b>PRODUCTS THAT WORK</b>${ks.length?ks.map(function(k){var u=prodUnlocked(k);return `<button class="lbrow" onclick="lbOpen('p','${k}')"><span>${FORMS[PRs[k].form].e} ${PRs[k].n}<br><span class="m">${PRs[k].d}</span></span><span class="m">${u?speedTxt(P.ok[k]):"🔒"}</span></button>`}).join(""):`<div class="m">Nothing on the shelves for this one.</div>`}</div></div>`}
 function labelsTab(){var d=dexOf(),h="";h+=`<p class="m" style="font-size:12px">Product names in this game are made-up parodies. They aren't real products and the game isn't connected to any manufacturer. Active ingredients are real chemical names.</p>`;
@@ -39,7 +39,7 @@ function labelsTab(){var d=dexOf(),h="";h+=`<p class="m" style="font-size:12px">
  if(LBK==="p")PK.forEach(function(k){var p=PRs[k],u=prodUnlocked(k);if(!u&&!LBALL)return;var tq=Object.keys(p.ok).filter(function(q){return PE[q]&&dexOf().p[q]}).map(function(q){return PE[q].n}).join(" ");
   h+=`<button class="lbi${u?"":" lock"}" data-q="${esc((p.n+" "+p.d+" "+tq+" "+(AISLES[p.ais]||"")).toLowerCase())}" onclick="lbOpen('p','${k}')"><span class="lbn">${prodNo(k)}</span><span class="lbe">${picHtml(k)}</span><span class="lbx"><b>${p.n}</b><span class="m">${p.d}</span></span><span class="m">${u?"":"🔒"}</span></button>`});
  else PEK.forEach(function(q){var P=PE[q],f=d.p[q],tk=Object.keys(P.ok).map(function(k){return PRs[k].n+" "+PRs[k].d}).join(" ");
-  h+=f?`<button class="lbi" data-q="${esc((P.n+" "+(LIC[P.svc]?LIC[P.svc].n:"")+" "+tk).toLowerCase())}" onclick="lbOpen('b','${q}')"><span class="lbn">${pestNo(q)}</span><span class="lbe">${P.e}</span><span class="lbx"><b>${P.n}</b><span class="m">${LIC[P.svc]?LIC[P.svc].n:""} · treated ✅</span></span></button>`
+  h+=f?`<button class="lbi" data-q="${esc((P.n+" "+(LIC[P.svc]?LIC[P.svc].n:"")+" "+tk).toLowerCase())}" onclick="lbOpen('b','${q}')"><span class="lbn">${pestNo(q)}</span><span class="lbe">${pestImg(q)}</span><span class="lbx"><b>${P.n}</b><span class="m">${LIC[P.svc]?LIC[P.svc].n:""} · treated ✅</span></span></button>`
    :`<button class="lbi unk" data-q="???" onclick="toast('❓ Treat this pest on a job to unlock its page')"><span class="lbn">${pestNo(q)}</span><span class="lbe">❓</span><span class="lbx"><b>???</b><span class="m">Not treated yet</span></span></button>`});
  setTimeout(lbFilter,0);return h+`</div>`}
 TABS.Labels=labelsTab;

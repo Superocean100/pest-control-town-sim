@@ -6,7 +6,7 @@ function btn(l,on,fn,p){return `<button class="b${p?" p":""}" ${on?"":"disabled"
 function row(a,b){return `<div class="row"><span>${a}</span><span>${b}</span></div>`}
 function bar(p,c){return `<div class="g big"><i style="width:${Math.round(Math.max(0,Math.min(1,p))*100)}%;background:${c||"#6fcf74"}"></i></div>`}
 function menu(t){if(typeof MP!=="undefined"&&MP.exec)return;if(t==="Bag")t="Inventory";if(t&&t!==tab)ui.scrollTop=0;mode="menu";tab=t||tab;SFX.spray(false);SFX.engine(0,false);
- var tabs=["Map","Jobs","New","Clients","Inventory","Fleet","Crew","Company","Goals","Guide","Labels","News","Settings"];if(MP.on)tabs.splice(1,0,"Party");if(nearM(HQM))tabs.splice(0,0,"Office");if(SUPS.some(function(m){return nearM(m)}))tabs.splice(0,0,"Shop");
+ var tabs=["Map","Jobs","New","Clients","Inventory","Fleet","Crew","Shop hand","Company","Goals","Guide","Labels","News","Settings"];if(MP.on)tabs.splice(1,0,"Party");if(nearM(HQM))tabs.splice(0,0,"Office");if(SUPS.some(function(m){return nearM(m)}))tabs.splice(0,0,"Shop");
  var st=storeAt();if(st)tabs.splice(0,0,st.n);if(typeof wdNear==="function"&&wdNear())tabs.splice(0,0,"Wardrobe");if(tab==="Tanker"&&TNKI!=null&&tnkT(CO.fleet[TNKI]))tabs.splice(0,0,tab);if(tab==="Bring it home"&&BUYK)tabs.splice(0,0,tab);if(tabs.indexOf(tab)<0)tab="Map";if(tab!=="Inventory"){BP=null;CLSEL=null}
  var h=`<div class="top"><span>Day ${CO.day} · ${fmt(CO.t)} · ${SEAS[season()].e}</span><span>💵 ${money(CO.money)} · ⭐ ${CO.rep} · Lv ${CO.lvl}</span></div><div class="tabs">`;
  h+=`<span class="xg"><button class="b x" onclick="resume()">✖ Close</button>${navSub()?`<button class="b x bk" onclick="uiBack()">◀ Back</button>`:""}</span>`;
