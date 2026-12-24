@@ -18,7 +18,7 @@ camUpd=function(){CUF1();var golf=typeof GOLFG!=="undefined"&&GOLFG;if(OPT.fp||g
   if(near1){var ux=Math.sin(cy),uz=Math.cos(cy);cam.position.y=(t.y||0)+1.7;cam.lookAt(t.x-ux*6,(t.y||0)+1.1,t.z-uz*6)}}};
 
 /* ---------- 2. sell a truck (with the 10-second Undo) ---------- */
-function truckWorth(f){var T0=TRUCKS[f.t];var tl=f.trl&&TRAILERS[f.trl.t]?TRAILERS[f.trl.t].price*.5:0;return Math.round((T0.price*.5*(.4+.6*Math.max(0,Math.min(100,f.cond))/100)+tl)/10)*10}
+function truckWorth(f){var T0=TRUCKS[f.t];var tl=f.trl&&TRAILERS[f.trl.t]?TRAILERS[f.trl.t].price*.5:0;return Math.round(T0.price*.5+tl)}/* a flat 50% whatever the wear (owner) */
 function sellTruck(i){var f=CO.fleet[i];if(!f)return;var T0=TRUCKS[f.t],why="";
  if(typeof MP!=="undefined"&&MP.on)why="Trucks can only be sold in a solo world";
  else if(CO.fleet.length<2)why="You need at least one truck";
@@ -31,7 +31,7 @@ function sellTruck(i){var f=CO.fleet[i];if(!f)return;var T0=TRUCKS[f.t],why="";
  reelIn(1);if(typeof XFER!=="undefined")XFER=null;
  CO.fleet.splice(i,1);if(drv>i)drv--;CO.money+=v;ledAdd("Truck sales",v);clearFleet();CO.fleet.forEach(function(g,j){mkFleet(j)});resizeInv();SFX.play("cash");GTI=-1;logEv("sell truck "+f.t);save();menu("Fleet");
  undoOffer("💰 Sold the "+T0.n+" for "+money(v)+".",function(){if(CO.money<v){toast("Not enough money to buy it back");return}CO.money-=v;ledBack("Truck sales",v);var at=Math.min(i,CO.fleet.length);CO.fleet.splice(at,0,f);if(drv>=at)drv++;clearFleet();CO.fleet.forEach(function(g,j){mkFleet(j)});resizeInv();toast("↩️ The "+T0.n+" is back")})}
-var GPF1=gearPage;gearPage=function(i){var h=GPF1(i),f=CO.fleet[i];if(!f||GTI<0)return h;return h+`<div class="box"><h3>💰 Sell this truck</h3><div class="m">Pays about half the new price, less for wear. Frees a garage space.</div>${btn("Sell for "+money(truckWorth(f)),CO.fleet.length>1,"sellTruck("+i+")")}</div>`};
+var GPF1=gearPage;gearPage=function(i){var h=GPF1(i),f=CO.fleet[i];if(!f||GTI<0)return h;return h+`<div class="box"><h3>💰 Sell this truck</h3><div class="m">Pays 50% of the new price, whatever shape it's in. Frees a garage space.</div>${btn("Sell for "+money(truckWorth(f)),CO.fleet.length>1,"sellTruck("+i+")")}</div>`};
 
 /* ---------- 3. a new truck never parks inside another one ---------- */
 function spotFree(p,skip){return !CO.fleet.some(function(f,i){return i!==skip&&Math.hypot(f.x-p[0],f.z-p[1])<2.6})}

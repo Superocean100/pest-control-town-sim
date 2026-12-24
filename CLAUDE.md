@@ -21,11 +21,24 @@
 - Once a player explores a chunk, its physical world (terrain, biomes, roads, lots and their buildings, trees, decorations) must never change. Jobs, customers, pests, weather, traffic and prices may change.
 - Each world stores its generator version (`CO.gen` / `GEN`; 6 = endless with cities, cabins and discovered shops). **Never change what an existing version generates.** Any new or changed land, biome, building or decoration goes behind a new number (`GEN>=7`, used only by new worlds), the same way `CWT6` and the city biome are behind `GEN>=6`.
 - **Worlds people already have get new content in unexplored land** (`src/world/newland.js`). The save records which chunks were made and with which version (`CO.ex`); land nobody has reached uses the newest version (`NEWGEN`). For a new version: raise `NEWGEN` and `SETWT` together, and test `chunkGen(cx,cz)>=N` for anything decided per chunk, never `GEN>=N`. If roads or terrain change, join them up at the border with older land. Versus worlds and versions 1 to 13 keep their own version everywhere.
+- `src/world/doorfix.js` takes out the inside wall or furniture standing in a front doorway (every version), and skyline towers that would stand inside a building of the next chunk are left out (`boxHitsBuilding`). Neither changes the random numbers.
 - `src/world/treefix.js` leaves out trees that would stand inside a building, without changing the random numbers.
 - Newest is version 15 (`src/world/gen15.js`: dealer brand picked evenly from the four; `buildShops`: the starting town's Tokara store clears the company building behind it). New worlds use `SETWT=15`.
 - Dealer display trucks (`src/world/dealerlots.js`) are store stock, not land: placed when a player comes near, in every world version, never during chunk building. Keep them out of the front, where lots are plowed.
 - Chunks use their own seeded random numbers (seed + chunk position), so they rebuild identically in any exploring order. Never use `Math.random` or other changing state in chunk building.
 - Before publishing anything that touches `src/world/`, check an explored area rebuilds identically (the persist test: build, leave, return, other order, reload).
+
+## Easter egg (owner, 2026-12-24)
+- `src/game/rivalshop.js` is a secret. **Never mention it in What's new, help pages, the map, achievements, PENDING-CHANGES.md or posts for players**, in any version of the game. It's placed at run time on buildings that already exist, so it isn't part of world generation.
+
+## Custom cars (owner, 2026-12-24)
+- The owner has another chat that designs custom cars on request, one JSON file per car (parts list plus stats). They bring approved cars here to add to the web game, then they go to the Unity port chat.
+- Test every car before publishing it: loads and fits on all 6 car haulers (drives up the ramp, only tires touching), and drives properly on **every kind of racetrack**: a full race and a drift challenge, staying on the ground, no getting stuck on curbs, walls or the start line, and a fair lap time against the rivals. Also normal roads, parking spots, towing, paint, first-person view and co-op.
+
+- **Custom cars are end-game goals (owner): the cheapest costs $3,000,000 and they get more expensive from there** (maximum $15,000,000). They're something to spend money on while techs earn it. Upgrades and tuning are priced to match. They unlock slowly from level 45 (at most one per level up to 59), and the bulk of them unlock together at level 60, the max level.
+- **Every vehicle, work trucks included, sells back for 50% of its price (owner).**
+- **Body kits (owner):** every custom car has its own body kits, bought at the racetrack tuning shop (the same place as the dyno and tuning computer). They come in the car's JSON under `kits`. Show the kit on the car before buying, keep bought kits so players can switch back, save them with the car, show them to co-op friends, and test every kit on the hauler ramps and all four tracks.
+- **When the first car arrives (owner's request, not before):** cars get upgrades, and racetracks get a tuning computer with a dyno you drive onto. It measures the car (power and torque curves) and lets you tune and upgrade it. Do web research first on how dynos, tuning and upgrades really work, so it's realistic. Build it together with the first car, test it on all four tracks, and tell the Unity port chat.
 
 ## Backups: only ever 4 previous versions (owner's rule)
 - There are exactly 4 backup branches, used as slots. **Never create a new backup branch.** Before a live push, overwrite the slot holding the oldest version: `git push origin <live commit>:refs/heads/<oldest slot>` (a normal fast-forward, no force needed), then update this table.
@@ -33,10 +46,10 @@
 
 | Slot | Holds |
 |---|---|
-| backup-v8 | LB-1.0 before the shop hand, big pest catalog, mowing overhaul and world version 17 (2026-12-24) |
-| backup-v9 | LB-1.0 before pickup tables, the desk computer and shop hand towing/hauling (2026-12-24) |
-| backup-v10 | LB-1.0 before a shop hand for every shop and the Tomorrow tab (2026-12-24, newest) |
-| backup-v11 | LB-1.0 before levels 1-60, bigger shops, diesel rigs, haulers, tankers and tow trucks (2026-12-24, oldest, overwrite next) |
+| backup-v8 | LB-1.0 before trucks sold for a flat 50% (2026-12-24, newest) |
+| backup-v9 | LB-1.0 before pickup tables, the desk computer and shop hand towing/hauling (2026-12-24, oldest, overwrite next) |
+| backup-v10 | LB-1.0 before a shop hand for every shop and the Tomorrow tab (2026-12-24) |
+| backup-v11 | LB-1.0 before the front door fix (2026-12-24) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
