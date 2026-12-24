@@ -11,15 +11,18 @@
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
 - Cloud sessions: this environment's network adds the bug key to requests for the server's own host, which breaks WebSockets there. Test multiplayer through the game sites' addresses, never the server's host.
 
-## 1.0 is finished (owner, 2026-12-24)
-- Commit 2fc5f82 is the final 1.0 web build: live, beta and GitHub all match, and it's the build the Unity port matches.
-- From here on: bug fixes only, in `beta/` first. No new features unless the owner asks for one.
-- When the Unity port is done, the owner starts debugging and a full Unity playtest.
-- Every web fix after this commit must be reported to the Unity port, so both stay the same.
+## Live is 1.0, beta is 2.0 (owner, 2026-12-24)
+- 1.0 is finished. The live beta (LB-1.0) only gets **bug fixes** from here on.
+- The private beta is **2.0** (b-2.0): new features collect there until the owner says it's time for the next big push. Never copy beta over live (`release.py promote`) before that.
+- **Bug fixes go to live automatically** (standing approval from the owner): whenever a bug is fixed in beta, check whether live has it too. If it does, make the same fix in the live files (repo root), test, back up, and publish live with the number unchanged. If live doesn't have it, say so in PENDING-CHANGES.md or the commit.
+- A fix for live must not bring any 2.0 feature with it. Add live fixes to the 1.0 entry in both `src/data/news.js` files.
+- Tell the Unity port about every live fix. When the port is done, the owner starts a full Unity playtest.
 
 ## World generation is frozen per world version
 - Once a player explores a chunk, its physical world (terrain, biomes, roads, lots and their buildings, trees, decorations) must never change. Jobs, customers, pests, weather, traffic and prices may change.
 - Each world stores its generator version (`CO.gen` / `GEN`; 6 = endless with cities, cabins and discovered shops). **Never change what an existing version generates.** Any new or changed land, biome, building or decoration goes behind a new number (`GEN>=7`, used only by new worlds), the same way `CWT6` and the city biome are behind `GEN>=6`.
+- **Worlds people already have get new content in unexplored land** (`src/world/newland.js`). The save records which chunks were made and with which version (`CO.ex`); land nobody has reached uses the newest version (`NEWGEN`). For a new version: raise `NEWGEN` and `SETWT` together, and test `chunkGen(cx,cz)>=N` for anything decided per chunk, never `GEN>=N`. If roads or terrain change, join them up at the border with older land. Versus worlds and versions 1 to 13 keep their own version everywhere.
+- `src/world/treefix.js` leaves out trees that would stand inside a building, without changing the random numbers.
 - Newest is version 15 (`src/world/gen15.js`: dealer brand picked evenly from the four; `buildShops`: the starting town's Tokara store clears the company building behind it). New worlds use `SETWT=15`.
 - Dealer display trucks (`src/world/dealerlots.js`) are store stock, not land: placed when a player comes near, in every world version, never during chunk building. Keep them out of the front, where lots are plowed.
 - Chunks use their own seeded random numbers (seed + chunk position), so they rebuild identically in any exploring order. Never use `Math.random` or other changing state in chunk building.
@@ -32,9 +35,9 @@
 | Slot | Holds |
 |---|---|
 | backup-v8 | LB-1.0 before the job sheet and landscape lock (2026-12-24) |
-| backup-v9 | LB-1.0 before the dealer trucks, lateness and world version 15 (2026-12-24, newest) |
-| backup-v10 | LB-1.0 before the save-wipe and Back button fixes (2026-12-24, oldest, overwrite next) |
-| backup-v11 | LB-1.0 before cloud sync on Save and exit (2026-12-24) |
+| backup-v9 | LB-1.0 before the dealer trucks, lateness and world version 15 (2026-12-24) |
+| backup-v10 | LB-1.0 before new content in explored worlds and the tree fix (2026-12-24, newest) |
+| backup-v11 | LB-1.0 before cloud sync on Save and exit (2026-12-24, oldest, overwrite next) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
@@ -42,8 +45,8 @@
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
 - If the owner says to keep the current number, don't bump it: keep a running tally of the changes in `PENDING-CHANGES.md` ("For the next patch notes") until the owner agrees a new number, then turn the tally into that version's What's new entry.
-- **Owner's rule (2026-12-23): the number stays 1.0 (b-1.0 / LB-1.0) until the game is released on Steam.** Don't raise it and don't ask before each update; add new bullets to the top of the 1.0 entry in news.js. This overrides the +0.01 rules above until then.
-- Current: beta b-1.0 and live beta LB-1.0. Beta is ahead of live only by what PENDING-CHANGES.md lists (nothing when it says None). The four backups are in the Backups table.
+- **Owner's rule (2026-12-24): live stays LB-1.0, beta is b-2.0, until the owner calls the next big push.** Don't raise either and don't ask before each update; add bullets to the top of that version's entry in news.js. This overrides the +0.01 rules above.
+- Current: beta b-2.0, live LB-1.0. PENDING-CHANGES.md lists what's in 2.0. The four backups are in the Backups table.
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.

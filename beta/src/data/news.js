@@ -2,7 +2,10 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
- {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "🗺️ Worlds you already have now get the newest content in places you haven't explored yet. Everywhere you've been stays exactly the same.",
+  "🌳 No more trees growing inside buildings.",
+  "📍 \"New place found\" now shows when you get there, not before.",
   "🚚 Truck dealers now park their trucks outside, so you can walk up and look before you buy. Tap Look for the name and price.",
   "⛩️ Tokara dealers you find out in the world are open for business.",
   "🗺️ New worlds: all four truck brands turn up evenly, and the Tokara store in the starting town no longer overlaps a company building.",
