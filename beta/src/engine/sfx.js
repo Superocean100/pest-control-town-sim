@@ -6,7 +6,7 @@ var OPT={snd:1,vib:1,hints:1,
  /* display */gq:"auto",draw:100,fps:0,calm:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,
  /* driving feel */drive:"real",fp:0,fcap:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,
  /* accessibility */txtS:100,cb:0,rm:0,lang:"en",cfm:5000,
- /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null,rotDir:0,inCam:1,trf:2,autoGear:1};
+ /* controller + keyboard */ctl:"auto",padDz:18,whS:200,padMap:null,padMapG:null,padMapW:null,keyMap:null,keyMap2:null,rotDir:0,inCam:1,trf:2,autoGear:1};
 try{var _o=JSON.parse(localStorage.getItem("pcs-opt"));if(_o)for(var _k in _o)OPT[_k]=_o[_k]}catch(e){}
 function saveOpt(){try{localStorage.setItem("pcs-opt",JSON.stringify(OPT))}catch(e){}}
 
