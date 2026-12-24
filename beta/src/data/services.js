@@ -95,7 +95,7 @@ var TUT=[
 {t:"Tap <b>EXIT</b>, walk to a glowing hotspot and tap <b>INSPECT</b>.",d:function(){return spots.some(function(s){return s.i&&!PE[s.p].zone})}},
 {t:"Tap a product with a <b>✓</b> on your <b>hotbar</b> to hold it, then <b>hold TREAT</b>.",d:function(){return CO.stats.spots>=1}},
 {t:"Clear every hotspot at the stop to finish the job. Shields 🛡️ are area treatments: stand inside the ring and treat.",d:function(){return CO.stats.jobs>=1}},
-{t:"Nice! Tap 🎒 to open your pockets and truck. Buy more products and clothes at the 🧪 <b>Supply Store</b>, and get contracts at the 🏢 <b>Office</b>.",d:function(){return CO._tutT>9}}];
+{t:"Nice! Tap 🎒 to open your pockets and truck. Buy more products at the 🧪 <b>Supply Store</b> (they wait on the pickup table out front), and get contracts at the 🏢 <b>Office</b>.",d:function(){return CO._tutT>9}}];
 
 var TECHN=["Ana","Ben","Carla","Dev","Eli","Fatima","Gus","Hana","Ivan","Jade","Kofi","Lena","Marco","Nia","Omar","Priya","Quinn","Rosa","Sam","Tariq","Uma","Vic","Wes","Yara","Zoe"];
 var SPECN={all:"All-rounder",pest:"Pest",termite:"Termite",lawn:"Lawn",rock:"Rock bed",rodent:"Rodent",bird:"Bird",wild:"Wildlife",outdoor:"Outdoor",bedbug:"Bed bug"};
