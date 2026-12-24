@@ -9,6 +9,8 @@ var BPt=buildProp;buildProp=function(key,x,z){var b=BPt.apply(this,arguments);if
  for(var a=Math.floor((x-hw-3)/32);a<=Math.floor((x+hw+3)/32);a++)for(var c=Math.floor((z-hd-3)/32);c<=Math.floor((z+hd+3)/32);c++){var L=BFP[a+","+c]||(BFP[a+","+c]=[]);if(!L.some(function(q){return q[4]===id}))L.push([x,z,hw,hd,id])}return b};
 /* is this point inside a building, or within m of its walls? */
 function inBuilding(x,z,m){var L=BFP[Math.floor(x/32)+","+Math.floor(z/32)];if(!L)return false;for(var i=0;i<L.length;i++){var q=L[i];if(Math.abs(x-q[0])<q[2]+m&&Math.abs(z-q[1])<q[3]+m)return true}return false}
+/* does a box (half sizes hw, hd) overlap any building? */
+function boxHitsBuilding(x,z,hw,hd){for(var a=Math.floor((x-hw)/32);a<=Math.floor((x+hw)/32);a++)for(var c=Math.floor((z-hd)/32);c<=Math.floor((z+hd)/32);c++){var L=BFP[a+","+c];if(L&&L.some(function(q){return Math.abs(x-q[0])<q[2]+hw+.6&&Math.abs(z-q[1])<q[3]+hd+.6}))return true}return false}
 var CHBLD=0,CBt=chunkBuild;chunkBuild=function(cx,cz,mesh){var L17=LST17;LST17=[];CHBLD++;try{
  if(mesh){var C=CHK[cx+","+cz];if(!C||!C.g)for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++){if(!i&&!j)continue;var N=CHK[(cx+i)+","+(cz+j)];if((!N||!N.reg)&&chunkIn(cx+i,cz+j))chunkBuild(cx+i,cz+j,false)}}
  var r=CBt.apply(this,arguments),Q=CHK[cx+","+cz];if(Q&&Q.g&&LST17.length){Q.t17=LST17;Q.tm=plants17(LST17,Q.g)}return r}finally{CHBLD--;LST17=L17}};
