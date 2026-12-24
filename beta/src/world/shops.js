@@ -32,11 +32,11 @@ function buildShops(b){var W=b.x1-b.x0,x0=b.x0;b.t="shops";b.name=b.name.split("
   z4b+=.9+PROP.dealer4.fl[1]/2;cz=Math.max(cz,z4b+PROP.dealer4.fl[1]/2+2.4+4.5)}
  WB.add(Math.min(30,W-6),.08,9,0x77777a,x0+W/2,.06,cz);
  /* the two rival dealers sit either side of the display lot, facing the front street */
- var lw2=Math.min(30,W-6);["dealer2","dealer3"].forEach(function(k,i){var P=PROP[k],x=i?Math.min(b.x1-P.fl[0]/2-1.5,x0+W/2+lw2/2+P.fl[0]/2+1.5):Math.max(b.x0+P.fl[0]/2+1.5,x0+W/2-lw2/2-P.fl[0]/2-1.5),z=cz-1,L={x:x,z:z,f:1,prop:k};
+ var lw2=Math.min(30,W-6);["dealer2","dealer3"].forEach(function(k,i){if(!townDealer16(k))return;var P=PROP[k],x=i?Math.min(b.x1-P.fl[0]/2-1.5,x0+W/2+lw2/2+P.fl[0]/2+1.5):Math.max(b.x0+P.fl[0]/2+1.5,x0+W/2-lw2/2-P.fl[0]/2-1.5),z=cz-1,L={x:x,z:z,f:1,prop:k};
   BL.push(buildProp(k,x,z,1));STORES.push({k:k,n:P.n,e:P.e,L:L,m:lw(L,0,1)});WB.add(P.fl[0]+2,.1,P.yd,0x8f8f8a,x,.07,z+P.fl[1]/2+P.yd/2);
   var sm=i?["r3500",0x8a2a2a]:["c1500",0xc8a020],g2=truckModel(sm[0],sm[1]);ROOT.add(g2);g2.position.set(x+3,0,z+P.fl[1]/2+P.yd/2);g2.rotation.y=Math.PI/2;col(x+3,z+P.fl[1]/2+P.yd/2,TRUCKS[sm[0]].m.L,TRUCKS[sm[0]].m.W)});
  /* world version 8+: the Tokara dealer sits behind the display lot, facing it */
- if(GEN>=8){var P4=PROP.dealer4,x4=x0+W/2,z4=GEN>=15?Math.max(z4b,cz-15):Math.max(b.z0+P4.fl[1]/2+1.5,cz-15),L4={x:x4,z:z4,f:1,prop:"dealer4"};
+ if(GEN>=8&&townDealer16("dealer4")){var P4=PROP.dealer4,x4=x0+W/2,z4=GEN>=15?Math.max(z4b,cz-15):Math.max(b.z0+P4.fl[1]/2+1.5,cz-15),L4={x:x4,z:z4,f:1,prop:"dealer4"};
   BL.push(buildProp("dealer4",x4,z4,1));STORES.push({k:"dealer4",n:P4.n,e:P4.e,L:L4,m:lw(L4,0,1)});WB.add(P4.fl[0]+2,.1,P4.yd,0x8f8f8a,x4,.07,z4+P4.fl[1]/2+P4.yd/2);
   if(GEN<15){var g4=truckModel("t_t100",0xb02a2a);ROOT.add(g4);g4.position.set(x4+3.4,0,z4+P4.fl[1]/2+P4.yd/2);g4.rotation.y=Math.PI/2;col(x4+3.4,z4+P4.fl[1]/2+P4.yd/2,TRUCKS.t_t100.m.L,TRUCKS.t_t100.m.W)}}
  var lot=[["rancher",0xd9534f],["h150",0x3b6ea5],["h250",0xffffff],["h350",0x2f7d32],["h450",0xffffff],["h650",0xf2a900]],sp=Math.min(3.6,(Math.min(30,W-6)-2)/lot.length);STORES.forEach(function(s){if(s.k==="dealer"&&!s.found&&!s.L.lot&&s.L.x>b.x0&&s.L.x<b.x1&&s.L.z>b.z0&&s.L.z<b.z1)s.L.lot=[x0+W/2,cz,sp*3.5]});

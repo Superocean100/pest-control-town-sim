@@ -85,7 +85,7 @@ function speedMul(k,sp){var p=PRs[k],P=PE[sp.p],m=1+.4*CO.eq.pow,w=CO.wear,o=off
  if(o==="meter"&&/termite|carpant|drywood|powderpost/.test(sp.p))m*=1.3;
  if(o==="uv"&&/scorpion|spider|cricket/.test(sp.p))m*=1.3;
  if(o==="pole"&&(/wasp|hornet|carpbee/.test(sp.p)||P.svc==="bird"))m*=1.3;
- if(o==="snare"&&P.svc==="wild")m*=1.3;return m}
+ if(o==="snare"&&P.svc==="wild")m*=1.3;return m*gearMul(k,sp)}
 var SWTIP=0;function jobTick(dt){
  spots.forEach(function(s){if(s.g)s.g.visible=(s.it.fl||0)===PFL||s.done});hoseTick(dt);hoseHud(dt);dropsTick(dt);near=nearSpot();var did=false,hold=treat||keys[" "]||PADT,hs=held(),hk=curK(),tk=hoseTank();lastW-=dt;
  if(HOSE&&hold&&(!tk||tk.g<=0)&&lastW<=0){toast("🛢️ This tank is empty. Mix more at the truck (📦 Inventory next to it).");lastW=2}
@@ -131,7 +131,7 @@ function clearSpot(s,k,remote){logEv("spot cleared "+s.n+" ("+s.p+") with "+k);i
  if(cu){if(P.task){}else if(P.zone)applyZone(cu,s.p,k);else if(P.lawn){cu.health=Math.min(100,cu.health+3)}
   if(s.ns){cu.health=Math.max(0,cu.health-15);cu.sat=Math.max(0,cu.sat-10);toast("☠️ "+PRs[k].n+" killed the grass around that weed! Use a selective product on lawns.");SFX.play("buzz");haptic("warn")}
   updateLawn(cu.lot)}
- CO.stats.spots++;addXP(5);goalEv("spot",P.svc);SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");
+ CO.stats.spots++;addXP(Math.round(5*(1+((P.lvl||1)-1)/15)));goalEv("spot",P.svc);SFX.play("chime");haptic("light");toast("✅ "+s.n+" cleared");
  if(cu&&cu.job&&cu.job.list.every(function(i){return i.done})){var lt=lateDays(cu),rv=finishCust(cu,false);toast("🎉 "+cu.name+" complete! +"+money(rv)+(lt?"<br>⏰ "+lt+" day"+(lt>1?"s":"")+" late: no tip, and they're only half as pleased":cu.wrong===0&&cu.sat>=60?" (tip included)":""));SFX.play("cash");haptic("success");updateSigns();save();if(!coopGuest()&&!CO.cust.some(function(c){return due(c)&&!c.done}))setTimeout(function(){toast("🏁 All of today's stops are done! Restock, take new calls, or end the day from 📱 Menu → Jobs.")},2600)}}
 
 /* spray gear on your hotbar (backpack sprayers, dusters, granule spreaders) speeds up that kind of product */

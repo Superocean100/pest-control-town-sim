@@ -154,7 +154,7 @@ function buildTown(seed,opt){opt=opt||{};MS=opt.ms||1;GEN=opt.gen||1;LIM=196+(MS
  BLOCKS.forEach(function(b){var D=b.z1-b.z0;if(MS>1&&WB.p.length>4e5){WB.mesh(ROOT);WB=new Batch()}/* big maps: split into chunks the GPU can skip when off screen */
   if(b.t==="park"){if(SHOPBS.length<MS){/* the first park becomes the shopping district. park() still runs (into a throwaway batch) so the
     random numbers, and so every lot after it, stay exactly the same as before: older saves keep their town */
-    var wb=WB,cl=CL.length;WB=new Batch();park(b);WB=wb;CL.length=cl;SHOPB=b;SHOPBS.push(b);buildShops(b);return}if(GEN>=2&&parkLot(b))return;park(b);return}
+    var wb=WB,cl=CL.length;WB=new Batch();WB.junk=1;park(b);WB=wb;CL.length=cl;SHOPB=b;SHOPBS.push(b);buildShops(b);return}if(GEN>=2&&parkLot(b))return;park(b);return}
   var ft=b.t==="hq"||b.t==="supply"||b.t==="mall"?b.t:null,fd=ft?Math.max(D*.62,lotD(ft)+1):D/2-.5,bd=ft?D-fd-1:D/2-.5;
   fillRow(b,true,fd,ft);fillRow(b,false,bd,null);
   for(var i=0;i<10;i++){var x=rr(b.x0+2,b.x1-2),z=rr(b.z0+2,b.z1-2),ok=true;for(var k=0;ok&&k<CL.length;k++){var c=CL[k];if(Math.abs(x-c[0])<c[2]+2.5&&Math.abs(z-c[1])<c[3]+2.5)ok=false}

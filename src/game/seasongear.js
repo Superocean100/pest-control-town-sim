@@ -35,7 +35,7 @@ function plowOn(ti,pi){var f=CO.fleet[ti];gearInit();var k=CO.plows[pi];if(!f||!
  if(!atStorage()&&!remoteOK(ti)){toast("🏠 Drive this truck to your shop, or have the crew do it while you drive another");return}
  if(!plowFits(f,k)){toast("That plow is too heavy for this truck");return}
  CO.plows.splice(pi,1);if(f.plow)CO.plows.push(f.plow);f.plow=k;SFX.play("click");toast("❄️ "+PLOWS[k].n+" mounted on #"+(ti+1));save();menu(tab)}
-function buyPlowStock(k){var P=PLOWS[k];gearInit();if(!P||season()!==3||CO.lvl<P.lvl)return;if(coopGuest()){toast("Only the host can buy plows in co-op");return}
+function buyPlowStock(k){var P=PLOWS[k];gearInit();if(!P||season()!==3||lkd(P))return;if(coopGuest()){toast("Only the host can buy plows in co-op");return}
  if(CO.money<P.price){toast("Not enough money");return}if(typeof bigBuy==="function"&&!bigBuy(P.price,"the "+P.n))return;
  CO.money-=P.price;ledAdd("Snow gear",-P.price);CO.plows.push(k);SFX.play("cash");toast("❄️ "+P.n+" delivered to your shop. Mount it from Fleet, or it goes on a truck that needs one.");save();menu(tab)}
 
@@ -76,7 +76,7 @@ var SKH0=skidHtml;skidHtml=function(){gearInit();var h=SKH0().replace("then swap
 
 /* dealer aisle: buy a plow into stock as well as straight onto a truck */
 var PLA0=plowAisle;plowAisle=function(){var h=PLA0();if(season()!==3)return h;
- PLK.forEach(function(k){var P=PLOWS[k];if(CO.lvl<P.lvl)return;var tag="<b>"+P.n+"</b>",i=h.indexOf(tag);if(i<0)return;var j=h.indexOf('<span class="btnrow">',i);if(j<0)return;j+='<span class="btnrow">'.length;
+ PLK.forEach(function(k){var P=PLOWS[k];if(lkd(P))return;var tag="<b>"+P.n+"</b>",i=h.indexOf(tag);if(i<0)return;var j=h.indexOf('<span class="btnrow">',i);if(j<0)return;j+='<span class="btnrow">'.length;
   h=h.slice(0,j)+btn("📦 To shop "+money(P.price),CO.money>=P.price,`buyPlowStock('${k}')`,1)+h.slice(j)});return h};
 
 /* ---------- per-truck equipment page (Menu → Fleet → ⚙️ Equipment), usable from anywhere ---------- */
@@ -84,7 +84,7 @@ var GTI=-1;
 function gearOpen(i){GTI=i;menu("Fleet")}
 function gearBack(){GTI=-1;menu("Fleet")}
 /* buy a skid at the dealer price and have it mounted straight onto this truck */
-function buySkidOn(ti,k){var f=CO.fleet[ti],s=SKIDS[k];if(!f||!s||s.fac||s.rig)return;if(coopGuest()){toast("Only the host can buy skids in co-op");return}if(!skidFits(k,f.t)){toast("Too heavy for this truck");return}
+function buySkidOn(ti,k){var f=CO.fleet[ti],s=SKIDS[k];if(!f||!s||s.fac||s.rig||lkd(s))return;if(coopGuest()){toast("Only the host can buy skids in co-op");return}if(!skidFits(k,f.t)){toast("Too heavy for this truck");return}
  if(CO.money<s.price){toast("Not enough money");return}if(typeof bigBuy==="function"&&!bigBuy(s.price,"the "+s.n))return;CO.money-=s.price;if(typeof ledAdd==="function")ledAdd("Equipment",-s.price);
  var had=skidOf(f);mountSkid(ti,{k:k,inv:[]});SFX.play("cash");haptic("success");toast("🛢️ "+s.n+" delivered and mounted on #"+(ti+1)+(had?" (the old skid went to your shop)":""));logEv("buy skid on "+ti+" "+k);save();menu(tab)}
 function gearPage(i){var f=CO.fleet[i];if(!f){GTI=-1;return TABS.Fleet()}var T0=TRUCKS[f.t],s=skidOf(f),w=season()===3;gearInit();
@@ -99,7 +99,7 @@ function gearPage(i){var f=CO.fleet[i];if(!f){GTI=-1;return TABS.Fleet()}var T0=
   h+=`<div class="m" style="margin-top:6px">Buy new, mounted straight on (the old one goes to your shop):</div>`;
   Object.keys(SKIDS).filter(function(k){return !SKIDS[k].fac&&!SKIDS[k].rig}).forEach(function(k){var S=SKIDS[k],fit=skidFits(k,f.t);
    h+=`<div class="row tdeal"><span><b>${S.n}</b>${s===k?" ✅":""}<br><span class="chips"><i>🛢️ ${S.tanks.length} tank${S.tanks.length>1?"s":""} · ${skidGal(k)} gal</i><i>🔒 ${S.lock}-slot locker</i>${fit?"":`<i>🏋️ needs ${skidMinKg(k)} kg</i>`}</span></span>${fit?btn(money(S.price),CO.money>=S.price&&s!==k,`buySkidOn(${i},'${k}')`,1):`<span class="m">Too heavy</span>`}</div>`});
-  if(w)BMK.forEach(function(k){var B=BOOMS[k],fit=skidFits("rig_"+k,f.t),lk=CO.lvl<B.lvl;
+  if(w)BMK.forEach(function(k){var B=BOOMS[k],fit=skidFits("rig_"+k,f.t),lk=lkd(B);
    h+=`<div class="row tdeal"><span><b>❄️ ${B.n}</b>${boomOf(f)===k?" ✅":""}<br><span class="chips"><i>↔️ ${Math.round(B.w/.3048)} ft spray</i><i>🛢️ ${B.tank}-gal tank</i></span></span>${lk?`<span class="m">🔒 Level ${B.lvl}</span>`:fit?btn(money(B.price),CO.money>=B.price&&boomOf(f)!==k,`buyBoom(${i},'${k}')`,1):`<span class="m">Too heavy</span>`}</div>`});
   h+=`</div>`}
  else h+=`<div class="box"><div class="m">🛢️ This truck is too small for a spray skid (needs a 350-class or bigger truck).</div></div>`;
@@ -107,7 +107,7 @@ function gearPage(i){var f=CO.fleet[i];if(!f){GTI=-1;return TABS.Fleet()}var T0=
  h+=`<div class="box"><h3>❄️ Snow plow</h3>`+row("On the truck",f.plow?PLOWS[f.plow].n:"None")+(f.plow?`<div class="btnrow">${btn("Take off → shop",1,`plowOff(${i})`,1)}</div>`:"");
  var ps=CO.plows.map(function(k,pi){return plowFits(f,k)?btn("Mount "+PLOWS[k].n,1,`plowOn(${i},${pi})`,1):""}).filter(Boolean);
  h+=`<div class="m" style="margin-top:6px">From your shop:</div>`+(ps.length?`<div class="btnrow">${ps.join(" ")}</div>`:`<div class="m">No spare plows that fit.</div>`);
- if(w){h+=`<div class="m" style="margin-top:6px">Buy new (your old plow is traded in for 30%):</div>`;PLK.forEach(function(k){var P=PLOWS[k],fit=plowFits(f,k),lk=CO.lvl<P.lvl,tr=f.plow?Math.round(PLOWS[f.plow].price*.3):0;
+ if(w){h+=`<div class="m" style="margin-top:6px">Buy new (your old plow is traded in for 30%):</div>`;PLK.forEach(function(k){var P=PLOWS[k],fit=plowFits(f,k),lk=lkd(P),tr=f.plow?Math.round(PLOWS[f.plow].price*.3):0;
   h+=`<div class="row tdeal"><span><b>${P.n}</b>${f.plow===k?" ✅":""}<br><span class="chips"><i>↔️ ${Math.round(P.w/.3048*10)/10} ft</i><i>🏁 ${Math.round(P.spd*2.237)} mph</i><i>🏋️ ${P.kg}+ kg</i></span></span>${lk?`<span class="m">🔒 Level ${P.lvl}</span>`:fit?btn(money(P.price-tr),CO.money>=P.price-tr&&f.plow!==k,`buyPlow(${i},'${k}')`,1):`<span class="m">Too heavy</span>`}</div>`})}
  else h+=`<div class="m" style="margin-top:6px">New plows and de-icer rigs are sold in winter.</div>`;
  return h+`</div>`}

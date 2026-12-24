@@ -124,7 +124,8 @@ function chunkBuild(cx,cz,mesh){var key=cx+","+cz,C=CHK[key]||(CHK[key]={cx:cx,c
  var G=new T.Group();ROOT=G;WB=new Batch();GB=new Batch();RN=mulberry((wsd()^Math.imul(cx,73856093)^Math.imul(cz,19349663))>>>0);
  if(!first)col=CNOOP;var sp=spiral(cx,cz),n=0,pi=0,newLots=[];
  var rects=planChunk(cx,cz,C,function(k,x,z,f,drv,blk){var len=LOTS.length,b0=BL.length,sS=SUP,sM=SUPM,s1=SUPS.length,s2=SUPLS.length;placeLot(k,x,z,f,blk);SUP=sS;SUPM=sM;if(!first){SUPS.length=s1;SUPLS.length=s2}
-  else if(typeof FOUNDK8!=="undefined"&&FOUNDK8.indexOf(k)>0/* all four truck brands included */){var Ls={x:x,z:z,f:f,prop:k,found:key};STORES.push({k:k,n:PROP[k].n,e:PROP[k].e,L:Ls,m:lw(Ls,0,1),found:1});if(CO&&mode!=="title"&&!CO._fnd)CO._fnd={};if(mesh&&CO&&CO._fnd&&!CO._fnd[key]){CO._fnd[key]=1;toast("🗺️ New place found: "+PROP[k].n+"!")}}var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
+  else if(typeof FOUNDK8!=="undefined"&&FOUNDK8.indexOf(k)>0/* all four truck brands included */){var Ls={x:x,z:z,f:f,prop:k,found:key};STORES.push({k:k,n:PROP[k].n,e:PROP[k].e,L:Ls,m:lw(Ls,0,1),found:1})}
+  if(mesh&&CO&&mode!=="title"&&typeof FOUNDK8!=="undefined"&&FOUNDK8.indexOf(k)>0){CO._fnd=CO._fnd||{};if(!CO._fnd[key]){CO._fnd[key]=1;toast("🗺️ New place found: "+PROP[k].n+"!")}}var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
   if(drv)WB.add(Math.abs(drv.x1-drv.x0),.07,3,0xa89c86,(drv.x0+drv.x1)/2,.07,drv.z);
   if(first){BL.push(b);var bi=BL.length-1;made.forEach(function(L){var idx=LOTN+sp*24+n;n++;L.bi=bi;L.ck=key;LOTS[idx]=L;LOTI.push(idx);C.lots.push(idx);newLots.push(idx)});C.bis.push(bi)}
   else{BL[C.bis[pi++]]=b}});
@@ -191,7 +192,7 @@ function chunkTick(dt){if(!countryOn())return;CTT-=dt;if(CTT>0)return;CTT=.2;var
  for(var dx=-2;dx<=2;dx++)for(var dz=-2;dz<=2;dz++){var cx=pcx+dx,cz=pcz+dz;if(!chunkIn(cx,cz))continue;var C=CHK[cx+","+cz];if(!C||!C.g)want.push([dx*dx+dz*dz,cx,cz])}
  want.sort(function(a,b){return a[0]-b[0]});/* one area per pass keeps frames smooth; only a gap right next to you builds extra at once */for(var i=0;i<want.length;i++){if(i>0&&(want[i][0]>2||performance.now()-t0>9))break;chunkBuild(want[i][1],want[i][2],true)}if(want.length>1)CTT=.08
  for(var k in CHK){var C=CHK[k];if(C.g&&(Math.abs(C.cx-pcx)>3||Math.abs(C.cz-pcz)>3))chunkDrop(C)}
- if(Math.max(Math.abs(px),Math.abs(pz))>=TH){var rn=regionName(pcx,pcz);if(rn!==CREG){CREG=rn;var b=bio(px,pz);toast(BIOE[b.t]+" "+rn)}}else if(CREG){CREG="";toast("🏙️ "+TOWN_NAME)}}
+ if(Math.max(Math.abs(px),Math.abs(pz))>=TH){var rn=regionName(pcx,pcz);if(rn!==CREG){CREG=rn;var b=bio(px,pz);toast((BIOE[b.t]||"🏘️")+" "+rn)}}else if(CREG){CREG="";toast("🏙️ "+TOWN_NAME)}}
 
 /* keep people and trucks on the ground; too steep or too deep to drive stops the truck */
 var SNAP={},SNAPT=0;

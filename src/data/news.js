@@ -1,8 +1,25 @@
 /* Patch notes for the What's new tab. Newest first. Players see the last 10.
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
-   Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
+   Each patch: {v, date (YYYY-MM-DD), title, items:["🏢 Bigger shops: your office holds 16 trucks and 8 techs. Every shop you buy adds more (Small shop +8 trucks and +4 techs, Warehouse +12 and +6, Company compound +16 and +8), and techs have their own limit now.","🅿️ Every shop you own has marked parking spots, and your trucks sit in them. Boxed in? It's pulled out front when you get in.","🚛 Diesel rigs at every dealer: a day cab and a sleeper from each brand. They only haul (no tanks or jobs), but they pull every trailer.","🛻 Car haulers in 6 sizes, for 1, 2, 3, 4, 6 or 8 trucks. Drive a truck to the ramp, press Load, and unload at any of your shops. The store shows what can pull each one. A heavy load is slower and takes longer to stop.","🛢️ Liquid tankers for the diesel rigs, in 5 sizes from 1,500 to 5,500 gallons. Fill the compartments with spray mix or de-icer, park, grab the hose and pump it into any truck's tanks.","🧑‍🔧 Techs pump from a tanker parked at their shop, but only when it holds something today's jobs need. Each tank on their truck gets a different product, so one truck can handle more kinds of work.","🔩 Real hitches: rigs have a fifth-wheel plate, and the big carriers and tankers lock in with a kingpin. Every trailer now has its own weight, tires and brakes, so it swings on the pin, pushes you when you brake, and can jackknife. Half-full tankers slosh.","🟨 Long parking bays for rigs and haulers at every shop you own.","🔑 Buying a truck? Choose how it gets home: drive it, load it on your hauler, or have the dealer deliver it by morning.","🪝 Tow trucks: a light and a heavy wrecker from every brand. Drive up to one of your trucks, press Tow, and unhook it at your shop. Or call the tow service from the Fleet page.",...]} — short, plain bullet points. */
 var PATCHES=[
- {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "⭐ Levels now go from 1 to 60. Each one takes 9% more XP than the last, and every level opens something new. The Goals page shows what's coming.",
+  "🔓 Licenses, pests, products, tools, trucks, trailers, skids, plows, company properties and clothes all open by level now. Customers only call about things you can treat.",
+  "🧳 Companies you already have are moved to the new levels by the XP they earned, and keep their licenses, products and gear.",
+  "✨ New LOOK slots: 61 pieces that are just for style. They show on your character over your work clothes, and your work clothes still count. Belts and backpacks always show.",
+  "🗺️ Truck dealers are rarer in land you haven't explored: one or two per town, never the same brand twice, plus a few out in the country. Go exploring to find the other makers.",
+  "🧴 Supply Store shelves are stocked with every product, in its own container and color.",
+  "🏦 Savings now earn interest: every 30 days you get 2% to 10% of the cash you kept that month. A better reputation pays more. This replaces the one-time savings bonuses.",
+  "🏷️ In your inventory, an item you keep highlighted for 2 seconds shows its name right above it, so there's no need to scroll up.",
+  "🚪 Your office and every shop you own now have a wardrobe: walk up to it and tap Wardrobe to change.",
+  "🦺 50 new work clothes: bee suit, hazard suit, waders, night-vision goggles, master tech gear and more. Many speed up certain jobs.",
+  "🧰 20 new hand tools, such as a thermal camera, borescope, bait gun and bird laser. Hold one in your other hand to use it.",
+  "⚡ 9 new company rigs and 2 more storage upgrades for every truck.",
+  "📈 Harder pests give more XP, and your techs' jobs now give a little too.",
+  "🎖️ At level 60, every full XP bar pays a $10,000 mastery bonus.",
+  "🗺️ Worlds you already have now get the newest content in places you haven't explored yet. Everywhere you've been stays exactly the same.",
+  "🌳 No more trees growing inside buildings.",
+  "📍 \"New place found\" now shows when you get there, not before.",
   "🚚 Truck dealers now park their trucks outside, so you can walk up and look before you buy. Tap Look for the name and price.",
   "⛩️ Tokara dealers you find out in the world are open for business.",
   "🗺️ New worlds: all four truck brands turn up evenly, and the Tokara store in the starting town no longer overlaps a company building.",

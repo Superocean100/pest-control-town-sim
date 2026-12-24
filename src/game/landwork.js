@@ -69,7 +69,7 @@ function loadPile(cu){var i=truckFor(24);if(i<0){toast("🚚 Park a truck (or tr
  var f=CO.fleet[i],room=loadCap(f)-(f.dl||0);if(room<=0){toast("🚛 Truck #"+(i+1)+" is full ("+loadCap(f)+" lb). Take it to a dump ("+dumpHint()+").");SFX.play("buzz");return}
  var mv=Math.min(room,cu.pile);f.dl=(f.dl||0)+mv;cu.pile-=mv;pileMesh(cu);trailerLook(i);SFX.play("drop");haptic("light");
  toast("🍂 Loaded "+Math.round(mv)+" lb of yard waste on truck #"+(i+1)+" ("+Math.round(f.dl)+"/"+loadCap(f)+" lb)"+(cu.pile>0?". "+Math.round(cu.pile)+" lb still in the pile.":""));save()}
-function buyTrailer(i,k){var f=CO.fleet[i],T0=TRAILERS[k];if(!f||!T0||CO.money<T0.price||CO.lvl<T0.lvl)return;if(typeof bigBuy==="function"&&!bigBuy(T0.price,"the "+T0.n))return;
+function buyTrailer(i,k){var f=CO.fleet[i],T0=TRAILERS[k];if(!f||!T0||CO.money<T0.price||lkd(T0))return;if(typeof bigBuy==="function"&&!bigBuy(T0.price,"the "+T0.n))return;
  if(f.trl&&f.trl.mow&&f.trl.mow.length){toast("Unload the mowers from the old trailer first");return}
  var old=f.trl;CO.money-=T0.price;if(old)CO.money+=Math.round(TRAILERS[old.t].price*.5);f.trl={t:k,mow:[]};if(T0.tank){f.trl.g=0;f.trl.k=null}if(XFER&&XFER.a===i)xferStop();f.dl=Math.min(f.dl||0,loadCap(f));trailerLook(i);SFX.play("cash");
  toast("🛒 "+T0.n+" hitched to truck #"+(i+1)+(old?" (old trailer traded in for "+money(Math.round(TRAILERS[old.t].price*.5))+")":""));save();menu(tab)}

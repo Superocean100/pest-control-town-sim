@@ -41,7 +41,7 @@ function mountSkid(ti,nw){var f=CO.fleet[ti],old=skidOf(f),ln=skidLock(f),st=tru
  if(old)CO.skids.push({k:old,inv:items});
  f.skid=nw?nw.k:null;if(f.boom&&nw)f.boom=null;if(nw&&SKIDS[nw.k].lock){var add=(nw.inv||[]).slice(0,SKIDS[nw.k].lock);while(add.length<SKIDS[nw.k].lock)add.push(null);f.inv.length=truckSlots(ti)-SKIDS[nw.k].lock;Array.prototype.push.apply(f.inv,add)}
  f.tanks=[];fixTanks(f);resizeInv();refreshTruck(ti)}
-function buySkid(k){var s=SKIDS[k];if(!s||s.fac||CO.money<s.price)return;if(typeof bigBuy==="function"&&!bigBuy(s.price,"the "+s.n))return;CO.money-=s.price;if(typeof ledAdd==="function")ledAdd("Equipment",-s.price);CO.skids.push({k:k,inv:[]});SFX.play("cash");toast("🛢️ "+s.n+" delivered to your shop. Mount it from Fleet.");save();menu(tab)}
+function buySkid(k){var s=SKIDS[k];if(!s||s.fac||lkd(s)||CO.money<s.price)return;if(typeof bigBuy==="function"&&!bigBuy(s.price,"the "+s.n))return;CO.money-=s.price;if(typeof ledAdd==="function")ledAdd("Equipment",-s.price);CO.skids.push({k:k,inv:[]});SFX.play("cash");toast("🛢️ "+s.n+" delivered to your shop. Mount it from Fleet.");save();menu(tab)}
 function sellSkid(si){var o=CO.skids[si];if(!o)return;var s=SKIDS[o.k],v=Math.round((s.price||1500)*.5);if((o.inv||[]).some(Boolean)){toast("Empty its locker first: mount it, then move the items");return}if(!confirm("Sell the "+s.n+" for "+money(v)+"?"))return;CO.skids.splice(si,1);CO.money+=v;if(typeof ledAdd==="function")ledAdd("Skid sales",v);save();menu(tab)}
 /* rebuild a fleet truck's model after a swap */
 function refreshTruck(i){if(typeof FL==="undefined"||!FL[i]||typeof mkFleet!=="function")return;var g=FL[i];if(g.parent)g.parent.remove(g);mkFleet(i);if(typeof drv!=="undefined"&&drv===i&&FL[i]){/* keep driving the new model */}}
@@ -55,7 +55,7 @@ function skidHtml(){var trucks=CO.fleet.map(function(f,i){return skidOK(f.t)?i:-
  return h+`</div>`}
 /* dealer aisle */
 function skidShopHtml(){var h=`<div class="aisle"><div class="asign">🛢️ Spray skids (fit 350-class trucks and bigger)</div><div class="m" style="padding:0 6px 6px">Pick 1 to 4 tanks and fill each with its own mix. Every skid has a closed locker that keeps spare jugs and bait from bouncing out.</div>`;
- Object.keys(SKIDS).filter(function(k){return !SKIDS[k].fac&&!SKIDS[k].rig}).forEach(function(k){var s=SKIDS[k];h+=`<div class="row tdeal"><span><b>${s.n}</b><br><span class="chips"><i>🛢️ ${s.tanks.length} tank${s.tanks.length>1?"s":""} · ${skidGal(k)} gal</i><i>🔒 ${s.lock}-slot locker</i><i>🏋️ needs ${skidMinKg(k)} kg payload</i></span></span>${btn(money(s.price),CO.money>=s.price,`buySkid('${k}')`,1)}</div>`});
+ Object.keys(SKIDS).filter(function(k){return !SKIDS[k].fac&&!SKIDS[k].rig}).forEach(function(k){var s=SKIDS[k];h+=`<div class="row tdeal"><span><b>${s.n}</b><br><span class="chips"><i>🛢️ ${s.tanks.length} tank${s.tanks.length>1?"s":""} · ${skidGal(k)} gal</i><i>🔒 ${s.lock}-slot locker</i><i>🏋️ needs ${skidMinKg(k)} kg payload</i></span></span>${lkd(s)?`<span class="m" style="white-space:nowrap">🔒 Level ${s.lvl}</span>`:btn(money(s.price),CO.money>=s.price,`buySkid('${k}')`,1)}</div>`});
  return h+`</div>`}
 /* tap a liquid product, then tap a tank: it pours in as much of that slot as fits */
 function tankTap(ti,j){if(!BP){MIXSEL=MIXSEL===ti+"/"+j?null:ti+"/"+j;menu("Inventory");return}var sl=invArr(BP.a)[BP.i];if(!sl||sl.t||!PRs[sl.k]||PRs[sl.k].form!=="liquid"){toast("Only liquid concentrates go in a tank");BP=null;menu("Inventory");return}

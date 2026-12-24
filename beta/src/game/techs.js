@@ -33,7 +33,7 @@ function starRow(s){techFix(s);return TSTATS.map(function(t){var v=s.sx[t.k]||1,
  /* new candidates carry a star sheet; wages follow their average */
  var gc=genCands;genCands=function(){gc();(CO.cands||[]).forEach(function(c){if(!c.sx){c.sx=techRollSx(c.skill,c.spec);techFix(c);c.wage=35+Math.round(techAvg(c)*16)+rint(0,10)}})};
  hireMax=function(){return techCap()};
- var hi=hire;hire=function(i){if(CO.staff.length>=techCap()){toast("🏠 Your garages hold "+techCap()+" techs. Buy a bigger property to grow your crew.");SFX.play("buzz");return}var c=CO.cands[i];if(c)techFix(c);var n0=CO.staff.length;hi(i);if(CO.staff.length>n0){}};
+ var hi=hire;hire=function(i){if(CO.staff.length>=techCap()){toast("🏠 Your shops hold "+techCap()+" techs. Buy another shop at Real estate to grow your crew.");SFX.play("buzz");return}var c=CO.cands[i];if(c)techFix(c);var n0=CO.staff.length;hi(i);if(CO.staff.length>n0){}};
  /* jobs a tech does: success depends on their stars for that customer's services */
  var td=techDo;techDo=function(tech,c){techFix(tech);var sk=tech.skill,sp=tech.spec;tech.skill=Math.round(techStar(tech,c)*10)/10;tech.spec="none";var r;try{r=td(tech,c)}finally{tech.skill=sk;tech.spec=sp}
   /* customer care: friendly techs earn tips and good word of mouth */
