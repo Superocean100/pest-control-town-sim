@@ -5,7 +5,7 @@ var RACE=null,RACEOK=null,RACECOL=[0x2a6fd6,0xe0b020,0x3aa04a];
 function raceStart(){var T0=RACEOK;if(!T0||RACE||drv<0)return;var P=trackPath(T0),I=TRKI[T0.t],f=CO.fleet[drv],N=P.length;pathCum(T0);
  var st=pathAt(T0,T0.L-9,-2.4);f.x=st.x;f.z=st.z;f.h=st.h;tv=0;if(TB){TB.setTransform(PV(f.x,f.z),-f.h);TB.setLinearVelocity(PV(0,0));TB.setAngularVelocity(0)}
  RACE={T0:T0,mode:I.laps?"laps":"drift",laps:I.laps,t:-3.5,lap:0,pi:N-6,half:false,lapT:0,best:null,off:0,score:0,ai:[],cd:4};
- if(RACE.mode==="laps"){var tm=TRUCKS[f.t].spd;[[T0.L-9,2.4],[T0.L-18,-2.4],[T0.L-18,2.4]].forEach(function(g,i){var sk=.86+i*.05+Math.random()*.04,a={s:g[0],off:g[1],v:0,sk:sk,vmax:tm*(.95+i*.05),lap:-1,g:car(RACECOL[i],false,sc)};
+ if(RACE.mode==="laps"){var tm=TRUCKS[f.t].spd,rc=isCar(f.t)?carRival(f,I):null;if(rc)tm=rc.v;[[T0.L-9,2.4],[T0.L-18,-2.4],[T0.L-18,2.4]].forEach(function(g,i){var sk=.86+i*.05+Math.random()*.04,a={s:g[0],off:g[1],v:0,sk:sk,vmax:tm*(.95+i*.05),lap:-1,g:rc?carRivalMesh(i):car(RACECOL[i],false,sc),c:rc?rc.c:6.5,ac:rc?rc.a:3.2,bk:rc?8.5:7};
    a.b=PW.createBody({type:"kinematic",position:PV(0,0)});a.b.createFixture(planck.Box(1,2.1),{filterCategoryBits:4,filterMaskBits:1,isSensor:true});RACE.ai.push(a);aiPlace(a,0)})}
  SFX.play("click");logEv("race start "+T0.t)}
 function pathCum(T0){if(T0.C)return;var P=T0.P,N=P.length,c=[0];for(var i=1;i<=N;i++){var a=P[i-1],b=P[i%N];c.push(c[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}T0.C=c}
@@ -14,7 +14,7 @@ function pathAt(T0,s,off){var C=T0.C,P=T0.P,N=P.length,L=T0.L;s=((s%L)+L)%L;var 
  return {x:x-dz/l*(off||0),z:z+dx/l*(off||0),h:Math.atan2(dx,dz),i:lo}}
 function aiPlace(a,dt){var p=pathAt(RACE.T0,a.s,a.off),y=0;a.g.position.set(p.x,y,p.z);a.g.rotation.y=p.h;if(a.b){a.b.setTransform(PV(p.x,p.z),-p.h);var v=a.v;a.b.setLinearVelocity(PV(Math.sin(p.h)*v,Math.cos(p.h)*v))}a.i=p.i}
 function aiTick(a,dt){var T0=RACE.T0,R=T0.R,N=R.length,g=TRKI[T0.t].g,i=a.i||0,vt=a.vmax;
- for(var k=0;k<14;k++){var r=R[(i+k)%N];vt=Math.min(vt,Math.sqrt(6.5*g*a.sk*Math.max(4,r))+k*.35)}
+ for(var k=0;k<14;k++){var r=R[(i+k)%N];vt=Math.min(vt,Math.sqrt((a.c||6.5)*g*a.sk*Math.max(4,r))+k*.35)}
 /* rivals can't be pushed, so a hard hit used to throw your truck off the track. They leave you room instead,
     and touching one is a soft bump: they give way sideways or drop back, and you lose a little speed. */
  var me=RACE.me,room=TRKI[T0.t].w/2-1.4,to=a.off0==null?(a.off0=a.off):a.off0,rate=2.6;
@@ -23,7 +23,7 @@ function aiTick(a,dt){var T0=RACE.T0,R=T0.R,N=R.length,g=TRKI[T0.t].g,i=a.i||0,v
    if(gap>5&&lat<2.4)vt=Math.min(vt,Math.max(1,me.v-(gap<7?1.5:0)+Math.max(0,gap-7)*.6));
    if(Math.abs(gap)<5&&lat<2.4){rate=6;if(gap>0||Math.abs(to-me.off)<2.4)vt=Math.min(vt,Math.max(1,me.v-2.5));if(lat<1.9){tv*=1-Math.min(.5,.6*dt);if(!(a.bt>RACE.t)){a.bt=RACE.t+1.2;SFX.play("thud");if(typeof haptic==="function")haptic("medium")}}}}}
  a.off+=Math.max(-rate*dt,Math.min(rate*dt,to-a.off));
- a.v+=Math.max(-(me&&vt<=me.v+.1?14:7)*dt,Math.min(3.2*dt,vt-a.v));var s0=a.s;a.s+=a.v*dt;if(a.s>=T0.L){a.s-=T0.L;a.lap++}aiPlace(a,dt)}
+ a.v+=Math.max(-(me&&vt<=me.v+.1?14:a.bk||7)*dt,Math.min((a.ac||3.2)*dt,vt-a.v));var s0=a.s;a.s+=a.v*dt;if(a.s>=T0.L){a.s-=T0.L;a.lap++}aiPlace(a,dt)}
 function aiProg(a){return (a.lap+1)*RACE.T0.L+a.s-RACE.T0.L}
 function myProg(){var T0=RACE.T0,N=T0.P.length;pathCum(T0);return RACE.lap*T0.L+T0.C[RACE.pi]-(RACE.pi>N-12&&RACE.lap===0&&!RACE.half?T0.L:0)}
 function raceTick(dt,x,z){var T0=typeof trackAtXZ==="function"?trackAtXZ(x,z):null;
