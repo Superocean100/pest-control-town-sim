@@ -3,6 +3,8 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "☁️ Save and exit now syncs your company with your cloud save by itself. If the cloud holds a different save, you see both and pick which one to keep.",
+  "🔄 If you open the game right as an update comes out, it reloads itself instead of breaking.",
   "💾 Your save is safer: changing the button layout from the title screen could replace your company with a blank one. That can't happen anymore.",
   "◀ Back buttons work on every page. Close stays on screen while you scroll, a Back button sits beside it, and lists stay where you left them.",
   "🌍 Worlds always build the same from their seed, including new games started after another world and friends joining multiplayer.",

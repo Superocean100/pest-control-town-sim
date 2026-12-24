@@ -101,15 +101,12 @@ function ctlSw(){var o=[["touch","📱 Touch screen"],["auto","Auto"],["pad","�
   +`</div><div class="m">${OPT.ctl==="touch"?"On-screen buttons only. A connected controller is ignored.":OPT.ctl==="pad"?"Bluetooth controller only. The on-screen buttons are hidden.":"Uses whichever you touch last: the controller hides the on-screen buttons, and they come back when you touch the screen."}</div></div>`}
 /* ---------- leaving the game ---------- */
 function exitTo(){CO=null;mode="title";SAVEKEY=soloKey();location.reload()}
-function exitSave(){if(typeof MP!=="undefined"&&MP.on){mpLeave();return}save();toast("💾 Saving…");
- var t0=Date.now();if(typeof cloudSave==="function"&&typeof CLOUD!=="undefined"&&CLOUD.live&&mpAcct()){try{cloudSave(false)}catch(e){}}
- (function wait(){if(typeof CLOUD!=="undefined"&&CLOUD.busy&&Date.now()-t0<5000){setTimeout(wait,200);return}exitTo()})()}
 function exitNoSave(){if(!confirm("Exit without saving? Anything since the last autosave is lost."))return;if(typeof MP!=="undefined"&&MP.on){mpLeave(1);return}exitTo()}
 function exitWorld(){if(!(typeof MP!=="undefined"&&MP.on))return;if(!confirm("Leave this multiplayer world? You can rejoin it from 🌐 Multiplayer → Your worlds."))return;mpLeave()}
 SETP.Exit=function(){var mp=typeof MP!=="undefined"&&MP.on,guest=mp&&typeof coopGuest==="function"&&coopGuest();
  var R=function(t,d,b){return `<div class="row"><span><b>${t}</b><br><span class="m">${d}</span></span><span>${b}</span></div>`};
  return `<div class="box"><h3>🚪 Exit</h3><div class="m">Your game also saves by itself every minute and at the end of each day.</div>
- ${R("💾 Save and exit","Saves "+(mp?(guest?"your pockets and clothes with the host":"this world"):"your company"+(typeof CLOUD!=="undefined"&&CLOUD.live&&mpAcct()?" (and to the cloud)":""))+", then goes to the title screen.",btn("Save and exit",1,"exitSave()",1))}
+ ${R("💾 Save and exit","Saves "+(mp?(guest?"your pockets and clothes with the host":"this world"):"your company"+(typeof CLOUD!=="undefined"&&CLOUD.live&&mpAcct()?", syncs it with your cloud save":""))+", then goes to the title screen.",btn("Save and exit",1,"exitSave()",1))}
  ${R("🚪 Exit game","Goes to the title screen without saving first.",btn("Exit game",1,"exitNoSave()"))}
  ${R("🌐 Exit world",mp?"Leave this multiplayer world. You can rejoin it later from 🌐 Multiplayer.":"Only in multiplayer worlds.",btn("Exit world",mp,"exitWorld()"))}</div>`};
 function settingsTab(){if(!SETP[SETPG]||SETPG==="Exit"&&!COLIVE)SETPG="Sound";
