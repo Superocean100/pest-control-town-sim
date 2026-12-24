@@ -103,7 +103,7 @@ function offBoard(fn,also){return function(r){var F=CO.fleet,h=[],i,o;for(i=0;i<
 nearestTruck=offBoard(nearestTruck);truckFor=offBoard(truckFor,function(f){return haulOnly(f)&&(!f.trl||semiT(f))||!!carT(f)});
 var BLB=bedLbs;bedLbs=function(f){return haulOnly(f)?0:BLB(f)};
 var TPH=techPairs;techPairs=function(){var F=CO.fleet,h=[];F.forEach(function(f){if((f.on!=null||haulOnly(f)||carT(f)&&(f.trl.cars||[]).length)&&!f.prob){f.prob="_";h.push(f)}});try{return TPH()}finally{h.forEach(function(f){f.prob=null})}};
-var TLB=truckLabel;truckLabel=function(f,i){return TLB(f,i)+(f.on==="hand"?" (out with the shop hand)":shipping(f)?" (arriving tomorrow)":f.on!=null?" (being hauled)":haulOnly(f)?" (hauling only)":"")};
+var TLB=truckLabel;truckLabel=function(f,i){return TLB(f,i)+(f.on==="hand"?" (out with a shop hand)":shipping(f)?" (arriving tomorrow)":f.on!=null?" (being hauled)":haulOnly(f)?" (hauling only)":"")};
 
 /* ---------- every frame: carried and towed trucks follow ---------- */
 function hitchYaw(g,f,ax){var s=Math.sin(g.rotation.y),c=Math.cos(g.rotation.y),hz=hitchZ(f),hx=g.position.x+s*hz,z=g.position.z+c*hz,A=g.axl,d;
@@ -157,7 +157,7 @@ var DLH=dealerHtml;dealerHtml=function(br){var h=DLH(br).replace(/buyTruck\('(\w
 var BTRH=buyTrailer;buyTrailer=function(i,k){var f=CO.fleet[i],q=TRAILERS[k];if(!f||!q)return;if((q.cars||q.gal)&&hostOnlyBuy()){toast("👑 Only the host can buy rigs, haulers and tow trucks");return}
  if(f.on!=null)return buyNo("That truck is being hauled or delivered right now.");if(TRUCKS[f.t].wreck)return buyNo("🪝 Tow trucks don't pull trailers.");if(f.trl&&(f.trl.cars||[]).length)return buyNo("🛻 Unload the trucks from the old hauler first.");
  if(f.trl&&tnkGal(f)>=1)return buyNo("🛢️ Pump out or drain the old tanker first.");if(!pullOK(f.t,k))return buyNo("🛻 The "+TRUCKS[f.t].n+" can't pull that. "+pullsWith(k)+".");BTRH(i,k);if(q.gal&&f.trl&&f.trl.t===k){f.trl.tk=f.trl.tk||[];while(f.trl.tk.length<q.cmp)f.trl.tk.push({k:null,g:0});save()}if(q.cars&&f.trl&&f.trl.t===k){f.trl.cars=f.trl.cars||[];save()}};
-var SLTH=sellTruck;sellTruck=function(i){var f=CO.fleet[i],w="";if(f){if(f.on!=null)w=f.on==="hand"?"Your shop hand is out with it":shipping(f)?"It's still on its way to you":"It's being hauled right now: unload it first";else if(f.tow)w="Unhook the truck it's towing first";else if(f.trl&&(f.trl.cars||[]).length)w="Unload its car hauler first"}if(w){toast("🚚 "+w);SFX.play("buzz");return}return SLTH(i)};
+var SLTH=sellTruck;sellTruck=function(i){var f=CO.fleet[i],w="";if(f){if(f.on!=null)w=f.on==="hand"?"A shop hand is out with it":shipping(f)?"It's still on its way to you":"It's being hauled right now: unload it first";else if(f.tow)w="Unhook the truck it's towing first";else if(f.trl&&(f.trl.cars||[]).length)w="Unload its car hauler first"}if(w){toast("🚚 "+w);SFX.play("buzz");return}return SLTH(i)};
 
 /* ---------- overnight ---------- */
 function nightTrucks(){var out=[],tk=CO.staff.length;CO.fleet.forEach(function(f,i){if(shipping(f)&&f.sd<=CO.day){setOff(i);ydPark(i,HQ.x,HQ.z);out.push("🚚 "+TRUCKS[f.t].n+" arrived at your shop")}
@@ -167,8 +167,8 @@ var ENCH=ensure;ensure=function(s){var r=ENCH.apply(this,arguments);if(s&&s.flee
   s.fleet.forEach(function(f){if(f.on!=null&&f.on!=="ship"&&f.on!=="hand"){var h=U[f.on];if(!h||!(h.tow===f.uid||h.trl&&(h.trl.cars||[]).indexOf(f.uid)>=0))delete f.on}})}return r};
 MP_FNS.push("carLoad","carUnload","towHook","towDrop","towService");CPQ.buyTruck=function(k,how){var t=TRUCKS[k];return !t||!!how||bigBuy(t.price,"the "+t.n)};
 /* Fleet page: a tow service for trucks stuck far from home */
-var FLTCH=TABS.Fleet;TABS.Fleet=function(){var h=FLTCH.apply(this,arguments),far=CO.fleet.map(function(f,i){if(shipping(f))return `<div class="row"><span>🚚 <b>${TRUCKS[f.t].n} #${i+1}</b><br><span class="m">${f.on==="hand"?"Out with your shop hand":"On its way: at your shop tomorrow morning"}</span></span></div>`;if(f.on!=null){var o=byUid(f.on);return `<div class="row"><span>🛻 <b>${TRUCKS[f.t].n} #${i+1}</b><br><span class="m">${o>=0?"On the "+TRUCKS[CO.fleet[o].t].n+" #"+(o+1):""}. Unload it at your shop.</span></span></div>`}
-  if(i===drv||ownDist(f.x,f.z)<120)return "";var c=towFee(f);return `<div class="row"><span>${f.prob?"🔧":"📍"} <b>${TRUCKS[f.t].n} #${i+1}</b>${f.prob?" · broken down":""}<br><span class="m">${(ownDist(f.x,f.z)/1609).toFixed(1)} miles from your nearest shop. Tow it with your own wrecker, or have it brought home by tomorrow.</span></span>${CO.hnd&&!hndTowWhy(i)?btn("🧰 Send "+esc(CO.hnd.name),1,`hndTow(${i})`,1):""}${btn("🪝 Tow service · "+money(c),CO.money>=c,`towService(${i})`,1)}</div>`}).join("");
+var FLTCH=TABS.Fleet;TABS.Fleet=function(){var h=FLTCH.apply(this,arguments),far=CO.fleet.map(function(f,i){if(shipping(f))return `<div class="row"><span>🚚 <b>${TRUCKS[f.t].n} #${i+1}</b><br><span class="m">${f.on==="hand"?"Out with a shop hand":"On its way: at your shop tomorrow morning"}</span></span></div>`;if(f.on!=null){var o=byUid(f.on);return `<div class="row"><span>🛻 <b>${TRUCKS[f.t].n} #${i+1}</b><br><span class="m">${o>=0?"On the "+TRUCKS[CO.fleet[o].t].n+" #"+(o+1):""}. Unload it at your shop.</span></span></div>`}
+  if(i===drv||ownDist(f.x,f.z)<120)return "";var c=towFee(f);return `<div class="row"><span>${f.prob?"🔧":"📍"} <b>${TRUCKS[f.t].n} #${i+1}</b>${f.prob?" · broken down":""}<br><span class="m">${(ownDist(f.x,f.z)/1609).toFixed(1)} miles from your nearest shop. Tow it with your own wrecker, or have it brought home by tomorrow.</span></span>${hndTowBtn(i)}${btn("🪝 Tow service · "+money(c),CO.money>=c,`towService(${i})`,1)}</div>`}).join("");
  return far?h+`<div class="box"><h3>📍 Trucks away from the shop</h3>${far}</div>`:h};
 
 /* rigs and wreckers don't take plows */
