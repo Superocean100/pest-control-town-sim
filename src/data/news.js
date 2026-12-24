@@ -3,6 +3,7 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "💰 Trucks now sell for a flat 50% of their price, no matter how worn they are. A trailer that goes with it pays 50% too.",
   "🚪 You can walk in every front door now. Some homes, gas stations, churches, shops and towers had a wall, a box or even another tower right behind the door",
   "🧺 Pickup tables: product and equipment you buy now waits on a table outside the store. Walk up and load it into your bag or a truck, one at a time or all at once. Riding mowers go straight onto a trailer.",
   "🖥️ Desk computer (level 4, $950): put one on the desk in any shop you own and order product, equipment and workwear from there. It also lists what today's jobs still need, with one button to order it all.",
