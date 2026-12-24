@@ -14,6 +14,8 @@
 ## World generation is frozen per world version
 - Once a player explores a chunk, its physical world (terrain, biomes, roads, lots and their buildings, trees, decorations) must never change. Jobs, customers, pests, weather, traffic and prices may change.
 - Each world stores its generator version (`CO.gen` / `GEN`; 6 = endless with cities, cabins and discovered shops). **Never change what an existing version generates.** Any new or changed land, biome, building or decoration goes behind a new number (`GEN>=7`, used only by new worlds), the same way `CWT6` and the city biome are behind `GEN>=6`.
+- Newest is version 15 (`src/world/gen15.js`: dealer brand picked evenly from the four; `buildShops`: the starting town's Tokara store clears the company building behind it). New worlds use `SETWT=15`.
+- Dealer display trucks (`src/world/dealerlots.js`) are store stock, not land: placed when a player comes near, in every world version, never during chunk building. Keep them out of the front, where lots are plowed.
 - Chunks use their own seeded random numbers (seed + chunk position), so they rebuild identically in any exploring order. Never use `Math.random` or other changing state in chunk building.
 - Before publishing anything that touches `src/world/`, check an explored area rebuilds identically (the persist test: build, leave, return, other order, reload).
 

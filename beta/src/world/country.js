@@ -124,7 +124,7 @@ function chunkBuild(cx,cz,mesh){var key=cx+","+cz,C=CHK[key]||(CHK[key]={cx:cx,c
  var G=new T.Group();ROOT=G;WB=new Batch();GB=new Batch();RN=mulberry((wsd()^Math.imul(cx,73856093)^Math.imul(cz,19349663))>>>0);
  if(!first)col=CNOOP;var sp=spiral(cx,cz),n=0,pi=0,newLots=[];
  var rects=planChunk(cx,cz,C,function(k,x,z,f,drv,blk){var len=LOTS.length,b0=BL.length,sS=SUP,sM=SUPM,s1=SUPS.length,s2=SUPLS.length;placeLot(k,x,z,f,blk);SUP=sS;SUPM=sM;if(!first){SUPS.length=s1;SUPLS.length=s2}
-  else if(typeof FOUNDK!=="undefined"&&FOUNDK.indexOf(k)>0){var Ls={x:x,z:z,f:f,prop:k,found:key};STORES.push({k:k,n:PROP[k].n,e:PROP[k].e,L:Ls,m:lw(Ls,0,1),found:1});if(CO&&mode!=="title"&&!CO._fnd)CO._fnd={};if(mesh&&CO&&CO._fnd&&!CO._fnd[key]){CO._fnd[key]=1;toast("🗺️ New place found: "+PROP[k].n+"!")}}var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
+  else if(typeof FOUNDK8!=="undefined"&&FOUNDK8.indexOf(k)>0/* all four truck brands included */){var Ls={x:x,z:z,f:f,prop:k,found:key};STORES.push({k:k,n:PROP[k].n,e:PROP[k].e,L:Ls,m:lw(Ls,0,1),found:1});if(CO&&mode!=="title"&&!CO._fnd)CO._fnd={};if(mesh&&CO&&CO._fnd&&!CO._fnd[key]){CO._fnd[key]=1;toast("🗺️ New place found: "+PROP[k].n+"!")}}var made=LOTS.splice(len);LOTS.length=len;var b=BL.pop();
   if(drv)WB.add(Math.abs(drv.x1-drv.x0),.07,3,0xa89c86,(drv.x0+drv.x1)/2,.07,drv.z);
   if(first){BL.push(b);var bi=BL.length-1;made.forEach(function(L){var idx=LOTN+sp*24+n;n++;L.bi=bi;L.ck=key;LOTS[idx]=L;LOTI.push(idx);C.lots.push(idx);newLots.push(idx)});C.bis.push(bi)}
   else{BL[C.bis[pi++]]=b}});

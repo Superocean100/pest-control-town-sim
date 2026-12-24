@@ -3,6 +3,13 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "🚚 Truck dealers now park their trucks outside, so you can walk up and look before you buy. Tap Look for the name and price.",
+  "⛩️ Tokara dealers you find out in the world are open for business.",
+  "🗺️ New worlds: all four truck brands turn up evenly, and the Tokara store in the starting town no longer overlaps a company building.",
+  "⏰ Clients judge you on accurate work and being on time, not on how often you visit. Missed visits cost happiness and reputation, more each day, and late clients are marked in Jobs.",
+  "⭐ Training a tech always adds a star to a skill. The old Train button that only raised their pay is gone.",
+  "🚨 Emergency calls come at the same rate on every device.",
+  "🧾 Undoing a truck or skid sale takes it back out of the money summary.",
   "📋 Tap any customer in New clients or Jobs to open their info sheet: customer and property, job description, and potential sales areas. Client pages have it too.",
   "📞 New recurring customers tell you what they're calling about before you accept.",
   "📱 Phones and tablets stay locked sideways, and the picture no longer flips upside down when you hold the phone the other way.",
