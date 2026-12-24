@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
 const CH = self.location.pathname.includes("/beta/") || self.location.hostname.includes("-beta.") ? "beta" : "live";
-const VERSION = CH + "-pcts-20261223020000";
+const VERSION = CH + "-pcts-20261224161356";
 const FILES = [
   "./",
   "css/style.css",
@@ -9,11 +9,15 @@ const FILES = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "index.html",
+  "lib/planck.min.js",
   "lib/three.min.js",
   "manifest.webmanifest",
-  "site/beta/worker.js",
-  "site/live/worker.js",
+  "src/data/ach2.js",
+  "src/data/brands.js",
+  "src/data/brands2.js",
+  "src/data/eqbrands.js",
   "src/data/gear.js",
+  "src/data/landscape.js",
   "src/data/news.js",
   "src/data/pests.js",
   "src/data/places.js",
@@ -21,35 +25,84 @@ const FILES = [
   "src/data/properties.js",
   "src/data/services.js",
   "src/data/trucks.js",
+  "src/data/winter.js",
   "src/engine/batch.js",
   "src/engine/channel.js",
   "src/engine/core.js",
+  "src/engine/feel.js",
   "src/engine/log.js",
+  "src/engine/physics.js",
   "src/engine/sfx.js",
   "src/game/business.js",
+  "src/game/coopfix.js",
+  "src/game/fix101.js",
   "src/game/fleet.js",
+  "src/game/golf.js",
+  "src/game/guard.js",
+  "src/game/hauler.js",
   "src/game/inventory.js",
   "src/game/jobs.js",
+  "src/game/landwork.js",
+  "src/game/ledger.js",
+  "src/game/move.js",
+  "src/game/nozzles.js",
   "src/game/player.js",
   "src/game/progress.js",
+  "src/game/qol.js",
+  "src/game/racing.js",
+  "src/game/rain.js",
+  "src/game/seasongear.js",
+  "src/game/skids.js",
+  "src/game/snow.js",
   "src/game/state.js",
+  "src/game/techs.js",
   "src/game/truckgear.js",
+  "src/game/upkeep.js",
   "src/main.js",
+  "src/net/cloudsync.js",
   "src/net/mp.js",
+  "src/ui/access.js",
+  "src/ui/backnav.js",
+  "src/ui/clients.js",
+  "src/ui/company.js",
   "src/ui/hud.js",
+  "src/ui/icons.js",
   "src/ui/input.js",
+  "src/ui/jobsheet.js",
   "src/ui/labels.js",
   "src/ui/menus.js",
   "src/ui/settings.js",
   "src/ui/stores.js",
+  "src/ui/title.js",
   "src/world/buildings.js",
+  "src/world/country.js",
+  "src/world/dealerlots.js",
+  "src/world/fastcache.js",
+  "src/world/gen10.js",
+  "src/world/gen11.js",
+  "src/world/gen12.js",
+  "src/world/gen12props.js",
+  "src/world/gen13.js",
+  "src/world/gen13dirt.js",
+  "src/world/gen14golf.js",
+  "src/world/gen15.js",
+  "src/world/gen9.js",
   "src/world/npc.js",
   "src/world/shops.js",
   "src/world/sky.js",
-  "src/world/town.js"
+  "src/world/town.js",
+  "src/world/tracks.js",
+  "src/world/worldmore.js"
 ];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  /* every file must come from this same build (right after an update, Cloudflare can briefly serve a mix).
+     A mixed set is thrown away and the update is tried again on the next launch. */
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => fetch(f, { cache: "no-store" }).then(r => {
+    if (!r.ok) throw new Error("missing " + f);
+    const b = r.headers.get("X-Build");
+    if (b && VERSION.indexOf(b) < 0) throw new Error("mixed build " + f);
+    return [f, r];
+  }))).then(rs => Promise.all(rs.map(x => c.put(x[0], x[1]))))).then(() => self.skipWaiting()).catch(err => caches.delete(VERSION).then(() => { throw err; })));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && (k.startsWith(CH + "-") || k.startsWith("pcts-"))).map(k => caches.delete(k)))).then(() => self.clients.claim()));

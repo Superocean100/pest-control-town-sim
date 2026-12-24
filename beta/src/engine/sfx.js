@@ -6,7 +6,7 @@ var OPT={snd:1,vib:1,hints:1,
  /* display */gq:"auto",draw:100,fps:0,calm:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,
  /* driving feel */drive:"real",fp:0,fcap:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,
  /* accessibility */txtS:100,cb:0,rm:0,lang:"en",cfm:5000,
- /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null};
+ /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null,rotDir:0,inCam:1,trf:2,autoGear:1};
 try{var _o=JSON.parse(localStorage.getItem("pcs-opt"));if(_o)for(var _k in _o)OPT[_k]=_o[_k]}catch(e){}
 function saveOpt(){try{localStorage.setItem("pcs-opt",JSON.stringify(OPT))}catch(e){}}
 
@@ -40,6 +40,11 @@ var SFX=(function(){
   chime:function(){tone(880,.15,"sine",.2);tone(1320,.28,"sine",.16,.08)},
   cash:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.2,"triangle",.17,i*.07)})},
   buzz:function(){tone(140,.25,"square",.1)},
+  bump:function(){tone(150,.12,"triangle",.16,0,70);tone(90,.16,"sine",.14,.02,45)},
+  thud:function(){tone(110,.14,"sine",.2,0,48);tone(70,.1,"square",.04)},
+  whoosh:function(){tone(260,.2,"sine",.06,0,900);tone(180,.24,"triangle",.04,.02,600)},
+  step:function(){tone(120,.05,"triangle",.06,0,80)},
+  drop:function(){tone(300,.07,"triangle",.1,0,140);tone(120,.08,"sine",.1,.05,70)},
   level:function(){[392,523,659,784,1047].forEach(function(f,i){tone(f,.24,"triangle",.18,i*.09)})},
   siren:function(){for(var i=0;i<3;i++){tone(700,.3,"sawtooth",.07,i*.6,1100);tone(1100,.3,"sawtooth",.07,i*.6+.3,700)}},
   pop:function(){tone(320,.14,"sine",.15,0,110)},

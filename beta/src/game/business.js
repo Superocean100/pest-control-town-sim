@@ -67,24 +67,29 @@ function applyZone(c,p,k){var d=CO.day,du=k&&PRs[k]&&PRs[k].dur;
  if(p==="lawnpre"){c.preL=d+(du||21);CO.stats.pre++}else if(p==="rockpre"){c.preR=d+(du||21);CO.stats.pre++}
  else if(p==="barrier")c.bar=d+10;else if(p==="rodstn")c.rst=d+(du||30);else if(p==="bareground"){c.preV=d+(du||60);CO.stats.pre++}else if(p==="trench")c.tr=d+(du||60);else if(p==="feed")c.health=Math.min(100,c.health+20);
  goalEv("zone");updateLawn(c.lot)}
-function finishCust(c,tech){var mult=1,E=EVT[CO.evt];
+/* days in a row this client's visit was missed (snow work has its own daily schedule) */
+function lateDays(c){return !c||c.emg||season()===3?0:c.late||0}
+function lateHit(n){return Math.min(25,10+5*n)}/* happiness lost: 15 the first missed day, then 20, then 25 */
+function finishCust(c,tech){var late=lateDays(c);var mult=1,E=EVT[CO.evt];
  if(E.pay&&E.pay.indexOf(c.prop)>=0)mult*=1.25;if(E.paySvc&&c.svc.some(function(s){return E.paySvc.indexOf(s)>=0}))mult*=1.25;
  var night=!tech&&isNight();if(night)mult*=1.2;
- var rev=Math.round(jobBase(c)*mult*(tech?.8:1+(CO.rep-50)/200)),perfect=!tech&&c.wrong===0,tip=perfect&&c.sat>=60?Math.round(rev*.15):0;
+ var rev=Math.round(jobBase(c)*mult*(tech?.8:1+(CO.rep-50)/200)),perfect=!tech&&c.wrong===0,tip=perfect&&!late&&c.sat>=60?Math.round(rev*.15):0;
  if(c.emg)rev=Math.round(rev*1.5);
  var weedy=c.job?c.job.list.filter(function(i){return PE[i.p].weed}).length:0,preOn=(c.svc.indexOf("lawn")>=0&&c.preL>=CO.day)||(c.svc.indexOf("rock")>=0&&c.preR>=CO.day);
- if(tech)c.sat=Math.min(100,c.sat+(tech.skill-3)*3+2);else c.sat=Math.min(100,c.sat+(perfect?8:3)+(preOn&&weedy<=1?5:0)+(CO.wear.top==="hivis"&&!CLOTH[CO.wear.legs].full?2:0));
+ var gain=tech?(tech.skill-3)*3+2:(perfect?8:3)+(preOn&&weedy<=1?5:0)+(CO.wear.top==="hivis"&&!CLOTH[CO.wear.legs].full?2:0);
+ if(late&&gain>0)gain/=2;/* a late visit wins back only half */c.sat=Math.max(0,Math.min(100,c.sat+gain));
+ if(late&&c.plan&&typeof cliHist==="function")cliHist(c,"⏰ Visited "+late+" day"+(late>1?"s":"")+" late");c.late=0;
  if(c.svc.indexOf("lawn")>=0)c.health=Math.min(100,c.health+6);
  logEv("job done "+c.name+" +$"+(rev+tip)+(tech?" (tech "+tech.name+")":"")+" wrong "+c.wrong);
  CO.money+=rev+tip;CO.stats.jobs++;CO.stats.earned+=rev+tip;CO.stats.earnDay+=rev+tip;goalEv("earn",null,rev+tip);
- if(!tech){CO.rep=Math.min(100,CO.rep+(perfect?3:1));addXP(perfect?30:20);goalEv("job");if(perfect){CO.stats.perfect++;goalEv("perfect")}if(night){CO.stats.night++;goalEv("night")}}
+ if(!tech){CO.rep=Math.min(100,CO.rep+(perfect&&!late?3:1));addXP(perfect?30:20);goalEv("job");if(perfect){CO.stats.perfect++;goalEv("perfect")}if(night){CO.stats.night++;goalEv("night")}}
  if(c.emg){CO.stats.emg++;addXP(40);goalEv("emg");CO.emg=null}
  c.done=true;c.job=null;if(c.plan)c.next=CO.day+c.plan;else CO.cust=CO.cust.filter(function(x){return x!==c});
  if(CO.wp===c.id)CO.wp=null;rmSpots(c.id);updateLawn(c.lot);return rev+tip}
 
 /* ---------- emergencies pop up during the day ---------- */
-function emgTick(){if(season()===3||CO.emg||CO.t>WORKEND-150||CO.t<OPEN||CO.tut>=0&&CO.tut<6)return;
- if(Math.random()>.0007)return;/* checked every frame: roughly 1-2 per day */
+function emgTick(dt){if(season()===3||CO.emg||CO.t>WORKEND-150||CO.t<OPEN||CO.tut>=0&&CO.tut<6)return;
+ if(Math.random()>=1-Math.pow(1-.0007,dt*60))return;/* by game time, not by frame: the same odds at 30, 60 or 120 fps */
  var opts=EMG.filter(function(e){return CO.lic[e.svc]});if(!opts.length)return;var e=R(opts);
  var lots=[];LOTI.forEach(function(i){if(!LOTS[i]||CO.owned[i]||CO.cust.some(function(c){return c.lot===i&&due(c)&&!c.done}))return;if(lotSvc(LOTS[i]).indexOf(e.svc)>=0)lots.push(i)});if(!lots.length)return;
  var li=R(lots),c=mk(li,[e.svc]),L=LOTS[li];c.plan=0;c.next=CO.day;c.emg={until:CO.t+150,n:e.n};c.price=Math.round(lotPrice(L)*2.2/5)*5;
@@ -101,20 +106,22 @@ function genCands(){CO.cands=[];var mx=CO.lvl>=4?5:4;for(var i=0;i<3;i++){var sk
  CO.cands.push({id:"t"+(CO.nid++),name:R(TECHN),skill:sk,spec:sp,wage:40+sk*15+rint(0,10)})}}
 function hire(i){var c=CO.cands[i];if(!c||CO.money<c.wage*3||CO.staff.length>=hireMax())return;CO.money-=c.wage*3;CO.staff.push(c);CO.cands.splice(i,1);logEv("hire "+c.name);SFX.play("cash");if(CO.staff.length>CO.fleet.length)toast("👷 "+c.name+" hired. Heads up: you have more techs than trucks, so someone will sit out. Buy a truck at the 🚚 Truck dealer.");save();menu("Office")}
 function fire(id){CO.staff=CO.staff.filter(function(s){return s.id!==id});save();menu("Crew")}
-function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s||s.skill>=5)return;var cost=150*s.skill;if(CO.money<cost)return;CO.money-=cost;s.skill++;s.wage+=12;SFX.play("level");save();menu("Crew")}
+/* the old one-star Train is gone (skills are worked out from the five stats now): train the tech's weakest work stat instead */
+function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s)return;techFix(s);var k=TSTATS.filter(function(t){return t.svc.length}).sort(function(a,b){return (s.sx[a.k]||1)-(s.sx[b.k]||1)})[0].k;trainSvc(id,k)}
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
 /* A tech works one stop: needs the right products in the fleet's trucks */
-function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],zones=[];
- c.job.list.forEach(function(it){if(it.done)return;if(PE[it.p].task){var tk=ownKind(PE[it.p].task,PE[it.p].min||0);if(!tk)miss.push(TASKW[PE[it.p].task]);else techLand(c,it,tk);return}var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
+function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],need=[],zones=[];
+ c.job.list.forEach(function(it){if(it.done)return;if(PE[it.p].task){var tk=ownKind(PE[it.p].task,PE[it.p].min||0);if(!tk)need.push(TASKW[PE[it.p].task]);else techLand(c,it,tk);return}var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
   if(best){useStock(best,20);if(PE[it.p].zone)zones.push([it.p,best])}else if(!PE[it.p].zone)miss.push(PE[it.p].n)});
  var ch=.55+.08*tech.skill+(tech.spec==="all"||c.svc.indexOf(tech.spec)>=0?.1:0);
  zones.forEach(function(z){applyZone(c,z[0],z[1])});
- if(miss.length)return{ok:0,why:"no product for "+miss.slice(0,2).join(", ")};
+ var uq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i}).slice(0,2)};
+ if(miss.length||need.length)return{ok:0,why:[miss.length?"no product for "+uq(miss).join(" or "):"",need.length?"no "+uq(need).join(" or ")+" to use":""].filter(Boolean).join(", ")};
  if(Math.random()>ch)return{ok:0,why:"couldn't find all the activity"};
  return{ok:1,rev:finishCust(c,tech)}}
 
 /* ---------- rival ---------- */
-function runAds(){if(CO.money<300)return;CO.money-=300;CO.ads+=2;CO.rival.rep=Math.max(5,CO.rival.rep-3);toast("📣 Ads booked: 2 extra leads tomorrow");SFX.play("cash");save();menu("Office")}
+function runAds(){if(CO.money<300)return buyNo("💸 Not enough money: you need "+money(300)+".");CO.money-=300;CO.ads+=2;CO.rival.rep=Math.max(5,CO.rival.rep-3);toast("📣 Ads booked: 2 extra leads tomorrow");SFX.play("cash");save();menu("Office")}
 
 /* ---------- stores ---------- */
 /* Products go into your hotbar, then pockets, then a truck parked at the store. "Ship" sends them to your storage room instead. */
@@ -124,7 +131,8 @@ function buyProd(k,n,ship){var pr=prodPrice(k)+(ship?10:0),b=0,P=PRs[k];if(!canB
   if(left>0){if(left<P.size){/* partly fit: undo */useFrom(ship?["st"]:["hot","pk"].concat(nearTrucks()),k,P.size-left)}break}CO.money-=pr;b++}
  if(b){SFX.play("cash");logEv("buy "+b+"x "+k+(ship?" ship":""));toast("🛒 Bought "+b+" × "+P.n+(ship?" (shipped to your storage room)":"")+(b<n?(CO.money<pr?". Ran out of money for the rest.":". No room for the rest."):""))}
  else toast(CO.money<pr?"Not enough money":ship?"Your storage room is full":"No room: your hotbar, pockets and nearby truck are full");rebar();save();menu(tab)}
-function buyTool(k){var t=TOOLS[k];if(CO.money<t.price||CO.lvl<t.lvl)return;if(!bigBuy(t.price,"the "+t.n))return;resizeInv();if(addItem({t:1,k:k},["hot","pk"].concat(nearTrucks(),["st"]))>0){toast(t.big?"No room: free a hotbar slot or a storage room shelf.":"No room for it. Free up a slot first.");return}
+function buyNo(m){toast(m);SFX.play("buzz");haptic("light")}
+function buyTool(k){var t=TOOLS[k];if(CO.lvl<t.lvl)return buyNo("🔒 Unlocks at level "+t.lvl+".");if(CO.money<t.price)return buyNo("💸 Not enough money: you need "+money(t.price)+".");if(!bigBuy(t.price,"the "+t.n))return;resizeInv();if(addItem({t:1,k:k},["hot","pk"].concat(nearTrucks(),["st"]))>0){toast(t.big?"No room: free a hotbar slot or a storage room shelf.":"No room for it. Free up a slot first.");return}
  CO.money-=t.price;SFX.play("cash");toast("🛒 "+t.e+" "+t.n+" bought");rebar();save();menu(tab)}
 function buyCloth(k){var c=CLOTH[k];if(CO.closet[k]||CO.money<c.price||CO.lvl<(c.lvl||1))return;CO.money-=c.price;CO.closet[k]=1;SFX.play("cash");toast("🛍️ "+c.n+" bought. Put it on below or in 🎒 Bag → Outfit.");save();menu(tab)}
 /* changing clothes can't strand items: those slots must be empty first */
@@ -138,16 +146,16 @@ function buyBase(i){var B=BASES[i%3];if(CO.bases[i]||CO.money<B.price||CO.lvl<B.
 function buyLic(k){var l=LIC[k];if(CO.lic[k]||CO.money<l.cost||CO.lvl<l.lvl)return;if(!bigBuy(l.cost,(l.n||"this")+" license"))return;CO.money-=l.cost;CO.lic[k]=1;logEv("license "+k);SFX.play("level");haptic("success");
  toast("📜 "+l.n+" license! New "+l.n.toLowerCase()+" customers will start calling.");genDeals();save();menu("Office")}
 function genDeals(){CO.deals={};var ks=PK.filter(canBuyP).sort(rand);ks.slice(0,4).forEach(function(k){CO.deals[k]=R([.7,.75,.8,.85])})}
-function equip(k){var E=EQUIP[k];if(CO.money<E.c||CO.eq[k]>=E.max||CO.lvl<E.lvl)return;CO.money-=E.c;CO.eq[k]++;SFX.play("cash");toast(E.e+" "+E.n+" installed");save();menu(tab)}
+function equip(k){var E=EQUIP[k];if(CO.lvl<E.lvl)return buyNo("🔒 Unlocks at level "+E.lvl+".");if(CO.eq[k]>=E.max)return buyNo("✅ You already have the most you can use.");if(CO.money<E.c)return buyNo("💸 Not enough money: you need "+money(E.c)+".");CO.money-=E.c;CO.eq[k]++;SFX.play("cash");toast(E.e+" "+E.n+" installed");save();menu(tab)}
 function hireMax(){return 8}
 function bigBuy(p,what){var lim=OPT.cfm==null?5000:OPT.cfm;return !lim||p<lim||confirm("Buy "+what+" for $"+Math.round(p).toLocaleString()+"?")}
 function buyTruck(k){var t=TRUCKS[k];if(!t||CO.money<t.price||CO.fleet.length>=garageCap()||CO.lvl<t.lvl)return;if(!bigBuy(t.price,"the "+t.n))return;logEv("buy truck "+k);CO.money-=t.price;var s=parkSpot(CO.fleet.length);
  CO.fleet.push({t:k,paint:typeof DPC==="number"&&PAINT[DPC]!=null?DPC:0,inv:[],x:s.p[0],z:s.p[1],h:s.h,cond:100,prob:null,odo:0,tanks:[],skid:null});fixTanks(CO.fleet[CO.fleet.length-1]);resizeInv();mkFleet(CO.fleet.length-1);SFX.play("cash");toast("🚚 New "+t.n+" parked in your garage"+(skidOK(k)?". It comes with a bare bed: buy a spray skid at any dealer and mount it in Fleet":""));save();menu(tab)}
-function paintTruck(i,p){if(CO.money<150)return;CO.money-=150;CO.fleet[i].paint=p;applyPaint(i);save();menu(tab)}
-function buyLot(i){var L=LOTS[i],p=lotBuy(L);if(CO.money<p||CO.owned[i])return;if(!bigBuy(p,lotTitle(L)))return;logEv("buy property "+lotTitle(L)+" "+lotDist(L));CO.money-=p;CO.owned[i]={c:null};
+function paintTruck(i,p){if(CO.money<150)return buyNo("💸 Not enough money: you need "+money(150)+".");CO.money-=150;CO.fleet[i].paint=p;applyPaint(i);save();menu(tab)}
+function buyLot(i){var L=LOTS[i],p=lotBuy(L);if(CO.owned[i])return;if(CO.money<p)return buyNo("💸 Not enough money: you need "+money(p)+".");if(!bigBuy(p,lotTitle(L)))return;logEv("buy property "+lotTitle(L)+" "+lotDist(L));CO.money-=p;CO.owned[i]={c:null};
  CO.cust.filter(function(c){return c.lot===i}).forEach(function(c){rmSpots(c.id)});CO.cust=CO.cust.filter(function(c){return c.lot!==i});
  CO.leads=CO.leads.filter(function(c){return c.lot!==i});CO.calls=CO.calls.filter(function(c){return c.lot!==i});CO.rep=Math.min(100,CO.rep+2);SFX.play("cash");spawn();save();menu(tab)}
-function paintLot(i,ci){if(CO.money<100||!CO.owned[i])return;CO.money-=100;CO.owned[i].c=CLRS[ci];recolor(BL[LOTS[i].bi],CLRS[ci]);save();menu("Company")}
+function paintLot(i,ci){if(!CO.owned[i])return;if(CO.money<100)return buyNo("💸 Not enough money: you need "+money(100)+".");CO.money-=100;CO.owned[i].c=CLRS[ci];recolor(BL[LOTS[i].bi],CLRS[ci]);save();menu("Company")}
 function rent(){var r=0;for(var i in CO.owned)r+=Math.round(lotBuy(LOTS[i])*.012);return r}
 function loan(){if((CO.debt||0)>0||CO.money>=300)return;CO.money+=500;CO.debt=550;save();menu("Office")}
 function gps(id){CO.wp=id;resume();toast("GPS set. Follow the yellow beacon")}
@@ -157,17 +165,17 @@ function nightStart(){treat=false;SFX.spray(false);if(typeof reelIn==="function"
  toast(coopGuest()?"🌙 8 PM: closed for the day. The host wraps up the day.":"🌙 8 PM: closed for the day. Jobs are done, stores are still open. Tap 🌙 Wrap up day when you're ready.")}
 function wrapUp(){if(coopGuest()){toast("The host wraps up the day");return}if(!afterHours())return;/* only once a night */var eb=document.getElementById("endb");if(eb)eb.style.display="none";endDay()}
 function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:{},m0:CO.money}));logEv("end day "+CO.day+" money "+Math.round(CO.money));SFX.spray(false);SFX.engine(0,false);
- var rep=[],tr=0,ms=0,lost=[];
+ var rep=[],tr=0,ms=0,lost=[],missed=[];
  if(CO.emg)emgFail();
  /* techs, best first, one truck each */
- var okT=CO.fleet.filter(function(f){return !f.prob}).length,crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill}).slice(0,okT).map(function(s){return{s:s,cap:(typeof stopsNow==="function"?stopsNow(s):5)+(CO.eq.gps?1:0)}});
+ var okT=techPairs().length,crew=techPairs().map(function(p){return{s:p.s,cap:(typeof stopsNow==="function"?stopsNow(p.s):5)+(CO.eq.gps?1:0)}});
  if(CO.staff.length>okT)rep.push("🔧 "+(CO.staff.length-okT)+" tech(s) had no working truck today");
  CO.cust.slice().forEach(function(c){if(!due(c)||c.done)return;
   var t=crew.filter(function(x){return x.cap>0}).sort(function(a,b){if(typeof techStar==="function")return techStar(b.s,c)-techStar(a.s,c);var ma=a.s.spec==="all"||c.svc.indexOf(a.s.spec)>=0,mb=b.s.spec==="all"||c.svc.indexOf(b.s.spec)>=0;return (mb?1:0)-(ma?1:0)})[0];
   if(t){t.cap--;var r=techDo(t.s,c);if(r.ok){tr+=r.rev;rep.push("✅ "+t.s.name+" finished "+c.name+" (+"+money(r.rev)+")")}
    else{c.sat=Math.max(0,c.sat-8);c.next=CO.day+1;c.job=null;rmSpots(c.id);if(!c.plan)c._drop=1;rep.push("❌ "+t.s.name+" couldn't finish "+c.name+": "+r.why)}}
   else if(season()===3&&!c.emg){ms++;c.sat=Math.max(0,c.sat-2);c.job=null;rmSpots(c.id)}
-  else{ms++;c.sat=Math.max(0,c.sat-15);CO.rep=Math.max(0,CO.rep-4);c.next=CO.day+1;c.job=null;rmSpots(c.id);if(!c.plan)c._drop=1;
+  else{ms++;c.late=(c.late||0)+1;var hit=lateHit(c.late);c.sat=Math.max(0,c.sat-hit);missed.push(c.name+" (−"+hit+")");if(c.plan&&typeof cliHist==="function")cliHist(c,"⏰ Missed visit (−"+hit+" happiness)");CO.rep=Math.max(0,CO.rep-4);c.next=CO.day+1;c.job=null;rmSpots(c.id);if(!c.plan)c._drop=1;
    if(c.svc.indexOf("lawn")>=0)c.health=Math.max(0,c.health-10)}});
  CO.cust=CO.cust.filter(function(c){return !c._drop});/* missed one-time calls are gone */
  /* unhappy customers leave; the rival poaches the shaky ones */
@@ -179,15 +187,15 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  var w=0;CO.staff.forEach(function(s){w+=s.wage});var rn=rent(),pay=Math.min(CO.debt||0,60);CO.debt=(CO.debt||0)-pay;CO.money+=rn-w-pay;
  var earned=CO.stats.earnDay,day=CO.day,goalsDone=CO.goals.filter(function(g){return g.done}).length;
  CO.day++;CO.t=DAY0;CO.night=0;var ss=season();CO.evt=EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));winterWx();
- CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
+ CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(ss===3)c.late=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
  genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
- var nseas=season(day)!==ss?(ss===3?`<p><b>❄️ Winter has arrived!</b> <span class="m">10 days of snow and ice. Pest and lawn work stops: plow driveways and lots, de-ice, shovel walks and salt steps. Plows, booms, snow tools and ice melt are in the stores now.</span></p>`:`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">${season(day)===3?"The snow is over. Pest, lawn and yard work is back.":"Different pests and weeds are active now."}</span></p>`):"";
+ var nseas=season(day)!==ss?(ss===3?`<p><b>❄️ Winter has arrived!</b> <span class="m">10 days of snow and ice. Pest and lawn work stops: plow driveways and lots, de-ice, shovel walks and salt steps. Plows and de-icer rigs are at the truck dealers, snow tools at the Equipment store, and ice melt at the Supply Store.</span></p>`:`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">${season(day)===3?"The snow is over. Pest, lawn and yard work is back.":"Different pests and weeds are active now."}</span></p>`):"";
  /* costs charged during the wrap-up itself (yard waste left out, refuels, truck trouble) belong to the day that just ended */
  if(LG){LG0.inc=JSON.parse(JSON.stringify(LG.inc));LG0.exp=JSON.parse(JSON.stringify(LG.exp))}
  var NL=CO.led;if(NL&&NL!==LG&&NL.d===CO.day){["inc","exp"].forEach(function(b){for(var k in NL[b])LG0[b][k]=(LG0[b][k]||0)+NL[b][k]});CO.led={d:CO.day,m0:CO.money,inc:{},exp:{}}}
  var LGH=ledHtml(LG0,{inc:{"Rent income":rn},exp:{"Wages":w,"Loan payments":pay},net:CO.money-LG0.m0});
- show(`<div class="box daysum"><h2>🌙 Day ${day} summary</h2>${LGH}<p class="m">Jobs you finished: ${money(earned)} · Daily goals done: ${goalsDone}/3${ms?" · ⚠️ Missed visits: "+ms+" (reputation and satisfaction dropped)":""}</p>
+ show(`<div class="box daysum"><h2>🌙 Day ${day} summary</h2>${LGH}<p class="m">Jobs you finished: ${money(earned)} · Daily goals done: ${goalsDone}/3${ms?" · ⚠️ Missed visits: "+ms+" (reputation and happiness dropped)":""}</p>${missed.length?`<div class="m">⏰ Missed: ${missed.slice(0,8).join(", ")}${missed.length>8?" and "+(missed.length-8)+" more":""}</div>`:""}
  ${rep.length?`<div class="m">${rep.join("<br>")}</div>`:""}${lost.length?`<p>${lost.join("<br>")}</p>`:""}
  ${nseas}<p><b>Day ${CO.day} · ${SEAS[ss].e} ${SEAS[ss].n} (day ${seasonDay()} of ${SEASL[ss]})${ss===3?" · "+wxText():""} · ${EVT[CO.evt].n}</b><br><span class="m">${EVT[CO.evt].t}</span></p>
- <p class="m">📞 ${CO.calls.length} new service calls · 🏢 ${CO.leads.length} contract leads at the Office · 🥊 ${CO.rival.n}: ⭐${CO.rival.rep}</p>
+ <p class="m">📋 ${CO.calls.length+CO.leads.length} new clients called (${CO.leads.length} recurring) · 🥊 ${CO.rival.n}: ⭐${CO.rival.rep}</p>
  ${tb?`<div class="box warn"><b>🔧 Truck trouble:</b> ${tb}</div>`:""}${warnHtml()}<p>Wallet: <b>${money(CO.money)}</b></p><button class="b p w" onclick="resume()">✅ Accept and start day ${CO.day}</button></div>`)}

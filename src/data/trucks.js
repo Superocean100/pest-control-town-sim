@@ -25,3 +25,7 @@ var TRUCK_OLD={pickup:"rancher",sport:"h150",box:"h450"};
 var PAINT=[0xffffff,0x2f7d32,0xd9534f,0x3b6ea5,0xf2a900,0x333333],CLRS=[0xe8dcc0,0xd9a5a5,0xa5c6d9,0xb7d9a5,0xf0d58a,0xcfcfcf];
 /* weight of one container by form (kg) */
 var FORMKG={liquid:4,gran:11.5,bait:.6,dust:.6,aero:.6,foam:.6,trap:1.2,device:3,fog:13,steam:9},TOOLKG=1.5,GALKG=3.8;
+
+/* crew cabs: every conventional truck seats four (driver + 3 riding along). The extra row makes the truck a little longer; the bed stays the same. */
+(function(){for(var k in TRUCKS){var M=TRUCKS[k].m;if(M&&M.cab&&!M.crew){M.cab+=.75;M.L+=.75;M.crew=1}}})();
+var SEATS=4;

@@ -4,7 +4,9 @@ var OPT={snd:1,vib:1,hints:1,
  /* sound levels 0-100 */vM:80,vS:100,vSp:100,vE:100,vU:100,
  /* camera + controls */sens:100,inv:0,camD:100,fixStk:0,thrLever:1,lefty:0,hudA:100,uiS:100,lay:{},
  /* display */gq:"auto",draw:100,fps:0,calm:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,
- /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null};
+ /* driving feel */drive:"real",fp:0,fcap:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,
+ /* accessibility */txtS:100,cb:0,rm:0,lang:"en",cfm:5000,
+ /* controller + keyboard */ctl:"auto",padDz:18,padMap:null,keyMap:null,rotDir:0,inCam:1,trf:2,autoGear:1};
 try{var _o=JSON.parse(localStorage.getItem("pcs-opt"));if(_o)for(var _k in _o)OPT[_k]=_o[_k]}catch(e){}
 function saveOpt(){try{localStorage.setItem("pcs-opt",JSON.stringify(OPT))}catch(e){}}
 
@@ -38,6 +40,11 @@ var SFX=(function(){
   chime:function(){tone(880,.15,"sine",.2);tone(1320,.28,"sine",.16,.08)},
   cash:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.2,"triangle",.17,i*.07)})},
   buzz:function(){tone(140,.25,"square",.1)},
+  bump:function(){tone(150,.12,"triangle",.16,0,70);tone(90,.16,"sine",.14,.02,45)},
+  thud:function(){tone(110,.14,"sine",.2,0,48);tone(70,.1,"square",.04)},
+  whoosh:function(){tone(260,.2,"sine",.06,0,900);tone(180,.24,"triangle",.04,.02,600)},
+  step:function(){tone(120,.05,"triangle",.06,0,80)},
+  drop:function(){tone(300,.07,"triangle",.1,0,140);tone(120,.08,"sine",.1,.05,70)},
   level:function(){[392,523,659,784,1047].forEach(function(f,i){tone(f,.24,"triangle",.18,i*.09)})},
   siren:function(){for(var i=0;i<3;i++){tone(700,.3,"sawtooth",.07,i*.6,1100);tone(1100,.3,"sawtooth",.07,i*.6+.3,700)}},
   pop:function(){tone(320,.14,"sine",.15,0,110)},
@@ -47,11 +54,16 @@ var SFX=(function(){
   play:function(n){if(typeof MP!=="undefined"&&MP.exec){if(n!=="click")MP.sfx=n;return}if(S[n]){TV=(n==="click"?OPT.vU:OPT.vS)/100;S[n]();TV=1}},
   vol:function(){if(ok)mg.gain.setTargetAtTime(.7*OPT.vM/100,AC.currentTime,.03)},
   test:function(n){var o=OPT.snd;OPT.snd=1;this.play(n);OPT.snd=o},
+  rain:function(v){if(!ok)return;try{if(!this._rg){var n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0),l=0;for(var i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+    var s=AC.createBufferSource();s.buffer=b;s.loop=true;var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;var g=AC.createGain();g.gain.value=0;s.connect(lp);lp.connect(g);g.connect(mg);s.start();
+    var s2=AC.createBufferSource(),b2=AC.createBuffer(1,n,AC.sampleRate),d2=b2.getChannelData(0);for(var j=0;j<n;j++)d2[j]=(Math.random()*2-1)*(Math.random()<.004?1:.08);s2.buffer=b2;s2.loop=true;var hp=AC.createBiquadFilter();hp.type="bandpass";hp.frequency.value=2600;hp.Q.value=.5;var g2=AC.createGain();g2.gain.value=0;s2.connect(hp);hp.connect(g2);g2.connect(mg);s2.start();this._rg=[g,g2]}
+    var tv=OPT.snd?v*OPT.vE/100:0,t=AC.currentTime;this._rg[0].gain.setTargetAtTime(tv*.22,t,.8);this._rg[1].gain.setTargetAtTime(tv*.12,t,.8)}catch(e){}},
   spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11)*OPT.vSp/100:0;
    spF.frequency.setTargetAtTime(fx==="fog"||fx==="steam"?1400:3200,AC.currentTime,.05);spG.gain.setTargetAtTime(v,AC.currentTime,.05)},
   engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?(.05+Math.min(.06,Math.abs(sp)*.004))*OPT.vE/100:0;
-   engG.gain.setTargetAtTime(v,AC.currentTime,.12);engO.frequency.setTargetAtTime(38+Math.abs(sp)*4.5,AC.currentTime,.12)},
-  suspend:function(){try{if(AC)AC.suspend()}catch(e){}}}})();
+   var e=typeof engRpm==="function"?engRpm(sp):{f:38+Math.abs(sp)*4.5,sh:0};if(e.sh&&on){engG.gain.setTargetAtTime(v*.35,AC.currentTime,.02);engG.gain.setTargetAtTime(v,AC.currentTime+.12,.08)}else engG.gain.setTargetAtTime(v,AC.currentTime,.12);engO.frequency.setTargetAtTime(e.f,AC.currentTime,e.sh?.03:.12)},
+  suspend:function(){SFX._hid=Date.now();try{if(AC)AC.suspend()}catch(e){}},
+  wake:function(){var away=SFX._hid?Date.now()-SFX._hid:0;SFX._hid=0;resume();setTimeout(function(){if(ok&&AC&&(AC.state!=="running"||away>20000)){try{AC.close()}catch(e){}AC=null;ok=false;logEv("audio rebuilt after "+Math.round(away/1000)+"s away")}},700)}}})();
 
 /* Vibration: Android supports navigator.vibrate. iPhone Safari doesn't, but iOS 18+ gives a light
    haptic tick when a switch control is toggled, so we toggle a hidden one. Best effort. */

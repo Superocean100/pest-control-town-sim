@@ -32,7 +32,7 @@ document.addEventListener("contextmenu",function(e){e.preventDefault()});
 
 /* throttle lever: drag up for more speed, down past the notch for reverse. It stays where you let go. */
 var LEV=0;(function(){var tl=document.getElementById("thtrack");if(!tl)return;var id=null;
- function at(e){var r=tl.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;/* top 0 → 1.0, notch at 78% → 0, bottom → -0.35 */
+ function at(e){var r=LR(tl),y=(LP(e).y-r.top)/r.height;/* top 0 → 1.0, notch at 78% → 0, bottom → -0.35 */
   var v=y<=.78?(.78-y)/.78:-(y-.78)/.22*.35;v=Math.max(-.35,Math.min(1,v));if(Math.abs(v)<.05)v=0;LEV=v;levDraw()}
  tl.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();id=e.pointerId;tl.setPointerCapture(id);at(e)});
  tl.addEventListener("pointermove",function(e){if(e.pointerId===id)at(e)});

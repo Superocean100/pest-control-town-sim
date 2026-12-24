@@ -18,5 +18,7 @@ function goalEv(k,svc,amt){(CO.goals||[]).forEach(function(g){if(g.done)return;v
 function tutTick(dt){var b=document.getElementById("tut");if(CO.tut<0||CO.tut>=TUT.length||mode!=="play"){b.style.display="none";return}
  if(CO.tut===TUT.length-1)CO._tutT=(CO._tutT||0)+dt;
  if(TUT[CO.tut].d()){CO.tut++;SFX.play("chime");if(CO.tut>=TUT.length){CO.tut=-1;b.style.display="none";save();return}}
- b.style.display="block";b.innerHTML="<span>"+(CO.tut+1)+"/"+TUT.length+" · "+TUT[CO.tut].t+"</span><button onclick=\"skipTut()\">Skip</button>"}
-function skipTut(){CO.tut=-1;document.getElementById("tut").style.display="none";save()}
+ b.style.display="block";var h="<span>"+(CO.tut+1)+"/"+TUT.length+" · "+TUT[CO.tut].t+"</span><button onpointerdown=\"event.stopPropagation();skipTut()\" onclick=\"skipTut()\">Skip</button>";
+ /* only redraw when the step changes: redrawing every frame swapped the button out from under your finger, so Skip never registered on phones */
+ if(b._h!==h){b._h=h;b.innerHTML=h}}
+function skipTut(){if(CO.tut<0)return;CO.tut=-1;toast("Tutorial skipped.");document.getElementById("tut").style.display="none";save()}

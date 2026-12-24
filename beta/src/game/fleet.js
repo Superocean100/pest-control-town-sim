@@ -65,8 +65,8 @@ function mgLoop(){if(!MG||MG.done)return;var el=(performance.now()-MG.t0)/1000;
 var TW=[];
 function storageSpot(){for(var i=BASES.length-1;i>=0;i--)if(CO.bases[i])return BASEL[i].m;return HQM}
 function morningLoad(){TW.forEach(function(w){sc.remove(w.g)});TW=[];CO.techLog=[];
- var trucks=CO.fleet.map(function(f,i){return i}).filter(function(i){return !CO.fleet[i].prob});if(!CO.staff.length||!trucks.length)return;
- var crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill}).slice(0,trucks.length),need={};
+ var PR0=techPairs(),trucks=PR0.map(function(p){return p.ti});if(!CO.staff.length||!trucks.length)return;
+ var crew=PR0.map(function(p){return p.s}),need={};
  CO.cust.forEach(function(c){if(!due(c)||c.done||!c.job)return;c.job.list.forEach(function(it){if(it.done)return;var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}if(best)need[best]=(need[best]||0)+20})});
  var ti=0;Object.keys(need).forEach(function(k){var have=0;trucks.forEach(function(t){have+=countIn("tr"+t,k)});var want=need[k]-have,inSt=countIn("st",k);if(want<=0||inSt<=0)return;
   var mv=Math.min(want,inSt),t=trucks[ti++%crew.length],left=addItem({k:k,u:mv},["tr"+t]);useFrom(["st"],k,mv-left);
@@ -80,7 +80,7 @@ function techTick(){if(!TW.length||afterHours())return;var t=CO.t-DAY0;TW.forEac
 function warnings(){var w=[];
  CO.fleet.forEach(function(f,i){if(f.prob)w.push("🔧 "+TRUCKS[f.t].n+" #"+(i+1)+": "+TPROB[f.prob].n+". Tap REPAIR at the truck or pay the dealer's mechanic.");
   else if(f.cond<40)w.push("🛠️ "+TRUCKS[f.t].n+" #"+(i+1)+" is worn out ("+Math.round(f.cond)+"%). Get a tune-up at the Truck dealer.")});
- var okT=CO.fleet.filter(function(f){return !f.prob}).length;if(CO.staff.length>okT)w.push("👷 "+(CO.staff.length-okT)+" tech(s) have no working truck.");
+ var okT=techPairs().length;if(CO.staff.length>okT)w.push("👷 "+(CO.staff.length-okT)+" tech(s) have no working truck.");
  if(CO.staff.length){var miss={};CO.cust.forEach(function(c){if(!due(c)||c.done||!c.job)return;c.job.list.forEach(function(it){if(it.done||PE[it.p].zone)return;
    var any=Object.keys(PE[it.p].ok).some(function(k){return stockAll(k)>=20});if(!any){var b=Object.keys(PE[it.p].ok).filter(canBuyP).sort(function(a,b2){return PE[it.p].ok[a]-PE[it.p].ok[b2]})[0];
     var m=miss[it.p]||(miss[it.p]={who:[],buy:b});if(m.who.indexOf(c.name)<0)m.who.push(c.name)}})});

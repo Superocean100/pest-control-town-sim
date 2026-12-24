@@ -41,7 +41,7 @@ function placeLot(key,x,z,f,blk){var BK=PROP[key].base||key,P=PROP[key],W=P.fl[0
  var L0={x:x,z:z,f:f,bi:bi,prop:key,dn:blk.name,bt:blk.t,wc:wc,lawn:null,rocks:[],h0:55+Math.round(RN()*35)};
  function lc(cx,cz,w,d){var p=lw(L0,cx,cz);return{x:p[0],z:p[1],w:w,d:d}}
  function add(cx,cz,w,h,d,c,y,solid){var p=lw(L0,cx,cz);WB.add(w,h,d,c,p[0],y==null?h/2:y,p[1]);if(solid)col(p[0],p[1],w,d)}
- var res=BK==="shack"||BK==="house"||BK==="mansion";
+ var res=(BK==="shack"||BK==="house"||BK==="mansion")&&!P.tight;/* tight town lots (version 9) have no side fences */
  if(P.pave){var pw=key==="hq"?34:W+4;add(0,hd+yd/2+.3,pw,.05,yd-.6,0x56585c,.075);L0.pave=lc(0,hd+yd/2+.3,pw,yd-.6);
   if(key==="hq"){for(var i=0;i<5;i++){add(-14+7*i,hd+9.5,.25,.06,6,0xeeeeee,.1);add(-14+7*i,hd+17.5,.25,.06,6,0xeeeeee,.1)}}
   else for(var i=0;i<Math.floor(pw/5);i++)add(-pw/2+2.5+i*5,hd+yd/2+.5,.25,.06,4,0xeeeeee,.1);
@@ -97,15 +97,15 @@ function houseVar(k){var P=PROP[k],big=k==="mansion",sh=k==="shack";
  function nm(n){cnt[n]=(cnt[n]||0)+1;return cnt[n]>1?n+" "+cnt[n]:n}
  /* stairs go in a front corner cell, away from the front door */
  var stc=null;if(st2){stc=cells.filter(function(c){return c[3]===rows-1&&c[2]!==Math.floor(cols/2)})[0]||cs[0]}
- cs.forEach(function(c,i){var n=g[i%g.length];sites.push([nm(n),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n]])});
- if(st2){cnt={};shuf(cells.slice()).forEach(function(c,i){var n=up[i%up.length];sites.push([nm("Upstairs "+n.toLowerCase()).replace("Upstairs bathroom","Upstairs bath"),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n],1])})}
+ var rc10=[],up10=[];cs.forEach(function(c,i){var n=g[i%g.length];if(GEN>=10)rc10.push([c[0],c[1],n]);sites.push([nm(n),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n]])});
+ if(st2){cnt={};shuf(cells.slice()).forEach(function(c,i){var n=up[i%up.length];if(GEN>=10)up10.push([c[0],c[1],n]);sites.push([nm("Upstairs "+n.toLowerCase()).replace("Upstairs bathroom","Upstairs bath"),c[0]+rr(-1,1),c[1]+rr(-.8,.8),ROOMS[n],1])})}
  /* outside spots keep their kind, moved to the new walls */
  P.sites.forEach(function(s){if(ROOMS[s[0].replace(/^Master /,"")]||/Kitchen|Bedroom|Bathroom|cellar/.test(s[0]))return;var ox=s[1],oz=s[2],ohw=P.fl[0]/2,ohd=P.fl[1]/2;
   var nx=Math.abs(ox)>=ohw-.2?Math.sign(ox)*(hw+(Math.abs(ox)-ohw)):ox*sx,nz=Math.abs(oz)>=ohd-.2?Math.sign(oz)*(hd+(Math.abs(oz)-ohd)):oz*sz;sites.push([s[0],nx,nz,s[3]])});
  var bx=[];cells.forEach(function(c){if(stc&&c===stc)return;if(RN()<.7){var w=rr(1.4,2.4),d=rr(.7,1);bx.push([c[0]-cw/2+w/2+.4,c[1]-cd/2+d/2+.4,w,rr(.7,1.6),d,[0x8a8f99,0x6b4f3a,0xd8d0e8,0x5b6b8a,0x9a7a5a][Math.floor(RN()*5)]])}});
  var key=k+"~"+(VARN++),Q={};for(var q in P)Q[q]=P[q];
- Q.base=k;Q.fl=[W,D];Q.iw=iw;Q.sites=sites;Q.bx=bx;Q.st2=st2;Q.yd=P.yd;
- if(st2){Q.stair=[stc[0]+cw/2-1,stc[1]];Q.n="Two-story "+P.n.toLowerCase()}
+ Q.base=k;Q.fl=[W,D];Q.iw=iw;Q.sites=sites;Q.bx=bx;Q.st2=st2;Q.yd=P.yd;if(GEN>=10){Q.rc10=rc10;Q.up10=up10;Q.cw=cw;Q.cd=cd;Q.gap=gap;Q.stc=stc}
+ if(st2){if(GEN>=9){Q.stair=[stc[0],stc[1]+cd/2-.85];Q.stairX=1}else Q.stair=[stc[0]+cw/2-1,stc[1]];Q.n="Two-story "+P.n.toLowerCase()}
  var area=W*D/(P.fl[0]*P.fl[1])*(st2?1.4:1);Q.price=Math.round(P.price*area/5)*5;Q.buy=Math.round(P.buy*area/100)*100;
  PROP[key]=Q;return key}
 function fillRow(blk,front,depth,first){var f=front?1:-1,edge=front?blk.z1:blk.z0,cur=blk.x0+1,wt=(GEN>=2?BTYPES2:BTYPES)[blk.t]||BTYPES.suburb,guard=0;

@@ -6,8 +6,8 @@
 function truckDay(){var out="";CO.fleet.forEach(function(f){f.cond=Math.max(0,f.cond-1.5-(f.odo||0)/400);f.odo=0});
  if(CO.day<3)return out;
  var ok=CO.fleet.filter(function(f){return !f.prob});if(!ok.length)return out;
- var avg=0;ok.forEach(function(f){avg+=f.cond});avg/=ok.length;var ch=avg>80?.2:avg<40?.45:.3;
- if(Math.random()<ch){var t=0;ok.forEach(function(f){t+=110-f.cond});var r=Math.random()*t,f=ok[0];for(var i=0;i<ok.length;i++){r-=110-ok[i].cond;if(r<=0){f=ok[i];break}}
+ var avg=0;ok.forEach(function(f){avg+=f.cond});avg/=ok.length;var ch=avg>80?.2:avg<40?.45:.3,rl=0;ok.forEach(function(f){rl+=(TRUCKS[f.t]&&TRUCKS[f.t].rel)||1});ch*=rl/ok.length;
+ if(Math.random()<ch){var t=0;function wt(f){return (110-f.cond)*((TRUCKS[f.t]&&TRUCKS[f.t].rel)||1)}ok.forEach(function(f){t+=wt(f)});var r=Math.random()*t,f=ok[0];for(var i=0;i<ok.length;i++){r-=wt(ok[i]);if(r<=0){f=ok[i];break}}
   var k=R(TPK);f.prob=k;var i2=CO.fleet.indexOf(f);logEv("truck "+i2+" problem "+k);
   out=TPROB[k].e+" "+TRUCKS[f.t].n+" #"+(i2+1)+": <b>"+TPROB[k].n+"</b>. Walk up to it and tap REPAIR to fix it yourself, or pay the Truck dealer's mechanic."}
  return out}
@@ -65,22 +65,22 @@ function mgLoop(){if(!MG||MG.done)return;var el=(performance.now()-MG.t0)/1000;
 var TW=[];
 function storageSpot(){for(var i=BASES.length-1;i>=0;i--)if(CO.bases[i])return BASEL[i].m;return HQM}
 function morningLoad(){TW.forEach(function(w){sc.remove(w.g)});TW=[];CO.techLog=[];
- var trucks=CO.fleet.map(function(f,i){return i}).filter(function(i){return !CO.fleet[i].prob});if(!CO.staff.length||!trucks.length)return;
- var crew=CO.staff.slice().sort(function(a,b){return b.skill-a.skill}).slice(0,trucks.length),need={};
+ var PR0=techPairs(),trucks=PR0.map(function(p){return p.ti});if(!CO.staff.length||!trucks.length)return;
+ var crew=PR0.map(function(p){return p.s}),need={};
  CO.cust.forEach(function(c){if(!due(c)||c.done||!c.job)return;c.job.list.forEach(function(it){if(it.done)return;var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}if(best)need[best]=(need[best]||0)+20})});
  var ti=0;Object.keys(need).forEach(function(k){var have=0;trucks.forEach(function(t){have+=countIn("tr"+t,k)});var want=need[k]-have,inSt=countIn("st",k);if(want<=0||inSt<=0)return;
   var mv=Math.min(want,inSt),t=trucks[ti++%crew.length],left=addItem({k:k,u:mv},["tr"+t]);useFrom(["st"],k,mv-left);
   if(mv-left>0)CO.techLog.push(crew[(ti-1)%crew.length].name+" loaded "+Math.round(mv-left)+" units of "+PRs[k].n)});
  var st=storageSpot();crew.forEach(function(s,j){var f=CO.fleet[trucks[j]],g=person(0xf2a900,sc);box(.5,.4,.4,0x9a6a3a,0,1.3,.4,g);
   g.position.set(st[0],0,st[1]);TW.push({g:g,a:[st[0],st[1]],b:[f.x,f.z],d:j*8})})}
-function techTick(){if(!TW.length)return;var t=CO.t-DAY0;TW.forEach(function(w){var k=Math.max(0,Math.min(1,(t-w.d)/45));
+function techTick(){if(!TW.length||afterHours())return;var t=CO.t-DAY0;TW.forEach(function(w){var k=Math.max(0,Math.min(1,(t-w.d)/45));
  w.g.visible=k<1&&t>=w.d-20;var x=w.a[0]+(w.b[0]-w.a[0])*k,z=w.a[1]+(w.b[1]-w.a[1])*k;w.g.position.set(x,0,z);w.g.rotation.y=Math.atan2(w.b[0]-w.a[0],w.b[1]-w.a[1]);w.g.children[2].rotation.x=Math.sin(t*3)*.4})}
 
 /* ---------- warnings ---------- */
 function warnings(){var w=[];
  CO.fleet.forEach(function(f,i){if(f.prob)w.push("🔧 "+TRUCKS[f.t].n+" #"+(i+1)+": "+TPROB[f.prob].n+". Tap REPAIR at the truck or pay the dealer's mechanic.");
   else if(f.cond<40)w.push("🛠️ "+TRUCKS[f.t].n+" #"+(i+1)+" is worn out ("+Math.round(f.cond)+"%). Get a tune-up at the Truck dealer.")});
- var okT=CO.fleet.filter(function(f){return !f.prob}).length;if(CO.staff.length>okT)w.push("👷 "+(CO.staff.length-okT)+" tech(s) have no working truck.");
+ var okT=techPairs().length;if(CO.staff.length>okT)w.push("👷 "+(CO.staff.length-okT)+" tech(s) have no working truck.");
  if(CO.staff.length){var miss={};CO.cust.forEach(function(c){if(!due(c)||c.done||!c.job)return;c.job.list.forEach(function(it){if(it.done||PE[it.p].zone)return;
    var any=Object.keys(PE[it.p].ok).some(function(k){return stockAll(k)>=20});if(!any){var b=Object.keys(PE[it.p].ok).filter(canBuyP).sort(function(a,b2){return PE[it.p].ok[a]-PE[it.p].ok[b2]})[0];
     var m=miss[it.p]||(miss[it.p]={who:[],buy:b});if(m.who.indexOf(c.name)<0)m.who.push(c.name)}})});

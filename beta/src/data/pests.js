@@ -95,4 +95,4 @@ var PEK=Object.keys(PE);
 PEK.forEach(function(p){PE[p].ok={}});
 PK.forEach(function(k){for(var p in PRs[k].ok)if(PE[p])PE[p].ok[k]=PRs[k].ok[p]});
 /* Which pests can live at a building site: the ones listed for it, plus the ones that live "like" them */
-function sitePests(str){var a=str.split(" ");PEK.forEach(function(p){if(PE[p].like&&a.indexOf(PE[p].like)>=0&&a.indexOf(p)<0)a.push(p)});return a}
+function sitePests(str){var a=str.split(" ").filter(function(p){return PE[p]});PEK.forEach(function(p){if(PE[p].like&&a.indexOf(PE[p].like)>=0&&a.indexOf(p)<0)a.push(p)});return a}

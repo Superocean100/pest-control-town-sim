@@ -160,4 +160,4 @@ function swathReset(){for(var k in SWATH){sc.remove(SWATH[k].m)}SWATH={}}
 var HHT=0;function hoseHud(dt){var el=document.getElementById("hoseb");if(!HOSE||mode!=="play"){if(el)el.style.display="none";return}
  if(!el){el=document.createElement("div");el.id="hoseb";document.getElementById("game").appendChild(el)}HHT-=dt;if(HHT>0&&el.style.display==="flex")return;HHT=.25;
  var f=CO.fleet[HOSE.ti],t=f.tanks[HOSE.j],cap=tankCaps(f)[HOSE.j],a=hoseReelPt(),d=a?Math.hypot(pl.position.x-a.x,pl.position.z-a.z):0;
- el.style.display="flex";el.innerHTML=`<span>🚿 <b>Tank ${HOSE.j+1}</b> · ${t.k&&t.g>0?PRs[t.k].n:"empty"} · ${Math.round(t.g)}/${cap} gal · 🧵 ${Math.round(d)}/${TRUCKS[f.t].hose} m</span><button onclick="reelIn()">Reel in</button>`}
+ el.style.display="flex";var hs=el.querySelector("span");if(!hs){el.innerHTML=`<span></span><button onclick="reelIn()">Reel in</button>`;hs=el.querySelector("span")}var ht=`🚿 <b>Tank ${HOSE.j+1}</b> · ${t.k&&t.g>0?PRs[t.k].n:"empty"} · ${Math.round(t.g)}/${cap} gal · 🧵 ${Math.round(d)}/${TRUCKS[f.t].hose} m`;if(hs._t!==ht){hs._t=ht;hs.innerHTML=ht}}

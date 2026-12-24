@@ -5,17 +5,36 @@
 - `beta/` is the BETA game: https://pest-control-sim-beta.pest-control-mp.workers.dev/ (locked with a passcode, the Worker secret PASS). **All new changes go in `beta/` only.**
 - Publish beta after changes: `sh tools/deploy.sh beta`. Publish live only on "push to live": `sh tools/deploy.sh live`. Server changes: `sh tools/deploy.sh server`.
 - The old GitHub Pages link shows a "The game has moved" box that carries the save over.
-- Only when the owner says "push to live": save the current live commit as a `backup-vN` branch (keep the newest 4; this session can't delete GitHub branches, so tell the owner which old backup to delete on GitHub → Branches), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
+- Only when the owner says "push to live": back up the current live commit (see Backups below), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
 - After editing beta files, run `python3 tools/release.py stamp` so phones pick up the update.
 - Saves must survive updates: add a migration step in `src/game/inventory.js` (`migrate`) whenever the save format changes.
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
 - Cloud sessions: this environment's network adds the bug key to requests for the server's own host, which breaks WebSockets there. Test multiplayer through the game sites' addresses, never the server's host.
 
+## 1.0 is finished (owner, 2026-12-24)
+- Commit 2fc5f82 is the final 1.0 web build: live, beta and GitHub all match, and it's the build the Unity port matches.
+- From here on: bug fixes only, in `beta/` first. No new features unless the owner asks for one.
+- When the Unity port is done, the owner starts debugging and a full Unity playtest.
+- Every web fix after this commit must be reported to the Unity port, so both stay the same.
+
 ## World generation is frozen per world version
 - Once a player explores a chunk, its physical world (terrain, biomes, roads, lots and their buildings, trees, decorations) must never change. Jobs, customers, pests, weather, traffic and prices may change.
 - Each world stores its generator version (`CO.gen` / `GEN`; 6 = endless with cities, cabins and discovered shops). **Never change what an existing version generates.** Any new or changed land, biome, building or decoration goes behind a new number (`GEN>=7`, used only by new worlds), the same way `CWT6` and the city biome are behind `GEN>=6`.
+- Newest is version 15 (`src/world/gen15.js`: dealer brand picked evenly from the four; `buildShops`: the starting town's Tokara store clears the company building behind it). New worlds use `SETWT=15`.
+- Dealer display trucks (`src/world/dealerlots.js`) are store stock, not land: placed when a player comes near, in every world version, never during chunk building. Keep them out of the front, where lots are plowed.
 - Chunks use their own seeded random numbers (seed + chunk position), so they rebuild identically in any exploring order. Never use `Math.random` or other changing state in chunk building.
 - Before publishing anything that touches `src/world/`, check an explored area rebuilds identically (the persist test: build, leave, return, other order, reload).
+
+## Backups: only ever 4 previous versions (owner's rule)
+- There are exactly 4 backup branches, used as slots. **Never create a new backup branch.** Before a live push, overwrite the slot holding the oldest version: `git push origin <live commit>:refs/heads/<oldest slot>` (a normal fast-forward, no force needed), then update this table.
+- Sessions can't delete GitHub branches (403), which is why slots are reused. backup-v1 to backup-v7 are leftovers the owner is deleting on GitHub; don't use them.
+
+| Slot | Holds |
+|---|---|
+| backup-v8 | LB-1.0 before the job sheet and landscape lock (2026-12-24) |
+| backup-v9 | LB-1.0 before the dealer trucks, lateness and world version 15 (2026-12-24, newest) |
+| backup-v10 | LB-1.0 before the save-wipe and Back button fixes (2026-12-24, oldest, overwrite next) |
+| backup-v11 | LB-1.0 before cloud sync on Save and exit (2026-12-24) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
@@ -23,7 +42,8 @@
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
 - If the owner says to keep the current number, don't bump it: keep a running tally of the changes in `PENDING-CHANGES.md` ("For the next patch notes") until the owner agrees a new number, then turn the tally into that version's What's new entry.
-- Current: beta b-1.0 (in progress, owner chose this 2026-12-22), live beta LB-0.05. Live becomes LB-1.0 when pushed.
+- **Owner's rule (2026-12-23): the number stays 1.0 (b-1.0 / LB-1.0) until the game is released on Steam.** Don't raise it and don't ask before each update; add new bullets to the top of the 1.0 entry in news.js. This overrides the +0.01 rules above until then.
+- Current: beta b-1.0 and live beta LB-1.0. Beta is ahead of live only by what PENDING-CHANGES.md lists (nothing when it says None). The four backups are in the Backups table.
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.
@@ -42,7 +62,7 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
 - **Live (for testers):** https://pest-control-sim.pest-control-mp.workers.dev/
 - **Beta (yours, passcode locked):** https://pest-control-sim-beta.pest-control-mp.workers.dev/
 - Every change goes to **beta first**. Live doesn't change until you say **"push to live"**.
-- On "push to live", the current live version is saved as a backup first (the newest 4 are kept), then beta is copied over.
+- On "push to live", the current live version is saved as a backup first (only 4 previous versions are ever kept), then beta is copied over.
 - Beta and live have **separate saves** and separate Home Screen icons ("PC Beta" has a red BETA stripe).
 - To get an update on your phone: close the app fully and reopen it.
 - Useful phrases: "push to live", "roll back live" (restore the latest backup), "reset beta" (start beta over from live).

@@ -45,7 +45,7 @@ function mpMsg(m){
   if(coopHost())MP.dirty=true;if(MP.mode==="versus")mpClaimSend();MP.posT=0;return}
  if(m.t==="leave"){var p=MP.peers[m.id];if(p){toast("👋 "+p.name+" left");rmPeer(m.id)}if(m.id===mpHostId()){MP.hostOn=false;if(coopGuest())toast("The host left. Their phone runs the company, so wait for them to come back.")}return}
  if(m.t==="p"){var q=MP.peers[m.from];if(q)peerPos(q,m);return}
- if(m.t==="claim"){MP.claims[m.from]=m.lots||[];MP.score[m.from]=m.s;return}
+ if(m.t==="claim"){MP.claims[m.from]=m.lots||[];MP.score[m.from]=m.s;if(typeof mpSettle==="function")mpSettle(m.from,m);return}
  if(m.t==="saved"){clearTimeout(MP.loadT);mpLoaded(m.data);return}
  if(m.t==="stored"){MP.bkOK=Date.now();return}
  if(m.t==="chat"){var q2=MP.peers[m.from];toast("💬 <b>"+(q2?q2.name:"?")+":</b> "+String(m.s).replace(/</g,"&lt;"));return}
@@ -91,7 +91,7 @@ function mpApply(m){var sidx=spots.map(function(x){var c=custById(x.c);return c&
  CO.cust.forEach(function(c){var o=c.job&&oldI[c.id+"/"+c.job.day];if(o)c.job.list.forEach(function(i,j){if(o[j])i.i=1})});
  spots.forEach(function(x,j){var c=custById(x.c);if(c&&c.job&&sidx[j]>=0&&c.job.list[sidx[j]])x.it=c.job.list[sidx[j]]});
  if(keepF&&CO.fleet[drvT]){CO.fleet[drvT].x=keepF.x;CO.fleet[drvT].z=keepF.z;CO.fleet[drvT].h=keepF.h}
- if(!MP.ready){MP.ready=true;ui.style.display="none";begin();toast("🤝 Joined "+(MP.info.hostName||"the host")+"'s company");return}
+ if(!MP.ready){MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();toast("🤝 Joined "+(MP.info.hostName||"the host")+"'s company");return}
  if(CO.fleet.length!==nf0||CO.fleet.some(function(f,i){return paints[i]!==f.paint+f.t})){clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)})}
  else CO.fleet.forEach(function(f,i){if(i===drv||peerDriving(i))return;var g=FL[i];if(g){g.position.set(f.x,0,f.z);g.rotation.y=f.h}});
  fleetMarks();updateBaseSigns();resizeInv();
@@ -101,7 +101,7 @@ function mpWait(){show(`<div class="box"><h2>⏳ Waiting for the host</h2><p>${M
 
 /* ---------- versus: claimed customers and scores ---------- */
 function mpClaimSend(){if(!MP.on||MP.mode!=="versus"||!CO)return;var lots=CO.cust.map(function(c){return c.lot}).concat(CO.calls.map(function(c){return c.lot}),CO.leads.map(function(c){return c.lot}),Object.keys(CO.owned).map(Number));
- mpSend({t:"claim",lots:lots,s:{money:Math.round(CO.money),rep:CO.rep,jobs:CO.stats.jobs,lvl:CO.lvl,cust:CO.cust.filter(function(c){return c.plan}).length,day:CO.day}})}
+ mpSend({t:"claim",lots:lots,cu:CO.cust.filter(function(c){return !c.emg}).map(function(c){return c.lot}).concat(Object.keys(CO.owned).map(Number)),s:{money:Math.round(CO.money),rep:CO.rep,jobs:CO.stats.jobs,lvl:CO.lvl,cust:CO.cust.filter(function(c){return c.plan}).length,day:CO.day}})}
 function mpClaimed(){var o={};if(!MP.on||MP.mode!=="versus")return o;for(var id in MP.claims)if(MP.peers[id])MP.claims[id].forEach(function(l){o[l]=id});return o}
 
 /* ---------- other players in the world ---------- */
@@ -136,7 +136,7 @@ function mpScreen(err){mode="title";var nm=mpName(),rec=mpRecent();
  <div class="row"><span>Playing as <b>${nm}</b><br><span class="m">Your stuff in every world is saved under this username.</span></span>${btn("Account",1,"userScreen(mpScreen)")}</div>
  <h3>Join a friend</h3><div class="btnrow"><input id="mpc" class="ta" style="height:44px;font:20px monospace;text-transform:uppercase" maxlength="5" placeholder="CODE">${btn("Join",1,"mpJoinBtn()",1)}</div>
  <h3>Host a new world</h3><div class="seg">${btn("🤝 Co-op: one shared company",1,"mpHostBtn('coop')",1)}${btn("🥊 Versus: everyone runs their own company",1,"mpHostBtn('versus')")}</div>
- <div class="m">Starting town size for a new world: <b>${SETMS}×</b> <input type="range" min="1" max="3" value="${SETMS}" style="width:50%" oninput="SETMS=+this.value;mpSaveName();mpScreen()"></div>
+ <div class="m">Town &amp; city size for a new world: <b>${SETMS}×</b> <input type="range" min="1" max="10" value="${SETMS}" style="width:50%" oninput="SETMS=+this.value;mpSaveName();mpScreen()"></div>${SETMS>5?`<div class="m" style="color:#e0a030">⚠️ Above 5× big cities may lag on older phones.</div>`:""}
  <p class="m">Co-op: the host's phone runs the company and keeps the save, so the host has to be playing for others to join. Each player has their own pockets and clothes. Versus: everyone's company is saved on their own phone; you compete for the same customers.</p>
  ${rec.length?`<h3>Your worlds</h3>`+rec.map(function(r){return row(`<b>${r.code}</b> · ${r.mode==="coop"?"🤝 Co-op":"🥊 Versus"}${r.host?" (host)":""}<br><span class="m">${r.town||""}${r.day?" · day "+r.day:""}</span>`,btn("Play",1,`mpRejoin('${r.code}')`,1))}).join(""):""}
  <button class="b w" onclick="window.title()">Back</button></div>`)}
@@ -151,29 +151,9 @@ function userScreen(next){mode="title";USERNEXT=next||title;
  <button class="b w" onclick="signOut()">Sign out</button><button class="b p w" onclick="USERNEXT()">Back</button></div>`)}
 function signOut(){if(!confirm("Sign out? Your company on this phone stays here."))return;try{save()}catch(e){}location.href="/auth/logout"}
 /* ---------- ☁️ cloud save for your solo company ---------- */
-var CLOUD={t:0,ok:0,busy:false,day:null,live:false,checked:false,conflict:null};
 function cloudSlot(){return "solo-"+CHANNEL+(SLOT>1?"-"+SLOT:"")}
-/* one upload at a time; a backup asked for during an upload runs right after it, with the newest save */
-function cloudSave(manual){if(!mpAcct()||!CO||MP.on||!CLOUD.live)return;if(CLOUD.conflict){if(!manual)return;var k=CLOUD.conflict;if(!confirm("Replace the company in your cloud save ("+(k.town||"")+", day "+k.day+", "+money(k.money)+") with this one?"))return;CLOUD.conflict=null}if(CLOUD.busy){CLOUD.again=CLOUD.again||(manual?2:1);return}save();var d=null;try{d=localStorage.getItem(SAVEKEY)}catch(e){}if(!d)return;CLOUD.busy=true;
- function next(){CLOUD.busy=false;var a=CLOUD.again;CLOUD.again=0;if(a)cloudSave(a===2)}
- mpApi("/api/cloud/save",{tok:mpTok(),slot:cloudSlot(),data:d}).then(function(j){CLOUD.ok=j.t;if(manual){toast("☁️ Saved to the cloud");if(mode==="menu"&&tab==="Settings")menu("Settings")}next()})
- .catch(function(e){if(manual)toast("☁️ Cloud save failed: "+e.message);next()})}
-function cloudTick(dt){if(MP.on||!CO||!CLOUD.live||mode==="title"||!mpAcct())return;
- if(!CLOUD.checked){CLOUD.checked=1;cloudCheck();return}if(CLOUD.checked!==2)return;
- CLOUD.t-=dt;if(CLOUD.t<=0||CLOUD.day!==CO.day){CLOUD.t=60;CLOUD.day=CO.day;cloudSave(false)}}
-/* before the first backup: if the cloud holds a different company, don't overwrite it without asking */
-function cloudCheck(){mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).then(function(j){var o=null;try{o=j.data&&JSON.parse(j.data)}catch(e){}
-  if(o&&o.seed!==CO.seed){CLOUD.conflict={town:o.town,day:o.day,money:o.money,t:j.t};toast("☁️ Your cloud save holds a different company ("+(o.town||"")+", day "+o.day+"). Automatic backup is paused: see Settings.")}
-  CLOUD.checked=2}).catch(function(){CLOUD.checked=0})}
-function cloudRestore(){if(!mpAcct()){toast("Sign in first");return}show(`<div class="box"><h2>☁️ Checking the cloud…</h2><div class="btnrow"><button class="b" onclick="window.title()">✖ Cancel</button></div></div>`);
- mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).then(function(j){var o=null;try{o=j.data&&JSON.parse(j.data)}catch(e){}
-  if(!o||!(o.v>=3)){show(`<div class="box"><h2>☁️ No cloud save yet</h2><p>There's no ${CHANNEL==="beta"?"beta ":""}company saved under <b>${mpUser()}</b>.</p><button class="b p w" onclick="window.title()">OK</button></div>`);return}
-  show(`<div class="box"><h2>☁️ Cloud save found</h2><p><b>${o.town||""}</b> · Day ${o.day} · ${money(o.money)}<br><span class="m">Saved ${new Date(j.t).toLocaleString()}</span></p>
-  ${BOOT?`<p style="color:#e0533d">This replaces the company on this phone (Day ${BOOT.day}).</p>`:""}<button class="b p w" onclick="cloudUse()">Use this save</button><button class="b w" onclick="window.title()">Cancel</button></div>`);CLOUD.pending=j.data})
- .catch(function(e){show(`<div class="box"><h2>☁️ Couldn't reach the cloud</h2><p>${e.message}</p><button class="b p w" onclick="window.title()">OK</button></div>`)})}
-function cloudUse(){try{localStorage.setItem(SAVEKEY,CLOUD.pending)}catch(e){}location.reload()}
 function cloudHtml(){if(!mpAcct())return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Sign in to back up your company online.</div></div>`;
- if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">Your cloud save holds a <b>different company</b>: ${k.town||""}, day ${k.day}, ${money(k.money)} (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this company isn't being backed up.</div><div class="btnrow">${btn("Back up this one instead",1,"cloudSave(true)")}${btn("Switch to the cloud company",1,"save();window.title();cloudRestore()",1)}</div></div>`}
+ if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">${cloudWhy(k)} It has <b>${k.town||"a company"}, day ${k.day}, ${money(k.money)}</b> (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this phone isn't syncing until you choose.</div><div class="btnrow">${btn("Keep this phone's save",1,"cloudSave(true)")}${btn("Use the cloud save",1,"save();window.title();cloudRestore()",1)}</div></div>`}
  if(MP.on)return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">You're in a multiplayer world. It backs up to the server automatically under <b>${mpUser()}</b>${MP.bkOK?" (last: "+new Date(MP.bkOK).toLocaleTimeString()+")":""}${coopGuest()?". Your pockets and clothes are saved in the host's company":""}.</div></div>`;
  return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();window.title();cloudRestore()")}</div></div>`}
 function mpHostBtn(md){if(!mpCheckName())return;
@@ -199,13 +179,13 @@ function mpJoin(code){show(`<div class="box"><h2>Joining ${code}…</h2><div cla
  .catch(function(e){MP.on=false;mpScreen(e.message==="Failed to fetch"?"Can't reach the multiplayer server. Check your internet.":e.message)})}
 /* the world's cloud backup answered: carry on with your saved company, or start a new one */
 function mpLoaded(d){if(MP.ready)return;var I=MP.info,mine=I.hostId===mpId(),o=null;try{o=d&&JSON.parse(d)}catch(e){}if(o&&o.v>=3)o=migrate(o);else o=null;
- if(o){CO=o;MP.ready=true;ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});if(MP.mode==="versus")mpClaimSend();toast("☁️ Welcome back, "+mpName()+"! Your company was restored.");return}
+ if(o){CO=o;MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});if(MP.mode==="versus")mpClaimSend();toast("☁️ Welcome back, "+mpName()+"! Your company was restored.");return}
  if(MP.mode==="versus"&&!mine){setTimeout(vsFresh,1500);return}
- fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:I.mode};if(I.mode==="coop")CO.party={};MP.ready=true;ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day})}
+ fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:I.mode};if(I.mode==="coop")CO.party={};MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day})}
 /* every minute (and each new day) your world save is backed up to the server under your username */
 function mpBackup(){if(!MP.ready||coopGuest()||!CO)return;save();var d=JSON.stringify(CO);if(d.length<1030000)mpSend({t:"store",data:d})}
 /* a new versus company starts once we know which customers the others already have */
-function vsFresh(){var I=MP.info;fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:"versus"};MP.ready=true;ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});mpClaimSend();toast("🥊 Versus world "+MP.code+": win the town's customers!")}
+function vsFresh(){var I=MP.info;fresh(TOWN_SEED);CO.ms=I.ms;CO.gen=I.gen;CO.mp={code:MP.code,mode:"versus"};MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();save();mpRemember({town:CO.town,day:CO.day});mpClaimSend();toast("🥊 Versus world "+MP.code+": win the town's customers!")}
 /* in-game Party tab */
 function partyHtml(){if(!MP.on)return `<div class="box"><h3>🌐 Multiplayer</h3><p class="m">You're playing solo. Multiplayer worlds are started from the title screen.</p></div>`;
  var ps=[{id:MP.me.id,name:MP.me.name+" (you)",slot:MP.me.slot,host:MP.me.host}].concat(Object.keys(MP.peers).map(function(k){return MP.peers[k]}));
