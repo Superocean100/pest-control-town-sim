@@ -85,6 +85,6 @@ function warnings(){var w=[];
    var any=Object.keys(PE[it.p].ok).some(function(k){return stockAll(k)>=20});if(!any){var b=Object.keys(PE[it.p].ok).filter(canBuyP).sort(function(a,b2){return PE[it.p].ok[a]-PE[it.p].ok[b2]})[0];
     var m=miss[it.p]||(miss[it.p]={who:[],buy:b});if(m.who.indexOf(c.name)<0)m.who.push(c.name)}})});
   for(var p in miss){var m=miss[p],who=m.who.slice(0,2).join(", ")+(m.who.length>2?" +"+(m.who.length-2)+" more":"");
-   w.push("📦 Techs have nothing in storage or trucks for "+PE[p].e+" "+PE[p].n.toLowerCase()+" ("+who+")."+(m.buy?" Buy "+PRs[m.buy].n+" and ship it to storage.":" Needs a license."))}}
+   w.push("📦 Techs have nothing in storage or trucks for "+PE[p].e+" "+PE[p].n.toLowerCase()+" ("+who+")."+(m.buy?" Buy "+PRs[m.buy].n+" and put it in storage or their truck.":" Needs a license."))}}
  return w}
 function warnHtml(){var w=warnings();return w.length?`<div class="box warn"><h3>⚠️ Warnings (${w.length})</h3>${w.map(function(x){return `<div class="row" style="display:block">${x}</div>`}).join("")}</div>`:""}

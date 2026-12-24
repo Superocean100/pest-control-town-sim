@@ -343,3 +343,6 @@ img.trpic{width:34px;height:34px;vertical-align:middle}
 .hndc{display:flex;gap:12px;align-items:center}.hndp{flex:0 0 112px;height:112px;border-radius:12px;background:linear-gradient(#bfe0ef,#cfe3b8);display:flex;align-items:center;justify-content:center;overflow:hidden}.hndpic{width:108px;height:108px;object-fit:contain}.hndi{flex:1;min-width:0}.hndi h3{margin:0 0 2px}
 .hnds{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.hnds span{font-size:12px;opacity:.9}.hnds b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
 .hndq .hndb{display:flex;align-items:center;gap:8px;flex:none}.hndb .b{min-width:44px;min-height:44px;margin:0}.hndb b{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}.hndgo{margin-top:8px}.hndgo .b{width:100%}.hndt{flex-wrap:wrap}.hndt .b{flex:1 1 auto}
+
+/* pickup tables and the desk computer */
+.tblb{display:flex;gap:6px;flex:none}.tblb .b{min-height:44px;margin:0}.tblnote{border:2px solid #f2a900}
