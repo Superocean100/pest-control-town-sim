@@ -31,6 +31,10 @@
 ## Easter egg (owner, 2026-12-24)
 - `src/game/rivalshop.js` is a secret. **Never mention it in What's new, help pages, the map, achievements, PENDING-CHANGES.md or posts for players**, in any version of the game. It's placed at run time on buildings that already exist, so it isn't part of world generation.
 
+## Custom cars (owner, 2026-12-24)
+- The owner has another chat that designs custom cars on request, one JSON file per car (parts list plus stats). They bring approved cars here to add to the web game, then they go to the Unity port chat.
+- Test every car before publishing it: loads and fits on all 6 car haulers (drives up the ramp, only tires touching), and drives properly on **every kind of racetrack**: a full race and a drift challenge, staying on the ground, no getting stuck on curbs, walls or the start line, and a fair lap time against the rivals. Also normal roads, parking spots, towing, paint, first-person view and co-op.
+
 ## Backups: only ever 4 previous versions (owner's rule)
 - There are exactly 4 backup branches, used as slots. **Never create a new backup branch.** Before a live push, overwrite the slot holding the oldest version: `git push origin <live commit>:refs/heads/<oldest slot>` (a normal fast-forward, no force needed), then update this table.
 - Sessions can't delete GitHub branches (403), which is why slots are reused. backup-v1 to backup-v7 are leftovers the owner is deleting on GitHub; don't use them.
