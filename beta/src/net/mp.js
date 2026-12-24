@@ -151,29 +151,9 @@ function userScreen(next){mode="title";USERNEXT=next||title;
  <button class="b w" onclick="signOut()">Sign out</button><button class="b p w" onclick="USERNEXT()">Back</button></div>`)}
 function signOut(){if(!confirm("Sign out? Your company on this phone stays here."))return;try{save()}catch(e){}location.href="/auth/logout"}
 /* ---------- ☁️ cloud save for your solo company ---------- */
-var CLOUD={t:0,ok:0,busy:false,day:null,live:false,checked:false,conflict:null};
 function cloudSlot(){return "solo-"+CHANNEL+(SLOT>1?"-"+SLOT:"")}
-/* one upload at a time; a backup asked for during an upload runs right after it, with the newest save */
-function cloudSave(manual){if(!mpAcct()||!CO||MP.on||!CLOUD.live)return;if(CLOUD.conflict){if(!manual)return;var k=CLOUD.conflict;if(!confirm("Replace the company in your cloud save ("+(k.town||"")+", day "+k.day+", "+money(k.money)+") with this one?"))return;CLOUD.conflict=null}if(CLOUD.busy){CLOUD.again=CLOUD.again||(manual?2:1);return}save();var d=null;try{d=localStorage.getItem(SAVEKEY)}catch(e){}if(!d)return;CLOUD.busy=true;
- function next(){CLOUD.busy=false;var a=CLOUD.again;CLOUD.again=0;if(a)cloudSave(a===2)}
- mpApi("/api/cloud/save",{tok:mpTok(),slot:cloudSlot(),data:d}).then(function(j){CLOUD.ok=j.t;if(manual){toast("☁️ Saved to the cloud");if(mode==="menu"&&tab==="Settings")menu("Settings")}next()})
- .catch(function(e){if(manual)toast("☁️ Cloud save failed: "+e.message);next()})}
-function cloudTick(dt){if(MP.on||!CO||!CLOUD.live||mode==="title"||!mpAcct())return;
- if(!CLOUD.checked){CLOUD.checked=1;cloudCheck();return}if(CLOUD.checked!==2)return;
- CLOUD.t-=dt;if(CLOUD.t<=0||CLOUD.day!==CO.day){CLOUD.t=60;CLOUD.day=CO.day;cloudSave(false)}}
-/* before the first backup: if the cloud holds a different company, don't overwrite it without asking */
-function cloudCheck(){mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).then(function(j){var o=null;try{o=j.data&&JSON.parse(j.data)}catch(e){}
-  if(o&&o.seed!==CO.seed){CLOUD.conflict={town:o.town,day:o.day,money:o.money,t:j.t};toast("☁️ Your cloud save holds a different company ("+(o.town||"")+", day "+o.day+"). Automatic backup is paused: see Settings.")}
-  CLOUD.checked=2}).catch(function(){CLOUD.checked=0})}
-function cloudRestore(){if(!mpAcct()){toast("Sign in first");return}show(`<div class="box"><h2>☁️ Checking the cloud…</h2><div class="btnrow"><button class="b" onclick="window.title()">✖ Cancel</button></div></div>`);
- mpApi("/api/cloud/load",{tok:mpTok(),slot:cloudSlot()}).then(function(j){var o=null;try{o=j.data&&JSON.parse(j.data)}catch(e){}
-  if(!o||!(o.v>=3)){show(`<div class="box"><h2>☁️ No cloud save yet</h2><p>There's no ${CHANNEL==="beta"?"beta ":""}company saved under <b>${mpUser()}</b>.</p><button class="b p w" onclick="window.title()">OK</button></div>`);return}
-  show(`<div class="box"><h2>☁️ Cloud save found</h2><p><b>${o.town||""}</b> · Day ${o.day} · ${money(o.money)}<br><span class="m">Saved ${new Date(j.t).toLocaleString()}</span></p>
-  ${BOOT?`<p style="color:#e0533d">This replaces the company on this phone (Day ${BOOT.day}).</p>`:""}<button class="b p w" onclick="cloudUse()">Use this save</button><button class="b w" onclick="window.title()">Cancel</button></div>`);CLOUD.pending=j.data})
- .catch(function(e){show(`<div class="box"><h2>☁️ Couldn't reach the cloud</h2><p>${e.message}</p><button class="b p w" onclick="window.title()">OK</button></div>`)})}
-function cloudUse(){try{localStorage.setItem(SAVEKEY,CLOUD.pending)}catch(e){}location.reload()}
 function cloudHtml(){if(!mpAcct())return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Sign in to back up your company online.</div></div>`;
- if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">Your cloud save holds a <b>different company</b>: ${k.town||""}, day ${k.day}, ${money(k.money)} (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this company isn't being backed up.</div><div class="btnrow">${btn("Back up this one instead",1,"cloudSave(true)")}${btn("Switch to the cloud company",1,"save();window.title();cloudRestore()",1)}</div></div>`}
+ if(CLOUD.conflict&&!MP.on){var k=CLOUD.conflict;return `<div class="box warn"><h3>☁️ Cloud save paused</h3><div class="m">${cloudWhy(k)} It has <b>${k.town||"a company"}, day ${k.day}, ${money(k.money)}</b> (saved ${new Date(k.t).toLocaleString()}). To keep it safe, this phone isn't syncing until you choose.</div><div class="btnrow">${btn("Keep this phone's save",1,"cloudSave(true)")}${btn("Use the cloud save",1,"save();window.title();cloudRestore()",1)}</div></div>`}
  if(MP.on)return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">You're in a multiplayer world. It backs up to the server automatically under <b>${mpUser()}</b>${MP.bkOK?" (last: "+new Date(MP.bkOK).toLocaleTimeString()+")":""}${coopGuest()?". Your pockets and clothes are saved in the host's company":""}.</div></div>`;
  return `<div class="box"><h3>☁️ Cloud save</h3><div class="m">Your company backs up automatically every minute and at the end of each day, under <b>${mpUser()}</b>. On a new phone, sign in with the same account, then tap ☁️ Restore on the title screen.<br>${CLOUD.ok?"Last backup: "+new Date(CLOUD.ok).toLocaleTimeString():"No backup yet this session."}</div><div class="btnrow">${btn("☁️ Back up now",1,"cloudSave(true)",1)}${btn("Restore from cloud",1,"save();window.title();cloudRestore()")}</div></div>`}
 function mpHostBtn(md){if(!mpCheckName())return;

@@ -315,3 +315,6 @@ body.rot #ui.ttl{align-items:flex-end}body.rot #ui.ttl .tmenu{margin:auto 2% aut
 .tabs .bk{background:#2f5d8a;border-color:#2f5d8a}
 #ui.ttl .tmenu.wide .tbk{position:sticky;top:0;z-index:5}
 .nback{position:sticky;top:0;z-index:5}
+
+/* cloud save question: both saves side by side */
+.csask h2,.csask p{margin:0 0 8px}.csr{display:flex;gap:10px;margin-bottom:10px}.csc{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px}.csc .m{margin:2px 0 8px}.csc .b{margin:0}
