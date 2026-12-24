@@ -20,3 +20,4 @@ Both are 1.0. Everything below goes live once it's tested.
 - 🛢️ Liquid tankers for the diesel rigs, in 5 sizes from 1,500 to 5,500 gallons. Fill the compartments with spray mix or de-icer, park, grab the hose and pump it into any truck's tanks.
 - 🔩 Real hitches: rigs have a fifth-wheel plate, and the big carriers and tankers lock in with a kingpin. Every trailer now has its own weight, tires and brakes, so it swings on the pin, pushes you when you brake, and can jackknife. Half-full tankers slosh.
 - 🟨 Long parking bays for rigs and haulers at every shop you own.
+- 🧑‍🔧 Techs pump from a tanker parked at their shop, but only when it holds something today's jobs need. Each tank on their truck gets a different product, so one truck can handle more kinds of work.
