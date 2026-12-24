@@ -10,8 +10,7 @@ function jsTake(id){var i=(CO.leads||[]).findIndex(function(c){return c.id===id}
 function jsPrep(){if(!CO||coopGuest()||season()===3)return;
  (CO.leads||[]).forEach(function(c){if(LOTS[c.lot]&&season(CO.day+1)!==3&&(!c.job||c.job.day!==CO.day+1)){c.job=genJob(c);c.job.day=CO.day+1}});
  (CO.calls||[]).forEach(function(c){if(LOTS[c.lot]&&(!c.job||c.job.day!==CO.day))c.job=genJob(c)})}
-(function(){var G0=genCalls;genCalls=function(){var r=G0.apply(this,arguments);try{jsPrep()}catch(e){logEv("jobsheet "+e.message)}return r};
- var B0=begin;begin=function(){var r=B0.apply(this,arguments);try{jsPrep()}catch(e){logEv("jobsheet "+e.message)}return r}})();
+(function(){var G0=genCalls;genCalls=function(){var r=G0.apply(this,arguments);try{jsPrep()}catch(e){logEv("jobsheet "+e.message)}return r};})();
 
 /* ---------- facts ---------- */
 function jsWork(p){var P=PE[p];return !!(P.task||P.zone||P.snow||P.svc==="snow")}
@@ -63,6 +62,7 @@ function jsBody(c){return `<div class="jsg">${jsProp(c)}${jsJob(c)}</div>${jsSal
 function jsPage(){var c=JSH&&jsCust(JSH.id);if(!c||!LOTS[c.lot]){JSH=null;return ""}var nw=!!jsNew(c.id);
  return `<div class="box jsh"><h3>${em(c)} ${c.name} <span class="m">${svcIcons(c)} · ${c.emg?"🚨 emergency":c.plan?"every "+c.plan+" days":"one-time"} · ${jsWhen(c).toLowerCase()}</span></h3><div class="btnrow">
  ${nw?btn("✅ Accept"+(c.plan?" contract":" job"),!coopGuest(),`jsTake('${c.id}')`,1):btn("📍 GPS",1,`gps('${c.id}')`,1)+btn("👥 Client page",1,`JSH=null;cliOpen('${c.id}')`)}</div>${nw&&coopGuest()?'<div class="m">Only the host can accept new clients.</div>':""}</div>${jsBody(c)}`}
-/* last, so nothing else adds boxes under an open sheet */
-setTimeout(function(){["Jobs","New"].forEach(function(t){var T0=TABS[t];TABS[t]=function(){if(t==="New")try{jsPrep()}catch(e){}
- var h=JSH&&JSH.tab===t?jsPage():"";return h||T0.apply(this,arguments)}})},0);
+/* once every file has loaded; last, so nothing else adds boxes under an open sheet */
+document.addEventListener("DOMContentLoaded",function(){var BJ0=begin;begin=function(){var r=BJ0.apply(this,arguments);try{jsPrep()}catch(e){logEv("jobsheet "+e.message)}return r};
+ setTimeout(function(){["Jobs","New"].forEach(function(t){var T0=TABS[t];TABS[t]=function(){if(t==="New")try{jsPrep()}catch(e){}
+ var h=JSH&&JSH.tab===t?jsPage():"";return h||T0.apply(this,arguments)}})},0)});
