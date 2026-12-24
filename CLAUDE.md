@@ -36,6 +36,7 @@
 - Test every car before publishing it: loads and fits on all 6 car haulers (drives up the ramp, only tires touching), and drives properly on **every kind of racetrack**: a full race and a drift challenge, staying on the ground, no getting stuck on curbs, walls or the start line, and a fair lap time against the rivals. Also normal roads, parking spots, towing, paint, first-person view and co-op.
 
 - **Custom cars are end-game goals (owner): the cheapest costs $1,000,000 and they get more expensive from there.** They're something to spend money on while techs earn it. Upgrades and tuning are priced to match.
+- **Body kits (owner):** every custom car has its own body kits, bought at the racetrack tuning shop (the same place as the dyno and tuning computer). They come in the car's JSON under `kits`. Show the kit on the car before buying, keep bought kits so players can switch back, save them with the car, show them to co-op friends, and test every kit on the hauler ramps and all four tracks.
 - **When the first car arrives (owner's request, not before):** cars get upgrades, and racetracks get a tuning computer with a dyno you drive onto. It measures the car (power and torque curves) and lets you tune and upgrade it. Do web research first on how dynos, tuning and upgrades really work, so it's realistic. Build it together with the first car, test it on all four tracks, and tell the Unity port chat.
 
 ## Backups: only ever 4 previous versions (owner's rule)
