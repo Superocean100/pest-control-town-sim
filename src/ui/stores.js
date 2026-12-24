@@ -2,7 +2,7 @@ var EQSEL={};
 /* Bag (hotbar, pockets, off hand, truck, storage room, outfit) and the five stores. */
 var BP=null,SHOPA="ins",SD=null;
 function invSummary(a){var o={};invArr(a).forEach(function(x){if(!x)return;var k=x.t?"t:"+x.k:x.k;o[k]=(o[k]||0)+(x.t?1:x.u)});
- var ks=Object.keys(o);return ks.length?ks.map(function(k){return k[1]===":"?TOOLS[k.slice(2)].e+" "+TOOLS[k.slice(2)].n:FORMS[PRs[k].form].e+" "+PRs[k].n+" · "+Math.round(o[k])}).join("<br>"):"Empty"}
+ var ks=Object.keys(o);return ks.length?ks.map(function(k){return k[1]===":"?toolPic(k.slice(2))+" "+TOOLS[k.slice(2)].n:FORMS[PRs[k].form].e+" "+PRs[k].n+" · "+Math.round(o[k])}).join("<br>"):"Empty"}
 /* ---------- 🎒 Inventory: a block-game style panel ----------
    Top: clothing slots, your character, belt/back/off hand, and an info panel.
    Then your pockets grid, then your hotbar row. Below: the truck you're next to and the storage room, like opening a chest.
@@ -33,7 +33,7 @@ function infoPanel(){var tw=twoHanded(),hs=held();
   return `<div class="mct">${slotEmoji(sl)} ${slotName(sl)}</div><div class="mcd">${sl.t?TOOLS[sl.k].d:Math.round(sl.u)+" units"+(slotCount(sl)>1?" in "+slotCount(sl)+" containers":"")+(p.hands>1?" · 🙌 needs both hands":"")+"<br><b>Active ingredient:</b> "+p.d}</div>${sl.t?"":`<div class="btnrow">${btn("📄 Label",1,`lbOpen('p','${sl.k}')`)}</div>`}
   <div class="mcd"><b>Tap another slot to move it.</b></div><div class="btnrow">${BP.a==="hot"?btn("✋ Hold",1,`CO.hand=${BP.i};BP=null;rebar();menu('Inventory')`,1):""}${btn("🗑️",1,`bagThrow()`)}${btn("Cancel",1,"BP=null;menu('Inventory')")}</div>`}BP=null}
  return `<div class="mct">✋ Main hand</div><div class="mcd">${hs?slotEmoji(hs)+" "+slotName(hs)+(hs&&!hs.t&&PRs[hs.k].hands>1?" 🙌":""):"Empty: tap a hotbar slot"}</div>
- <div class="mct">🤚 Other hand</div><div class="mcd">${tw?"Busy: your main item needs both hands":offTool()?TOOLS[offTool()].e+" "+TOOLS[offTool()].n:"Empty. A tool on your hotbar goes here."}</div>
+ <div class="mct">🤚 Other hand</div><div class="mcd">${tw?"Busy: your main item needs both hands":offTool()?toolPic(offTool())+" "+TOOLS[offTool()].n:"Empty. A tool on your hotbar goes here."}</div>
  <div class="mcd">Tap an item, then tap where it goes. Tap a clothing slot to change clothes.</div>`}
 function bagTruck(){var ti=drv>=0?drv:nearestTruck(8);return ti}
 function bagHtml(){resizeInv();var ti=bagTruck(),stg=atStorage(),os=offSlot(),oh=os>=0?CO.inv.hot[os]:null,pic=charShot();
@@ -76,7 +76,7 @@ function topUp(){var from=[];if(atStorage())from.push("st");var ti=bagTruck();if
  toast(got?"⟳ Hotbar topped up":"Nothing to top up with here");SFX.play(got?"pop":"buzz");rebar();save();menu("Inventory")}
 
 /* ---------- 🧪 Supply Store: aisles of shelves ---------- */
-function pkgClass(f){return {liquid:"jug",gran:"bag",bait:"box",dust:"can",aero:"can",foam:"can",trap:"box",device:"kit",fog:"tank",steam:"tank"}[f]}
+function pkgClass(f){return {liquid:"jug",gran:"bag",mulch:"bag",bait:"box",dust:"can",aero:"can",foam:"can",trap:"box",device:"kit",fog:"tank",steam:"tank"}[f]}
 function shopHtml(){var e=EVT[CO.evt],h=`<div class="box store"><h3>🧪 Supply Store</h3><div class="m">Purchases go into your hotbar, then pockets, then a truck parked outside. Or ship them to your storage room (+$10 each) for your techs.${e.sale?" <b>Sale today: 20% off everything!</b>":""}</div>`;
  if(SHOPA==="ice"&&season()!==3)SHOPA="ins";h+=`<div class="tabs">`+Object.keys(AISLES).filter(function(a){return a!=="ice"||season()===3}).map(function(a,i){return `<button class="b${a===SHOPA?" p":""}" onclick="SHOPA='${a}';SD=null;menu('Shop')">${i+1}. ${AISLES[a]}</button>`}).join("")+`</div></div>`;
  if(SD&&PRs[SD])h+=prodSheet(SD);
@@ -103,11 +103,11 @@ function equipHtml(){var h=`<div class="box store"><h3>🔧 Equipment</h3><div c
  /* one card per model; pick the brand from a list (same job, different price, speed and colour) */
  function toolCard(root){var grp=TK.filter(function(x){return (TOOLS[x].base||x)===root});if(!grp.length)return "";var k=EQSEL[root]&&TOOLS[EQSEL[root]]?EQSEL[root]:grp[0],t=TOOLS[k],lk=lkd(t),stat=t.sp?" · "+Math.round(t.sp*100)+"% faster "+(t.f==="liquid"?"spraying":t.f==="dust"?"dusting":"granules")+" on your hotbar":t.rate?" · speed "+t.rate:"";
   var sel=grp.length>1?`<select class="brsel" onchange="EQSEL['${root}']=this.value;menu(tab)">${grp.map(function(x){var T0=TOOLS[x];return `<option value="${x}"${x===k?" selected":""}>${T0.brand?(EQB[T0.brand]||SPRAYB[T0.brand]).n:"Store brand"} · ${money(T0.price)}${T0.rate?" · "+T0.rate+"×":T0.sp?" · +"+Math.round(T0.sp*100)+"%":""}</option>`}).join("")}</select>`:"";
-  return `<div class="cloth"><span class="ce" ${t.c?`style="text-shadow:0 0 0 #${t.c.toString(16).padStart(6,"0")}"`:""}>${t.e}</span><b>${t.n}</b>${sel}<span class="m">${t.d}${t.deck?" · "+Math.round(t.deck/.0254)+"\" deck":""}${t.big?" · needs a trailer":""}${stat}${hasTool(k)||ownTool(k)?" · you have one":""}</span>${lk?`<span class="m">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price,`buyTool('${k}')`,1)}</div>`}
+  return `<div class="cloth"><span class="ce tl">${toolPic(k,"tpic")}</span><b>${t.n}</b>${sel}<span class="m">${t.d}${t.deck?" · "+Math.round(t.deck/.0254)+"\" deck":""}${t.big?" · needs a trailer":""}${stat}${hasTool(k)||ownTool(k)?" · you have one":""}</span>${lk?`<span class="m">🔒 Level ${t.lvl}</span>`:btn(money(t.price),CO.money>=t.price,`buyTool('${k}')`,1)}</div>`}
  function roots(rx){var o=[];TK.forEach(function(k){var t=TOOLS[k];if(rx?rx.test(t.w||""):!t.w){var r=t.base||k;if(o.indexOf(r)<0)o.push(r)}});return o}
  roots(null).forEach(function(k){h+=toolCard(k)});
  var GRX={spray:/^(bpk|dst|gsp)$/,mow:/^mow$/,trim:/trim|edge|blow/,hedge:/hedge|prune/,aer:/aerate|seed/,snow:/^(walk|plow)$/};
- [["spray","🎒 Sprayers, dusters & spreaders"],["mow","🚜 Mowers"],["trim","🌾 Trimmers, edgers & blowers"],["hedge","🌳 Shrub & tree tools"],["aer","🕳️ Aerators & seeders"],["snow","❄️ Snow tools (winter only)"]].forEach(function(g){h+=`</div></div><div class="aisle"><div class="asign">${g[1]}</div><div class="rack">`;
+ [["spray","🎒 Sprayers, dusters & spreaders"],["mow","🚜 Mowers"],["trim","🛠️ Trimmers, edgers & blowers"],["hedge","🌳 Shrub & tree tools"],["aer","🕳️ Aerators & seeders"],["snow","❄️ Snow tools (winter only)"]].forEach(function(g){h+=`</div></div><div class="aisle"><div class="asign">${g[1]}</div><div class="rack">`;
   if(g[0]==="snow"&&season()!==3){h+=`<div class="m" style="padding:6px">Shovels and snow blowers are back in stock when winter comes.</div>`;return}
   roots(GRX[g[0]]).forEach(function(k){h+=toolCard(k)})});
  h+=`</div></div><div class="aisle"><div class="asign">Rigs & upgrades</div><div class="rack">`;
@@ -152,7 +152,7 @@ var CABO={},MIXSEL=null;
 function cabTog(ti,ci){var k=CO.fleet[ti].t+"/"+ti+"/"+ci;CABO[k]=!CABO[k];SFX.play(CABO[k]?"latch":"thunk");haptic("light");CABJ=k;menu("Inventory")}
 var CABJ=null;
 function truckPanel(ti){var f=CO.fleet[ti],T0=TRUCKS[f.t],kg=truckKg(ti),fr=kg/T0.kg,cs=truckComps(ti),a="tr"+ti;
- var h=`<div class="mcp truckp"><div class="tph"><span class="tpe">${T0.e}</span><div><b>${T0.n} #${ti+1}</b><div class="tpm">Load ${Math.round(kg)} / ${T0.kg} kg${fr>.85?" · heavy, slower":""}</div>
+ var h=`<div class="mcp truckp"><div class="tph"><span class="tpe">${modelImg("v:"+f.t,"vpic sm",T0.e)}</span><div><b>${T0.n} #${ti+1}</b><div class="tpm">Load ${Math.round(kg)} / ${T0.kg} kg${fr>.85?" · heavy, slower":""}</div>
   <i class="tpbar"><b style="width:${Math.min(100,Math.round(fr*100))}%;background:${fr>.92?"#e0533d":fr>.7?"#f2a900":"#5ce65c"}"></b></i></div></div><div class="cabs">`;
  cs.forEach(function(c,ci){var key=f.t+"/"+ti+"/"+ci,op=c.open||CABO[key],items=f.inv.slice(c.a,c.a+c.s).filter(Boolean).length,just=CABJ===key;
   h+=`<div class="cab${c.open?" bed":""}${op?" on":""}${just?" anim":""}"><button class="cabh" ${c.open?"":`onclick="cabTog(${ti},${ci})"`}><span>${c.open?"🧺":op?"🔓":"🔒"} ${c.n}</span><span class="m">${items}/${c.s}${c.open?" · open bed":""}</span></button>`;

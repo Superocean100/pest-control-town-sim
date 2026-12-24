@@ -38,7 +38,7 @@ var SPRAYT=[
  {k:"gs2",n:"Chest-mount spreader",e:"🫙",w:"gsp",f:"gran",sp:.3,price:120,lvl:2,kg:3,d:"Spread granules over beds and lawns faster."}];
 (function(){var n=0;
  /* branded versions of every powered tool */
- Object.keys(TOOLS).slice().forEach(function(k){var t=TOOLS[k],fit=EQFIT[t.w];if(!fit||t.brand)return;if(t.w==="prune"&&!t.gas)return;
+ Object.keys(TOOLS).slice().forEach(function(k){var t=TOOLS[k],fit=EQFIT[t.w];if(!fit||t.brand||t.nob)return;if(t.w==="prune"&&!t.gas)return;
   fit.forEach(function(bk){var B=EQB[bk];if(t.ride&&B.g==="budget"&&bk!=="draft")return;if(B.bat&&t.ride&&bk!=="eggo")return;if(B.big&&!t.big&&!t.ride)return;
    var v={};for(var x in t)v[x]=t[x];v.brand=bk;v.base=k;v.n=B.n+" "+t.n;v.c=B.c;v.price=Math.round(t.price*B.p/5)*5;v.rate=+(t.rate*B.r).toFixed(2);if(t.spd)v.spd=+(t.spd*(1+(B.r-1)*.5)).toFixed(2);
    if(B.bat){delete v.gas;v.bat=1}v.d=t.d+" "+B.d;var key=k+"_"+bk;TOOLS[key]=v;TK.push(key);n++})});
