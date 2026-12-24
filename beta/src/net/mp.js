@@ -26,10 +26,17 @@ function shared(o){var s={};for(var k in o)if(PERS.indexOf(k)<0&&k!=="party")s[k
 function mpApi(path,body){if(!mpUrl())return Promise.reject(new Error("The multiplayer server isn't set up yet."));return fetch(mpUrl()+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j})})}
 function mpConnect(){var u=mpUrl().replace(/^http/,"ws")+"/api/ws/"+MP.code+"?id="+encodeURIComponent(mpId())+"&name="+encodeURIComponent(mpName()||"Player")+"&tok="+encodeURIComponent(mpTok());
  var ws;try{ws=new WebSocket(u)}catch(e){toast("Can't reach the multiplayer server");return}MP.ws=ws;
- ws.onopen=function(){MP.retry=0;logEv("mp open "+MP.code)};
- ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}try{mpMsg(m)}catch(x){logEv("mp msg "+m.t+" "+x.message)}};
+ ws.onopen=function(){MP.retry=0;MP.lastMsg=Date.now();logEv("mp open "+MP.code)};
+ ws.onmessage=function(e){MP.lastMsg=Date.now();var m;try{m=JSON.parse(e.data)}catch(x){return}try{mpMsg(m)}catch(x){logEv("mp msg "+m.t+" "+x.message)}};
  ws.onclose=function(e){if(MP.ws!==ws)return;MP.ws=null;if(!MP.on)return;if(!MP.me&&!MP.ready){MP.on=false;SAVEKEY=soloKey();mpScreen("Couldn't join. Check the world code, and that you're still signed in (Settings → Account).");return}logEv("mp closed "+e.code);if(e.code===4000)return;
   MP.retry++;if(MP.retry===1)toast("📶 Connection lost. Reconnecting…");setTimeout(function(){if(MP.on&&!MP.ws)mpConnect()},Math.min(10000,1000*MP.retry))}}
+/* a phone can lose its connection without being told (Wi-Fi to cellular, waking from sleep): the socket still looks open but nothing
+   arrives. Ping the server every 10 s (it answers "pong"); after 25 s of silence drop that socket and connect again. */
+function mpBeat(){if(!MP.on||!MP.ws)return;var now=Date.now(),ws=MP.ws;
+ if(ws.readyState===1&&now-(MP.pingT||0)>10000){MP.pingT=now;try{ws.send('{"t":"ping"}')}catch(e){}}
+ if((ws.readyState===1||ws.readyState===2)&&MP.lastMsg&&now-MP.lastMsg>25000){logEv("mp silent "+Math.round((now-MP.lastMsg)/1000)+"s, reconnecting");MP.lastMsg=now;
+  ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}MP.ws=null;MP.retry++;if(MP.retry===1)toast("📶 Connection lost. Reconnecting…");setTimeout(function(){if(MP.on&&!MP.ws)mpConnect()},500)}}
+setInterval(mpBeat,2000);document.addEventListener("visibilitychange",function(){if(!document.hidden)mpBeat()});
 function mpSend(m){if(MP.ws&&MP.ws.readyState===1){MP.ws.send(JSON.stringify(m));return true}return false}
 /* changed your mind on the World created screen: leave, and forget the world so it isn't listed under Your worlds */
 function mpCancelWorld(){if(!confirm("Cancel this world? It won't be saved or listed under Your worlds."))return;var c=MP.code;CO=null;mode="title";try{localStorage.removeItem("pcs-mp-"+c);localStorage.removeItem("pcs-mpr-"+c)}catch(e){}mpLeave(1)}
@@ -43,7 +50,10 @@ function mpMsg(m){
   if(MP.ready&&MP.mode==="versus")mpClaimSend();if(MP.needLoad){MP.needLoad=false;mpSend({t:"load"});MP.loadT=setTimeout(function(){mpLoaded(null)},8000)}return}
  if(m.t==="join"){addPeer(m.p);toast("👋 "+m.p.name+" joined");if(m.p.id===mpHostId()){MP.hostOn=true;if(coopGuest())mpSend({t:"hello",to:mpHostId(),old:oldPid()})}
   if(coopHost())MP.dirty=true;if(MP.mode==="versus")mpClaimSend();MP.posT=0;return}
- if(m.t==="leave"){var p=MP.peers[m.id];if(p){toast("👋 "+p.name+" left");rmPeer(m.id)}if(m.id===mpHostId()){MP.hostOn=false;if(coopGuest())toast("The host left. Their phone runs the company, so wait for them to come back.")}return}
+ /* a player who reconnects gets a "join" for the new connection, and the server's "leave" for the old one can arrive after it:
+    only let someone go if nothing more comes from them for a few seconds */
+ if(m.t==="leave"){var p=MP.peers[m.id];if(p){p.gone=Date.now();setTimeout(function(){var q=MP.peers[m.id];if(q&&q.gone&&Date.now()-q.gone>=3500)mpGone(m.id)},3600)}else if(m.id===mpHostId())mpGone(m.id);return}
+ if(m.from&&MP.peers[m.from])MP.peers[m.from].gone=0;
  if(m.t==="p"){var q=MP.peers[m.from];if(q)peerPos(q,m);return}
  if(m.t==="claim"){MP.claims[m.from]=m.lots||[];MP.score[m.from]=m.s;if(typeof mpSettle==="function")mpSettle(m.from,m);return}
  if(m.t==="saved"){clearTimeout(MP.loadT);mpLoaded(m.data);return}
@@ -66,7 +76,12 @@ function mpMsg(m){
 var MP_FNS=["buyProd","buyTool","buyCloth","buyShelf","buyBase","buyLic","equip","buyTruck","paintTruck","buyLot","paintLot","hire","fire","train","acc","acceptCall","runAds","loan","mechFix","tuneUp","truckFixed","invMove","topUp","mpClear","mpWrong","mpDrive"];
 function starterPers(){var p={wear:{top:"tee",legs:"jeans",belt:"nobelt",back:"noback",head:"cap",feet:"sneak"},closet:{tee:1,jeans:1,nobelt:1,noback:1,cap:1,sneak:1},
  inv:{hot:[{k:"B",u:100},{t:1,k:"flash"}],pk:[null,null]},hand:0,pp:null,tut:-1,_tutT:0,wp:null};return p}
-function mpExec(m){if(MP_FNS.indexOf(m.fn)<0||typeof window[m.fn]!=="function")return;var keep=persOf(CO),pr=CO.party&&CO.party[m.from]||starterPers();
+/* calls, leads and candidates are picked by their place in a list, and the host's list can differ from the guest's
+   (two players tapping at once, or a list that changed since the guest's last update): send the item's id and find it again on the host */
+var MP_KEYED={acceptCall:"calls",acc:"leads",hire:"cands"};
+function mpExec(m){if(MP_FNS.indexOf(m.fn)<0||typeof window[m.fn]!=="function")return;
+ if(m.key!=null&&MP_KEYED[m.fn]){var kl=CO[MP_KEYED[m.fn]]||[],ki=kl.findIndex(function(x){return x&&x.id===m.key});
+  if(ki<0){mpSend({t:"ret",to:m.from,rid:m.rid,toasts:[m.fn==="hire"?"👷 Someone already hired that tech":"📋 Someone already took that one"]});MP.dirty=true;return}m.args=[ki].concat((m.args||[]).slice(1))}var keep=persOf(CO),pr=CO.party&&CO.party[m.from]||starterPers();
  PERS.forEach(function(k){CO[k]=m.pers&&k in m.pers?m.pers[k]:pr[k]});ensurePers(CO);var ox=pl.position.x,oz=pl.position.z;if(m.pos){pl.position.x=m.pos[0];pl.position.z=m.pos[1]}
  MP.exec=true;MP.toasts=[];MP.sfx=null;MP.who=m.from;try{window[m.fn].apply(null,m.args||[])}catch(e){logEv("mp exec "+m.fn+" "+e.message)}MP.exec=false;MP.who=null;
  var back=persOf(CO);PERS.forEach(function(k){CO[k]=keep[k]});pl.position.x=ox;pl.position.z=oz;
@@ -75,7 +90,8 @@ function mpExec(m){if(MP_FNS.indexOf(m.fn)<0||typeof window[m.fn]!=="function")r
 function ensurePers(o){o.wear=o.wear||{top:"tee",legs:"jeans",belt:"nobelt",back:"noback",head:"cap",feet:"sneak"};o.closet=o.closet||{tee:1,jeans:1,nobelt:1,noback:1,cap:1,sneak:1};o.inv=o.inv||{hot:[],pk:[]};o.hand=o.hand||0}
 /* guests: company actions go to the host */
 function mpCall(fn,args){if(!MP.hostOn){toast("The host is offline. Company actions wait until they're back.");return}
- var rid=MP.rid++;MP.waiting[rid]=1;mpSend({t:"call",to:mpHostId(),fn:fn,args:args,rid:rid,pers:persOf(CO),pos:[pl.position.x,pl.position.z]})}
+ var rid=MP.rid++,key=null;if(MP_KEYED[fn]){var it=(CO[MP_KEYED[fn]]||[])[args[0]];if(!it){toast("📋 That one is gone already");return}key=it.id}
+ MP.waiting[rid]=1;mpSend({t:"call",to:mpHostId(),fn:fn,args:args,key:key,rid:rid,pers:persOf(CO),pos:[pl.position.x,pl.position.z]})}
 function mpWrapAll(){MP_FNS.concat(["endDay"]).forEach(function(n){var f=window[n];if(typeof f!=="function"||f._mp)return;
  var w=function(){if(coopGuest()&&!MP.exec){if(n==="endDay"){toast("Only the host can end the day");return}mpCall(n,[].slice.call(arguments));return}return f.apply(this,arguments)};w._mp=1;window[n]=w})}
 /* a guest cleared a hotspot: the host applies it to the company */
@@ -109,6 +125,7 @@ function nameTag(s,c){var cv=document.createElement("canvas");cv.width=256;cv.he
  g.font="bold 34px sans-serif";g.fillStyle="#fff";g.textAlign="center";g.fillText(s,134,44);var sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false}));sp.scale.set(2.6,.65,1);sp.renderOrder=5;return sp}
 function addPeer(p){if(MP.peers[p.id])rmPeer(p.id);var c=PCOL[p.slot||0],g=new T.Group();box(.7,.9,.4,c,0,1.2,0,g);box(.3,.8,.3,0x2a3a5a,-.2,.4,0,g);box(.3,.8,.3,0x2a3a5a,.2,.4,0,g);box(.5,.5,.5,0xe0b090,0,1.85,0,g);box(.6,.18,.6,c,0,2.15,0,g);
  var tag=nameTag(p.name+(p.host?" ★":""),c);tag.position.y=2.9;g.add(tag);g.visible=false;sc.add(g);MP.peers[p.id]={id:p.id,name:p.name,slot:p.slot,host:p.host,g:g,tx:0,tz:0,r:0,d:-1,t:null,seen:0}}
+function mpGone(id){var p=MP.peers[id];if(p){toast("👋 "+p.name+" left");rmPeer(id)}if(id===mpHostId()){MP.hostOn=false;if(coopGuest())toast("The host left. Their phone runs the company, so wait for them to come back.")}}
 function rmPeer(id){var p=MP.peers[id];if(!p)return;sc.remove(p.g);if(p.t)sc.remove(p.t);delete MP.peers[id];delete MP.claims[id]}
 function peerDriving(i){for(var k in MP.peers)if(MP.peers[k].d===i)return true;return false}
 function peerPos(q,m){q.tx=m.x;q.tz=m.z;q.r=m.r;q.d=m.d;q.rd=m.rd;q.seen=performance.now();if(!q.g.visible){q.g.position.set(m.x,0,m.z);q.g.visible=true}

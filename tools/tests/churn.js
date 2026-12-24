@@ -1,0 +1,7 @@
+const L=require('./lib');(async()=>{const b=await L.browser();const {p,e}=await L.open(b,'desk','churn');const notes=[];p.on('dialog',d=>d.accept());await L.newWorld(p,notes,'churn');
+const r=await p.evaluate(()=>{CO.money+=5e6;CO.lvl=8;for(let i=0;i<BASEL.length;i++)buyBase(i);while(CO.fleet.length<12){const n=CO.fleet.length;buyTruck('rancher');if(n===CO.fleet.length)break}for(let i=0;CO.staff.length<11&&i<300;i++){if(!CO.cands.length)genCands();hire(0)}
+ const out=[];for(let d=1;d<=56;d++){PK.filter(canBuyP).forEach(k=>{if(stockAll(k)<200)buyProd(k,10,1)});while(CO.calls.length)acceptCall(0);while(CO.leads.length)acc(0);
+  const ss=season(),plans=CO.cust.filter(c=>c.plan).length,sat=Math.round(CO.cust.filter(c=>c.plan).reduce((a,c)=>a+c.sat,0)/Math.max(1,plans));CO.t=WORKEND+1;endDay();const t=document.getElementById('ui').innerText;resume();CO.money=Math.max(CO.money,1e6);
+  const un=(t.match(/cancelled \(unhappy\)/g)||[]).length,sw=(t.match(/switched to/g)||[]).length,ok=(t.match(/✅ .* finished/g)||[]).length,fl=(t.match(/❌/g)||[]).length,mi=(t.match(/Missed visits: (\d+)/)||[0,0])[1];
+  if(d%5===0||un||sw>1)out.push([d,'pairs '+techPairs().length,'cond '+CO.fleet.map(f=>Math.round(f.cond)+(f.prob?'!':'')).join('/'),'s'+ss,'plans '+plans,'sat '+sat,'rep '+CO.rep,'ok '+ok,'fail '+fl,'missed '+mi,'unhappy '+un,'switched '+sw])}return out});
+r.forEach(x=>console.log(x.join(' ')));console.log(e);await b.close()})();

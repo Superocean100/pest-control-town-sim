@@ -1,3 +1,4 @@
 site/
 KEYS-PRIVATE.txt
 trucks-*.png
+server/.dev.vars

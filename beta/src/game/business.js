@@ -125,9 +125,11 @@ function fire(id){CO.staff=CO.staff.filter(function(s){return s.id!==id});save()
 function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s)return;techFix(s);var k=TSTATS.filter(function(t){return t.svc.length}).sort(function(a,b){return (s.sx[a.k]||1)-(s.sx[b.k]||1)})[0].k;trainSvc(id,k)}
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
 /* A tech works one stop: needs the right products in the fleet's trucks */
-function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],need=[],zones=[];
- c.job.list.forEach(function(it){if(it.done)return;if(PE[it.p].task){var tk=ownKind(PE[it.p].task,PE[it.p].min||0);if(!tk)need.push(TASKW[PE[it.p].task]);else techLand(c,it,tk);return}var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
-  if(best){useStock(best,20);if(PE[it.p].zone)zones.push([it.p,best])}else if(!PE[it.p].zone)miss.push(PE[it.p].n)});
+function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],need=[],zones=[],use=[],plan={},land=[];
+ /* plan first: if anything is missing the tech can't finish, so nothing gets used up for a job that fails */
+ c.job.list.forEach(function(it){if(it.done)return;if(PE[it.p].task){var tk=ownKind(PE[it.p].task,PE[it.p].min||0);if(!tk)need.push(TASKW[PE[it.p].task]);else land.push([it,tk]);return}var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)-(plan[k]||0)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
+  if(best){plan[best]=(plan[best]||0)+20;use.push(best);if(PE[it.p].zone)zones.push([it.p,best])}else if(!PE[it.p].zone)miss.push(PE[it.p].n)});
+ if(!miss.length&&!need.length){use.forEach(function(k){useStock(k,20)});land.forEach(function(a){techLand(c,a[0],a[1])})}else zones=[];
  var ch=.55+.08*tech.skill+(tech.spec==="all"||c.svc.indexOf(tech.spec)>=0?.1:0);
  zones.forEach(function(z){applyZone(c,z[0],z[1])});
  var uq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i}).slice(0,2)};

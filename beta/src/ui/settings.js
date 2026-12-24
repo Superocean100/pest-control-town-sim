@@ -55,7 +55,7 @@ var SETP={
   +row("Reset button layout",btn("Reset",1,"OPT.lay={};setO('lefty',0,1)"))+`</div>`
   +`<div class="box"><h3>🎥 Camera</h3>`+sl("sens","Camera turn speed",30,250,10)+tg("inv","Invert camera turning")+sl("camD","Camera distance",70,150,5)+`</div>`
   +`<div class="box"><h3>💡 Help while playing</h3>`+tg("hints","Product hints (✓ on the hotbar)")+row("🎓 Tutorial",btn("Restart",1,"CO.tut=0;CO._tutT=0;resume()"))+`</div>`},
- Controller:function(){var ps=pads(),c=ps[0];
+ Controller:function(){var c=padNow(0);
   return ctlSw()+`<div class="box"><h3>🎮 Game controller</h3><div class="m">${c?"✅ Connected: "+esc(c.id.slice(0,60)):"No controller found. Pair an Xbox, PlayStation or other Bluetooth controller in your phone's Bluetooth settings, then press any button on it."}</div>`
   +sl("padDz","Stick dead zone",5,40,1)
   +`<div class="m">Left stick moves, right stick turns the camera, D-pad left/right also picks hotbar slots. In menus: D-pad up/down picks a button, A presses it, LB/RB switch tabs, B goes back.</div></div>`
@@ -162,10 +162,24 @@ function menuTab(d){var bs=[].slice.call(ui.querySelectorAll(".tabs:not(.sub) .b
 /* ---------- game controller (Gamepad API: Xbox, PlayStation, MFi) ---------- */
 var PADHV=0,PADV=null,PADT=false,PADP=[],PADUSE=false;
 function pads(){try{return [].slice.call(navigator.getGamepads?navigator.getGamepads():[]).filter(function(p){return p&&p.connected})}catch(e){return []}}
-function padTick(dt){var p=pads()[0];PADV=null;PADT=false;if(!p||OPT.ctl==="touch")return;
- var dz=OPT.padDz/100,ax=function(i){var v=p.axes[i]||0;return Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(1-dz)},pr=function(i){var b=p.buttons[i];return !!b&&(b.pressed||b.value>.5)};
+/* Steering wheels: axis 0 is the wheel and the other axes are pedals, which rest at full (1), not at 0. They must never be read as sticks. */
+function isWheel(p){return /wheel|racing|driving force|\bG(25|27|29|920|923)\b|Vendor: 046d Product: c2(4f|6[0-9a-f]|9[0-9a-f])|046d-c2(4f|6[0-9a-f]|9[0-9a-f])/i.test(p.id||"")}
+/* PADST: what we know about each connected device. ok[i] = axis i has been seen near the middle, so it is a stick and not a pedal or trigger; off[i] = it stayed pinned, so ignore it */
+var PADST={},PADI=null;
+function padSt(p){var k=p.index+"|"+p.id;return PADST[k]||(PADST[k]={ok:[],off:[],pin:[],was:[],ax0:p.axes[0]||0,wheel:isWheel(p)})}
+/* the device in use: the last one with a button pressed or a stick moved, so a wheel left plugged in doesn't block a controller */
+function padNow(dt){var L=pads();L.forEach(function(p){var S=padSt(p),used=false;
+  p.buttons.forEach(function(b,i){var n=!!b&&(b.pressed||b.value>.5);if(n&&!S.was[i])used=true;S.was[i]=n});
+  p.axes.forEach(function(v,i){if(Math.abs(v)<.5)S.ok[i]=true;
+   if(p.mapping!=="standard"&&i>1){S.pin[i]=Math.abs(v)>.9?(S.pin[i]||0)+(dt||0):0;if(S.pin[i]>3)S.off[i]=true}});
+  if(S.wheel){if(Math.abs((p.axes[0]||0)-S.ax0)>.08){used=true;S.ax0=p.axes[0]||0}}
+  else if([0,1,2].some(function(i){return S.ok[i]&&!S.off[i]&&Math.abs(p.axes[i]||0)>.5}))used=true;
+  if(used&&PADI!==p.index){PADI=p.index;PADP=p.buttons.map(function(){return false})}});
+ return L.filter(function(p){return p.index===PADI})[0]||L.filter(function(p){return !padSt(p).wheel})[0]||L[0]}
+function padTick(dt){var p=padNow(dt);PADV=null;PADT=false;PADHV=0;if(!p||OPT.ctl==="touch")return;
+ var S=padSt(p),dz=OPT.padDz/100,ax=function(i){if(!S.ok[i]||S.off[i]||S.wheel&&(i>0||drv<0))return 0;var v=p.axes[i]||0;return Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(1-dz)},pr=function(i){var b=p.buttons[i];return !!b&&(b.pressed||b.value>.5)};
  var now=p.buttons.map(function(b,i){return pr(i)}),was=PADP;PADP=now;var down=function(i){return now[i]&&!was[i]};
- if(now.some(Boolean)||Math.abs(p.axes[0]||0)>.5||Math.abs(p.axes[1]||0)>.5)padSeen();
+ if(now.some(Boolean)||Math.abs(ax(0))>.4||Math.abs(ax(1))>.4)padSeen();
  if(CAPT&&CAPT.kind==="pad"){for(var i=0;i<now.length;i++)if(down(i)){OPT.padMap=OPT.padMap||{};var id=CAPT.id;
    ACTS.forEach(function(x){if(x.id!==id&&padOf(x.id)===i)OPT.padMap[x.id]=-1});OPT.padMap[id]=i;saveOpt();CAPT=null;menu("Settings");break}return}
  var lx=ax(0),ly=ax(1),rx=ax(2);
@@ -178,10 +192,10 @@ function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disa
  if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}}
 function padSeen(){if(!PADUSE){PADUSE=true;applyLay()}}
 addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch")toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
-addEventListener("gamepaddisconnected",function(){toast("🎮 Controller disconnected");PADUSE=false;applyLay()});
+addEventListener("gamepaddisconnected",function(e){if(e.gamepad){delete PADST[e.gamepad.index+"|"+e.gamepad.id];if(PADI===e.gamepad.index)PADI=null}toast("🎮 Controller disconnected");PADUSE=false;applyLay()});
 document.addEventListener("pointerdown",function(e){if(PADUSE&&e.pointerType!=="mouse"){PADUSE=false;applyLay()}},{capture:true,passive:true});
 function camTurn(a){cy-=a*OPT.sens/100*(OPT.inv?-1:1)}
-function padRumble(ms,s){var p=pads()[0];try{if(p&&p.vibrationActuator&&OPT.vib)p.vibrationActuator.playEffect("dual-rumble",{duration:ms,strongMagnitude:s,weakMagnitude:s})}catch(e){}}
+function padRumble(ms,s){var p=padNow(0);try{if(p&&p.vibrationActuator&&OPT.vib)p.vibrationActuator.playEffect("dual-rumble",{duration:ms,strongMagnitude:s,weakMagnitude:s})}catch(e){}}
 
 /* ---------- frame rate counter ---------- */
 var FPC={n:0,t:0};

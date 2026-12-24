@@ -1,0 +1,5 @@
+const L=require('./lib');(async()=>{const b=await L.browser();const {p,e}=await L.open(b,'desk','size');const notes=[];p.on('dialog',d=>d.accept());await p.evaluate(()=>{SETMS=3});await L.newWorld(p,notes,'size');
+const r=await p.evaluate(()=>{CO.money+=5e6;CO.lvl=8;for(let i=0;i<BASEL.length;i++)buyBase(i);while(CO.fleet.length<31){const n=CO.fleet.length;buyTruck('rancher');if(n===CO.fleet.length)break}for(let i=0;CO.staff.length<30&&i<300;i++){if(!CO.cands.length)genCands();hire(0)}
+ const out=[];for(let d=1;d<=120;d++){PK.filter(canBuyP).forEach(k=>{if(stockAll(k)<200)buyProd(k,10,1)});while(CO.calls.length)acceptCall(0);while(CO.leads.length)acc(0);CO.t=WORKEND+1;endDay();resume();CO.money=Math.max(CO.money,1e6);
+  if(d%20===0)out.push({d,cust:CO.cust.length,save:JSON.stringify(CO).length,snap:JSON.stringify(shared(CO)).length,big:Object.entries(CO).map(([k,v])=>[k,JSON.stringify(v||0).length]).sort((a,b)=>b[1]-a[1]).slice(0,5)})}return out});
+console.log(JSON.stringify(r,null,0));console.log(e);await b.close()})();

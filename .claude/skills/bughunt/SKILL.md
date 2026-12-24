@@ -8,8 +8,8 @@ description: Full bug hunt on the current private beta (beta/) of Sprayville. Si
 Run a full bug hunt on whatever is in `beta/` right now and fix everything you find, in single player and multiplayer. Follow CLAUDE.md for everything not covered here. Extra focus from the owner, if any: $ARGUMENTS
 
 ## Rules for this run
-- Work in `beta/` only. Never run `tools/release.py promote` or `tools/deploy.sh live`, and never push to live.
-- Don't bump the version number (`VER`). Add every fix to the tally in `PENDING-CHANGES.md` instead.
+- Make and test every fix in `beta/` first. Bug fixes then go to all three versions (owner's rule, 2026-12-24): once the 3 suite runs pass, publish the private beta, then put the fixes live (CLAUDE.md: backup slot, `python3 tools/release.py promote`, `sh tools/deploy.sh live`, commit, push), and send the list of fixes to the Unity port chat so they're made there too. Only bug fixes: if beta holds unreleased features, ask the owner before promoting.
+- Don't bump the version number (`VER`, stays 1.0). Add every fix to the top of the 1.0 entry in `beta/src/data/news.js` (it reaches live with the promote).
 - Run `python3 tools/release.py stamp` after editing beta files (it refreshes the offline file list, not the version number).
 - Keep the tests in `tools/tests/` (not the repo root, so they never end up in the game's offline files).
 - Test accounts are named `qa_…`. Run `NODE_USE_ENV_PROXY=1 node tools/cleanup_tests.js` after every test batch.
@@ -35,7 +35,7 @@ Serve the repo with `python3 -m http.server` and open `/beta/`. Use Playwright (
 For each bug: reproduce it, fix the root cause, and re-test. Never skip or weaken a test to get it passing. When all fixes are in, do 3 full runs of the whole suite (CLAUDE.md rule).
 
 ## Finish
-1. Run `python3 tools/release.py stamp`, publish the private beta with `sh tools/deploy.sh beta`, then commit and push.
+1. Run `python3 tools/release.py stamp`, publish the private beta with `sh tools/deploy.sh beta`, then put the fixes live (see the rules above), commit and push, and send the fix list to the Unity port chat.
 2. Clean up test accounts with `tools/cleanup_tests.js`.
-3. Tell the owner in plain English: what you fixed, what you didn't fix and why, what couldn't be tested, and the bot tech stress test result. Remind them the fixes are only in the private beta until they say "push to live".
+3. Tell the owner in plain English: what you fixed, what you didn't fix and why, what couldn't be tested, and the bot tech stress test result. Say which versions got the fixes (beta, live, Unity port chat).
 4. **Bonus question:** explain in plain English how the bot techs work: what they do, when they do it, what they need (trucks, stock, tools, money), how they get paid, and how they behave in multiplayer.

@@ -3,9 +3,9 @@
 - Hosting is on Cloudflare (account of the game's email). GitHub keeps the code, history and backups.
 - The repo root is the LIVE game: https://pest-control-sim.pest-control-mp.workers.dev/
 - `beta/` is the BETA game: https://pest-control-sim-beta.pest-control-mp.workers.dev/ (locked with a passcode, the Worker secret PASS). **All new changes go in `beta/` only.**
-- Publish beta after changes: `sh tools/deploy.sh beta`. Publish live only on "push to live": `sh tools/deploy.sh live`. Server changes: `sh tools/deploy.sh server`.
+- Publish beta after changes: `sh tools/deploy.sh beta`. Publish live on "push to live", or right after tested bug fixes (see "Bug fixes go to all three versions"): `sh tools/deploy.sh live`. Server changes: `sh tools/deploy.sh server`.
 - The old GitHub Pages link shows a "The game has moved" box that carries the save over.
-- Only when the owner says "push to live": back up the current live commit (see Backups below), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
+- When the owner says "push to live", or to release tested bug fixes: back up the current live commit (see Backups below), then `python3 tools/release.py promote`, test, `sh tools/deploy.sh live`, commit, push.
 - After editing beta files, run `python3 tools/release.py stamp` so phones pick up the update.
 - Saves must survive updates: add a migration step in `src/game/inventory.js` (`migrate`) whenever the save format changes.
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
@@ -14,7 +14,7 @@
 ## Everything is 1.0 (owner, 2026-12-24)
 - "Push everything to all games version 1.0 so it's all the same." Beta (b-1.0), live (LB-1.0) and the Unity port all hold the same 1.0 content. The number doesn't change until the Unity release; don't ask.
 - New work is still built and tested in `beta/` first, then goes to live with the usual steps (backup, promote, 3 suite runs, deploy, commit, push). Don't hold features back in beta.
-- Bug fixes go live as soon as they're tested.
+- **Bug fixes go to all three versions (owner, 2026-12-24):** the private beta, live and the Unity port. Make and test the fix in `beta/` first (3 suite runs), publish beta, then put it live without waiting for "push to live" (backup slot, promote, deploy live, commit, push), and send the same fix to the Unity port chat so it gets made there too. New features still wait for the owner's "push to live".
 - Add bullets to the top of the 1.0 entry in both `src/data/news.js` files, and tell the Unity port chat about every live update.
 
 ## World generation is frozen per world version
@@ -63,7 +63,7 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
 **How it works**
 - **Live (for testers):** https://pest-control-sim.pest-control-mp.workers.dev/
 - **Beta (yours, passcode locked):** https://pest-control-sim-beta.pest-control-mp.workers.dev/
-- Every change goes to **beta first**. Live doesn't change until you say **"push to live"**.
+- Every change goes to **beta first**. New features reach live when you say **"push to live"**; tested bug fixes go to beta, live and the Unity port right away.
 - On "push to live", the current live version is saved as a backup first (only 4 previous versions are ever kept), then beta is copied over.
 - Beta and live have **separate saves** and separate Home Screen icons ("PC Beta" has a red BETA stripe).
 - To get an update on your phone: close the app fully and reopen it.
@@ -78,7 +78,7 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
   - `POST /api/bugs/list` `{}` → `{reports:[{id,u,text,log,build,ch,t,done,note}]}` (unhandled only; `{all:true}` for all)
   - `POST /api/bugs/mark` `{id, note}` → shows "✔ Claude: note" on the admin page.
 - Testing before any publish: 3 full runs of the test suite (the owner asked for 3, not 5).
-- Fixer routine: read unhandled reports → reproduce and fix in `beta/` only → test locally with Playwright (`python3 -m http.server` in the repo, open /beta/) → raise beta by +0.01 (b-0.01 → b-0.02) → `sh tools/deploy.sh beta` → commit and push → mark each report with what was done → message the owner with the list and ask whether to push to live. Never push to live without the owner saying "push to live". If a report needs a design decision, don't guess: mark it "needs owner" and ask.
+- Fixer routine: read unhandled reports → reproduce and fix in `beta/` only → test locally with Playwright (`python3 -m http.server` in the repo, open /beta/) → raise beta by +0.01 (b-0.01 → b-0.02) → `sh tools/deploy.sh beta` → commit and push → mark each report with what was done → put the fixes live and send them to the Unity port chat (bug fixes go to all three versions) → message the owner with the list. Features still wait for "push to live". If a report needs a design decision, don't guess: mark it "needs owner" and ask.
 
 ## Patch notes (What's new tab)
 - `beta/src/data/news.js` → `PATCHES`, newest first: `{v, date, title, items:[...]}`. Players see the last 10. Short plain bullets with an emoji each.
