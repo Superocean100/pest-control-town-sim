@@ -7,6 +7,7 @@ var PATCHES=[
   "🔓 Licenses, pests, products, tools, trucks, trailers, skids, plows, company properties and clothes all open by level now. Customers only call about things you can treat.",
   "🧳 Companies you already have are moved to the new levels by the XP they earned, and keep their licenses, products and gear.",
   "✨ New LOOK slots: 61 pieces that are just for style. They show on your character over your work clothes, and your work clothes still count. Belts and backpacks always show.",
+  "🚪 Your office and every shop you own now have a wardrobe: walk up to it and tap Wardrobe to change.",
   "🦺 50 new work clothes: bee suit, hazard suit, waders, night-vision goggles, master tech gear and more. Many speed up certain jobs.",
   "🧰 20 new hand tools, such as a thermal camera, borescope, bait gun and bird laser. Hold one in your other hand to use it.",
   "⚡ 9 new company rigs and 2 more storage upgrades for every truck.",

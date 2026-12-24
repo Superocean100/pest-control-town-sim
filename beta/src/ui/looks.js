@@ -45,12 +45,12 @@ function lookFill(){if(LKBUSY)return;LKBUSY=true;(function step(){var L=[].slice
 
 /* ---------- Workwear store: work clothes and looks ---------- */
 var WTAB="work";
-wearHtml=function(){var lk=WTAB==="look",h=`<div class="box store"><h3>👕 Workwear</h3><div class="tabs sub">${btn("🧰 Work clothes",1,"WTAB='work';menu('Workwear')",!lk)}${btn("✨ Looks",1,"WTAB='look';menu('Workwear')",lk)}</div><div class="m">${lk?"Just for looks: no pockets or bonuses. A look covers your work clothes, and you keep their pockets and bonuses.":"More pockets = more products on you. Pants and jumpsuits hold the most; a belt adds hotbar slots."}</div></div>`;
+wearHtml=function(mine){var pg=mine?"Wardrobe":"Workwear",lk=WTAB==="look",h=`<div class="box store"><h3>${mine?"🚪 Wardrobe":"👕 Workwear"}</h3><div class="tabs sub">${btn("🧰 Work clothes",1,"WTAB='work';menu('${pg}')",!lk)}${btn("✨ Looks",1,"WTAB='look';menu('${pg}')",lk)}</div><div class="m">${mine?"Everything you own. Buy more at the Workwear store. ":""}${lk?"Just for looks: no pockets or bonuses. A look covers your work clothes, and you keep their pockets and bonuses.":"More pockets = more products on you. Pants and jumpsuits hold the most; a belt adds hotbar slots."}</div></div>`;
  (lk?["head","top","legs","feet"]:Object.keys(CSLOT)).forEach(function(slt){var on0=lk?(CO.van||{})[slt]:CO.wear[slt];
   h+=`<div class="aisle"><div class="asign">${lk&&slt==="head"?"Hats & faces":CSLOT[slt]}</div>${lk&&on0?" "+btn("Show work clothes",1,`wearLook(null,'${slt}')`):""}<div class="rack">`;
-  Object.keys(CLOTH).filter(function(k){return CLOTH[k].s===slt&&!!CLOTH[k].v===lk}).forEach(function(k){var c=CLOTH[k],own=CO.closet[k],on=on0===k,lck=lkd(c);
+  Object.keys(CLOTH).filter(function(k){return CLOTH[k].s===slt&&!!CLOTH[k].v===lk&&(!mine||CO.closet[k])}).forEach(function(k){var c=CLOTH[k],own=CO.closet[k],on=on0===k,lck=lkd(c);
    h+=`<div class="cloth${on?" on":""}">${/^no/.test(k)?`<span class="ce">${c.e}</span>`:lookImg(k)}<b>${c.n}</b><span class="m">${c.pk?c.pk+" pockets · ":""}${c.hot?"+"+c.hot+" hotbar · ":""}${c.d||""}</span>`
-   +(on?`<span class="m">Wearing ✅</span>`:own?btn("Wear",1,`wear('${k}')`,1):lck?`<span class="m">🔒 Level ${c.lvl}</span>`:btn(c.price?money(c.price):"Free",CO.money>=c.price,`buyCloth('${k}')`,1))+`</div>`});h+=`</div></div>`});setTimeout(lookFill,30);return h};
+   +(on?`<span class="m">Wearing ✅</span>`:own?btn("Wear",1,`wear('${k}')`,1):lck?`<span class="m">🔒 Level ${c.lvl}</span>`:btn(c.price?money(c.price):"Free",CO.money>=c.price,`buyCloth('${k}')`,1))+`</div>`});h+=(mine&&lk&&!Object.keys(CLOTH).some(function(k){return CLOTH[k].s===slt&&CLOTH[k].v&&CO.closet[k]})?`<span class="m">You don't own any of these yet.</span>`:"")+`</div></div>`});setTimeout(lookFill,30);return h};
 
 /* ---------- Bag: look slots on the left, work clothes in their own column ---------- */
 function vnSlot(s){var k=(CO.van||{})[s],c=k&&CLOTH[k],id="v:"+s;return `<button class="mcs cl${CLSEL===id?" pk":""}" onclick="clTap('${id}')" title="Look: ${CSLOT[s]}">${c?`${lookImg(k)}`:`<span class="mi ghost">${{head:"🧢",top:"👕",legs:"👖",feet:"👟"}[s]}</span>`}</button>`}
