@@ -219,7 +219,7 @@ var DC8=decorChunk;decorChunk=function(C,R){DC8(C,R);if(!G9ON)return;var x0=C.cx
  /* downtown fills in: extra towers in the empty middles of city blocks (part of the skyline, not clients) */
  var cb=bio(x0+CS/2,z0+CS/2);if(cb.t==="city"){var tw=cb.town,core=tw?Math.max(0,1-cb.td):.5;for(var q=0;q<7;q++){var w=rr(12,20),d=rr(12,20),x=x0+w/2+2+RN()*(CS-w-4),z=z0+d/2+2+RN()*(CS-d-4),ok=true;
    [[x-w/2,z-d/2],[x+w/2,z-d/2],[x-w/2,z+d/2],[x+w/2,z+d/2],[x,z]].forEach(function(c){if(roadDist(c[0],c[1])<8||inRects(c[0],c[1],R,3)||rvE(c[0],c[1])<4)ok=false});if(!ok)continue;R.push([x-w/2,z-d/2,x+w/2,z+d/2]);
-   var n=Math.max(3,Math.round(3+RN()*(3+2.6*WMS)*(.4+core))),H=n*3.2,cc=rpick([0xc9b99a,0xa9b7c2,0xd4a373,0x9aa38a,0xb0b0b8,0x8a9aa8]);g9Box(B,w,H,d,cc,x,H/2,z,true);
+   var n=Math.max(3,Math.round(3+RN()*(3+2.6*WMS)*(.4+core))),H=n*3.2,cc=rpick([0xc9b99a,0xa9b7c2,0xd4a373,0x9aa38a,0xb0b0b8,0x8a9aa8]);if(boxHitsBuilding(x,z,w/2,d/2))continue;/* it would stand inside a building of the next area */g9Box(B,w,H,d,cc,x,H/2,z,true);
    for(var i=1;i<n;i++){var y=i*3.2+.4;GB.add(w*.84,1.2,.1,0xbfe3f5,x,y,z+d/2+.06);GB.add(w*.84,1.2,.1,0xbfe3f5,x,y,z-d/2-.06);GB.add(.1,1.2,d*.84,0xbfe3f5,x+w/2+.06,y,z);GB.add(.1,1.2,d*.84,0xbfe3f5,x-w/2-.06,y,z)}
    B.add(w*.5,1.4,d*.5,0x6a6a72,x,H+.7,z);if(n>16)B.add(.3,5,.3,0xcccccc,x,H+3.9,z)}}
  if(cb.t==="city")kNear(z0+CS/2).forEach(function(k){if(!zLineOn(k,x0+CS/2))return;for(var x=x0+6;x<x1;x+=12)[-8.5,8.5].forEach(function(o){var z=roadZk(k,x)+o;if(z<z0||z>=z1||inRects(x,z,R,.8)||roadDist(x,z)<7.5)return;
