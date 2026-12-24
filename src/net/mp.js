@@ -86,13 +86,13 @@ function mpWrong(cid){var c=custById(cid);if(c){c.wrong++;c.sat=Math.max(0,c.sat
 /* state from the host */
 function jobSig(){return CO.cust.filter(function(c){return due(c)&&!c.done}).map(function(c){return c.id+":"+(c.job?c.job.day+c.job.list.map(function(i){return i.done?1:0}).join(""):"-")}).join("|")}
 function mpApply(m){var sidx=spots.map(function(x){var c=custById(x.c);return c&&c.job?c.job.list.indexOf(x.it):-1}),oldI={};
- CO.cust.forEach(function(c){if(c.job)oldI[c.id+"/"+c.job.day]=c.job.list.map(function(i){return i.i?1:0})});var mine=persOf(CO),drvT=drv,keepF=drv>=0&&CO.fleet[drv]?{x:CO.fleet[drv].x,z:CO.fleet[drv].z,h:CO.fleet[drv].h}:null,day0=CO.day,nf0=CO.fleet.length,paints=CO.fleet.map(function(f){return f.paint+f.t});
+ CO.cust.forEach(function(c){if(c.job)oldI[c.id+"/"+c.job.day]=c.job.list.map(function(i){return i.i?1:0})});var mine=persOf(CO),drvT=drv,keepF=drv>=0&&CO.fleet[drv]?{x:CO.fleet[drv].x,z:CO.fleet[drv].z,h:CO.fleet[drv].h}:null,day0=CO.day,nf0=CO.fleet.length,paints=CO.fleet.map(function(f){return f.paint+f.t+(isCar(f.t)?carLook(f):"")});
  var s=m.co;for(var k in s)CO[k]=s[k];if(m.full&&m.pers){PERS.forEach(function(k){CO[k]=m.pers[k]})}else PERS.forEach(function(k){CO[k]=mine[k]});ensure(CO);ensurePers(CO);needLots();CO.tut=-1;
  CO.cust.forEach(function(c){var o=c.job&&oldI[c.id+"/"+c.job.day];if(o)c.job.list.forEach(function(i,j){if(o[j])i.i=1})});
  spots.forEach(function(x,j){var c=custById(x.c);if(c&&c.job&&sidx[j]>=0&&c.job.list[sidx[j]])x.it=c.job.list[sidx[j]]});
  if(keepF&&CO.fleet[drvT]){CO.fleet[drvT].x=keepF.x;CO.fleet[drvT].z=keepF.z;CO.fleet[drvT].h=keepF.h}
  if(!MP.ready){MP.ready=true;ui.classList.remove("ttl"),ui.style.display="none";begin();toast("🤝 Joined "+(MP.info.hostName||"the host")+"'s company");return}
- if(CO.fleet.length!==nf0||CO.fleet.some(function(f,i){return paints[i]!==f.paint+f.t})){clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)})}
+ if(CO.fleet.length!==nf0||CO.fleet.some(function(f,i){return paints[i]!==f.paint+f.t+(isCar(f.t)?carLook(f):"")})){clearFleet();CO.fleet.forEach(function(f,i){mkFleet(i)})}
  else CO.fleet.forEach(function(f,i){if(i===drv||peerDriving(i))return;var g=FL[i];if(g){g.position.set(f.x,0,f.z);g.rotation.y=f.h}});
  fleetMarks();updateBaseSigns();resizeInv();
  var sg=jobSig();if(sg!==MP.sig){MP.sig=sg;spawn();spots.forEach(function(s2){if(s2.i)inspectLook(s2)})}
@@ -121,7 +121,7 @@ function peersTick(dt){for(var k in MP.peers){var q=MP.peers[k],g=q.g;if(perform
 
 /* ---------- every frame ---------- */
 function mpTick(dt){if(!MP.on)return;peersTick(dt);if(!MP.ready||!CO)return;
- MP.posT-=dt;if(MP.posT<=0){var f=drv>=0?CO.fleet[drv]:null,m={t:"p",x:+pl.position.x.toFixed(2),z:+pl.position.z.toFixed(2),r:+pl.rotation.y.toFixed(2),d:drv,rd:RIDE>=0?1:0,h:f?+f.h.toFixed(2):0,lk:lookStr(),tt:f?f.t:"",pc:f?f.paint:0,sk:f&&skidOK(f.t)?(skidOf(f)||"none"):""},s=JSON.stringify(m);
+ MP.posT-=dt;if(MP.posT<=0){var f=drv>=0?CO.fleet[drv]:null,m={t:"p",x:+pl.position.x.toFixed(2),z:+pl.position.z.toFixed(2),r:+pl.rotation.y.toFixed(2),d:drv,rd:RIDE>=0?1:0,h:f?+f.h.toFixed(2):0,lk:lookStr(),tt:f?f.t:"",pc:f?f.paint:0,sk:f&&isCar(f.t)?carLook(f):f&&skidOK(f.t)?(skidOf(f)||"none"):""},s=JSON.stringify(m);
   if(s!==MP.lastPos||MP.posT<-2){mpSend(m);MP.lastPos=s;MP.posT=.16}else MP.posT=Math.max(MP.posT,-2.1)}
  if(coopHost()){MP.snapT-=dt;if((MP.dirty&&MP.snapT<3)||MP.snapT<=0){MP.dirty=false;MP.snapT=4;if(Object.keys(MP.peers).length)mpSend({t:"snap",co:shared(CO)})}}
  if(coopGuest()){MP.snapT-=dt;if(MP.snapT<=0){MP.snapT=8;mpSend({t:"pers",to:mpHostId(),pers:persOf(CO)})}if(CO.t>WORKEND)CO.t=WORKEND}

@@ -6,7 +6,7 @@ function btn(l,on,fn,p){return `<button class="b${p?" p":""}" ${on?"":"disabled"
 function row(a,b){return `<div class="row"><span>${a}</span><span>${b}</span></div>`}
 function bar(p,c){return `<div class="g big"><i style="width:${Math.round(Math.max(0,Math.min(1,p))*100)}%;background:${c||"#6fcf74"}"></i></div>`}
 function menu(t){if(typeof MP!=="undefined"&&MP.exec)return;if(t==="Bag")t="Inventory";if(t&&t!==tab)ui.scrollTop=0;mode="menu";tab=t||tab;SFX.spray(false);SFX.engine(0,false);
- var tabs=["Map","Jobs","Tomorrow","New","Clients","Inventory","Fleet","Crew","Shop hands","Company","Goals","Guide","Labels","News","Settings"];if(MP.on)tabs.splice(1,0,"Party");if(nearM(HQM))tabs.splice(0,0,"Office");if(SUPS.some(function(m){return nearM(m)}))tabs.splice(0,0,"Shop");
+ var tabs=["Map","Jobs","Tomorrow","New","Clients","Inventory","Fleet","Cars","Crew","Shop hands","Company","Goals","Guide","Labels","News","Settings"];if(MP.on)tabs.splice(1,0,"Party");if(nearM(HQM))tabs.splice(0,0,"Office");if(SUPS.some(function(m){return nearM(m)}))tabs.splice(0,0,"Shop");
  var st=storeAt();if(st)tabs.splice(0,0,st.n);if(typeof wdNear==="function"&&wdNear())tabs.splice(0,0,"Wardrobe");if(tab==="Tanker"&&TNKI!=null&&tnkT(CO.fleet[TNKI]))tabs.splice(0,0,tab);if(tab==="Bring it home"&&BUYK)tabs.splice(0,0,tab);if(typeof tblTabs==="function")tblTabs().forEach(function(x){if(tabs.indexOf(x)<0)tabs.splice(0,0,x)});if(tabs.indexOf(tab)<0)tab="Map";if(tab!=="Inventory"){BP=null;CLSEL=null}
  var h=`<div class="top"><span>Day ${CO.day} · ${fmt(CO.t)} · ${SEAS[season()].e}</span><span>💵 ${money(CO.money)} · ⭐ ${CO.rep} · Lv ${CO.lvl}</span></div><div class="tabs">`;
  h+=`<span class="xg"><button class="b x" onclick="resume()">✖ Close</button>${navSub()?`<button class="b x bk" onclick="uiBack()">◀ Back</button>`:""}</span>`;
@@ -31,7 +31,7 @@ Jobs:function(){var d=CO.cust.filter(function(c){return due(c)&&!c.done}),u=CO.c
 Inventory:function(){return bagHtml()},
 Party:function(){return partyHtml()},
 Fleet:function(){return CO.fleet.map(function(f,i){var T0=TRUCKS[f.t],used=truckUsed(i),cap=truckSlots(i);
-  return `<div class="box${f.prob?" warn":""}"><h3>🚚 ${T0.n} #${i+1}${i===drv?" (driving)":""}</h3>`+row("Condition",`${Math.round(f.cond)}%`)+bar(f.cond/100,f.cond>60?"#6fcf74":f.cond>30?"#f2a900":"#e0533d")
+  return `<div class="box${f.prob?" warn":""}"><h3>${T0.car?T0.e:"🚚"} ${T0.n} #${i+1}${i===drv?" (driving)":""}</h3>`+row("Condition",`${Math.round(f.cond)}%`)+bar(f.cond/100,f.cond>60?"#6fcf74":f.cond>30?"#f2a900":"#e0533d")
   +(f.prob?`<p><b>${TPROB[f.prob].e} ${TPROB[f.prob].n}</b><br><span class="m">${TPROB[f.prob].t}</span></p><div class="btnrow">${btn("🔧 Fix it myself",nearestTruck(5)===i,`startFix(${i})`,1)}${ownDist(f.x,f.z)>120&&f.on==null?btn("🪝 Tow service "+money(towFee(f)),CO.money>=towFee(f),`towService(${i})`):btn("📞 Mechanic "+money(probCost(f)),CO.money>=probCost(f)&&f.on==null,`mechFix(${i},0)`)}</div><div class="m">Walk up to the truck to fix it yourself for free. Far from home, tow it to one of your shops with your own wrecker, or call the tow service: it's there tomorrow morning, ready for the mechanic.</div>`:"")
   +row("Storage",used+"/"+cap+" slots"+(f.shelf?" (shelving)":""))+`<div class="m">${invSummary("tr"+i)}</div></div>`}).join("")
  +`<div class="box"><div class="m">${slotLine()}<br>The office holds 16 trucks and 8 techs. Buy more shops at 🏡 Real estate to add room for both. Techs use products from your trucks and storage room.</div></div>`+skidHtml()+haulHtml()},

@@ -57,7 +57,7 @@ function tireStep(h,f,thr,st,max){var M=TRUCKS[f.t].m,m=TB.mk,a=M.L*.33,mu=tireM
  var Fe=0,Fb=0,pw=(1-.25*Math.min(1,(m-2500)/9000))*(TRB?(TRUCKS[f.t].rig?1.5:1):1-.45*HAULF),bk=0;max*=1-.22*HAULF;
  if(Math.abs(thr)<.08){Fb=sp>.2?m*(sp>3?1.3:3):0}
  else{var tgt=thr>0?Math.pow(thr,1.6)*max:-Math.pow(-thr,1.6)*6,brk=(vF>.6&&thr<0)||(vF<-.6&&thr>0);
-  if(brk){bk=1;Fb=m*14*(TRB?1:1-.4*HAULF)}else{var err=tgt-vF;if(err*Math.sign(tgt||1)>0)Fe=Math.sign(err)*Math.min(Math.abs(err)*m*3,m*(tgt<0?5:8.5*pw));else Fb=Math.min(Math.abs(err)*m*2,m*5)}}
+  if(brk){bk=1;Fb=m*14*(typeof WHI!=="undefined"&&WHI.on&&WHI.brk>.06&&vF>0?Math.max(.1,Math.pow(WHI.brk,1.25)):1)*(TRB?1:1-.4*HAULF)}else{var err=tgt-vF;if(err*Math.sign(tgt||1)>0)Fe=Math.sign(err)*Math.min(Math.abs(err)*m*3,m*(tgt<0?5:8.5*pw));else Fb=Math.min(Math.abs(err)*m*2,m*5)}}
  /* rear tires: drive force plus whatever grip is left for cornering (friction circle); the handbrake locks them */
  var mr=mu*(N+TNG),mf=mu*N,Flr=Fe,Flf=0;if(Fb){var bs=-Math.sign(vF)*Fb;Flr+=bs*.45;Flf=bs*.55}
  if(HB){Flr=Fe*(1-.4*HBA)-Math.sign(vF)*Math.min(mr*.22*HBA,Math.abs(vF)*m*2);if(HBA>.5)Flf=0}

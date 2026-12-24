@@ -50,9 +50,9 @@
 
 | Slot | Holds |
 |---|---|
-| backup-v8 | LB-1.0 before trucks sold for a flat 50% (2026-12-24, newest) |
-| backup-v9 | LB-1.0 before pickup tables, the desk computer and shop hand towing/hauling (2026-12-24, oldest, overwrite next) |
-| backup-v10 | LB-1.0 before a shop hand for every shop and the Tomorrow tab (2026-12-24) |
+| backup-v8 | LB-1.0 before trucks sold for a flat 50% (2026-12-24) |
+| backup-v9 | LB-1.0 before sports cars, the tuning shop and steering wheels (2026-12-24, newest) |
+| backup-v10 | LB-1.0 before a shop hand for every shop and the Tomorrow tab (2026-12-24, oldest, overwrite next) |
 | backup-v11 | LB-1.0 before the front door fix (2026-12-24) |
 
 ## Version numbers
