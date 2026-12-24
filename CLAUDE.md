@@ -15,6 +15,7 @@
 - "Push everything to all games version 1.0 so it's all the same." Beta (b-1.0), live (LB-1.0) and the Unity port all hold the same 1.0 content. The number doesn't change until the Unity release; don't ask.
 - New work is still built and tested in `beta/` first, then goes to live with the usual steps (backup, promote, 3 suite runs, deploy, commit, push). Don't hold features back in beta.
 - **Bug fixes go to all three versions (owner, 2026-12-24):** the private beta, live and the Unity port. Make and test the fix in `beta/` first (3 suite runs), publish beta, then put it live without waiting for "push to live" (backup slot, promote, deploy live, commit, push), and send the same fix to the Unity port chat so it gets made there too. New features still wait for the owner's "push to live".
+- **The bug hunt chat reports to the game coder chat (owner, 2026-12-24):** every bug it fixes and every suggestion or addition goes to the "Sprayville - game coder" chat with what it is, how to see it, the cause, and the branch or commit that holds the code, so it can be put in there.
 - Add bullets to the top of the 1.0 entry in both `src/data/news.js` files, and tell the Unity port chat about every live update.
 
 ## World generation is frozen per world version
