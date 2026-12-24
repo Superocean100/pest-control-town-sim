@@ -35,6 +35,8 @@
 - The owner has another chat that designs custom cars on request, one JSON file per car (parts list plus stats). They bring approved cars here to add to the web game, then they go to the Unity port chat.
 - Test every car before publishing it: loads and fits on all 6 car haulers (drives up the ramp, only tires touching), and drives properly on **every kind of racetrack**: a full race and a drift challenge, staying on the ground, no getting stuck on curbs, walls or the start line, and a fair lap time against the rivals. Also normal roads, parking spots, towing, paint, first-person view and co-op.
 
+- **When the first car arrives (owner's request, not before):** cars get upgrades, and racetracks get a tuning computer with a dyno you drive onto. It measures the car (power and torque curves) and lets you tune and upgrade it. Do web research first on how dynos, tuning and upgrades really work, so it's realistic. Build it together with the first car, test it on all four tracks, and tell the Unity port chat.
+
 ## Backups: only ever 4 previous versions (owner's rule)
 - There are exactly 4 backup branches, used as slots. **Never create a new backup branch.** Before a live push, overwrite the slot holding the oldest version: `git push origin <live commit>:refs/heads/<oldest slot>` (a normal fast-forward, no force needed), then update this table.
 - Sessions can't delete GitHub branches (403), which is why slots are reused. backup-v1 to backup-v7 are leftovers the owner is deleting on GitHub; don't use them.
