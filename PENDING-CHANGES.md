@@ -17,3 +17,6 @@ Both are 1.0. Everything below goes live once it's tested.
 - 🔑 Buying a truck? Choose how it gets home: drive it, load it on your hauler, or have the dealer deliver it by morning.
 - 🪝 Tow trucks: a light and a heavy wrecker from every brand. Drive up to one of your trucks, press Tow, and unhook it at your shop. Or call the tow service from the Fleet page.
 - Fixed the "undefined" in the pop-up when you reach some new places.
+- 🛢️ Liquid tankers for the diesel rigs, in 5 sizes from 1,500 to 5,500 gallons. Fill the compartments with spray mix or de-icer, park, grab the hose and pump it into any truck's tanks.
+- 🔩 Real hitches: rigs have a fifth-wheel plate, and the big carriers and tankers lock in with a kingpin. Every trailer now has its own weight, tires and brakes, so it swings on the pin, pushes you when you brake, and can jackknife. Half-full tankers slosh.
+- 🟨 Long parking bays for rigs and haulers at every shop you own.

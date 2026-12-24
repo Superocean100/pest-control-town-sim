@@ -15,7 +15,7 @@ function rigModel(k,col){var t=TRUCKS[k],M=t.m,g=new T.Group(),L=M.L,W=M.W,hv=M.
  P2(W*(hv?.93:.97),.16,M.cab+.02,0,y0+.36,ck);if(hv)for(i=-2;i<3;i++)B(.12,.07,.12,0xffa020,i*.36,y0+ch+.03,ck+M.cab/2-.15);
  var bk=ck-M.cab/2;if(M.slp){P(W*.94,2.1,M.slp,0,y0+1.05,bk-M.slp/2);[-1,1].forEach(function(q){B(.05,.35,.5,GL,q*(W*.47+.01),y0+1.35,bk-M.slp/2)});P2(W*.95,.16,M.slp,0,y0+.36,bk-M.slp/2);bk-=M.slp}
  if(hv)[-1,1].forEach(function(q){cyl(.09,2.3,CH,q*(W*.42),y0+1.3,bk-.12,g);cyl(.3,1.15,CH,q*(W/2-.32),r+.12,ck-.1,g,"z")});
- if(M.b==="semi"){B(1.1,.12,1.3,0x3a3a3a,0,r+.42,-L/2+1.5);B(W*.9,.05,.9,0x9aa0a4,0,r+.36,bk-.7);[-1,1].forEach(function(q){B(.5,.05,2.4,BK,q*(W/2-.3),r*2+.06,-L/2+1.55);B(.16,.14,.05,0xc0262a,q*.5,r+.25,-L/2-.02)})}
+ if(M.b==="semi"){fifthWheel(g,-L/2+1.575,r);B(.5,.14,.3,0x2a2a2a,0,r+.12,-L/2-.12);B(W*.9,.05,.9,0x9aa0a4,0,r+.36,bk-.7);[-1,1].forEach(function(q){B(.5,.05,2.4,BK,q*(W/2-.3),r*2+.06,-L/2+1.55);B(.16,.14,.05,0xc0262a,q*.5,r+.25,-L/2-.02)})}
  else{var bl=bk+L/2,bz=(bk-L/2)/2,yb=r+.62;/* wrecker body: side lockers, boom, winch, light bar and a wheel lift */
   [-1,1].forEach(function(q){P(.5,.72,bl,q*(W/2-.25),yb+.1,bz);for(i=0;i<3;i++)B(.02,.5,.03,0x444444,q*(W/2+.005),yb+.1,bk-(i+1)*bl/4);B(.14,.14,.05,0xc0262a,q*(W/2-.15),yb+.1,-L/2-.01)});B(W-1,.1,bl,0x6a6e74,0,yb,bz);
   var bm=B(.34,.34,bl*1.02,0xf2a900,0,yb+.95,bz-.25);bm.rotation.x=.2;B(.6,.7,.5,0x3a3a3a,0,yb+.4,bk-.5);cyl(.2,.7,0x7a7a7a,0,yb+.75,bk-.55,g,"x");B(.05,.9,.05,0x222222,0,yb+.75,-L/2-.38);B(W*.62,.14,.16,0xff9a20,0,y0+ch+.1,ck-.2);
@@ -32,14 +32,21 @@ function atOwn(x,z,r){var S=ownShops();for(var i=0;i<S.length;i++)if(Math.max(Ma
 function ownDist(x,z){return ownShops().reduce(function(m,s){return Math.min(m,Math.hypot(s.L.x-x,s.L.z-z))},1e9)}
 /* deck spots: z back from the hitch, height, tilt. Trucks are drawn a little smaller when a deck is short, like the rest of the town's scale */
 var DECK={1:{L:7.4,S:6.9,ax:4.6,p:[[-4.1,.72]]},2:{L:13,S:6.2,ax:8.6,p:[[-3.9,.78],[-10.1,.78]]},3:{L:17.4,S:5.6,ax:13,gn:1,p:[[-3.6,1.15],[-9.2,.8],[-14.8,.8]]},
- 4:{L:18,S:5.3,ax:13.2,up:1,p:[[-3.4,2.75,.05],[-5.2,.72],[-10.6,.72],[-16,.72]]},6:{L:17.6,S:5.4,ax:12.6,up:3,p:[[-3.4,2.95],[-8.9,2.95],[-14.5,2.95],[-3.6,.7],[-9.1,.7],[-14.6,.7]]},
- 8:{L:22.6,S:5.3,ax:16.6,up:4,p:[[-3.3,2.95],[-8.7,2.95],[-14.1,2.95],[-19.5,2.95],[-3.5,.7],[-8.9,.7],[-14.3,.7],[-19.7,.7]]}};
-function hitchZ(f){var M=TRUCKS[f.t].m,q=carT(f);return -M.L/2+(M.b==="semi"?1.4:q&&DECK[q.cars].gn?1:-.35)}
-var TLH=trailerLook;trailerLook=function(i){var f=CO.fleet[i],q=carT(f),g=FL[i];if(!q){if(g&&f&&f.trl&&TRUCKS[f.t].m.b==="semi")return TLH(i);return TLH(i)}if(!g)return;if(g.trlM){g.remove(g.trlM);g.trlM=null}
+ 4:{L:18,S:5.3,ax:13.2,up:1,p:[[-3.4,2.75,.05],[-5.2,.72],[-10.6,.72],[-16,.72]]},6:{L:18.6,S:5.4,ax:13.4,up:3,p:[[-3.4,2.95],[-8.9,2.95],[-14.5,2.95],[-4.7,.7],[-10.2,.7],[-15.7,.7]]},
+ 8:{L:23.6,S:5.3,ax:17.4,up:4,p:[[-3.3,2.95],[-8.7,2.95],[-14.1,2.95],[-19.5,2.95],[-4.6,.7],[-10,.7],[-15.4,.7],[-20.8,.7]]}};
+function semiT(f){var q=f&&f.trl&&TRAILERS[f.trl.t];return !!(q&&q.minc>=7)}
+/* where the trailer pivots, from the middle of the truck: the kingpin sits in the fifth wheel over the rear axles, a gooseneck ball
+   sits in the bed, everything else hooks up behind the bumper, and a towed truck hangs off the wheel lift */
+function hitchZ(f){var M=TRUCKS[f.t].m,q=carT(f);if(f.tow)return -M.L/2-.95;if(M.b==="semi"&&(semiT(f)||q&&DECK[q.cars].gn))return -M.L/2+1.575;return -M.L/2+(q&&DECK[q.cars].gn?1:-.35)}
+/* the truck half: a greased plate with ramps, a throat for the pin and locking jaws. The trailer half: the plate under the nose with a 2-inch kingpin (drawn a little thicker), and landing legs */
+function fifthWheel(g,z,r){var y=r+.44,BK=0x26282a,ST=0x8d9296;[-1,1].forEach(function(q){box(.12,.26,.5,0x3a3d40,q*.42,y-.16,z,g);box(.4,.09,.62,BK,q*.3,y,z-.12,g);var rp=box(.3,.07,.42,BK,q*.34,y-.05,z-.6,g);rp.rotation.x=-.28;box(.1,.1,.16,ST,q*.1,y,z-.02,g)});box(1,.09,.42,BK,0,y,z+.34,g);box(.5,.04,.05,0xc0262a,.62,y-.06,z+.1,g)}
+function coupler(t,W){var y=1.02;box(W*.5,.08,2,0x55595e,0,y+.06,-.35,t);cyl(.055,.2,0xd5d9dc,0,y-.06,0,t);cyl(.1,.05,0xd5d9dc,0,y-.15,0,t);
+ [-1,1].forEach(function(q){box(.16,.62,.16,0x3a3d40,q*.62,.86,-2.75,t);box(.09,.2,.09,0x9aa0a4,q*.62,.5,-2.75,t);box(.34,.05,.34,0x55595e,q*.62,.4,-2.75,t);box(.12,.12,.06,q>0?0xc0262a:0x2a5a9a,q*.3,y+.28,.62,t)});box(1.3,.08,.08,0x3a3d40,0,.95,-2.75,t)}
+var TLH=trailerLook;trailerLook=function(i){var f=CO.fleet[i],q=carT(f),g=FL[i];if(g)g.axl=null;if(!q){if(g&&f&&f.trl&&TRAILERS[f.trl.t].gal)return tankerLook(i);TLH(i);/* hang it on its hitch so it can turn */if(g&&g.trlM){var tm=g.trlM,pv=new T.Group(),z0=hitchZ(f);g.remove(tm);pv.position.z=z0;tm.position.z=-z0;pv.add(tm);g.add(pv);g.trlM=pv}return}if(!g)return;if(g.trlM){g.remove(g.trlM);g.trlM=null}
  var D=DECK[q.cars],t=new T.Group(),n=q.cars,W=2.45,FR=0x4a4e54,DK=0x6d7176,YL=0xf2a900,j;function B(w,h,d,c,x,y,z){return box(w,h,d,c,x,y,z,t)}
  function deck(z0,z1,y,c){var d=z0-z1,m=(z0+z1)/2;[-1,1].forEach(function(s){B(.62,.08,d,c||DK,s*.86,y-.05,m);B(.1,.2,d,FR,s*(W/2),y-.05,m)});for(var a=0;a<=d;a+=1.6)B(W,.08,.14,FR,0,y-.12,z0-a)}
  if(n<3){B(.14,.14,1.1,FR,0,.5,-.35);deck(-.8,-D.L,D.p[0][1])}
- else{var y1=D.up?.7:.8,neck=D.up?-1.2:-.6;B(.9,.16,2.4,FR,0,D.up?1.25:1.2,-.5);deck(D.up?-1:-.4,-D.L,D.up?.7:.8);if(!D.up)deck(-.4,-6,1.15);
+ else{if(D.up){coupler(t,W);[-1,1].forEach(function(s){B(.14,.5,.14,FR,s*(W/2-.25),.95,-1.75)})}else{B(.9,.16,1.6,FR,0,1.2,-.3);cyl(.08,.5,0x9aa0a4,0,1,0,t)}deck(D.up?-1.7:-.4,-D.L,D.up?.7:.8);if(!D.up)deck(-.4,-6,1.15);
   if(D.up){var ue=D.up===1?-6.2:-D.L+.2;deck(-.6,ue,D.p[0][1]);for(j=-.8;j>=ue-.1;j-=(-.8-ue)/Math.max(1,D.up))[-1,1].forEach(function(s){B(.13,2.35,.13,FR,s*(W/2),1.75,j)})}}
  [-1,1].forEach(function(s){for(j=0;j<(n>2?2:n);j++){cyl(.4,.26,0x1c1c1c,s*(W/2-.1),.4,-D.ax+(j-.5*(n>1?1:0))*.95,t,"x");cyl(.2,.28,0xb8b8b8,s*(W/2-.09),.4,-D.ax+(j-.5*(n>1?1:0))*.95,t,"x")}B(.16,.14,.05,0xc0262a,s*(W/2-.15),.62,-D.L-.02);var rp=B(.6,.07,1.7,YL,s*.86,.36,-D.L-.75);rp.rotation.x=-.42});
  t.position.z=hitchZ(f);g.add(t);g.trlM=t};
@@ -51,15 +58,16 @@ function loadWhy(f,k,trl){var q=carT(f);if(!q)return "That truck has no car haul
  if(t.rig||t.wreck)return "A "+(t.rig?"diesel rig":"tow truck")+" is too long for a car hauler. A heavy wrecker can tow it";if(trl)return "Its trailer has to come off first: trade it in or drive it home";
  if(n>=q.cars)return "The "+q.n+" is full ("+n+"/"+q.cars+")";if(carsLb(f)+lb>q.cap)return "Too heavy: that would be "+(carsLb(f)+lb).toLocaleString("en-US")+" lb on a "+q.cap.toLocaleString("en-US")+" lb trailer";
  if(q.minc2&&lb>4500&&towClass(f.t)<q.minc2)return "The "+TRUCKS[f.t].n+" can only pull a compact on this trailer. A full-size truck needs a "+TOWN_N[q.minc2]+" or bigger";return ""}
-function pullOK(k,tk){var q=TRAILERS[tk];return !q.cars||!TRUCKS[k].wreck&&towClass(k)>=q.minc}
+function pullOK(k,tk){var q=TRAILERS[tk];return !q.minc||!TRUCKS[k].wreck&&towClass(k)>=q.minc}
 /* 0 (nothing) to 1 (as much as this truck should pull) */
-function haulFrac(i){var f=CO.fleet[i];if(!f)return 0;var w=0;if(f.tow){var j=byUid(f.tow);if(j>=0)w=truckLb(CO.fleet[j].t)}var q=carT(f);if(q)w+=q.cars*1300+carsLb(f);if(!w)return 0;
+function haulFrac(i){var f=CO.fleet[i];if(!f)return 0;var w=0;if(f.tow){var j=byUid(f.tow);if(j>=0)w=truckLb(CO.fleet[j].t)}if(f.trl)w+=trlKg(f)*2.205;if(!w)return 0;
  var cap=[5000,12000,14000,19000,24000,32000,38000,95000][towClass(f.t)]*Math.min(1.25,Math.max(.8,(TRUCKS[f.t].kg||3000)/(towClass(f.t)>6?9000:TRUCKS[f.t].kg||3000)));return Math.min(1,w/cap)}
 var HAULF=0;
 
 /* ---------- loading and unloading ---------- */
-function setOn(ci,u){var c=CO.fleet[ci];c.on=u;delete c.left}
-function setOff(ci){var c=CO.fleet[ci],g=FL[ci];delete c.on;delete c.sd;if(g){g.visible=true;g.scale.set(1,1,1);g.rotation.set(0,c.h||0,0)}}
+function mpNow(){if(typeof MP!=="undefined"&&MP.on&&!coopGuest())MP.dirty=true}
+function setOn(ci,u){mpNow();var c=CO.fleet[ci];c.on=u;delete c.left}
+function setOff(ci){mpNow();var c=CO.fleet[ci],g=FL[ci];delete c.on;delete c.sd;if(g){g.visible=true;g.scale.set(1,1,1);g.rotation.set(0,c.h||0,0)}}
 function carLoad(ci,hi){var c=CO.fleet[ci],f=CO.fleet[hi];if(!c||!f||c.on!=null||ci===hi)return;truckUid(c);truckUid(f);var w=loadWhy(f,c.t,c.trl);if(w){toast("🛻 "+w+".");SFX.play("buzz");return}
  f.trl.cars=f.trl.cars||[];f.trl.cars.push(c.uid);setOn(ci,f.uid);SFX.play("drop");haptic("success");toast("🛻 "+TRUCKS[c.t].n+" loaded and strapped down ("+f.trl.cars.length+"/"+carT(f).cars+", "+carsLb(f).toLocaleString("en-US")+" lb)");logEv("car load "+c.t);save()}
 function carUnload(hi){var f=CO.fleet[hi];if(!f||!f.trl||!f.trl.cars||!f.trl.cars.length)return;var s=atOwn(f.x,f.z);if(!s){toast("🏢 Unload at one of your own shops");return}
@@ -74,7 +82,7 @@ function unloadNear(){var me=pl.position;for(var i=0;i<CO.fleet.length;i++){var 
 
 /* ---------- towing ---------- */
 function towWhy(w,k){var lim=TRUCKS[w.t].wreck,lb=truckLb(k);return lb>lim?"Too heavy for this wrecker: "+lb.toLocaleString("en-US")+" lb, and it tows "+lim.toLocaleString("en-US")+" lb":""}
-function towHook(ci,wi){var c=CO.fleet[ci],w=CO.fleet[wi];if(!c||!w||ci===wi||c.on!=null||w.tow||!TRUCKS[w.t].wreck)return;truckUid(c);truckUid(w);var y=towWhy(w,c.t);if(!y&&carT(c)&&(c.trl.cars||[]).length)y="Unload its car hauler first";if(y){toast("🪝 "+y+".");SFX.play("buzz");return}
+function towHook(ci,wi){var c=CO.fleet[ci],w=CO.fleet[wi];if(!c||!w||ci===wi||c.on!=null||w.tow||!TRUCKS[w.t].wreck)return;truckUid(c);truckUid(w);var y=towWhy(w,c.t);if(!y&&carT(c)&&(c.trl.cars||[]).length)y="Unload its car hauler first";if(!y&&semiT(c))y="It can't be towed with a semi-trailer on. The tow service on the Fleet page can bring both";if(y){toast("🪝 "+y+".");SFX.play("buzz");return}
  w.tow=c.uid;setOn(ci,w.uid);SFX.play("drop");haptic("success");toast("🪝 "+TRUCKS[c.t].n+" hooked up. Tow it to one of your shops and unhook it there.");logEv("tow "+c.t);save()}
 function towDrop(wi){var w=CO.fleet[wi];if(!w||!w.tow)return;var s=atOwn(w.x,w.z),i=byUid(w.tow);if(!s){toast("🏢 Unhook at one of your own shops");return}w.tow=null;if(i>=0){setOff(i);ydPark(i,w.x,w.z,s.id);toast("🅿️ "+TRUCKS[CO.fleet[i].t].n+" unhooked and parked"+(CO.fleet[i].prob?". Fix it here, or have the mechanic do it":""))}SFX.play("drop");save()}
 function towNear(){if(drv<0||Math.abs(tv)>2)return -1;var w=CO.fleet[drv];if(!TRUCKS[w.t].wreck||w.tow||w.trl)return -1;var home=!!atOwn(w.x,w.z),b=-1,bd=99;CO.fleet.forEach(function(f,i){if(i===drv||f.on!=null||MP.on&&peerDriving(i)||home&&!f.prob)return;var d=Math.hypot(f.x-w.x,f.z-w.z)-TRUCKS[f.t].m.L/2-TRUCKS[w.t].m.L/2;if(d<4&&d<bd){bd=d;b=i}});return b}
@@ -91,7 +99,7 @@ var ACTH0=act;act=function(){var c=mode==="play"?actCtx():null;if(!c||typeof c!=
  if(c.cld!=null){var me=drv;stepOut();window.carLoad(me,c.cld);return}return ACTH0()};
 /* a truck on a hauler, on a hook or out for delivery can't be driven, worked or loaded */
 function offBoard(fn,also){return function(r){var F=CO.fleet,h=[],i,o;for(i=0;i<F.length;i++)if(F[i].on!=null||also&&also(F[i])){h.push([i,F[i].x,F[i].z]);F[i].x=1e7;F[i].z=1e7}try{o=fn.apply(this,arguments)}finally{h.forEach(function(q){F[q[0]].x=q[1];F[q[0]].z=q[2]})}return o}}
-nearestTruck=offBoard(nearestTruck);truckFor=offBoard(truckFor,function(f){return haulOnly(f)&&!(f.trl&&!carT(f))||!!carT(f)});
+nearestTruck=offBoard(nearestTruck);truckFor=offBoard(truckFor,function(f){return haulOnly(f)&&(!f.trl||semiT(f))||!!carT(f)});
 var BLB=bedLbs;bedLbs=function(f){return haulOnly(f)?0:BLB(f)};
 var TPH=techPairs;techPairs=function(){var F=CO.fleet,h=[];F.forEach(function(f){if((f.on!=null||haulOnly(f)||carT(f)&&(f.trl.cars||[]).length)&&!f.prob){f.prob="_";h.push(f)}});try{return TPH()}finally{h.forEach(function(f){f.prob=null})}};
 var TLB=truckLabel;truckLabel=function(f,i){return TLB(f,i)+(shipping(f)?" (arriving tomorrow)":f.on!=null?" (being hauled)":haulOnly(f)?" (hauling only)":"")};
@@ -104,9 +112,9 @@ function haulTick(){if(!CO||!CO.fleet)return;HAULF=drv>=0?haulFrac(drv):0;for(va
   if(shipping(f)){g.visible=false;g.hld=1;continue}
   if(f.on==null&&g.hld){g.hld=0;g.visible=true;g.scale.set(1,1,1);g.rotation.set(0,f.h||0,0);g.position.set(f.x,gYat(f.x,f.z),f.z);g.axl=null}
   if(f.on!=null&&byUid(f.on)<0){setOff(i);continue}
-  var q=carT(f);if(q&&g.trlM&&f.on==null){var D=DECK[q.cars],H=hitchYaw(g,f,D.ax);g.trlM.rotation.y=H.r;
+  var q=carT(f);if(g.trlM&&f.trl&&f.on==null&&!f.tow){var H=trlYaw(i,g,f);g.trlM.rotation.y=H.r;}if(q&&g.trlM&&f.on==null){var D=DECK[q.cars];
    (f.trl.cars||[]).forEach(function(u,n){var j=byUid(u),c=FL[j],P=D.p[n];if(!c||!P)return;var M=TRUCKS[CO.fleet[j].t].m,s=Math.min(1,(D.S-.35)/M.L,D.up?1.95/M.H:1);place(j,c,H,P[0],g.position.y+P[1],P[2]||0,s)})}
-  if(f.tow){var j=byUid(f.tow);if(j<0)f.tow=null;else if(FL[j]){var L=TRUCKS[CO.fleet[j].t].m.L,sv=hitchZ,hz=-TRUCKS[f.t].m.L/2-.95;hitchZ=function(){return hz};var K=hitchYaw(g,f,L*.8);hitchZ=sv;place(j,FL[j],K,-L/2,g.position.y+L*.062,-.125,1)}}}
+  if(f.tow){var j=byUid(f.tow);if(j<0)f.tow=null;else if(FL[j]){var L=TRUCKS[CO.fleet[j].t].m.L,K=trlYaw(i,g,f);place(j,FL[j],K,-L/2,g.position.y+L*.062,-.125,1)}}}
  function place(j,c,H,dz,y,p,s){var x=H.x+Math.sin(H.y)*dz,z=H.z+Math.cos(H.y)*dz,F=CO.fleet[j];c.visible=true;c.hld=1;c.position.set(x,y,z);c.rotation.order="YXZ";c.rotation.set(p,H.y,0);c.scale.set(s,s,s);F.x=x;F.z=z;F.h=H.y}}
 document.addEventListener("DOMContentLoaded",function(){var CUH=camUpd;camUpd=function(){try{haulTick()}catch(e){}return CUH.apply(this,arguments)}});
 
@@ -144,10 +152,10 @@ var BTH=buyTruck;buyTruck=function(k,how){if(!how)return haulOnly({t:k})&&hostOn
  save();if(!MP.exec)menu(s?s.n:"Fleet")};
 /* the dealer's own page: the price opens the choice, rigs and wreckers say what they do */
 var DLH=dealerHtml;dealerHtml=function(br){var h=DLH(br).replace(/buyTruck\('(\w+)'\)/g,"truckAsk('$1')");for(var k in TRUCKS){var t=TRUCKS[k];if(!t.rig&&!t.wreck)continue;h=h.split("<b>"+t.e+" "+t.n+"</b>").join("<b>"+t.e+" "+t.n+"</b><br><i class='hl'>"+(t.rig?"Hauling only: no tanks, jobs or techs":"Tows up to "+t.wreck.toLocaleString("en-US")+" lb")+"</i>")}
- for(k in TRAILERS){var q=TRAILERS[k];if(q.cars)h=h.split(q.n+": "+q.d).join(q.n+": "+q.d+" Holds "+q.cars+" · up to "+q.cap.toLocaleString("en-US")+" lb. <b>"+pullsWith(k)+".</b>")}return h};
-var BTRH=buyTrailer;buyTrailer=function(i,k){var f=CO.fleet[i],q=TRAILERS[k];if(!f||!q)return;if(q.cars&&hostOnlyBuy()){toast("👑 Only the host can buy rigs, haulers and tow trucks");return}
+ for(k in TRAILERS){var q=TRAILERS[k];if(q.gal)h=h.split(q.n+": "+q.d).join(q.n+": "+q.d+" <b>"+pullsWith(k)+".</b>");if(q.cars)h=h.split(q.n+": "+q.d).join(q.n+": "+q.d+" Holds "+q.cars+" · up to "+q.cap.toLocaleString("en-US")+" lb. <b>"+pullsWith(k)+".</b>")}return h};
+var BTRH=buyTrailer;buyTrailer=function(i,k){var f=CO.fleet[i],q=TRAILERS[k];if(!f||!q)return;if((q.cars||q.gal)&&hostOnlyBuy()){toast("👑 Only the host can buy rigs, haulers and tow trucks");return}
  if(f.on!=null)return buyNo("That truck is being hauled or delivered right now.");if(TRUCKS[f.t].wreck)return buyNo("🪝 Tow trucks don't pull trailers.");if(f.trl&&(f.trl.cars||[]).length)return buyNo("🛻 Unload the trucks from the old hauler first.");
- if(!pullOK(f.t,k))return buyNo("🛻 The "+TRUCKS[f.t].n+" can't pull that. "+pullsWith(k)+".");BTRH(i,k);if(q.cars&&f.trl&&f.trl.t===k){f.trl.cars=f.trl.cars||[];save()}};
+ if(f.trl&&tnkGal(f)>=1)return buyNo("🛢️ Pump out or drain the old tanker first.");if(!pullOK(f.t,k))return buyNo("🛻 The "+TRUCKS[f.t].n+" can't pull that. "+pullsWith(k)+".");BTRH(i,k);if(q.gal&&f.trl&&f.trl.t===k){f.trl.tk=f.trl.tk||[];while(f.trl.tk.length<q.cmp)f.trl.tk.push({k:null,g:0});save()}if(q.cars&&f.trl&&f.trl.t===k){f.trl.cars=f.trl.cars||[];save()}};
 var SLTH=sellTruck;sellTruck=function(i){var f=CO.fleet[i],w="";if(f){if(f.on!=null)w=shipping(f)?"It's still on its way to you":"It's being hauled right now: unload it first";else if(f.tow)w="Unhook the truck it's towing first";else if(f.trl&&(f.trl.cars||[]).length)w="Unload its car hauler first"}if(w){toast("🚚 "+w);SFX.play("buzz");return}return SLTH(i)};
 
 /* ---------- overnight ---------- */

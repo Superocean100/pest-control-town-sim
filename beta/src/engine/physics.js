@@ -9,7 +9,7 @@ var PHIT=0,PHITB=null,DRS=0,DRT=0,DRC=0,DRMAX=0,DRSURF=1,SKT=0;
 function physOn(){return typeof planck!=="undefined"}
 function physInit(){if(PW||!physOn())return;PV=planck.Vec2;PW=new planck.World({gravity:PV(0,0)});
  PW.on("post-solve",function(c,imp){var a=c.getFixtureA().getBody(),b=c.getFixtureB().getBody(),n=imp.normalImpulses[0]||0;
-  if(a===TB||b===TB){PHIT+=n;PHITB=a===TB?b:a}
+  if(a===TB||b===TB){PHIT+=n;PHITB=a===TB?b:a}else if(TRB&&(a===TRB||b===TRB))PHIT+=n*.3;
   [a,b].forEach(function(o){var u=o.getUserData();if(u&&u.car&&n>1400*1.5)u.q.knock=Math.max(u.q.knock||0,n)})})}
 
 /* bigger trucks have the bigger engines: top speed goes up with size and price; brands keep a small edge */
@@ -24,7 +24,7 @@ function physTruck(i){physInit();var f=CO.fleet[i],key=i+":"+f.t;if(TB&&TBK===ke
  var M=TRUCKS[f.t].m,m=truckMass(i);TB=PW.createBody({type:"dynamic",position:PV(f.x,f.z),angle:-f.h,linearDamping:.02,angularDamping:.6,bullet:true});
  TB.createFixture(planck.Box(M.W/2,M.L/2),{density:1,friction:.35,restitution:.12,filterCategoryBits:1,filterMaskBits:0xffff});TB.setMassData({mass:m,center:PV(0,0),I:m*(M.L*M.L+M.W*M.W)/12});
  TB.setLinearVelocity(PV(Math.sin(f.h)*tv,Math.cos(f.h)*tv));TBI=i;TBK=key;TB.mk=m;LV=0;STEER=0;return TB}
-function physDrop(){if(TB&&PW)PW.destroyBody(TB);TB=null;TBI=-1;TBK="";LV=0;DRS=0;drHud(0)}
+function physDrop(){trlDrop();if(TB&&PW)PW.destroyBody(TB);TB=null;TBI=-1;TBK="";LV=0;DRS=0;drHud(0)}
 
 /* solid things near the truck: the same boxes the game already uses for walls, trees and props */
 function physStatics(x,z){if(typeof clSync==="function")clSync();if(PCLA!==CL){for(var k in PHSC)PW.destroyBody(PHSC[k].b);PHSC={};PCLA=CL}
@@ -35,6 +35,7 @@ function physStatics(x,z){if(typeof clSync==="function")clSync();if(PCLA!==CL){f
  if(OPT.parkSolid&&CO&&CO.fleet)CO.fleet.forEach(function(q,j){if(j===drv||q.on!=null||typeof RIDE!=="undefined"&&j===RIDE)return;if(Math.abs(q.x-x)>60||Math.abs(q.z-z)>60)return;var key="f"+j,M=TRUCKS[q.t].m,e=PHSC[key];
   if(e&&(Math.abs(e.x-q.x)>.05||Math.abs(e.z-q.z)>.05||e.h!==q.h||e.t!==q.t)){PW.destroyBody(e.b);e=null;delete PHSC[key]}
   if(e){e.s=PST;return}var bd=PW.createBody({position:PV(q.x,q.z),angle:-q.h});bd.createFixture(planck.Box(M.W/2,M.L/2),{friction:.4,restitution:.1,filterCategoryBits:2,filterMaskBits:0xffff});PHSC[key]={b:bd,s:PST,x:q.x,z:q.z,h:q.h,t:q.t}});
+ trlStatics(x,z);
  for(var k in PHSC){if(PHSC[k].s!==PST){PW.destroyBody(PHSC[k].b);delete PHSC[k]}}}
 function physAssist(){var a=OPT.assist||"auto";return a==="on"||(a==="auto"&&OPT.drive==="easy")}
 /* hills: gravity pulls you down a slope (slower up, faster down, longer stops downhill) */
@@ -53,12 +54,12 @@ function tireStep(h,f,thr,st,max){var M=TRUCKS[f.t].m,m=TB.mk,a=M.L*.33,mu=tireM
  var tgtS=st*.6/(1+sp/(OPT&&OPT.drive==="easy"?24:15));STEER+=(tgtS-STEER)*Math.min(1,9*h);
  var cs=Math.cos(STEER),sn=Math.sin(STEER),fd=PV(fw.x*cs-fw.y*sn,fw.x*sn+fw.y*cs),fl=PV(fd.y,-fd.x);
  /* engine and brakes: the stick or lever sets the speed you want; the truck gets there as fast as its weight and grip allow */
- var Fe=0,Fb=0,pw=(1-.25*Math.min(1,(m-2500)/9000))*(1-.45*HAULF);max*=1-.22*HAULF;
+ var Fe=0,Fb=0,pw=(1-.25*Math.min(1,(m-2500)/9000))*(TRB?(TRUCKS[f.t].rig?1.5:1):1-.45*HAULF),bk=0;max*=1-.22*HAULF;
  if(Math.abs(thr)<.08){Fb=sp>.2?m*(sp>3?1.3:3):0}
  else{var tgt=thr>0?Math.pow(thr,1.6)*max:-Math.pow(-thr,1.6)*6,brk=(vF>.6&&thr<0)||(vF<-.6&&thr>0);
-  if(brk)Fb=m*14*(1-.4*HAULF);else{var err=tgt-vF;if(err*Math.sign(tgt||1)>0)Fe=Math.sign(err)*Math.min(Math.abs(err)*m*3,m*(tgt<0?5:8.5*pw));else Fb=Math.min(Math.abs(err)*m*2,m*5)}}
+  if(brk){bk=1;Fb=m*14*(TRB?1:1-.4*HAULF)}else{var err=tgt-vF;if(err*Math.sign(tgt||1)>0)Fe=Math.sign(err)*Math.min(Math.abs(err)*m*3,m*(tgt<0?5:8.5*pw));else Fb=Math.min(Math.abs(err)*m*2,m*5)}}
  /* rear tires: drive force plus whatever grip is left for cornering (friction circle); the handbrake locks them */
- var mr=mu*N,mf=mu*N,Flr=Fe,Flf=0;if(Fb){var bs=-Math.sign(vF)*Fb;Flr+=bs*.45;Flf=bs*.55}
+ var mr=mu*(N+TNG),mf=mu*N,Flr=Fe,Flf=0;if(Fb){var bs=-Math.sign(vF)*Fb;Flr+=bs*.45;Flf=bs*.55}
  if(HB){Flr=Fe*(1-.4*HBA)-Math.sign(vF)*Math.min(mr*.22*HBA,Math.abs(vF)*m*2);if(HBA>.5)Flf=0}
  /* assists: anti-lock brakes and traction control keep some grip for steering */
  if(physAssist()&&!HB){var cap=.72;Flr=Math.max(-mr*cap,Math.min(mr*cap,Flr));Flf=Math.max(-mf*cap,Math.min(mf*cap,Flf))}
@@ -69,18 +70,19 @@ function tireStep(h,f,thr,st,max){var M=TRUCKS[f.t].m,m=TB.mk,a=M.L*.33,mu=tireM
  nf=Math.max(-Lf,Math.min(Lf,nf));nr=Math.max(-Lr,Math.min(Lr,nr));
  TB.applyForce(PV(fl.x*nf+fd.x*Flf,fl.y*nf+fd.y*Flf),pf,true);TB.applyForce(PV(rt.x*nr+fw.x*Flr,rt.y*nr+fw.y*Flr),pr,true);
  TB.applyForceToCenter(PV(-fw.x*vF*sp*m*.0016,-fw.y*vF*sp*m*.0016),true);
- return {slipR:slipR&&sp>4,vF:vF,vL:v.x*rt.x+v.y*rt.y,pr:pr,rt:rt}}
+ return {bk:Math.max(bk,HB?HBA*.6:0),slipR:slipR&&sp>4,vF:vF,vL:v.x*rt.x+v.y*rt.y,pr:pr,rt:rt}}
 
 /* called every frame while you drive; returns where the truck is now */
 function physDrive(dt,f,thr,st,max){var b=physTruck(drv),pos=b.getPosition();
  /* something else moved the truck (a hill that's too steep, snow, a teleport): follow it */
- var ex=Math.hypot(pos.x-f.x,pos.y-f.z);if(ex>.05||Math.abs(Math.atan2(Math.sin(-b.getAngle()-f.h),Math.cos(-b.getAngle()-f.h)))>.02){b.setTransform(PV(f.x,f.z),-f.h);if(ex>3||tv===0)b.setLinearVelocity(PV(0,0))}
- if(TVL&&Math.abs(tv)<Math.abs(TVL)-.3){var k=Math.abs(tv)/Math.max(.01,Math.abs(TVL)),lv=b.getLinearVelocity();b.setLinearVelocity(PV(lv.x*k,lv.y*k))}
+ var ex=Math.hypot(pos.x-f.x,pos.y-f.z);if(ex>.05||Math.abs(Math.atan2(Math.sin(-b.getAngle()-f.h),Math.cos(-b.getAngle()-f.h)))>.02){b.setTransform(PV(f.x,f.z),-f.h);if(ex>3||tv===0)b.setLinearVelocity(PV(0,0));trlFollow(ex)}
+ trlBody(f);
+ if(TVL&&Math.abs(tv)<Math.abs(TVL)-.3){var k=Math.abs(tv)/Math.max(.01,Math.abs(TVL)),lv=b.getLinearVelocity();b.setLinearVelocity(PV(lv.x*k,lv.y*k));trlSlow(k)}
  hbTick(dt);HB=HBA>.02;DRSURF=typeof trackGrip==="function"?trackGrip(f.x,f.z):1;
  physStatics(f.x,f.z);
  var n=Math.min(5,Math.max(1,Math.ceil(dt*60))),h=dt/n,r;PHIT=0;PHITB=null;
- for(var i=0;i<n;i++){trafficPhys(h,f.x,f.z);r=tireStep(h,f,thr,st,max);physHill(f);physSlosh(h,f);PW.step(h,8,3)}
- pos=b.getPosition();var vv=b.getLinearVelocity(),fw=b.getWorldVector(PV(0,1));tv=vv.x*fw.x+vv.y*fw.y;LV=vv.x*fw.y-vv.y*fw.x;tv=Math.max(-7,tv);TVL=tv;
+ for(var i=0;i<n;i++){trafficPhys(h,f.x,f.z);r=tireStep(h,f,thr,st,max);physHill(f);physSlosh(h,f);trlStep(h,f,r);PW.step(h,TRB?14:8,TRB?8:3)}
+ trlAfter();pos=b.getPosition();var vv=b.getLinearVelocity(),fw=b.getWorldVector(PV(0,1));tv=vv.x*fw.x+vv.y*fw.y;LV=vv.x*fw.y-vv.y*fw.x;tv=Math.max(-7,tv);TVL=tv;
  f.h=-b.getAngle();
  /* a crash: how hard you hit decides the damage */
  var dv=PHIT/b.mk;if(dv>3.5){haptic(dv>7?"medium":"light");f.cond=Math.max(0,f.cond-Math.min(6,dv*.25));SFX.play("thunk");if(dv>7)SFX.play("pop");if(typeof feelShake==="function")feelShake(Math.min(.7,dv*.06));if(typeof spillCheck==="function")spillCheck(drv,dv*2);if(DRS>0){toast("💥 Drift lost");DRS=0;DRT=0}}

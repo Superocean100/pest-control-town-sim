@@ -30,5 +30,8 @@ TRAILERS.car3={n:"Longneck 3-car gooseneck",e:"🛻",price:19500,lvl:40,lbs:0,mo
 TRAILERS.car4={n:"Skyline 4-car carrier",e:"🚚",price:36000,lvl:49,lbs:0,mow:0,cars:4,cap:46000,minc:7,d:"Car carrier for four trucks."};
 TRAILERS.car6={n:"Skyline 6-car two-deck carrier",e:"🚚",price:54000,lvl:53,lbs:0,mow:0,cars:6,cap:68000,minc:7,d:"Two decks, six trucks."};
 TRAILERS.car8={n:"Skyline 8-car two-deck carrier",e:"🚚",price:74000,lvl:57,lbs:0,mow:0,cars:8,cap:90000,minc:7,d:"Two full decks, eight trucks."};
+/* liquid tankers, semi only. Water-based mix weighs about 8.5 lb a gallon, so 5,500 gal is about the most that stays under 80,000 lb on the road.
+   gal = capacity, cmp = compartments, len = metres from kingpin to bumper */
+[[1500,1,26000,48,7],[2500,2,34000,51,8.4],[3500,2,45000,54,9.8],[4500,3,59000,56,11.1],[5500,4,78000,59,12.6]].forEach(function(a,i){TRAILERS["tnk"+(i+1)]={n:"Silverline "+a[0].toLocaleString("en-US")+"-gal tanker",e:"🛢️",price:a[2],lvl:a[3],lbs:0,mow:0,gal:a[0],cmp:a[1],len:a[4],minc:7,d:"Hauls spray mix or liquid de-icer in "+a[1]+" compartment"+(a[1]>1?"s":"")+", with a pump and 30 m of hose."}});
 TRLK=Object.keys(TRAILERS);
-function pullsWith(k){var T0=TRAILERS[k];if(!T0.cars)return "";return T0.minc>=7?"Pulls with: diesel rigs only":T0.minc2?"Pulls with: a "+TOWN_N[T0.minc]+" or bigger for a compact, a "+TOWN_N[T0.minc2]+" or bigger for a full-size truck":"Pulls with: a "+TOWN_N[T0.minc]+" or bigger"}
+function pullsWith(k){var T0=TRAILERS[k];if(!T0.minc)return "";return T0.minc>=7?"Pulls with: diesel rigs only":T0.minc2?"Pulls with: a "+TOWN_N[T0.minc]+" or bigger for a compact, a "+TOWN_N[T0.minc2]+" or bigger for a full-size truck":"Pulls with: a "+TOWN_N[T0.minc]+" or bigger"}

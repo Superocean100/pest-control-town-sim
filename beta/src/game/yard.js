@@ -23,6 +23,7 @@ function ydPlan(s,ctx){var L=s.L,hw=s.fl[0]/2,hd=s.fl[1]/2,P=PROP[L.prop],yd=P?P
  STORES.forEach(function(q){if(!DLB[q.k])return;var K=q.L,f=K.f;own.push([K.x-10,K.z-(f>0?17:6),K.x+10,K.z+(f>0?6:17)]);if(K.lot)own.push([K.lot[0]-K.lot[2]-3,K.lot[1]-6,K.lot[0]+K.lot[2]+3,K.lot[1]+6])});
  if(!town)for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){var K=CHK[(Math.floor(L.x/CS)+i)+","+(Math.floor(L.z/CS)+j)];if(K&&K.rects)K.rects.forEach(function(q){if(!(L.x>q[0]&&L.x<q[2]&&L.z>q[1]&&L.z<q[3]))own.push(q)})}
  for(var id in CO.yd||{})if(id!==s.id)(CO.yd[id]||[]).forEach(function(q){own.push([q[0]-2,q[1]-4.8,q[0]+2,q[1]+4.8])});
+ for(id in CO.yb||{})(CO.yb[id]||[]).forEach(function(q){own.push(bayRect(q))});
  function free(x,z,a,b){a=a||YSW/2;b=b||YSL/2;var k;
   for(k=0;k<near.length;k++){var c=near[k],t=c[2]<.6&&c[3]<.6?.7:.1;if(Math.abs(x-c[0])<c[2]+a+t&&Math.abs(z-c[1])<c[3]+b+t)return false}
   for(k=0;k<own.length;k++){var q=own[k];if(x-a<q[2]&&x+a>q[0]&&z-b<q[3]&&z+b>q[1])return false}
