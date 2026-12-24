@@ -3,6 +3,9 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "📋 Tap any customer in New clients or Jobs to open their info sheet: customer and property, job description, and potential sales areas. Client pages have it too.",
+  "📞 New recurring customers tell you what they're calling about before you accept.",
+  "📱 Phones and tablets stay locked sideways, and the picture no longer flips upside down when you hold the phone the other way.",
   "☁️ Save and exit now syncs your company with your cloud save by itself. If the cloud holds a different save, you see both and pick which one to keep.",
   "🔄 If you open the game right as an update comes out, it reloads itself instead of breaking.",
   "💾 Your save is safer: changing the button layout from the title screen could replace your company with a blank one. That can't happen anymore.",

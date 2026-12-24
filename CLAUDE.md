@@ -23,10 +23,10 @@
 
 | Slot | Holds |
 |---|---|
-| backup-v8 | LB-1.0 before the text size and offline fix (2026-12-23, oldest, overwrite next) |
-| backup-v9 | LB-1.0 before the world seed fix (2026-12-23) |
+| backup-v8 | LB-1.0 before the job sheet and landscape lock (2026-12-24, newest) |
+| backup-v9 | LB-1.0 before the world seed fix (2026-12-23, oldest, overwrite next) |
 | backup-v10 | LB-1.0 before the save-wipe and Back button fixes (2026-12-24) |
-| backup-v11 | LB-1.0 before cloud sync on Save and exit (2026-12-24, newest) |
+| backup-v11 | LB-1.0 before cloud sync on Save and exit (2026-12-24) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).

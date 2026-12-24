@@ -77,7 +77,7 @@ var SETP={
   +tg("fp","First-person view","On: see through your own eyes, and from the driver's seat when you drive. Drag the screen to look around.")
   +tg("mmFollow","Minimap follows me","On: the minimap stays centred on you as you move. Off: it shows the whole town and stays still.")+(OPT.mmFollow?ch("mmSpan","Minimap zoom",[[100,"Close"],[160,"Medium"],[260,"Far"]]):"")
   +ch("rotDir","Phone held upright: turn the game",[[0,"↻ Right"],[1,"↺ Left"]])
-  +`<div class="m">📱 To stop the screen flipping while you play: open Control Center and turn on <b>Portrait Orientation Lock</b>. The game then always draws itself sideways. Pick the way that matches how you hold your phone.</div>`
+  +`<div class="m">📱 On phones the game always stays sideways. On iPhone, also turn on <b>Portrait Orientation Lock</b> in Control Center to stop the turning animation, then pick the way that matches how you hold your phone.</div>`
   +tg("fps","Show frame rate")+tg("clock24","24-hour clock")+`</div>`},
  Driving:function(){return `<div class="box"><h3>🚚 Driving</h3>`
   +ch("drive","Driving",[["real","Semi-realistic"],["easy","Easy grip"]])
@@ -174,7 +174,7 @@ function padTick(dt){var p=pads()[0];PADV=null;PADT=false;if(!p||OPT.ctl==="touc
  else if(mode==="menu"){if(down(12)||down(13))menuFocus(down(13)?1:-1);if(Math.abs(ly)>.2||Math.abs(ax(3))>.2)ui.scrollTop+=(ly+ax(3))*700*dt;
   if(down(0)&&document.activeElement&&ui.contains(document.activeElement)){document.activeElement.click();return}}
  ACTS.forEach(function(a){var b=padOf(a.id);if(b>=0&&a.id!=="treat"&&down(b))doAct(a.id)})}
-function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disabled]),input,textarea")),i=bs.indexOf(document.activeElement),b=bs[i<0?0:Math.max(0,Math.min(bs.length-1,i+d))];
+function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disabled]),input,textarea,.row.cli")),i=bs.indexOf(document.activeElement),b=bs[i<0?0:Math.max(0,Math.min(bs.length-1,i+d))];
  if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}}
 function padSeen(){if(!PADUSE){PADUSE=true;applyLay()}}
 addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch")toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
