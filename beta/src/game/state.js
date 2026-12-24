@@ -5,7 +5,10 @@ var DAY0=420,OPEN=480,DAY1=1320,WORKEND=1200;
 var SLOT=1;try{SLOT=Math.max(1,Math.min(3,+localStorage.getItem("pcs-slot")||1))}catch(e){}
 function slotKey(n){return n>1?"pcs6-"+n:"pcs6"}function soloKey(){return slotKey(SLOT)}
 var SAVEKEY=soloKey();
-function slotInfo(n){try{var s=JSON.parse(localStorage.getItem(slotKey(n)));if(s&&s.v>=3)return {town:s.town||"",day:s.day,money:s.money,lvl:s.lvl,gen:s.gen}}catch(e){}return null}
+/* a save that is missing the basics would crash on Continue: set it aside (kept under "<key>-damaged", nothing is deleted) and treat the slot as empty */
+function saveOK(s,key){if(!s||!(s.v>=3))return false;var ok=isFinite(s.day)&&isFinite(s.money)&&isFinite(s.seed)&&Array.isArray(s.cust)&&Array.isArray(s.fleet)&&s.fleet.length>0;
+ if(!ok&&key){try{var dk=key+"-damaged";if(localStorage.getItem(dk))dk+="-"+Date.now();localStorage.setItem(dk,localStorage.getItem(key));localStorage.removeItem(key)}catch(e){}logEv("damaged save set aside: "+key)}return ok}
+function slotInfo(n){try{var s=JSON.parse(localStorage.getItem(slotKey(n)));if(s&&s.v>=3&&saveOK(s,slotKey(n)))return {town:s.town||"",day:s.day,money:s.money,lvl:s.lvl,gen:s.gen}}catch(e){}return null}
 function useSlot(n){SLOT=n;try{localStorage.setItem("pcs-slot",n)}catch(e){}SAVEKEY=soloKey();BOOT=loadSave()}
 function slotPlay(n){useSlot(n);if(BOOT)cont();else setup()}
 function slotNew(n){if(slotInfo(n)&&!confirm("Start a new world in slot "+n+"? The company saved there will be replaced."))return;useSlot(n);BOOT=null;setup()}
@@ -65,7 +68,7 @@ function fresh(seed){
  CO._nl=2;genLeads();CO.leads=CO.leads.filter(function(l){return !first.some(function(c){return c.lot===l.lot})}).slice(0,2);CO.calls=first;genCands();genGoals();genDeals()}
 var COLIVE=false;/* a company is loaded (set in begin) */
 function save(){if(!CO||!COLIVE||mode==="title")return;if(typeof MP!=="undefined"&&(MP.exec||coopGuest()))return;try{CO.pp=[pl.position.x,pl.position.z];localStorage.setItem(SAVEKEY,JSON.stringify(CO))}catch(e){logEv("save fail "+e.message)}}
-function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVEKEY));if(s&&s.v>=3)return migrate(s)}catch(e){logEv("load fail "+e.message)}return null}
+function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVEKEY));if(s&&s.v>=3&&saveOK(s,SAVEKEY))return migrate(s)}catch(e){logEv("load fail "+e.message)}return null}
 /* Export / import: the save as a text code you can keep in Notes or send to yourself */
 function exportCode(){save();var j=localStorage.getItem(SAVEKEY)||"";return "PCS4:"+btoa(unescape(encodeURIComponent(j)))}
 function importCode(txt){try{txt=(txt||"").trim();if(!/^PCS\d:/.test(txt))throw 0;var j=decodeURIComponent(escape(atob(txt.slice(5)))),o=JSON.parse(j);if(!o||!(o.v>=3))throw 0;

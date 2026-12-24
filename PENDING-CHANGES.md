@@ -1,3 +1,3 @@
 # Changes in beta waiting for the live beta
 
-Nothing. Beta and live are the same 1.0 build.
+- Bug hunt fixes: co-op Accept/Sign/Hire picks, silent disconnects, invisible players after reconnecting, techs wasting product, damaged saves, Map and dealer pages on computers.
