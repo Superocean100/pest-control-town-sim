@@ -17,22 +17,23 @@ var UNLK={};
  var LL={pest:1,snow:1,mow:2,lawn:4,termite:6,rock:8,rodent:11,tree:14,bird:17,veg:20,outdoor:23,wild:27,bedbug:32};
  for(var k in LL)if(LIC[k])set(LIC[k],LL[k]);LIC.termite.cost=300;
  /* products: per license, cheap and simple ones first */
- var LAST={pest:58,snow:44,mow:58,lawn:57,termite:46,rock:54,rodent:56,tree:53,bird:51,veg:55,outdoor:56,wild:49,bedbug:57},FIRST={pest:6,snow:5,lawn:6,wild:2,bedbug:2};
+ var LAST={pest:58,snow:44,mow:34,lawn:57,termite:46,rock:54,rodent:56,tree:53,bird:51,veg:55,outdoor:56,wild:49,bedbug:57},FIRST={pest:6,snow:5,lawn:6,wild:2,bedbug:2};
  for(k in LL)spread(vals(PRs).filter(function(p){return p.lic===k}).sort(byPrice(function(p){return p.jug})),LL[k],LAST[k],FIRST[k]||3);
  /* pests and tasks: easy ones first. Each one opens with at least one product you can buy at that level */
  var PL={ant:1,spider:1,barrier:1,cricket:1,earwig:1,centipede:1,roach:2,wasp:3,millipede:4,silverfish:6,fruitfly:8,fly:10,flea:12,amroach:14,yellowjacket:16,drainfly:19,pantry:22,stinkbug:25,boxelder:28,scorpion:31,carpant:35,carpbee:40,hornet:46,
   termite:6,trench:6,drywood:13,powderpost:30,mouse:11,rodstn:11,rodent:12,ratburrow:18,vole:24,mole:30,gopher:38,mosquito:23,tick:23,fireant:26,chigger:33,
   dandelion:4,crabgrass:4,lawnpre:4,feed:4,clover:4,thin:5,spurge:7,chickweed:9,aerate:10,overseed:10,plantain:12,grubs:14,henbit:15,moss:17,violet:18,chinch:20,poa:21,brownpatch:23,nutsedge:24,foxtail:27,dollarspot:29,armyworm:32,webworm:35,rust:37,billbug:42,fairyring:47,
   bedweed:8,rockpre:8,mulchweed:8,bedgrass:10,thistle:16,ivy:22,vines:29,bermuda:36,bed:32,squirrel:27,opossum:27,raccoon:29,skunk:33,armadillo:39,bat:45,pigeon:17,sparrow:17,starling:21,goose:28,woodpecker:37,
-  mow:2,leaves:2,trim:2,blow:3,edge:4,hedge:14,cclean:14,bagworm:14,aphid:15,tentcat:19,craise:20,leafspot:22,cthin:25,jbeetle:26,mildew:30,creduce:34,scale:36,chlorosis:41,borer:48,
+  mulch:2,mow:2,leaves:2,trim:2,blow:3,edge:4,hedge:14,cclean:14,bagworm:14,aphid:15,tentcat:19,craise:20,leafspot:22,cthin:25,jbeetle:26,mildew:30,creduce:34,scale:36,chlorosis:41,borer:48,
   bareground:20,gravelweed:20,fenceweed:25,crackweed:31,plow:1,deice:1,walk:1,steps:1};
+ for(k in LVL2)PL[k]=LVL2[k];
  Object.keys(PE).sort(function(a,b){return (PL[a]||1)-(PL[b]||1)}).forEach(function(p){var P=PE[p],t=PL[p]||LL[P.svc]||1,ks=Object.keys(P.ok||{}).filter(function(q){return PRs[q]});P.gf=1;
   if(!P.task&&ks.length&&!ks.some(function(q){return PRs[q].lvl<=t&&LL[PRs[q].lic]<=t})){var own=ks.filter(function(q){return LL[PRs[q].lic]<=t}).sort(function(a,b){return PRs[a].lvl-PRs[b].lvl})[0];
    if(own)set(PRs[own],t);else t=Math.min.apply(null,ks.map(function(q){return PRs[q].lvl}))}
   set(P,t)});
  vals(PRs).forEach(function(p){p.gf=1});
  /* hand tools and machines: a level per size, and the name brands follow in between */
- var FT={flash:1,lens:1,meter:6,uv:8,pole:4,snare:27,mow1:2,mow2:3,mow3:6,mow4:11,mow5:17,mow6:24,mow7:32,mow8:40,mow9:50,mow10:60,trim1:2,trim2:16,edge1:4,blow1:3,blow2:19,hedge1:14,hedge2:30,prun1:14,prun2:14,prun3:25,prun4:34,prun5:48,
+ var FT={flash:1,lens:1,meter:6,uv:8,pole:4,snare:27,mow1:2,mow2:3,mow3:6,mow4:11,mow5:17,mow6:24,mow7:32,mow8:40,mow9:50,mow10:60,trim1:2,trim2:16,edge1:4,blow1:3,blow2:19,hedge0:14,hedge1:16,hedge2:30,prun1:14,prun2:14,prun3:25,prun4:34,prun5:48,
   shov1:1,shov2:1,sb1:3,sb2:9,sb3:15,sb4:22,sb5:30,sb6:37,sb7:52,aer1:10,aer2:25,aer3:39,aer4:53,seed1:10,seed2:33,seed3:56},OT={1:3,2:16,3:30,4:42,5:52,6:59},G={};
  TK.forEach(function(k){var t=TOOLS[k],g=t.base||k.split("_")[0];(G[g]=G[g]||[]).push(k)});
  for(var g in G){var L=G[g],b=FT[g]||(TOOLS[g]&&!TOOLS[g].base&&TOOLS[g].ut&&TOOLS[g].lvl)||OT[TOOLS[L[0]].lvl]||3;L.sort(function(a,c){return (a===g?-1:0)-(c===g?-1:0)||TOOLS[a].price-TOOLS[c].price}).forEach(function(k,i){set(TOOLS[k],b+Math.min(5,i))})}

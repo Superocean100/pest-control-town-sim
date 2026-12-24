@@ -6,7 +6,7 @@
    chunkGen(cx,cz)>=N, never GEN>=N. GEN stays the version the world (and its starting town) was made with.
    A version that changes roads or ground must also join up with older land at the border.
    Worlds older than version 14 keep their own version everywhere, and so do versus worlds (every player builds the same land). */
-var NEWGEN=16,EXO=null,EXM={},EXC=null,EXLIVE=false;
+var NEWGEN=17,EXO=null,EXM={},EXC=null,EXLIVE=false;
 function exOn(){return GEN>=14&&!(typeof MP!=="undefined"&&MP.on&&MP.mode==="versus")}
 function chunkGen(cx,cz){if(!exOn())return GEN;return EXM[cx+","+cz]||NEWGEN}
 function exUse(o){EXO=o||{};EXM={};for(var v in EXO)for(var b in EXO[v]){var q=b.split(","),s=EXO[v][b];for(var i=0;i<64;i++)if(parseInt(s[i>>2],16)>>(i&3)&1)EXM[(+q[0]*8+(i&7))+","+(+q[1]*8+(i>>3))]=+v}}

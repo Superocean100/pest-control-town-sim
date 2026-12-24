@@ -23,7 +23,8 @@ function makeSpot(c,it){var P=PE[it.p],g=new T.Group(),s={c:c.id,it:it,p:it.p,n:
   for(var i=0;i<3;i++){var q={a:i*2.1,r:2.85,s:.5,fx:1};q.m=sbox(.35,.35,.35,P.c,0,.5,0,g);s.pe.push(q)}}
  else{s.m=new T.Mesh(mkg,new T.MeshBasicMaterial({color:s.hp>1?0xff3030:0xff9a2e,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));s.m.position.y=1.3;if(s.hp>1)s.m.scale.set(1.4,1.3,1.4);g.add(s.m)}
  var n=Math.round((P.big?2:6)*(s.hp>1?1.6:1));
- if(P.k==="bug"||P.k==="mound"){if(P.k==="mound"){var mo=new T.Mesh(coneG,mat(0x9a6a3a));mo.position.y=.3;g.add(mo);s.pe.push({m:mo,fx:1,st:1})}
+ if(typeof pestLook==="function"&&P.k!=="task"&&pestLook(s,P,g,n)){}
+ else if(P.k==="bug"||P.k==="mound"){if(P.k==="mound"){var mo=new T.Mesh(coneG,mat(0x9a6a3a));mo.position.y=.3;g.add(mo);s.pe.push({m:mo,fx:1,st:1})}
   for(var i=0;i<n;i++){var q={a:Math.random()*6.28,r:.3+Math.random()*.9,s:.6+Math.random()};q.m=P.big?sbox(.45,.3,.8,P.c,0,.2,0,g):sbox(.22,.12,.34,P.c,0,.12,0,g);s.pe.push(q)}}
  else if(P.k==="fly"){if(P.nest){var ne=sbox(.7,it.p==="hornet"?1.3:.9,.7,0x9a9080,0,2.4,0,g);s.pe.push({m:ne,fx:1,st:1})}
   for(var i=0;i<n+2;i++){var q={a:Math.random()*6.28,r:.4+Math.random()*.9,s:1.5+Math.random()*2,h:1+Math.random()*1.6,fly:1};q.m=P.big?sbox(.45,.25,.5,P.c,0,1.5,0,g):sbox(.16,.1,.16,P.c,0,1.5,0,g);s.pe.push(q)}}
@@ -73,8 +74,8 @@ function partTick(dt){PP.forEach(function(q){if(q.l<=0)return;q.l-=dt;if(q.l<=0)
 function nearSpot(){var best=null,bd=99;if(drv>=0||jobsClosed())return null;var hk=curK();spots.forEach(function(s){if(s.done||(s.it.fl||0)!==PFL)return;if(PE[s.p].after&&spots.some(function(q){return q.c===s.c&&q.p===PE[s.p].after&&!q.done}))return;var d=Math.hypot(pl.position.x-s.x,pl.position.z-s.z),
   r=HOSE?(PE[s.p].svc==="tree"?7:4.5):s.zone?3.1:3.4;
   /* lawn-wide jobs: anywhere on that lawn counts */
-  if(isSwath(s)){var R0=lawnRect(s);if(Math.abs(pl.position.x-R0.x)<R0.w/2+.6&&Math.abs(pl.position.z-R0.z)<R0.d/2+.6)d=Math.min(d,2.9);else if(d>=r)return}else if(d>=r)return;
- var tw=toolOf(held()),sc2=d+(s.zone?1.2:0)-(s.i&&hk&&PE[s.p].ok[hk]?2.5:0)-(tw&&tw.w&&PE[s.p].task===tw.w?3:0);if(sc2<bd){bd=sc2;best=s}});return best}
+  if(isSwath(s)){var R0=lawnRect(s);if(Math.abs(pl.position.x-R0.x)<R0.w/2+.6&&Math.abs(pl.position.z-R0.z)<R0.d/2+.6)d=Math.min(d,2.9);else if(d>=r)return}else if(isBorder(s)){var bd0=borderPt(s);if(bd0<1.9)d=Math.min(d,bd0+.6);else if(d>=r)return}else if(d>=r)return;
+ var tw=toolOf(held()),sc2=d+(s.zone?1.2:0)-(s.i&&hk&&PE[s.p].ok[hk]?2.5:0)-(tw&&tw.w&&(PE[s.p].task===tw.w||tw.also&&tw.also.indexOf(PE[s.p].task)>=0)?3:0);if(sc2<bd){bd=sc2;best=s}});return best}
 /* what you're spraying with: the hose's tank mix, or the product in your hand */
 function curK(){if(HOSE){var t=hoseTank();return t&&t.g>0?t.k:null}return heldP()}
 /* how fast your setup treats this spot: equipment, clothes and the off-hand tool all help */
@@ -116,7 +117,8 @@ var SWTIP=0;function jobTick(dt){
    var dx=s.x-s.ox,dz=s.z-s.oz,dd=Math.hypot(dx,dz);if(dd>3){s.vx=-dx/dd;s.vz=-dz/dd}var sp=(s.scat?1.4:.45)*(1-s.prog*.5);s.x+=s.vx*sp*dt;s.z+=s.vz*sp*dt;s.g.position.set(s.x,FYs(s.it.fl||0),s.z)}
   if(s.idle>.5)s.scat=0;
   var f=Math.max(.15,1-s.prog*.85);
-  s.pe.forEach(function(q){if(q.plant){q.m.scale.set(q.bs.x*(.6+.4*f),q.bs.y*f,q.bs.z*(.6+.4*f));return}
+  s.pe.forEach(function(q){if(q.dr){q.m.geometry.setDrawRange(0,s.prog>0?Math.ceil(q.dr*Math.max(0,1-s.prog)/3)*3:Infinity);return}
+   if(q.plant){q.m.scale.set(q.bs.x*(.6+.4*f),q.bs.y*f,q.bs.z*(.6+.4*f));return}
    if(q.patch){q.m.scale.set(q.bs.x*f,1,q.bs.z*f);return}if(q.st)return;
    q.a+=q.s*dt*(1-s.prog*.6)*(s.scat?2.5:1);var r=q.r*(s.scat?1.5:1)+.2*Math.sin(q.a*3);
    if(q.fx){q.m.position.set(Math.cos(q.a)*q.r,.5+.15*Math.sin(tt+q.a),Math.sin(q.a)*q.r);q.m.rotation.y+=dt*2;return}

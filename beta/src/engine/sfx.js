@@ -60,6 +60,9 @@ var SFX=(function(){
     var tv=OPT.snd?v*OPT.vE/100:0,t=AC.currentTime;this._rg[0].gain.setTargetAtTime(tv*.22,t,.8);this._rg[1].gain.setTargetAtTime(tv*.12,t,.8)}catch(e){}},
   spray:function(on,fx){if(!ok)return;var v=on&&OPT.snd?(fx==="gran"||fx==="bait"||fx==="trap"?.035:fx==="fog"?.16:.11)*OPT.vSp/100:0;
    spF.frequency.setTargetAtTime(fx==="fog"||fx==="steam"?1400:3200,AC.currentTime,.05);spG.gain.setTargetAtTime(v,AC.currentTime,.05)},
+  /* small engines: a buzzy motor at f Hz (0 = off), v = how hard it's working */
+  tool:function(f,v){if(!ok||!f&&!this._tg)return;try{if(!this._tg){var o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type="sawtooth";o2.type="square";lp.type="lowpass";lp.frequency.value=620;g.gain.value=0;o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(mg);o.start();o2.start();this._tg=[g,o,o2,AC]}
+    if(this._tg[3]!==AC){this._tg=null;return}var t=AC.currentTime;this._tg[0].gain.setTargetAtTime(f&&OPT.snd?.055*v*OPT.vE/100:0,t,.08);if(f){this._tg[1].frequency.setTargetAtTime(f*(.8+.2*v),t,.1);this._tg[2].frequency.setTargetAtTime(f*.503*(.8+.2*v),t,.1)}}catch(e){}},
   engine:function(sp,on){if(!ok)return;var v=on&&OPT.snd?(.05+Math.min(.06,Math.abs(sp)*.004))*OPT.vE/100:0;
    var e=typeof engRpm==="function"?engRpm(sp):{f:38+Math.abs(sp)*4.5,sh:0};if(e.sh&&on){engG.gain.setTargetAtTime(v*.35,AC.currentTime,.02);engG.gain.setTargetAtTime(v,AC.currentTime+.12,.08)}else engG.gain.setTargetAtTime(v,AC.currentTime,.12);engO.frequency.setTargetAtTime(e.f,AC.currentTime,e.sh?.03:.12)},
   suspend:function(){SFX._hid=Date.now();try{if(AC)AC.suspend()}catch(e){}},
