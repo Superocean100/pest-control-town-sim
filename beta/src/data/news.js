@@ -3,6 +3,11 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "🏎️ Sports cars! The first two are here: the Koa Fortissimo GT ($3,000,000, level 45) and the Koa Koop ($3,400,000, level 46). They have real engines, gears and turbos, and each drives its own way. More cars will unlock all the way to level 60.",
+  "🏁 Boost & Body, a tuning shop beside every racetrack: buy cars, bolt on upgrades for the engine, tires, suspension, brakes, weight and differential, and see the new Cars tab for GPS to the nearest one.",
+  "📈 Drive onto the dyno and run it to see your power and torque on a graph, measured at the wheels. Then use the tuning computer to change boost, timing, fuel, gearing, tire pressure and more, and run it again to see what changed.",
+  "🧩 Body kits: every car has three. Try them on your own car before you buy. Kits you own can be swapped for free.",
+  "🏆 Bring a sports car to a race and your rivals bring them too.",
   "🎛️ Control setups: switch between Wheel, Controller, and Keyboard & mouse in one tap. Each remembers its own buttons, camera and sensitivity.",
   "🧪 Button test (Menu → Settings → Button test): see your wheel, pedals, sticks and buttons move live, and what each one does.",
   "🧑‍🔧 Automatic repairs (Menu → Crew, off at first): the mechanic fixes your techs' broken trucks every morning.",

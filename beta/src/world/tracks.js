@@ -57,7 +57,7 @@ function trackMesh(T0,G,cx,cz,solid){var I=TRKI[T0.t],P=trackPath(T0),N=P.length
  var gt=trackGates(T0),E=[[T0.x0,T0.z0,1,0],[T0.x0,T0.z1,1,0],[T0.x0,T0.z0,0,1],[T0.x1,T0.z0,0,1]];
  E.forEach(function(e,ei){for(var d=0;d<TRS;d+=4){var mx=e[0]+e[2]*(d+2),mz=e[1]+e[3]*(d+2);if(!inC(mx,mz))continue;var open=gt[ei].some(function(g){return Math.abs(d+2-g)<9});if(open)continue;
    var lx=e[2]?4:.15,lz=e[3]?4:.15;WB.add(lx,.12,lz,0xe8e8e8,mx,.6,mz);WB.add(lx,.12,lz,0xe8e8e8,mx,1.1,mz);WB.add(.18,1.3,.18,0x9a9a9a,mx-e[2]*2,.65,mz-e[3]*2);if(solid)col(mx,mz,e[2]?4:.3,e[3]?4:.3)}});
- if(cx===T0.cx&&cz===T0.cz&&CO&&mode!=="title"){CO._fnd=CO._fnd||{};if(!CO._fnd["trk"+T0.key]){CO._fnd["trk"+T0.key]=1;toast("🏁 You found a "+I.n.toLowerCase()+" out here! Stop on the start line in a truck to race.")}}}
+ if(cx===T0.cx&&cz===T0.cz&&CO&&mode!=="title"){CO._fnd=CO._fnd||{};if(!CO._fnd["trk"+T0.key]){CO._fnd["trk"+T0.key]=1;toast("🏁 You found a "+I.n.toLowerCase()+" out here! Stop on the start line to race. The tuning shop is beside the grandstand.")}}}
 /* where the gates go: the middle of the grandstand side, plus every spot a road reaches the fence */
 function trackGates(T0){if(T0.G)return T0.G;var G=[[TRS/2],[],[],[]],E=[[T0.x0,T0.z0-6,1,0],[T0.x0,T0.z1+6,1,0],[T0.x0-6,T0.z0,0,1],[T0.x1+6,T0.z0,0,1]];
  E.forEach(function(e,ei){var last=-99;for(var d=2;d<TRS;d+=4){var x=e[0]+e[2]*d,z=e[1]+e[3]*d;if(roadDist(x,z)<7&&d-last>20){G[ei].push(d);last=d}}});T0.G=G;return G}

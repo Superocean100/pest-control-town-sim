@@ -79,7 +79,7 @@ function techTick(){if(!TW.length||afterHours())return;var t=CO.t-DAY0;TW.forEac
 /* ---------- techs who can't work because their truck is broken ---------- */
 function techsIdle(){if(!CO.staff.length)return [];var on=techPairs().map(function(p){return p.s});return CO.staff.filter(function(s){return on.indexOf(s)<0})}
 /* broken trucks the mechanic can reach, cheapest repair first */
-function brokenTrucks(){return CO.fleet.map(function(f,i){return i}).filter(function(i){var f=CO.fleet[i];return f.prob&&TPROB[f.prob]&&f.on==null}).sort(function(a,b){return probCost(CO.fleet[a])-probCost(CO.fleet[b])})}
+function brokenTrucks(){return CO.fleet.map(function(f,i){return i}).filter(function(i){var f=CO.fleet[i];return f.prob&&TPROB[f.prob]&&f.on==null&&!(typeof isCar==="function"&&isCar(f.t))}).sort(function(a,b){return probCost(CO.fleet[a])-probCost(CO.fleet[b])})}
 function mechAllList(){return brokenTrucks().slice(0,techsIdle().length)}
 function mechAllCost(){return mechAllList().reduce(function(t,i){return t+probCost(CO.fleet[i])+100},0)}/* same price as calling the mechanic out to each one */
 function mechAll(){var L=mechAllList(),c=mechAllCost();if(!L.length)return;if(CO.money<c){toast("Not enough money");return}

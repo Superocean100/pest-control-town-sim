@@ -48,6 +48,6 @@ var UNLK={};
  /* what opens at each level, for the Goals page and the level-up message */
  function add(o,t,e,main){var l=o.lvl||1;(UNLK[l]=UNLK[l]||[]).push({n:o.n,e:e||o.e||"•",t:t,x:main?0:1})}
  for(k in LIC)add(LIC[k],"license",null,1);PK.forEach(function(q){add(PRs[q],"product",FORMS[PRs[q].form].e,1)});for(k in PE)if(!PE[k].zone||PE[k].task)add(PE[k],PE[k].task?"work":"pest",null,1);
- TK.forEach(function(q){add(TOOLS[q],"tool",null,!TOOLS[q].brand)});for(k in TRUCKS)add(TRUCKS[k],"truck",null,1);for(k in TRAILERS)add(TRAILERS[k],"trailer",null,1);SL.forEach(function(q){if(!SKIDS[q].fac&&!SKIDS[q].rig)add(SKIDS[q],"skid","🛢️",1)});
+ TK.forEach(function(q){add(TOOLS[q],"tool",null,!TOOLS[q].brand)});for(k in TRUCKS)add(TRUCKS[k],TRUCKS[k].car?"sports car":"truck",null,1);for(k in TRAILERS)add(TRAILERS[k],"trailer",null,1);SL.forEach(function(q){if(!SKIDS[q].fac&&!SKIDS[q].rig)add(SKIDS[q],"skid","🛢️",1)});
  for(k in PLOWS)add(PLOWS[k],"plow","❄️",1);for(k in BOOMS)add(BOOMS[k],"de-icer rig","🧊",1);BASES.forEach(function(b){add(b,"property",null,1)});for(k in EQUIP)add(EQUIP[k],"rig",null,1);TUPG.steps.forEach(function(b){add(b,"truck upgrade",null,1)});
  for(k in CLOTH)if(CLOTH[k].price)add(CLOTH[k],CLOTH[k].v?"look":"work clothes",null,!CLOTH[k].v)})();

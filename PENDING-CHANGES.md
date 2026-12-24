@@ -10,3 +10,6 @@ Both are 1.0. Everything below goes live once it's tested.
 - 👻 Multiplayer: a player who reconnected could vanish for everyone else (their "left" message arrived after their "joined" one). Players now only disappear if nothing more comes from them.
 - 👷 Bot techs: a tech who couldn't finish a job (one product missing) still used up the products for the other pests on that job. Now nothing is used unless the whole job can be done.
 - 💾 A damaged save no longer shows "Day undefined · $NaN" with a Continue button that does nothing. It's set aside (not deleted) and the slot shows as empty.
+- Sports cars: Koa Fortissimo GT and Koa Koop, with real engines, gears and turbos.
+- Boost & Body tuning shop beside every racetrack: showroom, upgrades, tuning computer, dyno and body kits.
+- Cars tab, sports-car rivals in races.
