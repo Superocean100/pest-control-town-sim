@@ -30,7 +30,7 @@ function extraJob(c,L,sv,add,s,day){
  if(sv==="rodent"){if(!(c.rst>=day))add("rodstn",zonePos(L,"rodstn"));
   if(Math.random()<.35)add("ratburrow",yardPt(L));
   if(L.lawn&&Math.random()<.5){var p=R(["mole","mole","vole","gopher"]);add(p,rectPt(L.lawn,.7),null,{lawn:1})}}
- if(sv==="lawn"&&L.lawn&&(s===0||s===2)&&!(c.aer>=day-20)&&Math.random()<.35){add("aerate",[L.lawn.x-.4,L.lawn.z-.4],null,{lawn:1});add("overseed",[L.lawn.x+.4,L.lawn.z+.4],null,{lawn:1});c.job0x=(c.job0x||0)+Math.round(L.lawn.w*L.lawn.d*.35/5)*5+40}
+ if(sv==="lawn"&&L.lawn&&(s===0||s===2)&&!(c.aer>=day-20)&&Math.random()<.35&&pestOpen("aerate")){add("aerate",[L.lawn.x-.4,L.lawn.z-.4],null,{lawn:1});add("overseed",[L.lawn.x+.4,L.lawn.z+.4],null,{lawn:1});c.job0x=(c.job0x||0)+Math.round(L.lawn.w*L.lawn.d*.35/5)*5+40}
  if(sv==="veg"){var pre=c.preV>=day,n=rint(3,6);if(pre)n=Math.max(0,Math.round(n*.25+Math.random()*.6));
   if(!pre)add("bareground",zonePos(L,"bareground"));
   for(var i=0;i<n;i++){var r=Math.random();if(r<.4)add("fenceweed",edgePt(L));else if(r<.75||!L.pave)add("gravelweed",edgePt(L));else add("crackweed",rectPt(L.pave,.9))}}}
@@ -39,10 +39,10 @@ function bedMulch(r){var h=Math.floor(Math.abs(r.x*7.31+r.z*3.17))%10;return h<4
 
 /* ---------- winter gear on trucks ---------- */
 function plowFits(f,k){return TRUCKS[f.t].kg>=PLOWS[k].kg}
-function buyPlow(ti,k){var f=CO.fleet[ti],P=PLOWS[k];if(!f||!P||season()!==3||CO.lvl<P.lvl)return;if(!plowFits(f,k)){toast("That plow is too heavy for this truck");return}
+function buyPlow(ti,k){var f=CO.fleet[ti],P=PLOWS[k];if(!f||!P||season()!==3||lkd(P))return;if(!plowFits(f,k)){toast("That plow is too heavy for this truck");return}
  var tr=f.plow?Math.round(PLOWS[f.plow].price*.3):0;if(CO.money+tr<P.price){toast("Not enough money");return}if(typeof bigBuy==="function"&&!bigBuy(P.price-tr,"the "+P.n))return;
  CO.money-=P.price-tr;ledAdd("Snow gear",-(P.price-tr));f.plow=k;SFX.play("cash");haptic("success");toast("❄️ "+P.n+" mounted on "+TRUCKS[f.t].n+" #"+(ti+1)+(tr?" (old plow traded in for "+money(tr)+")":"")+". Drive over a snowy driveway or lot to plow it.");logEv("buy plow "+k+" truck "+ti);save();menu(tab)}
-function buyBoom(ti,k){var f=CO.fleet[ti],B=BOOMS[k];if(!f||!B||season()!==3||CO.lvl<B.lvl)return;if(coopGuest()){toast("Only the host can buy rigs in co-op");return}
+function buyBoom(ti,k){var f=CO.fleet[ti],B=BOOMS[k];if(!f||!B||season()!==3||lkd(B))return;if(coopGuest()){toast("Only the host can buy rigs in co-op");return}
  if(!skidOK(f.t)){toast("De-icer rigs need a 350-class or bigger truck");return}if(!skidFits("rig_"+k,f.t)){toast("Too heavy: the full "+B.tank+"-gal tank needs "+skidMinKg("rig_"+k)+" kg payload");return}
  if((f.tanks||[]).some(function(t){return t.g>0})){toast("Drain this truck's tanks first, so its skid can come off");return}
  if(CO.money<B.price){toast("Not enough money");return}if(typeof bigBuy==="function"&&!bigBuy(B.price,"the "+B.n))return;
@@ -50,10 +50,10 @@ function buyBoom(ti,k){var f=CO.fleet[ti],B=BOOMS[k];if(!f||!B||season()!==3||CO
  toast("🧂 "+B.n+" mounted on "+TRUCKS[f.t].n+" #"+(ti+1)+(had?" (its old skid went back to your shop)":"")+". Mix a liquid de-icer in its "+B.tank+"-gal tank, then drive over plowed pavement.");logEv("buy rig "+k+" truck "+ti);save();menu(tab)}
 function plowAisle(){if(season()!==3)return `<div class="aisle"><div class="asign">❄️ Snow plows & brine booms</div><div class="m" style="padding:6px">Back in stock when winter comes. Winter lasts 10 days after fall.</div></div>`;
  var h=`<div class="aisle"><div class="asign">❄️ Snow plows (winter only)</div><div class="m" style="padding:4px 6px">Pick a plow, then tap the truck to mount it on. Heavy blades need heavy trucks. Your old plow is traded in for 30%.</div>`;
- PLK.forEach(function(k){var P=PLOWS[k],lk=CO.lvl<P.lvl;h+=`<div class="row tdeal"><span><b>${P.n}</b><br><span class="m">${P.type} · ${P.d}</span><br><span class="chips"><i>↔️ ${Math.round(P.w/.3048*10)/10} ft pass</i><i>🏁 ${Math.round(P.spd*2.237)} mph plowing</i><i>🏋️ truck load ${P.kg}+ kg</i>${P.v?"<i>💪 deep snow</i>":""}${P.box?"<i>📦 no spill</i>":""}</span></span><span class="btnrow">`
+ PLK.forEach(function(k){var P=PLOWS[k],lk=lkd(P);h+=`<div class="row tdeal"><span><b>${P.n}</b><br><span class="m">${P.type} · ${P.d}</span><br><span class="chips"><i>↔️ ${Math.round(P.w/.3048*10)/10} ft pass</i><i>🏁 ${Math.round(P.spd*2.237)} mph plowing</i><i>🏋️ truck load ${P.kg}+ kg</i>${P.v?"<i>💪 deep snow</i>":""}${P.box?"<i>📦 no spill</i>":""}</span></span><span class="btnrow">`
   +(lk?`<span class="m">🔒 Level ${P.lvl}</span>`:CO.fleet.map(function(f,i){return f.plow===k?`<span class="m">#${i+1} ✅</span>`:plowFits(f,k)?btn(money(P.price)+" → #"+(i+1),CO.money>=P.price-(f.plow?PLOWS[f.plow].price*.3:0),`buyPlow(${i},'${k}')`,1):""}).join(""))+`</span></div>`});
  h+=`</div><div class="aisle"><div class="asign">🧂 Liquid de-icer rigs (winter only, 350-class trucks and bigger)</div><div class="m" style="padding:4px 6px">Each rig is a complete system: its own tank, pump and a boom on the rear bumper. It mounts in place of your spray skid, which goes back to your shop (swap it back in spring from Fleet). Mix brine, magnesium chloride or calcium chloride in the rig tank and drive over plowed pavement.</div>`;
- BMK.forEach(function(k){var B=BOOMS[k],lk=CO.lvl<B.lvl;h+=`<div class="row tdeal"><span><b>${B.n}</b><br><span class="m">${B.d}</span><br><span class="chips"><i>↔️ ${Math.round(B.w/.3048)} ft spray</i><i>🛢️ ${B.tank}-gal tank</i><i>💧 ${B.gpa} gal / 100 m²</i><i>🏋️ needs ${skidMinKg("rig_"+k)} kg payload</i></span></span><span class="btnrow">`
+ BMK.forEach(function(k){var B=BOOMS[k],lk=lkd(B);h+=`<div class="row tdeal"><span><b>${B.n}</b><br><span class="m">${B.d}</span><br><span class="chips"><i>↔️ ${Math.round(B.w/.3048)} ft spray</i><i>🛢️ ${B.tank}-gal tank</i><i>💧 ${B.gpa} gal / 100 m²</i><i>🏋️ needs ${skidMinKg("rig_"+k)} kg payload</i></span></span><span class="btnrow">`
   +(lk?`<span class="m">🔒 Level ${B.lvl}</span>`:CO.fleet.map(function(f,i){return !skidFits("rig_"+k,f.t)?"":boomOf(f)===k?`<span class="m">#${i+1} ✅</span>`:btn(money(B.price)+" → #"+(i+1),CO.money>=B.price,`buyBoom(${i},'${k}')`,1)}).join("")||`<span class="m">Needs a 350-class or bigger truck that can carry it</span>`)+`</span></div>`});
  return h+`</div>`}
 /* blade on the front, boom on the back, reels hidden: only in winter */

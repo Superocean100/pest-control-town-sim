@@ -49,4 +49,4 @@ function dealerLots(dt){DLT-=dt;if(DLT>0)return;DLT=.12;if(DLR!==ROOT){DLR=ROOT;
 /* walk up to one and look at it */
 function dlNear(){if(typeof PFL!=="undefined"&&PFL)return null;for(var i=0;i<DLS.length;i++)if(DLS[i].on)for(var j=0;j<DLS[i].t.length;j++){var q=DLS[i].t[j],M=TRUCKS[q.k].m;if(Math.abs(pl.position.x-q.x)<M.W/2+1.3&&Math.abs(pl.position.z-q.z)<M.L/2+1.3)return q.k}return null}
 var ACX15=actCtx;actCtx=function(){var c=ACX15();if(c||drv>=0)return c;var k=dlNear();return k?{l:"Look",look:k}:c};
-var ACT15=act;act=function(){var c=mode==="play"?actCtx():null;if(c&&c.look){var t=TRUCKS[c.look];SFX.play("click");toast(t.e+" <b>"+t.n+"</b>: $"+t.price.toLocaleString("en-US")+(CO.lvl<t.lvl?" · unlocks at level "+t.lvl:" · buy it inside"));return}return ACT15()};
+var ACT15=act;act=function(){var c=mode==="play"?actCtx():null;if(c&&c.look){var t=TRUCKS[c.look];SFX.play("click");toast(t.e+" <b>"+t.n+"</b>: $"+t.price.toLocaleString("en-US")+(lkd(t)?" · unlocks at level "+t.lvl:" · buy it inside"));return}return ACT15()};

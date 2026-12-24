@@ -11,12 +11,11 @@
 - `server/` is the multiplayer relay (Cloudflare Worker), shared by live and beta. The game sites forward `/api/*` to it (service binding), so the game talks to its own address.
 - Cloud sessions: this environment's network adds the bug key to requests for the server's own host, which breaks WebSockets there. Test multiplayer through the game sites' addresses, never the server's host.
 
-## Live is 1.0, beta is 2.0 (owner, 2026-12-24)
-- 1.0 is finished. The live beta (LB-1.0) only gets **bug fixes** from here on.
-- The private beta is **2.0** (b-2.0): new features collect there until the owner says it's time for the next big push. Never copy beta over live (`release.py promote`) before that.
-- **Bug fixes go to live automatically** (standing approval from the owner): whenever a bug is fixed in beta, check whether live has it too. If it does, make the same fix in the live files (repo root), test, back up, and publish live with the number unchanged. If live doesn't have it, say so in PENDING-CHANGES.md or the commit.
-- A fix for live must not bring any 2.0 feature with it. Add live fixes to the 1.0 entry in both `src/data/news.js` files.
-- Tell the Unity port about every live fix. When the port is done, the owner starts a full Unity playtest.
+## Everything is 1.0 (owner, 2026-12-24)
+- "Push everything to all games version 1.0 so it's all the same." Beta (b-1.0), live (LB-1.0) and the Unity port all hold the same 1.0 content. The number doesn't change until the Unity release; don't ask.
+- New work is still built and tested in `beta/` first, then goes to live with the usual steps (backup, promote, 3 suite runs, deploy, commit, push). Don't hold features back in beta.
+- Bug fixes go live as soon as they're tested.
+- Add bullets to the top of the 1.0 entry in both `src/data/news.js` files, and tell the Unity port chat about every live update.
 
 ## World generation is frozen per world version
 - Once a player explores a chunk, its physical world (terrain, biomes, roads, lots and their buildings, trees, decorations) must never change. Jobs, customers, pests, weather, traffic and prices may change.
@@ -45,8 +44,8 @@
 - **Before every update, confirm the new version number with the owner.** If anything seems off, ask first.
 - The live beta takes the beta's number when pushed (b-0.01 → LB-0.01).
 - If the owner says to keep the current number, don't bump it: keep a running tally of the changes in `PENDING-CHANGES.md` ("For the next patch notes") until the owner agrees a new number, then turn the tally into that version's What's new entry.
-- **Owner's rule (2026-12-24): live stays LB-1.0, beta is b-2.0, until the owner calls the next big push.** Don't raise either and don't ask before each update; add bullets to the top of that version's entry in news.js. This overrides the +0.01 rules above.
-- Current: beta b-2.0, live LB-1.0. PENDING-CHANGES.md lists what's in 2.0. The four backups are in the Backups table.
+- **Owner's rule (2026-12-24): beta, live and Unity all stay on 1.0 until the Unity release.** Don't raise it and don't ask before each update. This overrides the +0.01 rules above.
+- Current: beta b-1.0, live LB-1.0. PENDING-CHANGES.md lists what is in beta but not live yet. The four backups are in the Backups table.
 
 ## Accounts, invite codes, admin
 - Accounts (username + password) live in the game server (`server/`). Live sign-ups need a one-time 5-digit invite code; beta sign-ups don't.

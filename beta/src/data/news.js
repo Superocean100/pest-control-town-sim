@@ -3,6 +3,15 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "⭐ Levels now go from 1 to 60. Each one takes 9% more XP than the last, and every level opens something new. The Goals page shows what's coming.",
+  "🔓 Licenses, pests, products, tools, trucks, trailers, skids, plows, company properties and clothes all open by level now. Customers only call about things you can treat.",
+  "🧳 Companies you already have are moved to the new levels by the XP they earned, and keep their licenses, products and gear.",
+  "✨ New LOOK slots: 61 pieces that are just for style. They show on your character over your work clothes, and your work clothes still count. Belts and backpacks always show.",
+  "🦺 50 new work clothes: bee suit, hazard suit, waders, night-vision goggles, master tech gear and more. Many speed up certain jobs.",
+  "🧰 20 new hand tools, such as a thermal camera, borescope, bait gun and bird laser. Hold one in your other hand to use it.",
+  "⚡ 9 new company rigs and 2 more storage upgrades for every truck.",
+  "📈 Harder pests give more XP, and your techs' jobs now give a little too.",
+  "🎖️ At level 60, every full XP bar pays a $10,000 mastery bonus.",
   "🗺️ Worlds you already have now get the newest content in places you haven't explored yet. Everywhere you've been stays exactly the same.",
   "🌳 No more trees growing inside buildings.",
   "📍 \"New place found\" now shows when you get there, not before.",
