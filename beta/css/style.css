@@ -350,3 +350,6 @@ img.trpic{width:34px;height:34px;vertical-align:middle}
 .tmb{color:#b3401f;white-space:nowrap}.tmr{display:block;text-align:right}
 #rvb{display:none;position:fixed;left:50%;bottom:calc(var(--sb) + 150px);transform:translateX(-50%);padding:8px 16px 10px;border-radius:14px;background:rgba(20,20,24,.88);color:#fff;font:800 14px system-ui;z-index:59;white-space:nowrap;pointer-events:none;text-align:center}
 #rvb i{display:block;width:190px;height:8px;margin:6px auto 0;border-radius:5px;background:#ffffff33;overflow:hidden}#rvb u{display:block;height:100%;width:0;background:#7ee08a}#rvb.hot{background:rgba(150,20,20,.92)}#rvb.hot u{background:#ffb03a}
+
+/* computers: wider menu pages, and a map that uses the window */
+@media (min-width:1000px) and (min-height:561px){#ui:not(.ttl)>*{max-width:860px}#ui:not(.ttl)>.mapw{max-width:min(1500px,100%)}}

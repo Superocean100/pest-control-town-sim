@@ -2,7 +2,7 @@
    summary can show income, expenses and profit. Wraps the money functions; "Other" covers the rest. */
 var LEDCAT={hire:"Hiring bonuses",train:"Tech training",runAds:"Marketing",buyProd:"Products",buyTool:"Tools",buyCloth:"Clothes & belts",
  buyShelf:"Truck upgrades",paintTruck:"Truck upgrades",buyBase:"Property",buyLot:"Property",paintLot:"Property",buyLic:"Licenses",equip:"Equipment",
- buyTruck:"Trucks",loan:"Loan",tuneUp:"Repairs & tune-ups",mechFix:"Repairs & tune-ups",sellProd:"Products sold",sellTruck:"Trucks sold",sellLot:"Property sold",buyTrailer:"Trailers",dumpLoad:"Dump fees & mulch"};
+ buyTruck:"Trucks",loan:"Loan",tuneUp:"Repairs & tune-ups",mechFix:"Repairs & tune-ups",mechAll:"Repairs & tune-ups",sellProd:"Products sold",sellTruck:"Trucks sold",sellLot:"Property sold",buyTrailer:"Trailers",dumpLoad:"Dump fees & mulch"};
 function ledger(){if(!CO)return null;var L=CO.led;if(!L||L.d!==CO.day){L=CO.led={d:CO.day,m0:CO.money,inc:{},exp:{}}}return L}
 /* LEDIN counts money already recorded inside the action that is running, so an action that
    pays a reward or fee inside another (a goal reward inside a finished job) is counted once */

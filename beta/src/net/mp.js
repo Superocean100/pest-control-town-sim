@@ -73,7 +73,7 @@ function mpMsg(m){
   if(m.t==="news"){toast(m.s);if(m.sfx)SFX.play(m.sfx);return}}}
 
 /* ---------- co-op: host runs guests' actions ---------- */
-var MP_FNS=["buyProd","buyTool","buyCloth","buyShelf","buyBase","buyLic","equip","buyTruck","paintTruck","buyLot","paintLot","hire","fire","train","acc","acceptCall","runAds","loan","mechFix","tuneUp","truckFixed","invMove","topUp","mpClear","mpWrong","mpDrive"];
+var MP_FNS=["buyProd","buyTool","buyCloth","buyShelf","buyBase","buyLic","equip","buyTruck","paintTruck","buyLot","paintLot","hire","fire","train","acc","acceptCall","runAds","loan","mechFix","mechAll","tuneUp","truckFixed","invMove","topUp","mpClear","mpWrong","mpDrive"];
 function starterPers(){var p={wear:{top:"tee",legs:"jeans",belt:"nobelt",back:"noback",head:"cap",feet:"sneak"},closet:{tee:1,jeans:1,nobelt:1,noback:1,cap:1,sneak:1},
  inv:{hot:[{k:"B",u:100},{t:1,k:"flash"}],pk:[null,null]},hand:0,pp:null,tut:-1,_tutT:0,wp:null};return p}
 /* calls, leads and candidates are picked by their place in a list, and the host's list can differ from the guest's

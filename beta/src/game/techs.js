@@ -76,5 +76,5 @@ function techProfileHtml(s){techFix(s);var ti=techTruckOf(s),cur=ti>=0?CO.fleet[
  var h=CR2.apply(this,arguments),pr=techPairs();
  var list=CO.staff.length?`<div class="box"><h3>🚚 Who drives what</h3>${CO.staff.map(function(s){var p=pr.filter(function(q){return q.s===s})[0];
    return row(`<b>${s.name}</b> · ${p?truckLabel(CO.fleet[p.ti],p.ti)+(s.tk?"":" <span class='m'>(Auto)</span>"):"⚠️ no truck today"}`,btn("👤 Profile",1,`techProfile('${s.id}')`,1))}).join("")}<div class="m">Open a tech's profile to pick their truck.</div></div>`:"";
- return list+h};
+ var W=warnHtml();return W&&h.indexOf(W)>=0?W+list+h.split(W).join(""):list+h};/* warnings stay on top */
  var MN=menu;menu=function(t){if(t!=="Crew")TPF=null;return MN.apply(this,arguments)}})();

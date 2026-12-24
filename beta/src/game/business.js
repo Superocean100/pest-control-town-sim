@@ -20,8 +20,13 @@ function mk(lot,svcs){var L=LOTS[lot],k=lotKey(L),res=(k==="house"||k==="shack"|
  return{id:"c"+(CO.nid++),lot:lot,prop:k,svc:svcs,plan:R([3,5,7]),next:CO.day,done:false,wrong:0,sat:70,
   name:uniqName(k,res,lot),price:priceFor(L,svcs),preL:0,preR:0,bar:0,tr:0,health:L.h0||70,job:null}}
 /* customer names: no two customers, leads or calls share a name (adds a street number when the list runs out) */
+var FAMX="Abbott,Adler,Ahmed,Archer,Barrett,Bianchi,Blackwood,Bowen,Brennan,Calloway,Cardenas,Castillo,Chavez,Cho,Cohen,Crawford,Dalton,Delgado,Diaz,Donovan,Duarte,Ellison,Espinoza,Farrell,Fischer,Fletcher,Flores,Fraser,Gallagher,Gibson,Goldberg,Grant,Gupta,Hale,Hansen,Harper,Hassan,Hernandez,Holloway,Ibarra,Ito,Jankowski,Jensen,Joshi,Keller,Khan,Kaplan,Lam,Larsen,Lindqvist,Lopez,Maddox,Malone,Marchetti,Mbeki,McKenna,Mendoza,Mercer,Nakamura,Navarro,Novak,Obrien,Olsen,Ortega,Osei,Park,Pereira,Petrov,Quinn,Ramos,Reyes,Romano,Russo,Salazar,Santos,Schmidt,Serrano,Shah,Singh,Sokolov,Sullivan,Suzuki,Tanaka,Thornton,Torres,Tran,Tucker,Ueda,Vargas,Vega,Walsh,Watkins,Weber,Yamada,Yates,Zamora,Zhang,Zielinski".replace("Obrien","O’Brien").split(",");/* more family names for homes */
 function uniqName(k,res,lot){var used={};CO.cust.concat(CO.leads||[],CO.calls||[]).forEach(function(c){if(c.name)used[c.name]=1});
- var pool=NAMES[k].map(function(n){return n+(res?" "+PROP[k].n:"")}).filter(function(n){return !used[n]});
+ var pool=(res?NAMES[k].concat(FAMX):NAMES[k]).map(function(n){return n+(res?" "+PROP[k].n:"")}).filter(function(n){return !used[n]});
+ /* family names: one nobody has yet ("Dunn House" and "Dunn Shack" are both Dunn), or at least not one from the neighborhood */
+ if(res&&pool.length){var L=LOTS[lot],fam={},near={},cut=function(n,p){return PROP[p]&&n.slice(-PROP[p].n.length-1)===" "+PROP[p].n?n.slice(0,-PROP[p].n.length-1):n.replace(/ #\d+$/,"")};
+  CO.cust.concat(CO.leads||[],CO.calls||[]).forEach(function(c){if(!c.name||["house","shack","mansion"].indexOf(c.prop)<0)return;var f=cut(c.name,c.prop),l=LOTS[c.lot];fam[f]=1;if(L&&l&&Math.hypot(l.x-L.x,l.z-L.z)<150)near[f]=1});
+  var A=pool.filter(function(n){return !fam[cut(n,k)]}),B=pool.filter(function(n){return !near[cut(n,k)]});if(A.length)pool=A;else if(B.length)pool=B}
  if(pool.length)return R(pool);var n=R(NAMES[k])+(res?" "+PROP[k].n:"");return n+" #"+(100+lot)}
 function usedLots(){var u={};CO.cust.forEach(function(c){u[c.lot]=1});CO.leads.forEach(function(c){u[c.lot]=1});CO.calls.forEach(function(c){u[c.lot]=1});for(var i in CO.owned)u[i]=1;var cl=typeof mpClaimed==="function"?mpClaimed():{};for(var j in cl)u[j]=1;return u}
 function freeLots(){var u=usedLots(),a=[];LOTI.forEach(function(i){if(LOTS[i]&&!u[i]&&pickSvcs(LOTS[i]))a.push(i)});return a.sort(rand)}

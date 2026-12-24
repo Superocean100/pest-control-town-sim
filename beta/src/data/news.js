@@ -3,6 +3,10 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "👷 When techs can't work because their trucks are broken, you now see who and why, and one button sends the mechanic to fix them all.",
+  "🖥️ On computers, menus are wider and the map fills much more of the window.",
+  "🎥 The camera keys now turn the way they say: Q looks left, R looks right.",
+  "🏡 New customers on the same street no longer share a family name.",
   "🕹️ Put any action on any button: keyboard keys, mouse buttons, the scroll wheel, controller buttons, sticks and triggers, wheel paddles and pedals (Menu → Settings → Keyboard & mouse, or Controller). Steering wheels now steer and drive the truck with their pedals.",
   "🎮 Plugging in a steering wheel (like a Logitech G29) no longer makes the camera spin, and a controller works even while a wheel is plugged in.",
   "🗺️ The Map tab fits its page on computers instead of running off the side of the window. The truck dealer pages fit too.",
