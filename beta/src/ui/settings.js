@@ -77,7 +77,7 @@ var SETP={
   +tg("fp","First-person view","On: see through your own eyes, and from the driver's seat when you drive. Drag the screen to look around.")
   +tg("mmFollow","Minimap follows me","On: the minimap stays centred on you as you move. Off: it shows the whole town and stays still.")+(OPT.mmFollow?ch("mmSpan","Minimap zoom",[[100,"Close"],[160,"Medium"],[260,"Far"]]):"")
   +ch("rotDir","Phone held upright: turn the game",[[0,"↻ Right"],[1,"↺ Left"]])
-  +`<div class="m">📱 To stop the screen flipping while you play: open Control Center and turn on <b>Portrait Orientation Lock</b>. The game then always draws itself sideways. Pick the way that matches how you hold your phone.</div>`
+  +`<div class="m">📱 On phones the game always stays sideways. On iPhone, also turn on <b>Portrait Orientation Lock</b> in Control Center to stop the turning animation, then pick the way that matches how you hold your phone.</div>`
   +tg("fps","Show frame rate")+tg("clock24","24-hour clock")+`</div>`},
  Driving:function(){return `<div class="box"><h3>🚚 Driving</h3>`
   +ch("drive","Driving",[["real","Semi-realistic"],["easy","Easy grip"]])
