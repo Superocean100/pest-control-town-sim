@@ -137,13 +137,11 @@ function menuTab(d){var bs=[].slice.call(ui.querySelectorAll(".tabs:not(.sub) .b
 /* ---------- game controller (Gamepad API: Xbox, PlayStation, MFi) ---------- */
 var PADHV=0,PADV=null,PADT=false,PADP=[],PADUSE=false;
 function pads(){try{return [].slice.call(navigator.getGamepads?navigator.getGamepads():[]).filter(function(p){return p&&p.connected})}catch(e){return []}}
-/* Steering wheels: axis 0 is the wheel and the other axes are pedals, which rest at full (1), not at 0. They must never be read as sticks. */
-function isWheel(p){return /wheel|racing|driving force|\bG(25|27|29|920|923)\b|Vendor: 046d Product: c2(4f|6[0-9a-f]|9[0-9a-f])|046d-c2(4f|6[0-9a-f]|9[0-9a-f])/i.test(p.id||"")}
 function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disabled]),input,textarea,.row.cli")),i=bs.indexOf(document.activeElement),b=bs[i<0?0:Math.max(0,Math.min(bs.length-1,i+d))];
  if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}}
 function padSeen(){if(!PADUSE){PADUSE=true;applyLay()}}
-addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch")toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
-addEventListener("gamepaddisconnected",function(e){if(e.gamepad){delete PADST[e.gamepad.index+"|"+e.gamepad.id];if(PADI===e.gamepad.index)PADI=null}toast("🎮 Controller disconnected");PADUSE=false;applyLay()});
+addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch"&&!isWheel(e.gamepad))toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
+addEventListener("gamepaddisconnected",function(e){if(e.gamepad){delete PADST[e.gamepad.index+"|"+e.gamepad.id];if(PADI===e.gamepad.index)PADI=null}toast(e.gamepad&&isWheel(e.gamepad)?"🏎️ Wheel disconnected":"🎮 Controller disconnected");PADUSE=false;applyLay()});
 document.addEventListener("pointerdown",function(e){if(PADUSE&&e.pointerType!=="mouse"){PADUSE=false;applyLay()}},{capture:true,passive:true});
 function camTurn(a){cy-=a*OPT.sens/100*(OPT.inv?-1:1)}
 function padRumble(ms,s){var p=padNow(0);try{if(p&&p.vibrationActuator&&OPT.vib)p.vibrationActuator.playEffect("dual-rumble",{duration:ms,strongMagnitude:s,weakMagnitude:s})}catch(e){}}

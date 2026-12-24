@@ -2,11 +2,11 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
- {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
-  "🏎️ Sports cars! The first two are here: the Koa Fortissimo GT ($3,000,000, level 45) and the Koa Koop ($3,400,000, level 46). They have real engines, gears and turbos, and each drives its own way. More cars will unlock all the way to level 60.",
+ {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:["🏁 Racetracks have smooth surfaces: no more thin green lines across the bends.","🏎️ <b>Steering wheels:</b> drive with a Logitech wheel and pedals on a computer. How far you press the gas and brake sets how fast or slow you go, and every wheel button can be mapped. A controller plugged in at the same time does the walking. Set it up in Settings, Controller.",
+  "🏎️ Sports cars! The first three are here: the Koa Fortissimo GT ($3,000,000, level 45), the Koa Koop ($3,400,000, level 46) and the Fjord Pocus ($3,800,000, level 47). They have real engines and gears, and each drives its own way. More cars will unlock all the way to level 60.",
   "🏁 Boost & Body, a tuning shop beside every racetrack: buy cars, bolt on upgrades for the engine, tires, suspension, brakes, weight and differential, and see the new Cars tab for GPS to the nearest one.",
   "📈 Drive onto the dyno and run it to see your power and torque on a graph, measured at the wheels. Then use the tuning computer to change boost, timing, fuel, gearing, tire pressure and more, and run it again to see what changed.",
-  "🧩 Body kits: every car has three. Try them on your own car before you buy. Kits you own can be swapped for free.",
+  "🧩 Body kits: every car has three. Try them on your own car before you buy. Kits you own can be swapped for free. One of the Fjord Pocus kits comes with a nitrous button.",
   "🏆 Bring a sports car to a race and your rivals bring them too.",
   "🎛️ Control setups: switch between Wheel, Controller, and Keyboard & mouse in one tap. Each remembers its own buttons, camera and sensitivity.",
   "🧪 Button test (Menu → Settings → Button test): see your wheel, pedals, sticks and buttons move live, and what each one does.",
@@ -16,7 +16,7 @@ var PATCHES=[
   "🖥️ On computers, menus are wider and the map fills much more of the window.",
   "🎥 The camera keys now turn the way they say: Q looks left, R looks right.",
   "🏡 Customers now have 1,000 different family names, so neighbors no longer share one.",
-  "🕹️ Put any action on any button: keyboard keys, mouse buttons, the scroll wheel, controller buttons, sticks and triggers, wheel paddles and pedals (Menu → Settings → Keyboard & mouse, or Controller). Steering wheels now steer and drive the truck with their pedals.",
+  "🕹️ Put any action on any button: keyboard keys, mouse buttons, the scroll wheel, controller buttons, sticks and triggers, wheel paddles and pedals (Menu → Settings → Keyboard & mouse, or Controller).",
   "🎮 Plugging in a steering wheel (like a Logitech G29) no longer makes the camera spin, and a controller works even while a wheel is plugged in.",
   "🗺️ The Map tab fits its page on computers instead of running off the side of the window. The truck dealer pages fit too.",
   "🤝 Co-op: two players tapping Accept, Sign or Hire on the same one at once no longer makes the host take a different one.",

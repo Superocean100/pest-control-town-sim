@@ -27,7 +27,7 @@ var CTN={boost:{n:"Boost",u:" psi",min:8,max:30,s:.5,o:14,f:1,d:"More air, more 
  afr:{n:"Air-fuel ratio",u:":1",min:11,max:13.5,s:.1,o:11.8,d:"Leaner is stronger up to about 12.3, but runs hotter and knocks sooner."},
  fin:{n:"Final drive",u:"×",min:.85,max:1.2,s:.01,o:1,n0:["dif",1],d:"Higher pulls harder, lower gives more top speed."},
  psi:{n:"Tire pressure",u:" psi",min:18,max:40,s:1,o:32,d:"About 28 grips best on pavement. Go lower for dirt."},
- ride:{n:"Ride height",u:" mm",min:-15,max:30,s:1,o:0,pm:1,n0:["susp",1],d:"Lower corners flatter. Raise it for dirt. Any lower and it would scrape on a hauler ramp."},
+ ride:{n:"Ride height",u:" mm",min:-5,max:30,s:1,o:0,pm:1,n0:["susp",1],d:"Lower corners flatter. Raise it for dirt. Any lower and it would scrape on a hauler ramp."},
  cam:{n:"Camber",u:"°",min:-4,max:0,s:.1,o:-.8,n0:["susp",1],d:"Leans the tires in for corners. Too much costs braking and launch grip."},
  bal:{n:"Balance",u:"",min:-5,max:5,s:1,o:0,pm:1,n0:["susp",2],d:"Minus is steadier (understeer), plus is looser (oversteer)."},
  bias:{n:"Brake balance",u:"% front",min:50,max:80,s:1,o:66,n0:["brk",1],d:"More front is stable but slides wide. More rear helps it turn, then spins it."}};
@@ -71,7 +71,7 @@ function carVmax(f,raw,kg,A,fin,r,ld){for(var v=20;v<140;v+=.5)if(carWheelF(f,v,
 /* ---------- driving ---------- */
 var CARR={i:-1,g:1,rpm:900,sh:0,b:0,ax:0,thr:0,spin:0};
 function carOn(){return drv>=0&&CO&&CO.fleet[drv]&&isCar(CO.fleet[drv].t)?CO.fleet[drv]:null}
-function carGear(f,S,vF,thr,h){var c=CARS[f.t],G=c.gearbox.gears,E=c.engine,k=S.fin/S.r*9.549,vr=Math.abs(vF)*S.q,Q=CARR;if(Q.i!==drv){Q.i=drv;Q.g=1;Q.sh=0;Q.b=0;Q.ax=0;Q.rpm=E.idleRpm}
+function carGear(f,S,vF,thr,h){var c=CARS[f.t],G=c.gearbox.gears,E=c.engine,k=S.fin/S.r*9.549,vr=Math.abs(vF)*S.q,Q=CARR,me=drv+f.t;if(Q.i!==me||!(Q.g<=G.length)||!isFinite(Q.rpm)){Q.i=me;Q.g=1;Q.sh=0;Q.b=0;Q.ax=0;Q.rpm=E.idleRpm}
  if(Q.sh>0)Q.sh-=h;else{var up=E.redlineRpm*(thr>.7?.97:.45+.35*Math.max(0,thr)),dn=E.redlineRpm*(thr>.7?.52:.24);
   /* flat out: change up as soon as the next gear pulls harder */
   var pull=function(j){var q=vr*k*G[j-1];return q>E.redlineRpm?0:carTq(f,q)*G[j-1]};if(thr>.7&&Q.g<G.length&&vr*k*G[Q.g-1]>E.hpRpm*.9&&pull(Q.g+1)>pull(Q.g))up=0;if(thr>.7&&Q.g>1&&pull(Q.g-1)>pull(Q.g)*1.04)dn=1e9;
@@ -82,8 +82,8 @@ function carStep(h,f,thr,st){var S=carSpec(f),c=CARS[f.t],m=TB.mk,g=9.8,mu=tireM
  var cs=Math.cos(STEER),sn=Math.sin(STEER),fd=PV(fw.x*cs-fw.y*sn,fw.x*sn+fw.y*cs),fl=PV(fd.y,-fd.x);
  /* engine: torque through the gears to the driven wheels, minus wind and rolling drag */
  var ratio=carGear(f,S,vF,thr,h),K=CACC*S.H.accel*(1+2.4*Math.min(1,sp/S.top))/* the game's roads are short, so cars get through their gears faster than real ones */,vr=sp*S.q,D0=.5*CAIR*S.A*vr*vr+(sp>.3?m*g*CROLL:0),Fe=0,Fb=0,top=S.top*(f.cond<30?.8:1);
- if(thr>=.08&&vF>-.6){var tgt=Math.pow(thr,1.6)*top,err=tgt-vF,want=Math.max(0,Math.min(1,err*1.1));
-  Q.b+=((want>.3?1:0)-Q.b)*Math.min(1,S.lag*h*(want>.3?1:2.5));var F=carTq(f,Q.rpm)*1.3558*ratio*S.fin*(1-S.ld)/S.r*(carBoosted(c)?.72+.28*Q.b:1)*(f.cond<30?.8:1)*(Q.sh>0?.12:1);
+ if(thr>=.08&&vF>-.6){var nos=carNosTick(f,thr,h);if(nos)top+=1.4;var tgt=Math.pow(thr,1.6)*top,err=tgt-vF,want=Math.max(0,Math.min(1,err*1.1));
+  Q.b+=((want>.3?1:0)-Q.b)*Math.min(1,S.lag*h*(want>.3?1:2.5));var F=(carTq(f,Q.rpm)+nos)*1.3558*ratio*S.fin*(1-S.ld)/S.r*(carBoosted(c)?.72+.28*Q.b:1)*(f.cond<30?.8:1)*(Q.sh>0?.12:1);
   Fe=Math.max(0,(F-D0)*K+D0*1.4)*want;if(err<0)Fb=Math.min(-err*m*2,m*4);if(S.kn>0&&thr>.6)f.cond=Math.max(0,f.cond-S.kn*h*.05)}
  else if(thr<=-.08){if(vF>.6)Fb=m*S.brk*Math.min(1,-thr*1.2);else{var t2=-Math.pow(-thr,1.6)*5-vF;Fe=Math.max(-m*5,Math.min(0,t2*m*3))}Q.b*=1-3*h}
  else{Fb=sp>.2?m*(sp>3?.9:3):0;Q.b*=1-3*h}
@@ -133,7 +133,7 @@ function carModel(id,col,sk){var c=CARS[id],a=String(sk||"").split("|"),K=carKit
  if(!CARMV){CARMV=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});CARMG=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:90,specular:0x5a5a5a});CARML=new T.MeshBasicMaterial({vertexColors:true})}
  var g=new T.Group(),B=new T.Group();g.add(B);B.position.y=rh;g.pm=[];g.pm2=[];g.reels=[];g.tankM=[];g.car=id;function add(q,m){var o=new T.Mesh(q,m);B.add(o);return o}
  if(Q.p)g.pm.push(add(Q.p,carPaintMat(col)));if(Q.d)g.pm2.push(add(Q.d,carPaintMat(darker(col))));if(Q.x)add(Q.x,CARMG);if(Q.g)add(Q.g,CARMV);if(Q.l)add(Q.l,CARML);if(Q.b)g.tl=add(Q.b,CARMV);
- g.whl=[];for(var w in Q.w){var A=new T.Group(),I=new T.Group(),M=new T.Mesh(Q.w[w].g,CARMV);I.add(M);A.add(I);A.position.set(Q.w[w].o[0],Q.w[w].o[1],Q.w[w].o[2]);g.add(A);g.whl.push({a:A,i:I,f:/wheel_f/.test(w),r:Q.w[w].r})}return g}
+ g.whl=[];for(var w in Q.w){var A=new T.Group(),L=new T.Group(),I=new T.Group(),M=new T.Mesh(Q.w[w].g,CARMV);I.add(M);L.add(I);A.add(L);/* steer, then lean in at the top, then roll, so leaning wheels don't wobble */L.rotation.z=(Q.w[w].o[0]>0?1:-1)*((K&&K.wheels||c.wheels).camber||0);A.position.set(Q.w[w].o[0],Q.w[w].o[1],Q.w[w].o[2]);g.add(A);g.whl.push({a:A,i:I,f:/wheel_f/.test(w),r:Q.w[w].r})}return g}
 var CARMG=null;
 (function(){var T0=truckModel;truckModel=function(k,col,sk){return isCar(k)?carModel(k,col,sk):T0(k,col,sk)};
  var A0=applyPaint;applyPaint=function(i){var f=CO.fleet[i];if(!isCar(f.t))return A0(i);var c=PAINT[f.paint];FL[i].pm.forEach(function(m){m.material=carPaintMat(c)});FL[i].pm2.forEach(function(m){m.material=carPaintMat(darker(c))})}})();
@@ -142,7 +142,7 @@ function carAnim(g,f,i,dt){var x=g.position.x,z=g.position.z,h=g.rotation.y,L=g.
  g.whl.forEach(function(w){var s=sp&&(dr==="awd"||(dr==="fwd")===w.f)?sp:d+(me&&CARR.spin>.05&&(dr==="awd"||(dr==="fwd")===w.f)?CARR.spin*8*dt:0);if(s)w.i.rotation.x+=s/w.r;if(w.f)w.a.rotation.y=me?-STEER:w.a.rotation.y*.9});
  if(g.tl){var on=me&&(THR<-.08&&tv>.6);if(on!==g.tlo){g.tlo=on;g.tl.material=on?CARML:CARMV}}}
 function carsTick(dt){for(var i=0;i<FL.length;i++){var g=FL[i];if(g&&g.whl&&CO.fleet[i]&&CO.fleet[i].on==null&&Math.abs(g.position.x-pl.position.x)+Math.abs(g.position.z-pl.position.z)<160)carAnim(g,CO.fleet[i],i,dt)}
- if(typeof MP!=="undefined"&&MP.on)for(var k in MP.peers){var t=MP.peers[k].t;if(t&&t.whl&&t.visible)carAnim(t,null,-9,dt)}carHud()}
+ if(typeof MP!=="undefined"&&MP.on)for(var k in MP.peers){var t=MP.peers[k].t;if(t&&t.whl&&t.visible)carAnim(t,null,-9,dt)}if(drv<0)CARR.i=-1;carHud();nosHud(dt)}
 
 /* ---------- gauges: gear, revs and speed (as fast as the real car would be going) ---------- */
 function carHud(){var e=document.getElementById("tach");if(!e)return;var f=mode==="play"&&carOn();if(!f){if(e.style.display!=="none")e.style.display="none";if(CARR.wh){CARR.wh=0;SFX.whine&&SFX.whine(0)}return}
@@ -155,3 +155,15 @@ function carHud(){var e=document.getElementById("tach");if(!e)return;var f=mode=
 /* racetrack rivals bring sports cars when you do: as quick as your car was new, plus part of what you've added since */
 function carRival(f,I){var S=carSpec(f),B=carSpec({t:f.t,cx:{own:{},kit:"",up:{},tn:{}},cond:100}),q=.35,mix=function(a,b){return a+(b-a)*q},mu=mix(B.mu*(I.g<.9?B.dirt:1),S.mu*(I.g<.9?S.dirt:1));return{v:mix(B.top,S.top)*.99,c:(I.g<.9?9.6:13)*mu/1.2,a:5.8*mix(1,Math.pow(carPeaks(f,1).hp/CARS[f.t].engine.hp,.6))}}
 function carRivalMesh(i){var k=CARK[(i+Math.floor(Math.random()*CARK.length))%CARK.length],K=CARS[k].kits,kt=K.length&&Math.random()<.6?K[Math.floor(Math.random()*K.length)].id:"",g=new T.Group();g.add(truckModel(k,RACECOL[i],kt+"|0"));sc.add(g);return g}
+
+/* nitrous: a 60 hp shot that comes with some kits. Hold the button at full throttle above 2,500 rpm. The bottle lasts about 12 seconds
+   and is refilled overnight, or for free at a tuning shop. */
+var CNOS={car_fjord_pocus:"widebody"},NOSB=0,NOSK=0,NOSON=0,NOSL=12;
+function carHasNos(f){return !!f&&isCar(f.t)&&!!CNOS[f.t]&&carX(f).kit===CNOS[f.t]}
+function carNosLeft(f){var x=carX(f);return x.nd===CO.day?Math.max(0,1-(x.nu||0)):1}
+function carNosTick(f,thr,h){NOSON=0;if(!(NOSB||NOSK||NOSP)||thr<.7||CARR.rpm<2500||!carHasNos(f))return 0;var l=carNosLeft(f);if(l<=0)return 0;var x=carX(f);if(x.nd!==CO.day){x.nd=CO.day;x.nu=0}x.nu=Math.min(1,x.nu+h/NOSL);NOSON=1;return Math.min(85,60*5252/CARR.rpm)}
+function nosHud(dt){var e=document.getElementById("nosb");if(!e)return;var f=mode==="play"&&carOn(),on=f&&carHasNos(f);if(e.style.display!==(on?"flex":"none")){e.style.display=on?"flex":"none";if(!on)NOSB=0}if(!on)return;var l=carNosLeft(f);if(l<1&&Math.abs(tv)<1&&typeof tshNear==="function"&&tshNear(1)){carX(f).nu=0;toast("🧴 Nitrous bottle refilled");SFX.play("latch");l=1}
+ e.firstChild.style.height=Math.round(l*100)+"%";e.classList.toggle("on",!!NOSON);if(NOSON){NOSS-=dt;if(NOSS<=0){NOSS=.32;SFX.blow&&SFX.blow(.45)}if(l<=0)toast("🧴 The nitrous bottle is empty. It's refilled overnight or at a tuning shop")}if(Math.abs(tv)<.1)NOSON=0}
+var NOSS=0;
+(function(){var e=document.getElementById("nosb");if(e){var up=function(){NOSB=0};e.addEventListener("pointerdown",function(v){v.preventDefault();NOSB=1;try{e.setPointerCapture(v.pointerId)}catch(x){}haptic("medium")});["pointerup","pointercancel","lostpointercapture"].forEach(function(n){e.addEventListener(n,up)});e.addEventListener("contextmenu",function(v){v.preventDefault()})}
+ addEventListener("keydown",function(v){if(v.key&&v.key.toLowerCase()===keyOf("nos")&&!/INPUT|TEXTAREA/.test(v.target&&v.target.tagName||""))NOSK=1});addEventListener("keyup",function(v){if(v.key&&v.key.toLowerCase()===keyOf("nos"))NOSK=0});addEventListener("blur",function(){NOSB=NOSK=0})})();

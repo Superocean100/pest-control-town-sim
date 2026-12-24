@@ -29,7 +29,7 @@ function padName(b){if(b===-1||b==null)return "—";
   if(PADKIND==="std"&&i<4)return (i<2?"Left":"Right")+" stick "+[["left","right"],["up","down"]][i%2][s==="+"?1:0];return "Axis "+(i+1)+" "+s}
  if(b>=112)return ["D-pad up","D-pad down","D-pad left","D-pad right"][b-112];return PADKIND==="std"&&PADN[b]||"Button "+(b+1)}
 /* one button does one thing, except that a driving action may share with TREAT, jump or sprint, which only work on foot */
-var BDRV={gas:1,brake:1},BFOOT={treat:1,jump:1,sprint:1};
+var BDRV={gas:1,brake:1,nos:1},BFOOT={treat:1,jump:1,sprint:1};
 function canShare(a,b){return !!(BDRV[a]&&BFOOT[b]||BDRV[b]&&BFOOT[a])}
 function bindKey(id,alt,k){OPT.keyMap=OPT.keyMap||{};OPT.keyMap2=OPT.keyMap2||{};
  if(k)ACTS.forEach(function(x){if(canShare(x.id,id))return;if(keyOf(x.id)===k)OPT.keyMap[x.id]="";if(key2Of(x.id)===k)OPT.keyMap2[x.id]=""});
@@ -104,6 +104,7 @@ addEventListener("wheel",function(e){if(!e.deltaY)return;var k=e.deltaY<0?"wheel
  bindShared(k,true);setTimeout(function(){bindShared(k,false)},160)},{capture:true,passive:false});
 
 /* ---------- controllers, wheels and pedals ---------- */
+/* a wheel that went through the guided setup (wheel.js) is read there; until then it is read here with sensible defaults */
 /* PADST: what we know about each device. ok[i] = axis i has been near the middle, so it is a stick and not a pedal;
    off[i] = it stayed pinned, so never treat it as a stick; rest[i+sign] = the pedal has been seen let go; hat = the axis that is a D-pad */
 var PADST={},PADI=null;
@@ -115,7 +116,7 @@ function padNow(dt){var L=typeof padAllowed==="function"?padAllowed(pads()):pads
   if(S.wheel){if(Math.abs((p.axes[0]||0)-S.ax0)>.08){used=true;S.ax0=p.axes[0]||0}}
   else if([0,1,2].some(function(i){return S.ok[i]&&!S.off[i]&&Math.abs(p.axes[i]||0)>.5}))used=true;
   if(used&&PADI!==p.index){PADI=p.index;S.on={};PADP=p.buttons.map(function(){return false})}});
- var c=L.filter(function(p){return p.index===PADI})[0]||L.filter(function(p){return !padSt(p).wheel})[0]||L[0];if(c)PADKIND=padSt(c).kind;return c}
+ var c=L.filter(function(p){return p.index===PADI})[0]||L.filter(function(p){return !padSt(p).wheel})[0]||L[0];if(c)PADKIND=padSt(c).kind;else if(whTakes())PADKIND="std";return c}
 /* which way a one-axis D-pad points: 8 steps from -1 (up) round to 1, and more than 1 when let go */
 function hatBtn(p,S,b){if(S.hat<0)return false;var v=p.axes[S.hat];if(!(v>=-1.01&&v<=1.01))return false;var d=Math.round((v+1)*3.5);return [d===7||d<=1,d>=3&&d<=5,d>=5&&d<=7,d>=1&&d<=3][b-112]}
 /* how far a binding is pressed, 0 to 1 */
@@ -135,7 +136,7 @@ function padCapture(p,S){var C=CAPT,woke=S.kind==="std"||p.axes.filter(function(
  for(var a=0;a<p.axes.length;a++){if(a===S.hat)continue;var v=p.axes[a],o=C.base[a];
   if(Math.abs(o)>.8){if(Math.abs(v-o)>.7){S.rest[a+(o>0?"+":"-")]=true;bindPad(C.id,"p"+a+(o>0?"+":"-"));return}}
   else if(Math.abs(v-o)>(S.wheel&&a===0?.15:.6)){bindPad(C.id,"h"+a+(v>o?"+":"-"));return}}}
-function padTick(dt){var p=padNow(dt),gas=KH.gas||0,brk=KH.brake||0,mx=0,my=0;PADV=null;PADT=false;PADHV=0;
+function padTick(dt){var p=padNow(dt),gas=KH.gas||0,brk=KH.brake||0,nos=KH.nos||0,mx=0,my=0;PADV=null;PADT=false;PADHV=0;
  if(typeof testOn==="function"&&testOn()){testTick(p,dt);return}
  if(p&&OPT.ctl!=="touch"){var S=padSt(p),amt=function(id){return padAmt(p,S,padOf(id))};
   if(CAPT&&CAPT.kind==="pad"){padSeen();padCapture(p,S);if(!CAPT){/* the button just picked is still down: it must be let go before it does anything */S.on={};ACTS.forEach(function(a){var b=padOf(a.id);if(b!==-1&&padAmt(p,S,b)>.5)S.on[b]=1});for(var q=0;q<116;q++)if(padAmt(p,S,q)>.5)S.on["f"+q]=1}return}
@@ -144,7 +145,7 @@ function padTick(dt){var p=padNow(dt),gas=KH.gas||0,brk=KH.brake||0,mx=0,my=0;PA
   var fix=function(i){var n=padAmt(p,S,i)>.5,k="f"+i;if(n)on[k]=1;return n&&!was[k]},free=function(i){return !ACTS.some(function(a){return padOf(a.id)===i})};
   var hat=S.kind==="std"?12:112,dU=fix(hat),dD=fix(hat+1),dL=fix(hat+2),dR=fix(hat+3),ok=fix(0);
   var F=drv<0,L=amt("left"),R=amt("right");if(S.wheel&&F){if(String(padOf("left")).slice(0,2)==="h0")L=0;if(String(padOf("right")).slice(0,2)==="h0")R=0}
-  mx=R-L;my=amt("down")-amt("up");if(!F){gas=Math.max(gas,amt("gas"));brk=Math.max(brk,amt("brake"))}
+  mx=R-L;my=amt("down")-amt("up");if(!F){gas=Math.max(gas,amt("gas"));brk=Math.max(brk,amt("brake"));nos=Math.max(nos,amt("nos"))}
   if(hit.length||ok||dU||dD||Math.abs(mx)>.4||Math.abs(my)>.4||gas>.4||brk>.4)padSeen();
   if(mode==="play"){var c=amt("camR")-amt("camL");if(c)camTurn(c*2.6*dt);PADT=F&&amt("treat")>.5;PADHV=amt("drift");
    if(dL&&free(hat+2))hit.push("prev");if(dR&&free(hat+3))hit.push("next")}
@@ -152,6 +153,6 @@ function padTick(dt){var p=padNow(dt),gas=KH.gas||0,brk=KH.brake||0,mx=0,my=0;PA
    if(!S.wheel){var st=function(i){return padAmt(p,S,"h"+i+"+")-padAmt(p,S,"h"+i+"-")},y=st(1)+(S.kind==="std"?st(3):0);if(Math.abs(y)>.2)ui.scrollTop+=y*700*dt}
    if(ok&&document.activeElement&&ui.contains(document.activeElement)){document.activeElement.click();return}}
   hit.forEach(function(id){if(golfOn()&&mode==="play"){if(!HOLD[id]||id==="treat")bindDown(id);return}if(!HOLD[id]&&!BDRV[id]&&id!=="drift"&&!(BFOOT[id]&&!F))doAct(id)})}
- if(mode!=="play")return;if(drv>=0)my+=brk-gas;
+ if(mode!=="play")return;if(drv>=0){my+=brk-gas;NOSP=nos>.5?1:0}
  if(golfOn()){var g=mx+(GKEY.l||GKEY.r?0:(keys.d?1:0)-(keys.a?1:0));if(g)golfAim(-g*1.4*dt);return}
  if(mx||my)PADV={x:Math.max(-1,Math.min(1,mx)),y:Math.max(-1,Math.min(1,my))}}

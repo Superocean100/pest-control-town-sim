@@ -43,9 +43,12 @@ function trackGrip(x,z){var T0=trackAtXZ(x,z);if(T0){var n=trackNear(T0,x,z);if(
 
 /* drawing: each chunk draws the part of the track inside it (so the whole track shows wherever you stand):
    surface, red-and-white curbs, a checkered start line with a gantry, and tire stacks on tight bends */
+/* one piece of track from point i to the next; neighbours share the same end line, so bends have no gaps */
+function trkNorm(P,i){var N=P.length,a=P[(i+N-1)%N],m=P[i%N],b=P[(i+1)%N],l=Math.hypot(m[0]-a[0],m[1]-a[1])||1,k=Math.hypot(b[0]-m[0],b[1]-m[1])||1,x=(m[0]-a[0])/l+(b[0]-m[0])/k,z=(m[1]-a[1])/l+(b[1]-m[1])/k,q=Math.hypot(x,z)||1;return[-z/q,x/q]}
+function trkStrip(B,P,i,o1,o2,y,c){var a=P[i],b=P[(i+1)%P.length],m=trkNorm(P,i),n=trkNorm(P,i+1);bQuad(B,[a[0]+m[0]*o1,y,a[1]+m[1]*o1],[b[0]+n[0]*o1,y,b[1]+n[1]*o1],[b[0]+n[0]*o2,y,b[1]+n[1]*o2],[a[0]+m[0]*o2,y,a[1]+m[1]*o2],c)}
 function trackMesh(T0,G,cx,cz,solid){var I=TRKI[T0.t],P=trackPath(T0),N=P.length,w=I.w,y=.13,X0=cx*CS,Z0=cz*CS,inC=function(x,z){return x>=X0&&x<X0+CS&&z>=Z0&&z<Z0+CS};
- for(var i=0;i<N;i++){var a=P[i],b=P[(i+1)%N];if(!inC((a[0]+b[0])/2,(a[1]+b[1])/2))continue;var seg=[a,b];bStrip(WB,seg,-w/2,w/2,y,I.surf);
-  if(T0.t==="dirttrack")bStrip(WB,seg,w/2,w/2+1.4,y,0x6a5236);else{var red=Math.floor(T0.C[i]/3)%2===0;bStrip(WB,seg,w/2,w/2+.9,y+.01,red?0xd23a2a:0xf2f2f2);bStrip(WB,seg,-w/2-.9,-w/2,y+.01,red?0xf2f2f2:0xd23a2a)}
+ for(var i=0;i<N;i++){var a=P[i],b=P[(i+1)%N];if(!inC((a[0]+b[0])/2,(a[1]+b[1])/2))continue;var S=function(o1,o2,y,c){trkStrip(WB,P,i,o1,o2,y,c)};S(-w/2,w/2,y,I.surf);
+  if(T0.t==="dirttrack")S(w/2,w/2+1.4,y,0x6a5236);else{var red=Math.floor(T0.C[i]/3)%2===0;S(w/2,w/2+.9,y+.01,red?0xd23a2a:0xf2f2f2);S(-w/2-.9,-w/2,y+.01,red?0xf2f2f2:0xd23a2a)}
   if(T0.R[i]<34&&i%5===0){var ex=b[0]-a[0],ez=b[1]-a[1],el=Math.hypot(ex,ez)||1,nx=-ez/el,nz=ex/el,c=trackCurlSign(T0,i);WB.add(1.1,.9,1.1,0x222222,a[0]-nx*(w/2+4)*c,.45,a[1]-nz*(w/2+4)*c)}}
  var a=P[0],b=P[1];if(inC(a[0],a[1])){var dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l;
   /* checkered start line: 2 rows of squares across the track */
