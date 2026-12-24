@@ -37,9 +37,9 @@ var UNLK={};
  TK.forEach(function(k){var t=TOOLS[k],g=t.base||k.split("_")[0];(G[g]=G[g]||[]).push(k)});
  for(var g in G){var L=G[g],b=FT[g]||(TOOLS[g]&&!TOOLS[g].base&&TOOLS[g].ut&&TOOLS[g].lvl)||OT[TOOLS[L[0]].lvl]||3;L.sort(function(a,c){return (a===g?-1:0)-(c===g?-1:0)||TOOLS[a].price-TOOLS[c].price}).forEach(function(k,i){set(TOOLS[k],b+Math.min(5,i))})}
  var P$=function(o){return o.price||0};
- spread(vals(TRUCKS).sort(function(a,b){return a.price-b.price}),1,60,4);
+ spread(vals(TRUCKS).filter(function(t){return !t.xl}).sort(function(a,b){return a.price-b.price}),1,60,4);vals(TRUCKS).forEach(function(t){if(t.xl)set(t,t.xl)});
  spread(vals(PLOWS).sort(P0),1,58,3);spread(vals(BOOMS).sort(P0),1,57,2);function P0(a,b){return P$(a)-P$(b)}
- var TL={util:2,land:8,haul1:10,enc:16,dump:22,chip:28,haul2:34,haul3:50};for(k in TRAILERS)set(TRAILERS[k],TL[k]||2);
+ var TL={util:2,land:8,haul1:10,enc:16,dump:22,chip:28,haul2:34,haul3:50};for(k in TRAILERS)set(TRAILERS[k],TL[k]||TRAILERS[k].cars&&TRAILERS[k].lvl||2);
  var SL=Object.keys(SKIDS);spread(SL.filter(function(q){return !SKIDS[q].fac&&!SKIDS[q].rig}).map(function(q){return SKIDS[q]}).sort(P0),5,56,1);SL.forEach(function(q){if(SKIDS[q].rig&&BOOMS[q.slice(4)])set(SKIDS[q],BOOMS[q.slice(4)].lvl)});
  [9,23,38].forEach(function(l,i){set(BASES[i],l)});set(EQUIP.pow,5);set(EQUIP.hose,8);set(EQUIP.gps,21);
  var CL2={hivis:6,wpants:3,work:2,pack:4,clip:2,util:5,boots:7,rubber:4,veil:3,lamp:4,cargo:8,vest:9,resp:10,tbelt:12,jump:14,ppack:18,pbelt:22,cover:28,rig:39};for(k in CL2)set(CLOTH[k],CL2[k]);

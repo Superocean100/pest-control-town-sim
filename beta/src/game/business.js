@@ -143,7 +143,7 @@ function wear(k){var c=CLOTH[k];if(!CO.closet[k])return;var old=CO.wear[c.s];CO.
  CO.inv.hot.length=Math.min(CO.inv.hot.length,h);CO.inv.pk.length=Math.min(CO.inv.pk.length,p);if(CO.hand>=h)CO.hand=0;resizeInv();dress();SFX.play("click");rebar();save();menu(tab)}
 function buyShelf(ti){var f=CO.fleet[ti];var U=f&&TUPG.steps[f.shelf||0];if(!U||lkd(U)||CO.money<U.c)return;CO.money-=U.c;f.shelf=(f.shelf||0)+1;resizeInv();SFX.play("cash");toast(U.e+" "+U.n+" installed in "+TRUCKS[f.t].n+" #"+(ti+1));save();menu(tab)}
 function buyBase(i){var B=BASES[i%3];if(CO.bases[i]||CO.money<B.price||lkd(B))return;if(!bigBuy(B.price,B.n||"this property"))return;CO.money-=B.price;CO.bases[i]=1;resizeInv();updateBaseSigns();SFX.play("level");haptic("success");
- logEv("buy base "+i);toast("🔑 "+B.e+" "+B.n+" is yours! +"+B.gar+" garage spaces, +"+B.sl+" storage slots");save();menu(tab)}
+ logEv("buy base "+i);toast("🔑 "+B.e+" "+B.n+" is yours! +"+B.trk+" truck slots, +"+B.tch+" tech slots, +"+B.sl+" storage slots");save();menu(tab)}
 function buyLic(k){var l=LIC[k];if(CO.lic[k]||CO.money<l.cost||lkd(l))return;if(!bigBuy(l.cost,(l.n||"this")+" license"))return;CO.money-=l.cost;CO.lic[k]=1;logEv("license "+k);SFX.play("level");haptic("success");
  toast("📜 "+l.n+" license! New "+l.n.toLowerCase()+" customers will start calling.");genDeals();save();menu("Office")}
 function genDeals(){CO.deals={};var ks=PK.filter(canBuyP).sort(rand);ks.slice(0,4).forEach(function(k){CO.deals[k]=R([.7,.75,.8,.85])})}

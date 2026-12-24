@@ -10,3 +10,10 @@ Both are 1.0. Everything below goes live once it's tested.
 - Savings interest: every 30 days, 2% to 10% of the average cash kept, by reputation (`src/game/savings.js`, save field `CO.sv`). Savings achievements no longer pay cash.
 - Supply Store shelves stocked with every product (`src/game/shelves.js`, display only).
 - World version 16 (`src/world/gen16.js`): 1 or 2 dealers per town or city, a few in the country, about 350 in the 5 test worlds instead of 1,454. Explored land unchanged.
+- 🏢 Bigger shops: your office holds 16 trucks and 8 techs. Every shop you buy adds more (Small shop +8 trucks and +4 techs, Warehouse +12 and +6, Company compound +16 and +8), and techs have their own limit now.
+- 🅿️ Every shop you own has marked parking spots, and your trucks sit in them. Boxed in? It's pulled out front when you get in.
+- 🚛 Diesel rigs at every dealer: a day cab and a sleeper from each brand. They only haul (no tanks or jobs), but they pull every trailer.
+- 🛻 Car haulers in 6 sizes, for 1, 2, 3, 4, 6 or 8 trucks. Drive a truck to the ramp, press Load, and unload at any of your shops. The store shows what can pull each one. A heavy load is slower and takes longer to stop.
+- 🔑 Buying a truck? Choose how it gets home: drive it, load it on your hauler, or have the dealer deliver it by morning.
+- 🪝 Tow trucks: a light and a heavy wrecker from every brand. Drive up to one of your trucks, press Tow, and unhook it at your shop. Or call the tow service from the Fleet page.
+- Fixed the "undefined" in the pop-up when you reach some new places.

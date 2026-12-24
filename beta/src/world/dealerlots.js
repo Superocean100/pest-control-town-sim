@@ -25,6 +25,7 @@ function dlPlan(s){var L=s.L,P=PROP[L.prop],hw=P.fl[0]/2,hd=P.fl[1]/2,out=[],own
  STORES.forEach(function(q){if(Math.abs(q.L.x-L.x)<60&&Math.abs(q.L.z-L.z)<60)own.push(dlRect(q.L))});
  BASEL.concat(LOTI.map(function(i){return LOTS[i]}).filter(Boolean)).forEach(function(q){if(Math.abs(q.x-L.x)<60&&Math.abs(q.z-L.z)<60){var r=dlRect(q);if(r)own.push(r)}});
  if(s.found)for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++){var C=CHK[(cx+i)+","+(cz+j)];if(C&&C.rects)C.rects.forEach(function(r){if(!(L.x>r[0]&&L.x<r[2]&&L.z>r[1]&&L.z<r[3]))own.push(r)})}
+ if(CO)for(var yk in CO.yd||{})(CO.yd[yk]||[]).forEach(function(q){own.push([q[0]-2,q[1]-4.6,q[0]+2,q[1]+4.6])});/* parking at your own shops */
  var line=Object.keys(TRUCKS).filter(function(k){return (TRUCKS[k].br||"halstead")===DLB[s.k]}).sort(function(a,b){return TRUCKS[a].price-TRUCKS[b].price}),sp=[],x,r;
  if(s.k==="dealer"&&!s.found&&L.lot){/* the starting town's main dealer already shows six trucks: the other two go at the ends of that lot */
   line=["van","h550"];sp=[[-1,0],[1,0]].map(function(q){return{x:L.lot[0]+q[0]*L.lot[2],z:L.lot[1],rot:0}})}
