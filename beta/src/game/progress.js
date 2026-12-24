@@ -12,7 +12,7 @@ function lvlHtml(){var h="",top=CO.lvl>=MAXLVL;for(var l=CO.lvl+1;l<=Math.min(MA
  return `<div class="box"><h3>🔓 ${top?"Everything is unlocked":"Coming up"}</h3>${top?`<div class="m">You're at the top level. Every full XP bar now pays a ${money(10000)} mastery bonus.</div>`:h}</div>`}
 var _achT=0;
 function achTick(dt){_achT-=dt;if(_achT>0)return;_achT=2;
- ACH.forEach(function(a){if(!CO.ach[a.id]&&a.f()){CO.ach[a.id]=CO.day;CO.money+=a.rw;toast("🏆 "+a.e+" "+a.n+"! +"+money(a.rw));SFX.play("level");haptic("success");logEv("achievement "+a.id)}})}
+ ACH.forEach(function(a){if(!CO.ach[a.id]&&a.f()){CO.ach[a.id]=CO.day;CO.money+=a.rw;toast("🏆 "+a.e+" "+a.n+"!"+(a.rw?" +"+money(a.rw):""));SFX.play("level");haptic("success");logEv("achievement "+a.id)}})}
 /* Daily goals: 3 random goals each morning, matched to what you can do */
 function genGoals(){var lic=LK.filter(function(k){return CO.lic[k]}),pool=GOALT.filter(function(g){return g.k!=="emg"||CO.day>1}),used={};CO.goals=[];
  for(var i=0;i<3&&pool.length;i++){var g=pool.splice(Math.floor(Math.random()*pool.length),1)[0],n=R(g.n),sv=g.k==="spotsvc"?R(lic):null,

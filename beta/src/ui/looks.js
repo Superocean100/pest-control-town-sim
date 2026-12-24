@@ -53,7 +53,7 @@ wearHtml=function(mine){var pg=mine?"Wardrobe":"Workwear",lk=WTAB==="look",h=`<d
    +(on?`<span class="m">Wearing ✅</span>`:own?btn("Wear",1,`wear('${k}')`,1):lck?`<span class="m">🔒 Level ${c.lvl}</span>`:btn(c.price?money(c.price):"Free",CO.money>=c.price,`buyCloth('${k}')`,1))+`</div>`});h+=(mine&&lk&&!Object.keys(CLOTH).some(function(k){return CLOTH[k].s===slt&&CLOTH[k].v&&CO.closet[k]})?`<span class="m">You don't own any of these yet.</span>`:"")+`</div></div>`});setTimeout(lookFill,30);return h};
 
 /* ---------- Bag: look slots on the left, work clothes in their own column ---------- */
-function vnSlot(s){var k=(CO.van||{})[s],c=k&&CLOTH[k],id="v:"+s;return `<button class="mcs cl${CLSEL===id?" pk":""}" onclick="clTap('${id}')" title="Look: ${CSLOT[s]}">${c?`${lookImg(k)}`:`<span class="mi ghost">${{head:"🧢",top:"👕",legs:"👖",feet:"👟"}[s]}</span>`}</button>`}
+function vnSlot(s){var k=(CO.van||{})[s],c=k&&CLOTH[k],id="v:"+s;return `<button class="mcs cl${CLSEL===id?" pk":""}" onclick="clTap('${id}')" title="${c?c.n:"Look: "+CSLOT[s]}">${c?`${lookImg(k)}`:`<span class="mi ghost">${{head:"🧢",top:"👕",legs:"👖",feet:"👟"}[s]}</span>`}</button>`}
 var IP0=infoPanel;infoPanel=function(){if(!CLSEL)return IP0();var van=CLSEL.slice(0,2)==="v:",s=van?CLSEL.slice(2):CLSEL;
  var own=Object.keys(CLOTH).filter(function(k){var c=CLOTH[k];return c.s===s&&CO.closet[k]&&(van||!c.v)});if(van)own.sort(function(a,b){return (CLOTH[b].v||0)-(CLOTH[a].v||0)});
  var k0=van?(CO.van||{})[s]:CO.wear[s],cur=k0&&CLOTH[k0];setTimeout(lookFill,30);

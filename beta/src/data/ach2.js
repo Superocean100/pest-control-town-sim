@@ -10,7 +10,7 @@
  tier("nt","🌙",["Night owl","After hours","Graveyard shift"],"Finish # jobs at night",[10,50,100],function(v){return v*30},S("night"));
  tier("dy","📅",["One month in","Two months","One full year","Two years","Three years","Five years","Ten years"],"Stay in business for # days",[30,60,100,200,300,500,1000],function(v){return v*25},function(){return CO.day});
  tier("lv","⭐",["Level 10","Level 12","Level 15","Level 20","Level 25","Level 30","Level 40","Level 50","Level 60"],"Reach level #",[10,12,15,20,25,30,40,50,60],function(v){return v*300},function(){return CO.lvl});
- tier("mn","🏦",["Savings","Rainy day fund","Bank vault","Half a million on hand","Cash millionaire","Money bin"],"Have $# at once",[10000,50000,100000,500000,1e6,5e6],function(v){return Math.min(100000,v*.03)},function(){return CO.money});
+ tier("mn","🏦",["Savings","Rainy day fund","Bank vault","Half a million on hand","Cash millionaire","Money bin"],"Have $# at once",[10000,50000,100000,500000,1e6,5e6],function(){return 0/* savings earn monthly interest instead: src/game/savings.js */},function(){return CO.money});
  tier("rp","🌟",["Trusted","Top rated","Five-star town"],"Reach # reputation",[75,90,100],function(v){return v*40},function(){return CO.rep});
  tier("fl","🚚",["Small fleet","Growing fleet","Fleet manager","Big fleet","Fleet boss","Convoy"],"Own # trucks",[3,5,8,12,16,20],function(v){return v*500},function(){return CO.fleet.length});
  tier("st","👷",["Crew of three","Team of five","Full shift","Big crew","Company of sixteen","Army of twenty"],"Have # techs",[3,5,8,12,16,20],function(v){return v*400},function(){return CO.staff.length});

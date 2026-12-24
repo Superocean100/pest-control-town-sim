@@ -17,7 +17,7 @@ function mcLocked(why){return `<button class="mcs lock" onclick="toast('${why}')
 function mcGrid(a,cols,min,why){var n=invCap(a),h=`<div class="mcg" style="grid-template-columns:repeat(${cols},1fr)">`;for(var i=0;i<n;i++)h+=mcSlot(a,i);
  for(var j=n;j<min;j++)h+=why?mcLocked(why):`<span></span>`;return h+`</div>`}
 function clSlot(s){var k=CO.wear[s],c=CLOTH[k],none=/^no/.test(k);
- return `<button class="mcs cl${CLSEL===s?" pk":""}" onclick="clTap('${s}')" title="${CSLOT[s]}">${none?`<span class="mi ghost">${{belt:"🪢",back:"🎒"}[s]||"➖"}</span>`:`${lookImg(CO.wear[s])}`}${c.pk?`<span class="mc">+${c.pk}</span>`:""}</button>`}
+ return `<button class="mcs cl${CLSEL===s?" pk":""}" onclick="clTap('${s}')" title="${c.n}">${none?`<span class="mi ghost">${{belt:"🪢",back:"🎒"}[s]||"➖"}</span>`:`${lookImg(CO.wear[s])}`}${c.pk?`<span class="mc">+${c.pk}</span>`:""}</button>`}
 function clTap(s){SFX.play("click");BP=null;CLSEL=CLSEL===s?null:s;menu("Inventory")}
 /* your character, drawn with the game's own 3D model */
 var PREN=null,PSC,PCAM;

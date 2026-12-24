@@ -328,3 +328,4 @@ body.rot #ui.ttl{align-items:flex-end}body.rot #ui.ttl .tmenu{margin:auto 2% aut
 .jsvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));column-gap:24px}.jsv>:last-child{flex:none;text-align:right}
 @media (max-width:360px){.jsvs{grid-template-columns:1fr}}
 .mcs .lkp{width:100%;height:100%;object-fit:contain;background:none;margin:0}
+.mcnm{position:absolute;bottom:calc(100% + 5px);left:0;z-index:6;white-space:nowrap;background:#14141ae8;color:#fff;font:700 13px/1.2 system-ui,sans-serif;padding:5px 9px;border-radius:7px;pointer-events:none;text-shadow:none}.mcnm.dn{bottom:auto;top:calc(100% + 5px)}
