@@ -201,7 +201,7 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  var rv=CO.rival;rv.rep=Math.max(5,Math.min(95,rv.rep+rint(-2,3)+(rv.rep<CO.rep?1:-1)));rv.cust=Math.max(0,rv.cust+rint(-1,2));
  var w=0;CO.staff.forEach(function(s){w+=s.wage});var rn=rent(),pay=Math.min(CO.debt||0,60);CO.debt=(CO.debt||0)-pay;CO.money+=rn-w-pay;
  var earned=CO.stats.earnDay,day=CO.day,goalsDone=CO.goals.filter(function(g){return g.done}).length;
- CO.day++;CO.t=DAY0;CO.night=0;var ss=season();CO.evt=EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));winterWx();
+ CO.day++;CO.t=DAY0;CO.night=0;var ss=season();CO.evt=CO.tmr&&CO.tmr.d===CO.day&&EVT[CO.tmr.e]?CO.tmr.e:EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));winterWx();
  CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(ss===3)c.late=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
  genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
  var nseas=season(day)!==ss?(ss===3?`<p><b>❄️ Winter has arrived!</b> <span class="m">10 days of snow and ice. Pest and lawn work stops: plow driveways and lots, de-ice, shovel walks and salt steps. Plows and de-icer rigs are at the truck dealers, snow tools at the Equipment store, and ice melt at the Supply Store.</span></p>`:`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">${season(day)===3?"The snow is over. Pest, lawn and yard work is back.":"Different pests and weeds are active now."}</span></p>`):"";

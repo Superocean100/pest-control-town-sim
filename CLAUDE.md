@@ -34,9 +34,9 @@
 | Slot | Holds |
 |---|---|
 | backup-v8 | LB-1.0 before the shop hand, big pest catalog, mowing overhaul and world version 17 (2026-12-24) |
-| backup-v9 | LB-1.0 before pickup tables, the desk computer and shop hand towing/hauling (2026-12-24, newest) |
-| backup-v10 | LB-1.0 before new content in explored worlds and the tree fix (2026-12-24, oldest, overwrite next) |
-| backup-v11 | LB-1.0 before levels 1-60, bigger shops, diesel rigs, haulers, tankers and tow trucks (2026-12-24) |
+| backup-v9 | LB-1.0 before pickup tables, the desk computer and shop hand towing/hauling (2026-12-24) |
+| backup-v10 | LB-1.0 before a shop hand for every shop and the Tomorrow tab (2026-12-24, newest) |
+| backup-v11 | LB-1.0 before levels 1-60, bigger shops, diesel rigs, haulers, tankers and tow trucks (2026-12-24, oldest, overwrite next) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
