@@ -63,7 +63,8 @@ function fresh(seed){
  first.forEach(function(c){c.job=genJob(c);c.job.list.forEach(function(it){var ks=Object.keys(PE[it.p].ok);
   if(ks.some(function(k){return stockAll(k)>0}))return;var k=ks.filter(canBuyP).sort(function(a,b){return PE[it.p].ok[a]-PE[it.p].ok[b]})[0]||ks.sort(function(a,b){return PRs[a].lvl-PRs[b].lvl})[0];if(k)addItem({k:k,u:60},["tr0","st"])})});
  CO._nl=2;genLeads();CO.leads=CO.leads.filter(function(l){return !first.some(function(c){return c.lot===l.lot})}).slice(0,2);CO.calls=first;genCands();genGoals();genDeals()}
-function save(){if(!CO||mode==="title")return;if(typeof MP!=="undefined"&&(MP.exec||coopGuest()))return;try{CO.pp=[pl.position.x,pl.position.z];localStorage.setItem(SAVEKEY,JSON.stringify(CO))}catch(e){logEv("save fail "+e.message)}}
+var COLIVE=false;/* a company is loaded (set in begin) */
+function save(){if(!CO||!COLIVE||mode==="title")return;if(typeof MP!=="undefined"&&(MP.exec||coopGuest()))return;try{CO.pp=[pl.position.x,pl.position.z];localStorage.setItem(SAVEKEY,JSON.stringify(CO))}catch(e){logEv("save fail "+e.message)}}
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVEKEY));if(s&&s.v>=3)return migrate(s)}catch(e){logEv("load fail "+e.message)}return null}
 /* Export / import: the save as a text code you can keep in Notes or send to yourself */
 function exportCode(){save();var j=localStorage.getItem(SAVEKEY)||"";return "PCS4:"+btoa(unescape(encodeURIComponent(j)))}

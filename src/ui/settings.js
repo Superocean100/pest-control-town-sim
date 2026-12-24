@@ -112,8 +112,8 @@ SETP.Exit=function(){var mp=typeof MP!=="undefined"&&MP.on,guest=mp&&typeof coop
  ${R("💾 Save and exit","Saves "+(mp?(guest?"your pockets and clothes with the host":"this world"):"your company"+(typeof CLOUD!=="undefined"&&CLOUD.live&&mpAcct()?" (and to the cloud)":""))+", then goes to the title screen.",btn("Save and exit",1,"exitSave()",1))}
  ${R("🚪 Exit game","Goes to the title screen without saving first.",btn("Exit game",1,"exitNoSave()"))}
  ${R("🌐 Exit world",mp?"Leave this multiplayer world. You can rejoin it later from 🌐 Multiplayer.":"Only in multiplayer worlds.",btn("Exit world",mp,"exitWorld()"))}</div>`};
-function settingsTab(){if(!SETP[SETPG])SETPG="Sound";
- return `<div class="tabs sub">`+[["Sound","🔊 Sound"],["Controls","🖐️ Controls"],["Controller","🎮 Controller"],["Keyboard","⌨️ Keyboard"],["Display","🖥️ Display"],["Driving","🚚 Driving"],["Access","♿ Accessibility"],["Account","👤 Account, saves & bugs"],["Exit","🚪 Exit"]]
+function settingsTab(){if(!SETP[SETPG]||SETPG==="Exit"&&!COLIVE)SETPG="Sound";
+ return `<div class="tabs sub">`+[["Sound","🔊 Sound"],["Controls","🖐️ Controls"],["Controller","🎮 Controller"],["Keyboard","⌨️ Keyboard"],["Display","🖥️ Display"],["Driving","🚚 Driving"],["Access","♿ Accessibility"],["Account","👤 Account, saves & bugs"],["Exit","🚪 Exit"]].filter(function(p){return COLIVE||p[0]!=="Exit"})
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
@@ -154,7 +154,7 @@ function keyDown(e){var k=e.key.toLowerCase();var tg=e.target&&e.target.tagName;
 function keyUp(e){var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;var a=actByKey(e.key.toLowerCase());if(a==="drift")hbKeyUp();if(a&&"wsadqr ".indexOf(ACT[a].k)>=0)keys[ACT[a].k]=false}
 function doAct(a){
  if(mode==="layout"){if(a==="back")layDone();return}
- if(a==="back"){if(CAPT){CAPT=null;menu("Settings")}else if(mode==="menu")resume();return}
+ if(a==="back"){if(CAPT){CAPT=null;menu("Settings")}else if(mode==="menu"||mode==="title")uiBack();return}
  if(mode==="menu"){if(a==="menu"||a==="inv"&&tab==="Inventory"||a==="map"&&tab==="Map")resume();else if(a==="inv")menu("Inventory");else if(a==="map")menu("Map");else if(a==="prev"||a==="next")menuTab(a==="next"?1:-1);return}
  if(mode!=="play")return;
  if(a==="pump"){pumpBtn();return}if(a==="act")act();else if(a==="menu"){SFX.play("click");menu()}else if(a==="inv")menu("Inventory");else if(a==="map")menu("Map");

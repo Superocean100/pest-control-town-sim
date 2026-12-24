@@ -3,6 +3,8 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:[...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-23",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+  "💾 Your save is safer: changing the button layout from the title screen could replace your company with a blank one. That can't happen anymore.",
+  "◀ Back buttons work on every page. Close stays on screen while you scroll, a Back button sits beside it, and lists stay where you left them.",
   "🌍 Worlds always build the same from their seed, including new games started after another world and friends joining multiplayer.",
   "📶 Offline play works again from the Home Screen app, and text no longer grows by itself on iPhone.",
   "🔧 Latest fixes: the game fills the whole iPhone screen, works better when the phone is held upright, and the frame rate counter sits in the top right corner.",
@@ -119,5 +121,5 @@ function newsTab(){newsMark();var L=PATCHES.slice(0,10);
 function newsCheck(){var seen="";try{seen=localStorage.getItem("pcs-news")||""}catch(e){}if(seen===BUILD)return false;try{localStorage.setItem("pcs-news",BUILD)}catch(e){}
  var p=PATCHES[0];if(!p)return false;
  show(`<div class="box"><h2>📰 What's new · ${patchName(p)}</h2><div class="m">${p.title} · ${patchDate(p)}</div><ul>${p.items.map(function(n){return "<li>"+n+"</li>"}).join("")}</ul><div class="btnrow"><button class="b p" onclick="window.title()">Let's go</button>${PATCHES.length>1?`<button class="b" onclick="newsAll()">Earlier updates</button>`:""}</div></div>`);return true}
-function newsAll(){show(`<div class="box"><button class="b" onclick="window.title()">◀ Back</button></div>`+newsTab())}
+function newsAll(){show(`<div class="box nback"><button class="b" onclick="window.title()">◀ Back</button></div>`+newsTab())}
 TABS.News=newsTab;newsDot();
