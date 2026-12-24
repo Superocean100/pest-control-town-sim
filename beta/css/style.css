@@ -353,3 +353,6 @@ img.trpic{width:34px;height:34px;vertical-align:middle}
 
 /* computers: wider menu pages, and a map that uses the window */
 @media (min-width:1000px) and (min-height:561px){#ui:not(.ttl)>*{max-width:860px}#ui:not(.ttl)>.mapw{max-width:min(1500px,100%)}}
+/* button test */
+.tsr{display:grid;grid-template-columns:minmax(110px,34%) 1fr 76px;gap:10px;align-items:center;padding:5px 0}.tsr b{text-align:right;font-size:.9em}.tsb{position:relative;height:14px;border-radius:7px;background:#8884;overflow:hidden}.tsb i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:7px}
+.tsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.tsg span{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:.82em;overflow-wrap:anywhere}.tsg span.on{background:var(--accent);color:#fff}.tsw{text-align:center;font-size:70px;line-height:1.1}.tsw div{display:inline-block}

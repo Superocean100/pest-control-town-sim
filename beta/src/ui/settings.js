@@ -98,7 +98,7 @@ function settingsTab(){if(!SETP[SETPG]||SETPG==="Exit"&&!COLIVE)SETPG="Sound";
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({rotDir:0,inCam:1,snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,drive:"real",lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,whS:200,padMap:null,padMapG:null,padMapW:null,keyMap:null,keyMap2:null,calm:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,txtS:100,cb:0,rm:0,lang:"en",cfm:5000});
+var OPT_DEF=JSON.stringify({rotDir:0,inCam:1,snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,drive:"real",lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,whS:200,padMap:null,padMapG:null,padMapW:null,setup:"",setups:null,keyMap:null,keyMap2:null,calm:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,txtS:100,cb:0,rm:0,lang:"en",cfm:5000});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */

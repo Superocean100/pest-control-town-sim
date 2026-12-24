@@ -1,7 +1,7 @@
 /* remapping: every action on keyboard, mouse, controller and wheel.  node binds.js */
 const L=require('./lib');(async()=>{const b=await L.browser();const notes=[];const {p,e}=await L.open(b,'desk','binds');await L.newWorld(p,notes);let ok=0;
  const is=(n,v)=>{if(v)ok++;else{notes.push('FAIL '+n);console.error('FAIL',n)}};const w=ms=>p.waitForTimeout(ms);
- await p.evaluate(()=>{CO.tut=99;window.LOGA=[];const D=doAct;doAct=function(a){LOGA.push(a);return D(a)};window.mk=(index,id,mapping,axes,n)=>({index,id,mapping,axes,connected:true,timestamp:1,buttons:Array.from({length:n||17},()=>({pressed:false,value:0}))});window.GP=[];Object.defineProperty(navigator,'getGamepads',{value:()=>GP,configurable:true});window.btnP=(i,v)=>{GP[0].buttons[i]={pressed:!!v,value:v?1:0}}});
+ await p.evaluate(()=>{CO.tut=99;window.LOGA=[];const D=doAct;doAct=function(a){LOGA.push(a);return D(a)};window.mkp=(index,id,mapping,axes,n)=>({index,id,mapping,axes,connected:true,timestamp:1,buttons:Array.from({length:n||17},()=>({pressed:false,value:0}))});window.GP=[];Object.defineProperty(navigator,'getGamepads',{value:()=>GP,configurable:true});window.btnP=(i,v)=>{GP[0].buttons[i]={pressed:!!v,value:v?1:0}}});
  const page=async pg=>{await p.evaluate(pg=>{SETPG=pg;menu('Settings')},pg);await w(120)};
  const cap=async(kind,id,alt)=>{await page(kind==='pad'?'Controller':'Keyboard');await p.evaluate(([k,i,a])=>{document.querySelector(`#ui [onclick*="kind:'${k}',id:'${i}'${k==='key'?',alt:'+(a||0):''}"]`).click()},[kind,id,alt]);await w(80);if(!await p.evaluate(()=>!!CAPT))notes.push('no capture '+id)};
  const K=(id,alt)=>p.evaluate(([i,a])=>a?key2Of(i):keyOf(i),[id,alt]),P=id=>p.evaluate(i=>padOf(i),id);const play=async()=>{await p.evaluate(()=>{resume();LOGA=[]});await w(150)};const logs=()=>p.evaluate(()=>LOGA.slice());
@@ -21,7 +21,7 @@ const L=require('./lib');(async()=>{const b=await L.browser();const notes=[];con
  await cap('key','menu',0);await p.keyboard.press('Escape');is('Esc cancels',await K('menu')==='m'&&await p.evaluate(()=>!CAPT));await cap('key','menu',0);await p.locator('#ui [data-clr]').click();await w(100);is('Clear with the mouse',await K('menu')==='');await p.evaluate(()=>{OPT.keyMap=null;OPT.keyMap2=null});
  /* controller: every action on every kind of input */
  const XB='Xbox 360 Controller (XInput STANDARD GAMEPAD)',G29='G29 Driving Force Racing Wheel (Vendor: 046d Product: c24f)';
- await p.evaluate(x=>{GP=[mk(0,x,'standard',[0,0,0,0])]},XB);await w(150);
+ await p.evaluate(x=>{GP=[mkp(0,x,'standard',[0,0,0,0])]},XB);await w(150);
  is('default stick map',await P('up')==='h1-'&&await P('camR')==='h2+');
  for(let i=0;i<ids.length;i++){const bt=i%17;await cap('pad',ids[i]);await w(60);await p.evaluate(b=>btnP(b,1),bt);await w(200);is('pad button for '+ids[i],await P(ids[i])===bt);is('button being held did not re-trigger '+ids[i],await p.evaluate(()=>!CAPT&&mode==='menu'));await p.evaluate(b=>btnP(b,0),bt);await w(80)}
  await p.evaluate(()=>{OPT.padMap=null});await cap('pad','jump');await w(200);await p.evaluate(()=>{GP[0].axes=[0,0,0,-1]});await w(150);is('right stick up for jump',await P('jump')==='h3-');await p.evaluate(()=>{GP[0].axes=[0,0,0,0]});
@@ -29,7 +29,7 @@ const L=require('./lib');(async()=>{const b=await L.browser();const notes=[];con
  await play();await p.evaluate(()=>btnP(7,1));await w(150);is('RT treats on foot',await p.evaluate(()=>PADT&&!PADV));const drive=await p.evaluate(async()=>{const f=CO.fleet[0];const W=ms=>new Promise(r=>setTimeout(r,ms));drv=0;pl.visible=false;const x=f.x,z=f.z;await W(1500);const r=[PADT,PADV&&PADV.y,Math.hypot(f.x-x,f.z-z)];btnP(7,0);drv=-1;pl.visible=true;return r});is('RT is gas in the truck '+JSON.stringify(drive),!drive[0]&&drive[1]<-.9&&drive[2]>1);
  await p.evaluate(()=>{resume();LOGA=[];GP[0].axes=[0,-1,0,0]});await w(200);is('stick walks',await p.evaluate(()=>PADV&&PADV.y<-.9));await p.evaluate(()=>{GP[0].axes=[0,0,0,0]});
  /* wheel */
- await p.evaluate(x=>{OPT.padMap=null;GP=[mk(0,x,'',[0,1,1,0,0,1,0,0,0,3.28],25)];PADST={};PADI=null},G29);await play();await w(300);is('wheel has its own map',await p.evaluate(()=>PADKIND)==='wheel');
+ await p.evaluate(x=>{OPT.padMap=null;GP=[mkp(0,x,'',[0,1,1,0,0,1,0,0,0,3.28],25)];PADST={};PADI=null},G29);await play();await w(300);is('wheel has its own map',await p.evaluate(()=>PADKIND)==='wheel');
  const wh=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const f=CO.fleet[0];drv=0;pl.visible=false;await W(200);const o={idle:PADV};GP[0].axes[2]=-1;await W(1200);o.gas=PADV&&PADV.y;GP[0].axes[2]=1;GP[0].axes[5]=-1;await W(200);o.brake=PADV&&PADV.y;GP[0].axes[5]=1;GP[0].axes[0]=.25;await W(200);o.steer=PADV&&PADV.x;GP[0].axes[0]=0;await W(200);o.end=PADV;drv=-1;pl.visible=true;return o});
  is('wheel pedals and steering '+JSON.stringify(wh),!wh.idle&&wh.gas<-.9&&wh.brake>.9&&wh.steer>.3&&wh.steer<.7&&!wh.end);
  await cap('pad','brake');await w(200);await p.evaluate(()=>{GP[0].axes[1]=-.2});await w(150);await p.evaluate(()=>{GP[0].axes[1]=1});is('pedal picked by pressing it',await P('brake')==='p1+');

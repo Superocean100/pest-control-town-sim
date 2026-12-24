@@ -87,6 +87,12 @@ function mechAll(){var L=mechAllList(),c=mechAllCost();if(!L.length)return;if(CO
 function mechAllBtn(b){var r=b.closest(".row"),sum=!!ui.querySelector(".daysum");mechAll();/* the day summary must stay open: it has the button that starts the day */
  if(!sum)menu(tab);else if(r)r.textContent=typeof coopGuest==="function"&&coopGuest()||!techsIdle().length||!brokenTrucks().length?"🔧 The mechanic is on it.":"👷 Some techs still have no working truck."}
 
+/* automatic repairs (CO.autoMech, off unless you turn it on): each morning the mechanic fixes the trucks your techs need, cheapest first, as long as there's money */
+function mechMorning(){var L=mechAllList();brokenTrucks().forEach(function(i){var u=CO.fleet[i].uid;if(L.indexOf(i)<0&&u!=null&&CO.staff.some(function(s){return s.tk===u}))L.push(i)});
+ if(!CO.staff.length||!L.length)return "";var ok=[],no=0,sum=0;L.forEach(function(i){var f=CO.fleet[i],c=probCost(f)+100;if(CO.money<c){no++;return}CO.money-=c;sum+=c;logEv("morning repair "+f.prob+" truck "+i);ok.push(TRUCKS[f.t].n+" #"+(i+1));f.prob=null;f.cond=Math.max(f.cond,70)});
+ fleetMarks();_wn=null;return (ok.length?"The mechanic fixed "+ok.join(", ")+" for "+money(sum)+". ":"")+(no?"Not enough money to fix "+no+" more.":"")}
+function mechAutoSet(v){CO.autoMech=v?1:0;save();if(mode==="menu")menu(tab)}
+
 /* ---------- warnings ---------- */
 function warnings(){var w=[];
  CO.fleet.forEach(function(f,i){if(f.prob)w.push("🔧 "+TRUCKS[f.t].n+" #"+(i+1)+": "+TPROB[f.prob].n+". Tap REPAIR at the truck or pay the dealer's mechanic.");

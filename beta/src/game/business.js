@@ -20,7 +20,6 @@ function mk(lot,svcs){var L=LOTS[lot],k=lotKey(L),res=(k==="house"||k==="shack"|
  return{id:"c"+(CO.nid++),lot:lot,prop:k,svc:svcs,plan:R([3,5,7]),next:CO.day,done:false,wrong:0,sat:70,
   name:uniqName(k,res,lot),price:priceFor(L,svcs),preL:0,preR:0,bar:0,tr:0,health:L.h0||70,job:null}}
 /* customer names: no two customers, leads or calls share a name (adds a street number when the list runs out) */
-var FAMX="Abbott,Adler,Ahmed,Archer,Barrett,Bianchi,Blackwood,Bowen,Brennan,Calloway,Cardenas,Castillo,Chavez,Cho,Cohen,Crawford,Dalton,Delgado,Diaz,Donovan,Duarte,Ellison,Espinoza,Farrell,Fischer,Fletcher,Flores,Fraser,Gallagher,Gibson,Goldberg,Grant,Gupta,Hale,Hansen,Harper,Hassan,Hernandez,Holloway,Ibarra,Ito,Jankowski,Jensen,Joshi,Keller,Khan,Kaplan,Lam,Larsen,Lindqvist,Lopez,Maddox,Malone,Marchetti,Mbeki,McKenna,Mendoza,Mercer,Nakamura,Navarro,Novak,Obrien,Olsen,Ortega,Osei,Park,Pereira,Petrov,Quinn,Ramos,Reyes,Romano,Russo,Salazar,Santos,Schmidt,Serrano,Shah,Singh,Sokolov,Sullivan,Suzuki,Tanaka,Thornton,Torres,Tran,Tucker,Ueda,Vargas,Vega,Walsh,Watkins,Weber,Yamada,Yates,Zamora,Zhang,Zielinski".replace("Obrien","O’Brien").split(",");/* more family names for homes */
 function uniqName(k,res,lot){var used={};CO.cust.concat(CO.leads||[],CO.calls||[]).forEach(function(c){if(c.name)used[c.name]=1});
  var pool=(res?NAMES[k].concat(FAMX):NAMES[k]).map(function(n){return n+(res?" "+PROP[k].n:"")}).filter(function(n){return !used[n]});
  /* family names: one nobody has yet ("Dunn House" and "Dunn Shack" are both Dunn), or at least not one from the neighborhood */
@@ -210,7 +209,7 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  var earned=CO.stats.earnDay,day=CO.day,goalsDone=CO.goals.filter(function(g){return g.done}).length;
  CO.day++;CO.t=DAY0;CO.night=0;var ss=season();CO.evt=CO.tmr&&CO.tmr.d===CO.day&&EVT[CO.tmr.e]?CO.tmr.e:EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));winterWx();
  CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(ss===3)c.late=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
- genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
+ genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay(),mt=CO.autoMech?mechMorning():"";morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
  var nseas=season(day)!==ss?(ss===3?`<p><b>❄️ Winter has arrived!</b> <span class="m">10 days of snow and ice. Pest and lawn work stops: plow driveways and lots, de-ice, shovel walks and salt steps. Plows and de-icer rigs are at the truck dealers, snow tools at the Equipment store, and ice melt at the Supply Store.</span></p>`:`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">${season(day)===3?"The snow is over. Pest, lawn and yard work is back.":"Different pests and weeds are active now."}</span></p>`):"";
  /* costs charged during the wrap-up itself (yard waste left out, refuels, truck trouble) belong to the day that just ended */
  if(LG){LG0.inc=JSON.parse(JSON.stringify(LG.inc));LG0.exp=JSON.parse(JSON.stringify(LG.exp))}
@@ -220,4 +219,4 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  ${rep.length?`<div class="m">${rep.join("<br>")}</div>`:""}${lost.length?`<p>${lost.join("<br>")}</p>`:""}
  ${nseas}<p><b>Day ${CO.day} · ${SEAS[ss].e} ${SEAS[ss].n} (day ${seasonDay()} of ${SEASL[ss]})${ss===3?" · "+wxText():""} · ${EVT[CO.evt].n}</b><br><span class="m">${EVT[CO.evt].t}</span></p>
  <p class="m">📋 ${CO.calls.length+CO.leads.length} new clients called (${CO.leads.length} recurring) · 🥊 ${CO.rival.n}: ⭐${CO.rival.rep}</p>
- ${tb?`<div class="box warn"><b>🔧 Truck trouble:</b> ${tb}</div>`:""}${warnHtml()}<p>Wallet: <b>${money(CO.money)}</b></p><button class="b p w" onclick="resume()">✅ Accept and start day ${CO.day}</button></div>`)}
+ ${tb?`<div class="box warn"><b>🔧 Truck trouble:</b> ${tb}</div>`:""}${mt?`<div class="box"><b>🧑‍🔧 Morning repairs:</b> ${mt}</div>`:""}${warnHtml()}<p>Wallet: <b>${money(CO.money)}</b></p><button class="b p w" onclick="resume()">✅ Accept and start day ${CO.day}</button></div>`)}

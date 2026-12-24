@@ -5,7 +5,7 @@
 ACT.camL.b=ACT.camR.b=null;ACT.pump.b=-1;
 ACTS.push({id:"gas",n:"Truck: gas pedal",k:"",b:-1},{id:"brake",n:"Truck: brake / reverse",k:"",b:-1},
  {id:"endday",n:"Wrap up the day",k:"",b:-1},{id:"race",n:"Start a race or golf round (when you're at one)",k:"",b:-1},
- {id:"view",n:"Switch first person / third person",k:"",b:-1},{id:"photo",n:"Photo mode",k:"",b:-1});
+ {id:"setup",n:"Next control setup (wheel, controller, keyboard)",k:"",b:-1},{id:"view",n:"Switch first person / third person",k:"",b:-1},{id:"photo",n:"Photo mode",k:"",b:-1});
 for(var BI=1;BI<=9;BI++)ACTS.push({id:"slot"+BI,n:"Hotbar slot "+BI,k:""+BI,b:-1});
 ACTS.forEach(function(a){ACT[a.id]=a});
 ACT.prev.k2="wheelup";ACT.next.k2="wheeldown";
@@ -63,12 +63,13 @@ function bindUp(id){if(id==="drift")hbKeyUp();if(BDRV[id])KH[id]=0;if(HOLD[id])k
 var DAB=doAct;doAct=function(a){
  if(a.indexOf("slot")===0){if(mode==="play")selSlot(+a.slice(4)-1);return}
  if(a==="endday"||a==="race"){if(mode==="play")(a==="race"?["rcb","gfb"]:["endb"]).some(function(i){var e=document.getElementById(i);if(e&&getComputedStyle(e).display!=="none"){e.click();return true}});return}
+ if(a==="setup"){if(mode==="play")setupNext();return}
  if(a==="view"){if(mode==="play")setO("fp",OPT.fp?0:1);return}
  if(a==="photo"){if(mode==="play"){if(document.body.classList.contains("photo"))photoOff();else photoMode()}return}
  return DAB(a)};
 function keyCode(e){var k=e.key.toLowerCase(),m=/^(Digit|Numpad)(\d)$/.exec(e.code||"");/* sprinting holds Shift, which turns 1 into ! */
  if(m&&e.shiftKey&&!/^\d$/.test(k)&&!actByKey(k))k=m[2];return k}
-function keyDown(e){var k=keyCode(e),tg=e.target&&e.target.tagName;if((tg==="INPUT"||tg==="TEXTAREA")&&!CAPT)return;
+function keyDown(e){if(typeof testOn==="function"&&testOn()&&!CAPT){testKey(e);return}var k=keyCode(e),tg=e.target&&e.target.tagName;if((tg==="INPUT"||tg==="TEXTAREA")&&!CAPT)return;
  if(CAPT&&CAPT.kind==="key"){e.preventDefault();if(e.repeat)return;if(k==="escape"&&CAPT.id!=="back"){CAPT=null;menu("Settings")}else bindKey(CAPT.id,CAPT.alt,k);return}
  if(k===" "||k==="tab"||k.indexOf("arrow")===0)if(mode==="play"||k==="tab")e.preventDefault();
  if(e.repeat)return;var a=actByKey(k);if(!a)return;if(mode==="play"&&/^f\d+$|^\/$|^'$|^backspace$/.test(k))e.preventDefault();
@@ -81,6 +82,7 @@ addEventListener("blur",function(){KH={};MB=0;SPRK=false});
 var MB=0,MBIT=[1,4,2,8,16],MWH=0,MWT=0,MSWAL=-1;/* MB = mouse buttons that are down (the browser's bit order) */
 function onHud(e){return !(e.target&&e.target.closest)||!!e.target.closest("button,input,textarea,a,.cb,#ui,#bar,#hb,#thl,#mm,#toast,#pho,#phv,#layp")}
 function mouseDown(i,e){var k="mouse"+i;if(mode==="play"){if(i===0&&onHud(e))return;bindShared(k,true)}
+ else if(typeof testOn==="function"&&testOn()){testSay(k)}
  else if(i>0){var a=actByKey(k);if(a==="back"||a==="menu"||a==="map"||a==="inv")doAct(a)}}
 function mouseBits(e,b){var was=MB;MB=b;for(var i=0;i<5;i++){var d=MBIT[i];if(b&d&&!(was&d))mouseDown(i,e);else if(!(b&d)&&was&d)bindShared("mouse"+i,false)}}
 addEventListener("pointerdown",function(e){MSWAL=-1;if(e.pointerType!=="mouse")return;
@@ -92,7 +94,7 @@ addEventListener("pointerup",function(e){if(e.pointerType==="mouse")mouseBits(e,
 addEventListener("pointercancel",function(e){if(e.pointerType==="mouse")mouseBits(e,0)},{capture:true,passive:true});
 /* the click that picked a mouse button must not press whatever is under it; side buttons must not leave the game */
 addEventListener("click",function(e){if(MSWAL===0){MSWAL=-1;if(!e.detail)return;/* a click made by code or the keyboard */e.preventDefault();e.stopImmediatePropagation()}},true);
-["mousedown","mouseup","auxclick"].forEach(function(n){addEventListener(n,function(e){if(e.button>2&&(MSWAL===e.button||actByKey("mouse"+e.button))||e.button===1&&mode==="play")e.preventDefault()},{capture:true,passive:false})});
+["mousedown","mouseup","auxclick"].forEach(function(n){addEventListener(n,function(e){if(e.button>2&&(typeof testOn==="function"&&testOn()||MSWAL===e.button||actByKey("mouse"+e.button))||e.button===1&&mode==="play")e.preventDefault()},{capture:true,passive:false})});
 addEventListener("wheel",function(e){if(!e.deltaY)return;var k=e.deltaY<0?"wheelup":"wheeldown";
  if(CAPT&&CAPT.kind==="key"){e.preventDefault();e.stopImmediatePropagation();bindKey(CAPT.id,CAPT.alt,k);MWT=performance.now()+400;return}
  if(performance.now()<MWT-90&&mode!=="play"){e.preventDefault();return}
@@ -106,7 +108,7 @@ addEventListener("wheel",function(e){if(!e.deltaY)return;var k=e.deltaY<0?"wheel
    off[i] = it stayed pinned, so never treat it as a stick; rest[i+sign] = the pedal has been seen let go; hat = the axis that is a D-pad */
 var PADST={},PADI=null;
 function padSt(p){var k=p.index+"|"+p.id;return PADST[k]||(PADST[k]={ok:[],off:[],pin:[],was:[],rest:{},on:{},hat:-1,ax0:p.axes[0]||0,wheel:isWheel(p),kind:isWheel(p)?"wheel":p.mapping==="standard"?"std":"gen"})}
-function padNow(dt){var L=pads();L.forEach(function(p){var S=padSt(p),used=false;
+function padNow(dt){var L=typeof padAllowed==="function"?padAllowed(pads()):pads();L.forEach(function(p){var S=padSt(p),used=false;
   p.buttons.forEach(function(b,i){var n=!!b&&(b.pressed||b.value>.5);if(n&&!S.was[i])used=true;S.was[i]=n});
   p.axes.forEach(function(v,i){if(Math.abs(v)<.5)S.ok[i]=true;if(v>.85&&v<=1.01)S.rest[i+"+"]=true;if(v<-.85)S.rest[i+"-"]=true;if(S.kind!=="std"&&Math.abs(v)>1.01){S.hat=i;S.off[i]=true}
    if(S.kind!=="std"&&i>1){S.pin[i]=Math.abs(v)>.9?(S.pin[i]||0)+(dt||0):0;if(S.pin[i]>3)S.off[i]=true}});
@@ -134,6 +136,7 @@ function padCapture(p,S){var C=CAPT,woke=S.kind==="std"||p.axes.filter(function(
   if(Math.abs(o)>.8){if(Math.abs(v-o)>.7){S.rest[a+(o>0?"+":"-")]=true;bindPad(C.id,"p"+a+(o>0?"+":"-"));return}}
   else if(Math.abs(v-o)>(S.wheel&&a===0?.15:.6)){bindPad(C.id,"h"+a+(v>o?"+":"-"));return}}}
 function padTick(dt){var p=padNow(dt),gas=KH.gas||0,brk=KH.brake||0,mx=0,my=0;PADV=null;PADT=false;PADHV=0;
+ if(typeof testOn==="function"&&testOn()){testTick(p,dt);return}
  if(p&&OPT.ctl!=="touch"){var S=padSt(p),amt=function(id){return padAmt(p,S,padOf(id))};
   if(CAPT&&CAPT.kind==="pad"){padSeen();padCapture(p,S);if(!CAPT){/* the button just picked is still down: it must be let go before it does anything */S.on={};ACTS.forEach(function(a){var b=padOf(a.id);if(b!==-1&&padAmt(p,S,b)>.5)S.on[b]=1});for(var q=0;q<116;q++)if(padAmt(p,S,q)>.5)S.on["f"+q]=1}return}
   var was=S.on,on=S.on={},hit=[];
