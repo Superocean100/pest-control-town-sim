@@ -59,7 +59,7 @@ var PLPT=(function(){
  function tuft(b,cs,n,R,h,r0){for(var i=0;i<n;i++){var a=b.rr(0,PI2),r=(r0||0)+Math.sqrt(b.r())*(R-(r0||0));b.leaf(b.pick(cs),h*b.rr(.6,1.2),.035,Math.cos(a)*r,.12,Math.sin(a)*r,b.rr(0,PI2),b.rr(.5,1.4))}}
  function rim(b,c,n,R,sz,y){for(var i=0;i<n;i++){var a=i/n*PI2;b.disc(typeof c==="number"?c:b.pick(c),sz*b.rr(.7,1.3),Math.cos(a)*R*b.rr(.93,1.07),(y||.14)+.001*i,Math.sin(a)*R*b.rr(.93,1.07),6)}}
  function base(b,c,R,y){b.disc(c,R*.86,0,y||.115,0,14);rim(b,c,16,R*.84,R*.2,(y||.115)+.002)}
- function lie(b,k,n,R,s,y){var f=PLCR[k];if(!f)return;for(var i=0;i<n;i++){var q=new PLB(k+i),a=b.rr(0,PI2),r=b.rr(.15,R),g,S=s||f[0],ca=Math.cos(a*2),sa=Math.sin(a*2);f[1](q);var o=b.p.length/3;for(var j=0;j<q.p.length;j+=3){var X=q.p[j]*S,Z=q.p[j+2]*S;b.p.push(X*ca+Z*sa+Math.cos(a)*r,q.p[j+1]*S+(y||.14),-X*sa+Z*ca+Math.sin(a)*r);b.n.push(q.n[j]*ca+q.n[j+2]*sa,q.n[j+1],-q.n[j]*sa+q.n[j+2]*ca);b.c.push(q.c[j],q.c[j+1],q.c[j+2])}b.k.push(o)}}
+ function lie(b,k,n,R,s,y){var fq,f=PLCR[k];if(!f)return;for(var i=0;i<n;i++){var q=new PLB(k+i),a=b.rr(0,PI2),r=b.rr(.15,R),g,S=s||f[0],ca=Math.cos(a*2),sa=Math.sin(a*2);fq=OPT.gq==="low"?null:plDetail(q,"c",k,1);f[1](q);if(fq)fq();var o=b.p.length/3;for(var j=0;j<q.p.length;j+=3){var X=q.p[j]*S,Z=q.p[j+2]*S;b.p.push(X*ca+Z*sa+Math.cos(a)*r,q.p[j+1]*S+(y||.14),-X*sa+Z*ca+Math.sin(a)*r);b.n.push(q.n[j]*ca+q.n[j+2]*sa,q.n[j+1],-q.n[j]*sa+q.n[j+2]*ca);b.c.push(q.c[j],q.c[j+1],q.c[j+2])}b.k.push(o)}}
  L._lie=lie;
  L.brownpatch=function(b){base(b,0xb08a54,1.15);b.ring(0x4a3c30,1.0,1.16,0,.135,0,22);spots(b,[0xc09a60,0xa07c48],12,.12,.24,.8,.13);tuft(b,[0xb89458,0x5a9a40],26,1,.16)};
  L.largepatch=function(b){base(b,0xc8b078,1.3);rim(b,[0xe08028,0xd06a20],26,1.2,.16,.14);tuft(b,[0xd8c088,0x7aa04a],22,1,.15);tuft(b,[0xe07a24],16,1.3,.18,1.1)};
@@ -131,7 +131,7 @@ var PLTR=(function(){
  function lf(b,sp,cs,n,l,lo,hi){for(var i=0;i<n;i++){var s=surf(b,sp,lo,hi),a=Math.atan2(s[3],s[5])+b.rr(-.9,.9);b.leaf(b.pick(cs),l*b.rr(.7,1.2),l*.5,s[0]-s[3]*.05,s[1],s[2]-s[5]*.05,a,b.rr(-.5,.6))}}
  function fall(b,cs,n,R){for(var i=0;i<n;i++){var a=b.rr(0,PI2),r=b.rr(.35,R);b.leaf(b.pick(cs),.17,.11,Math.cos(a)*r,.13+.001*i,Math.sin(a)*r,b.rr(0,PI2),.08)}}
  function trunk(b,sp,n,f){for(var i=0;i<n;i++){var a=b.rr(0,PI2),y=b.rr(Math.min(.35,(sp.th||1.9)*.3),sp.th||1.9),r=(sp.tr||.18)+.02+(1.9-y)*.015;f(Math.cos(a)*r,y,Math.sin(a)*r,a)}}
- function crawl(b,sp,k,n,on,s){var f=PLCR[k];for(var i=0;i<n;i++){var q=new PLB(k+i),P,S=(s||f[0]),up;f[1](q);if(on==="trunk"){var a=i/n*PI2+b.rr(0,.4),y=b.rr(Math.min(.5,(sp.th||1.9)*.4),sp.th||1.9),r=(sp.tr||.18)+.03;P=[Math.cos(a)*r,y,Math.sin(a)*r];up=new T.Vector3(Math.cos(a),0,Math.sin(a))}else{var c=surf(b,sp);P=c;up=new T.Vector3(c[3],c[4],c[5])}
+ function crawl(b,sp,k,n,on,s){var fq,f=PLCR[k];for(var i=0;i<n;i++){var q=new PLB(k+i),P,S=(s||f[0]),up;fq=OPT.gq==="low"?null:plDetail(q,"c",k,1);f[1](q);if(fq)fq();if(on==="trunk"){var a=i/n*PI2+b.rr(0,.4),y=b.rr(Math.min(.5,(sp.th||1.9)*.4),sp.th||1.9),r=(sp.tr||.18)+.03;P=[Math.cos(a)*r,y,Math.sin(a)*r];up=new T.Vector3(Math.cos(a),0,Math.sin(a))}else{var c=surf(b,sp);P=c;up=new T.Vector3(c[3],c[4],c[5])}
    var Qn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),up.normalize());if(on!=="trunk")Qn.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),b.rr(0,6)));else Qn.premultiply(new T.Quaternion()).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),0));
    var v=new T.Vector3(),o=b.p.length/3;for(var j=0;j<q.p.length;j+=3){v.set(q.p[j]*S,q.p[j+1]*S,q.p[j+2]*S).applyQuaternion(Qn);b.p.push(v.x+P[0],v.y+P[1],v.z+P[2]);v.set(q.n[j],q.n[j+1],q.n[j+2]).applyQuaternion(Qn);b.n.push(v.x,v.y,v.z);b.c.push(q.c[j],q.c[j+1],q.c[j+2])}b.k.push(o)}}
  var Y={};
@@ -185,9 +185,9 @@ var PLTR=(function(){
 /* ---------- putting it in the world ---------- */
 function plMat(){return PLMAT||(PLMAT=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))}
 /* geometry for one look, built the first time it's needed */
-function plGeo(kind,k,v){var id=kind+"_"+k+"_"+(v||0);if(PLC[id])return PLC[id];var b=new PLB(id);
+function plGeo(kind,k,v){var id=kind+"_"+k+"_"+(v||0)+(kind==="y"&&OPT.gq==="low"?"l":"");if(PLC[id])return PLC[id];var b=new PLB(id),low=kind==="y"&&OPT.gq==="low",fin=low?function(){}:plDetail(b,kind,k);
  if(kind==="c")PLCR[k][1](b);else if(kind==="w")PLWD[k](b);else if(kind==="p")PLPT[k](b);else if(kind==="m")PLMD[k](b);else if(kind==="t")PLTR.SP[k].f(b);else{var sp=v?spShape(v,k==="cedarrust"&&v==="juniper"?"gall":""):PLTR.SP[PLTR.Y[k][0]];if(v==="juniper"&&k==="cedarrust")sp.gall=1;PLTR.Y[k][1](b,sp)}
- return PLC[id]=b.done(kind==="y")}
+ fin();return PLC[id]=b.done(kind==="y")}
 function plMesh(kind,k,g,v){var m=new T.Mesh(plGeo(kind,k,v),plMat());g.add(m);return m}
 /* an overlay needs its own draw range, so spots borrow a copy that shares the same data */
 function plOver(k,s,sp){var pk=k+(sp?"/"+sp:""),a=PLPOOL[pk]=PLPOOL[pk]||[],G=plGeo("y",k,sp||0),f=a.find(function(q){return !q.s||q.s.done||spots.indexOf(q.s)<0});

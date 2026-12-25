@@ -1,9 +1,10 @@
 /* Stocked shelves: every Supply Store shows the real products on its shelves, in aisle order, as small 3D containers in
    each product's own colour, whether you can buy them yet or not. Only for show: placed when you come near, one shared
    mesh, and not part of world building. */
-var SHG=null,SHM={},SHR=null,SHT=0;
+var SHG=null,SHGD=null,SHM={},SHR=null,SHT=0;
 /* only: [[product,x,y,z,facing],...] builds just those containers (the pickup tables) */
-function shGeo(only){if(!only&&SHG)return SHG;var P=[],N=[],C=[],TURN=null;
+/* plain: without the printed labels, caps and handles, for when you're further away */
+function shGeo(only,plain){if(!only&&(plain?SHG:SHGD))return plain?SHG:SHGD;var P=[],N=[],C=[],TURN=null;
  var F=[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
  function box(w,h,d,c,x,y,z,tp){var r=(c>>16&255)/255,g=(c>>8&255)/255,b=(c&255)/255,t=tp||1;
   F.forEach(function(n){if(n[1]<0)return;var u=n[0]?[0,0,1]:[1,0,0],v=n[1]?[0,0,1]:[0,1,0];
@@ -33,7 +34,8 @@ function shGeo(only){if(!only&&SHG)return SHG;var P=[],N=[],C=[],TURN=null;
    case "backpack":b(.28,.36,.18,c,0,.18,0);b(.16,.05,.1,K,0,.385,0);b(.15,.12,.01,W,0,.18,.095);break;
    case "steamer":b(.32,.24,.2,0xe4e4e8,0,.12,0);b(.24,.07,.01,c,0,.13,.105);b(.04,.14,.04,K,.1,.3,0);break;
    case "scissor":b(.05,.34,.05,0x7c7c80,-.04,.17,0);b(.05,.34,.05,0x5c5c60,.04,.17,0);b(.18,.05,.08,c,0,.1,0);break;
-   default:b(.28,.22,.17,c,0,.11,0);b(.2,.11,.01,W,0,.11,.09);b(.12,.03,.012,D,0,.11,.091)}}
+   default:b(.28,.22,.17,c,0,.11,0);b(.2,.11,.01,W,0,.11,.09);b(.12,.03,.012,D,0,.11,.091)}
+  if(!plain)itemDetail(picKind(p),c).forEach(function(r){b.apply(null,r)})}
  function done(){var G=new T.BufferGeometry();G.setAttribute("position",new T.Float32BufferAttribute(P,3));G.setAttribute("normal",new T.Float32BufferAttribute(N,3));G.setAttribute("color",new T.Float32BufferAttribute(C,3));return G}
  if(only){only.forEach(function(q){item(q[0],q[1],q[2],q[3],q[4])});return done()}
  var AK=Object.keys(AISLES),L=PK.slice().sort(function(a,b){return AK.indexOf(PRs[a].ais)-AK.indexOf(PRs[b].ais)||PRs[a].lvl-PRs[b].lvl}),n=0;
@@ -44,10 +46,10 @@ function shGeo(only){if(!only&&SHG)return SHG;var P=[],N=[],C=[],TURN=null;
    for(var i=0;i<per;i++){var k=L[Math.floor(n++*L.length/slots)];item(k,B[0]+s*((i+.5)*step-per*step/2),y,zf+s*.22,s);box(.1,.045,.01,W,B[0]+s*((i+.5)*step-per*step/2),y-.045,zf+s*.425)}}});
  TURN=null;/* a stack of bags by the counter */
  var bg=L.filter(function(k){return /bag/.test(picKind(PRs[k]))});for(var a=0;a<9;a++){var kc=PRs[bg[a*3%bg.length]].c||0x888888;box(.62,.16,.4,kc,3+(a%3)*.68,.28+Math.floor(a/3)*.17,5.9);box(.3,.01,.2,W,3+(a%3)*.68,.365+Math.floor(a/3)*.17,5.9)}
- return SHG=done()}
+ return plain?SHG=done():SHGD=done()}
 function shTick(dt){SHT-=dt;if(SHT>0)return;SHT=.5;if(!CO||!SUPLS.length)return;if(SHR!==ROOT){SHR=ROOT;SHM={}}var seen={};
- SUPLS.forEach(function(L){if(L.prop!=="supply"&&L.prop!==undefined)return;if(Math.max(Math.abs(L.x-pl.position.x),Math.abs(L.z-pl.position.z))>45)return;var id=L.x+","+L.z;seen[id]=1;if(SHM[id])return;
+ SUPLS.forEach(function(L){if(L.prop!=="supply"&&L.prop!==undefined)return;if(Math.max(Math.abs(L.x-pl.position.x),Math.abs(L.z-pl.position.z))>45)return;var id=L.x+","+L.z;seen[id]=1;var nr=Math.hypot(L.x-pl.position.x,L.z-pl.position.z)<13&&OPT.gq!=="low";if(SHM[id]){if(SHM[id].nr!==nr){SHM[id].nr=nr;SHM[id].geometry=shGeo(0,!nr)}return}
   var far=Math.max(Math.abs(L.x),Math.abs(L.z))>TH;if(far){var C=CHK[Math.floor(L.x/CS)+","+Math.floor(L.z/CS)];if(!C||!C.g){delete seen[id];return}}
-  var m=new T.Mesh(shGeo(),BMAT);m.position.set(L.x,far?gH(L.x,L.z):0,L.z);m.rotation.y=L.f>0?0:Math.PI;m.matrixAutoUpdate=true;ROOT.add(m);SHM[id]=m});
+  var m=new T.Mesh(shGeo(0,!nr),BMAT);m.nr=nr;m.position.set(L.x,far?gH(L.x,L.z):0,L.z);m.rotation.y=L.f>0?0:Math.PI;m.matrixAutoUpdate=true;ROOT.add(m);SHM[id]=m});
  for(var k in SHM)if(!seen[k]){ROOT.remove(SHM[k]);delete SHM[k]}}
 document.addEventListener("DOMContentLoaded",function(){var LPS=dealerLots;dealerLots=function(dt){shTick(dt);return LPS.apply(this,arguments)}});
