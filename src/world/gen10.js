@@ -181,6 +181,7 @@ var ROOMF={Kitchen:[["fridge","stove","counter"],["counter","table"],["pantry","
  Mudroom:[["coat"],["bench","plant"]],"Game room":[["pool"],["arcade","sofa"],["tv"]],"Home gym":[["tread"],["bench"]],Sunroom:[["lounge","plant"],["lounge","plant"]],
  Library:[["shelf","shelf"],["armchair","shelf"],["desk"]],"Wine cellar":[["wine","wine"],["table"]],Basement:[["boxes","heater"],["shelf","washer"]],Attic:[["boxes","boxes"],["boxes","dresser"]]};
 /* put a room's pieces against the walls in its corners, away from the doorways in the middle of each wall and the middle of the room */
+var FUID=0;
 function furnishRoom(out,cx,cz,cw,cd,gap,name,upst){var sets=ROOMF[name]||ROOMF.Bedroom,c={w:WOOD[Math.floor(RN()*4)],f:FAB[Math.floor(RN()*FAB.length)],m:METAL[Math.floor(RN()*3)],r:[0x8a3a3a,0x3a5a8a,0x7a6a4a,0x5a7a5a][Math.floor(RN()*4)]};
  var corners=[[-1,-1],[1,-1],[-1,1],[1,1]];for(var i=3;i>0;i--){var j=Math.floor(RN()*(i+1)),t=corners[i];corners[i]=corners[j];corners[j]=t}
  var ci=0,maxW=cw/2-gap/2-.35,maxD=cd/2-gap/2-.35;
@@ -188,7 +189,7 @@ function furnishRoom(out,cx,cz,cw,cd,gap,name,upst){var sets=ROOMF[name]||ROOMF.
   while(ci<4){var cn=corners[ci++],rot=false,w=P.w,d=P.d;if(w>maxW||d>Math.min(maxD,1.25)){if(d<=maxW&&w<=Math.min(maxD,1.25)){rot=true;w=P.d;d=P.w}else continue}
    /* against the wall on the z side (or the x side when turned) */
    var ox=cx+cn[0]*(cw/2-.3-w/2),oz=cz+cn[1]*(cd/2-.3-d/2),fz=cn[1],fx=cn[0];
-   P.p.forEach(function(q){var dx=q[0],dz=q[1]*-fz,pw=q[2],pd=q[4];if(rot){var t=dx;dx=q[1]*-fx;dz=t;pw=q[4];pd=q[2]}out.push([ox+dx,oz+dz,pw,q[3],pd,q[5],q[6],1])});
+   /* fu: which piece a row belongs to, so worldlooks.js can swap in the detailed one when you're near */var fu={id:++FUID,k:n,c:c,p:P.p,n:P.p.length,at:function(q){var dx=q[0],dz=q[1]*-fz,pw=q[2],pd=q[4];if(rot){var t=dx;dx=q[1]*-fx;dz=t;pw=q[4];pd=q[2]}return[ox+dx,oz+dz,pw,q[3],pd,q[5],q[6],1]}};P.p.forEach(function(q){var r=fu.at(q);r.fu=fu;out.push(r)});
    /* one collider per piece, a little smaller than it */
    if(!upst)out.push([ox,oz,Math.max(.2,w-.15),.01,Math.max(.2,d-.15),c.w,-.19,0]);return}}
  sets.forEach(function(s){if(RN()<.85)s.forEach(put)});if(/Living|Bedroom|Office|Library|Kids/.test(name)&&RN()<.7)put("rug")}

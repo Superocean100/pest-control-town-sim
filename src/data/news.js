@@ -3,6 +3,7 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ "🧍 New looks all over town: people have faces, hands and real clothes, shops and homes have window frames, porches, awnings and roof gear, and furniture, shelves, tools, mowers, products and every pest have much more detail. If your phone gets warm, set Settings > Graphics quality to Low.",
  "🛣️ On small phones the road name no longer covers the Drive and Exit button, and long road names show in full.",
  "🤝 A friend joining your co-op company for the first time no longer gets stuck on a frozen screen.",
  "🖼️ Dealer, store and wardrobe pictures load with less stutter.",
