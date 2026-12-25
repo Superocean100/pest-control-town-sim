@@ -107,13 +107,14 @@ Whenever the owner asks for help (e.g. "help", "how does this work", "how do I u
 - Versions: beta is b-X, the live beta is LB-X. Small fixes +0.01, big updates go to the next whole number. You confirm the number before each update.
 - Admin page (accounts, invite codes, bug reports): https://pest-control-mp.pest-control-mp.workers.dev/admin
 
-## Bug reports and the scheduled fixer
-- Players send bug reports from Menu → Settings → Account, saves & bugs. They are stored on the game server and listed on the admin page.
-- A scheduled task may read them with the bug key (server secret BUGS_KEY, network secret header `X-Bugs-Key` for host pest-control-mp.pest-control-mp.workers.dev). It can only read and mark reports:
-  - `POST /api/bugs/list` `{}` → `{reports:[{id,u,text,log,build,ch,t,done,note}]}` (unhandled only; `{all:true}` for all)
-  - `POST /api/bugs/mark` `{id, note}` → shows "✔ Claude: note" on the admin page.
-- Testing before any publish: 3 full runs of the test suite (the owner asked for 3, not 5).
-- Fixer routine: read unhandled reports → reproduce and fix in `beta/` only → test locally with Playwright (`python3 -m http.server` in the repo, open /beta/) → raise beta by +0.01 (b-0.01 → b-0.02) → `sh tools/deploy.sh beta` → commit and push → mark each report with what was done → put the fixes live and send them to the Unity port chat (bug fixes go to all three versions) → message the owner with the list. Features still wait for "push to live". If a report needs a design decision, don't guess: mark it "needs owner" and ask.
+## Bug reports: one list for the game and Discord (owner, 2026-12-25)
+- **Everything lands in one list** on the game server, shown on the admin page: reports from inside the game (web or Unity) and from the Discord buttons. Same questions (what happened, how to make it happen again, device, version), same statuses.
+- **Statuses** (`RST` in `server/src/index.js`): `new`, `looking`, `fixed`, `owner` (needs the owner's decision), `planned`, `declined`, `closed`. When one becomes `fixed`, the player hears it once: by DM for Discord, in the game for in-game reports. Players never see notes.
+- **From the game:** `POST /api/report {tok, text, kind:"bug"|"idea", steps, device, build, ch, log}` (Unity sends `ch:"unity"`, `build:"SR 1.0"`). `POST /api/reports/mine {tok}` → `{reports:[{kind,text,t,st,label,news}]}`: the player's own 20 newest; `news` is true once after a fix. The web game's older form, with only `tok, text, log, build, ch`, still works.
+- **From Discord:** `discord-bot/` is the running bot (Worker `sprayville-playtests`): `bot.js` does playtests, `reports.js` does reports. `/reports panel` (staff) posts the buttons in #bug-reports and #suggestions. It reaches the server through its GAME binding and GAME_ADMIN_KEY (`/api/admin/report/add`, `outbox`, `told`). Publish with `sh tools/deploy.sh bot`, then open its `/setup` once if the commands changed (raise `SETUP_VERSION`). The `discord-invites` branch holds an unpublished "Recommended by" version of the bot: merge it into these files, never publish it over them.
+- **For the scheduled fixer** (bug key, server secret BUGS_KEY, network secret header `X-Bugs-Key`): `POST /api/bugs/list` `{}` (open ones) or `{all:true}`; `POST /api/bugs/mark` `{id, st, note}`.
+- **The "Bug fixer" task fixes the Unity version only**, on the branch `claude/bug-fixer` of `sprayville-unity`, and the Unity side merges it. The "Discord bugs and suggestions" task only picks up what people type in the channels without using the buttons.
+- Test: `node tools/tests/reports.js` with `server/` running locally. Never test against the real list without cleaning up.
 
 ## Patch notes (What's new tab)
 - `beta/src/data/news.js` → `PATCHES`, newest first: `{v, date, title, items:[...]}`. Players see the last 10. Short plain bullets with an emoji each.

@@ -52,7 +52,12 @@ export default {
     /* bug reports from players: stored for the owner's admin page */
     if (p[1] === "report" && body) {
       const t = await readToken(env.AUTH_SECRET, body.tok); if (!t) return json({ error: "Please sign in again" }, 401);
-      const r = await callUsers(env, "/report", { u: t.u, text: body.text, log: body.log, build: body.build, ch: body.ch }); return json(r.j, r.status);
+      const r = await callUsers(env, "/report", { u: t.u, text: body.text, log: body.log, build: body.build, ch: body.ch, kind: body.kind, steps: body.steps, device: body.device }); return json(r.j, r.status);
+    }
+    /* a player's own reports and what became of them */
+    if (p[1] === "reports" && p[2] === "mine" && body) {
+      const t = await readToken(env.AUTH_SECRET, body.tok); if (!t) return json({ error: "Please sign in again" }, 401);
+      const r = await callUsers(env, "/report/mine", { u: t.u }); return json(r.j, r.status);
     }
     /* bug-report reader for the scheduled fixer (BUGS_KEY: can only read and mark bug reports) */
     if (p[1] === "bugs") {
@@ -147,6 +152,17 @@ export class Room extends DurableObject {
 /* ---------- accounts, invite codes and cloud saves (one object for everything) ---------- */
 const USERRE = /^[a-z0-9_]{3,16}$/;
 const tempPw = () => { const w = ["ant", "bee", "bug", "fly", "moth", "wasp", "tick", "mite", "flea", "roach"]; return w[Math.floor(Math.random() * w.length)] + "-" + (100000 + Math.floor(Math.random() * 900000)); };
+/* ---------- bug reports and suggestions: one list for the game and Discord ----------
+   {u, text, log, build, ch, t, done, note} as before, plus:
+   kind "bug" | "idea", src "game" | "discord", steps, device, st (status, see RST), duser (Discord user id), tell (1 = the player hasn't heard it's fixed yet) */
+const RST = { new: "Sent", looking: "Being looked into", fixed: "Fixed", owner: "Waiting for a decision", planned: "Planned", declined: "Not planned", closed: "Closed" };
+const ROPEN = ["new", "looking"];
+const rkind = r => r.kind || (/^\s*💡/.test(r.text) ? "idea" : "bug");
+/* reports from before statuses: work it out from the note */
+const rst = r => r.st || (!r.done ? "new" : /^needs owner/i.test(r.note || "") ? "owner" : /^(fixed|built)/i.test(r.note || "") ? "fixed" : /^owner approved/i.test(r.note || "") ? "planned" : /^owner declined/i.test(r.note || "") ? "declined" : "closed");
+const rview = ([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t, done: !!r.done, note: r.note || "", kind: rkind(r), src: r.src || "game", steps: r.steps || "", device: r.device || "", st: rst(r) });
+function rset(r, st) { const old = rst(r); r.st = st; r.done = !ROPEN.includes(st); if (st === "fixed" && old !== "fixed") r.tell = 1; else if (st !== "fixed") delete r.tell; }
+
 export class Users extends DurableObject {
   async fetch(req) {
     const path = new URL(req.url).pathname, b = await req.json().catch(() => ({})) || {};
@@ -191,27 +207,47 @@ export class Users extends DurableObject {
       }
       const s = await get("save:" + uid + ":" + slot); return json({ ok: true, t: s ? s.t : 0, data: s ? s.data : null });
     }
-    if (path === "/report") {
-      const text = String(b.text || "").slice(0, 2000); if (!text.trim()) return json({ error: "Write what happened first" }, 400);
+    /* from the game (/report, signed in) or from the Discord bot (/admin/report/add, admin key) */
+    if (path === "/report" || path === "/admin/report/add") {
+      const dc = path !== "/report", text = String(b.text || "").slice(0, 2000); if (!text.trim()) return json({ error: "Write what happened first" }, 400);
+      const duser = dc ? String(b.duser || "").replace(/[^0-9]/g, "").slice(0, 24) : ""; if (dc && !duser) return json({ error: "bad request" }, 400);
       const n = (await st.get("reports:n")) || 0; if (n > 500) return json({ error: "Too many reports waiting. Try later." }, 429);
-      await put("report:" + Date.now() + ":" + uid, { u: uid, text, log: String(b.log || "").slice(0, 60000), build: String(b.build || "").slice(0, 20), ch: String(b.ch || "").slice(0, 8), t: Date.now() });
+      const t = Date.now(), who = dc ? "discord-" + duser : uid;
+      if (dc) { const day = [...(await st.list({ prefix: "report:", start: "report:" + (t - 864e5) })).keys()].filter(k => k.endsWith(":" + who)).length; if (day >= 10) return json({ error: "You've sent 10 today. Please try again tomorrow." }, 429); }
+      const r = { u: dc ? clean(b.name, 40) + " (Discord)" : uid, text, log: String(b.log || "").slice(0, 60000), build: String(b.build || "").slice(0, dc ? 40 : 20), ch: dc ? "discord" : String(b.ch || "").slice(0, 8), t, src: dc ? "discord" : "game", st: "new" };
+      r.kind = b.kind === "idea" || b.kind === "bug" ? b.kind : rkind({ text }); const steps = String(b.steps || "").slice(0, 1000), device = String(b.device || "").slice(0, 100);
+      if (steps) r.steps = steps; if (device) r.device = device; if (dc) r.duser = duser;
+      await put("report:" + t + ":" + who, r);
       await put("reports:n", n + 1); return json({ ok: true });
+    }
+    if (path === "/report/mine") {
+      const own = [...(await st.list({ prefix: "report:", reverse: true, limit: 600 })).entries()].filter(([k]) => k.endsWith(":" + uid)).slice(0, 20), out = [];
+      for (const [k, r] of own) { out.push({ kind: rkind(r), text: r.text.slice(0, 200), t: r.t, st: rst(r), label: rkind(r) === "idea" && rst(r) === "fixed" ? "Added" : RST[rst(r)], news: !!r.tell }); if (r.tell) { delete r.tell; await put(k, r); } }
+      return json({ ok: true, reports: out });
+    }
+    /* the bot asks who still has to hear that their report is fixed, then says who it told */
+    if (path === "/admin/report/outbox") return json({ ok: true, reports: [...(await st.list({ prefix: "report:" })).entries()].filter(([k, r]) => r.tell && r.duser).slice(0, 20).map(([k, r]) => ({ id: k, duser: r.duser, kind: rkind(r), text: r.text.slice(0, 200) })) });
+    if (path === "/admin/report/told" || path === "/admin/report/status") {
+      const id = String(b.id || ""), r = id.startsWith("report:") ? await st.get(id) : null; if (!r) return json({ error: "not found" }, 404);
+      if (path === "/admin/report/told") delete r.tell; else { if (!Object.hasOwn(RST, b.st)) return json({ error: "bad status" }, 400); rset(r, b.st); } await put(id, r); return json({ ok: true });
     }
     /* ----- bug reports for the scheduled fixer ----- */
     if (path === "/bugs/list") {
-      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].filter(([k, r]) => b.all || !r.done).map(([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t, done: !!r.done, note: r.note || "" }));
+      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].filter(([k, r]) => b.all || !r.done).map(rview);
       return json({ reports: rs });
     }
+    /* {id, note, st}: st is one of RST. Without st it works as it always did (done, and the status comes from the note) */
     if (path === "/bugs/mark") {
       const id = String(b.id || ""); if (!id.startsWith("report:")) return json({ error: "bad id" }, 400);
       const r = await st.get(id); if (!r) return json({ error: "not found" }, 404);
-      r.done = b.done !== false; r.note = String(b.note || "").slice(0, 500); await put(id, r); return json({ ok: true });
+      if (b.st != null && !Object.hasOwn(RST, b.st)) return json({ error: "bad status" }, 400);
+      const note = String(b.note || "").slice(0, 500); rset(r, b.st || rst({ done: b.done !== false, note })); r.note = note; await put(id, r); return json({ ok: true });
     }
     /* ----- owner admin ----- */
     if (path === "/admin/list") {
       const us = [...(await st.list({ prefix: "user:" })).entries()].map(([k, r]) => ({ u: k.slice(5), name: r.name || k.slice(5), created: r.created, last: r.last, ch: r.ch, code: r.code, label: r.label, off: !!r.off }));
       const cs = [...(await st.list({ prefix: "code:" })).entries()].map(([k, c]) => ({ code: k.slice(5), label: c.label, created: c.created, usedBy: c.usedBy || "", usedAt: c.usedAt || 0, revoked: !!c.revoked }));
-      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].map(([k, r]) => ({ id: k, u: r.u, text: r.text, log: r.log, build: r.build, ch: r.ch, t: r.t, done: !!r.done, note: r.note || "" }));
+      const rs = [...(await st.list({ prefix: "report:", reverse: true, limit: 100 })).entries()].map(rview);
       return json({ users: us, codes: cs, reports: rs });
     }
     if (path === "/admin/code/new") {
@@ -243,7 +279,7 @@ button.s{background:#eee;color:#222;border:1px solid #ccc}table{width:100%;borde
 <input id="lab" placeholder="Who is it for? e.g. Jake" maxlength="40"> <input id="num" type="number" value="1" min="1" max="20" style="width:70px"> <button onclick="mk()">Create</button></div>
 <div class="card"><h2>👤 Accounts</h2><div class="wrap"><table id="ut"></table></div></div>
 <div class="card"><h2>🎟️ Invite codes</h2><div class="wrap"><table id="ct"></table></div></div>
-<div class="card"><h2>🐞 Bug reports</h2><div id="rp"></div></div>
+<div class="card"><h2>🐞 Bug reports and ideas</h2><p class="m">From the game and from Discord. Players are told by themselves when you pick Fixed.</p><div id="rp"></div></div>
 <button class="s" onclick="out()">Lock this page</button></div></main>
 <script>
 var K=sessionStorage.getItem("k")||"";function api(p,b){return fetch("/api/admin/"+p,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Key":K},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})}
@@ -255,7 +291,9 @@ function draw(j){drawR(j);j.users.sort(function(a,b){return b.created-a.created}
  document.getElementById("ut").innerHTML="<tr><th>Username</th><th>Invite code · for</th><th>Joined</th><th>Last sign-in</th><th></th></tr>"+j.users.map(function(u){return "<tr><td><b>"+esc(u.name)+"</b>"+(u.off?" <span class=off>(off)</span>":"")+"<div class=m>"+esc(u.ch)+"</div></td><td>"+(u.code?"<span class=code>"+esc(u.code)+"</span> · "+esc(u.label):"<span class=m>none</span>")+"</td><td>"+d(u.created)+"</td><td>"+d(u.last)+"</td><td><button class=s onclick=\\"rs('"+esc(u.u)+"')\\">Reset password</button> <button class=s onclick=\\"of('"+esc(u.u)+"',"+!u.off+")\\">"+(u.off?"Turn on":"Turn off")+"</button> <button class=s onclick=\\"ud('"+esc(u.u)+"')\\">Delete</button></td></tr>"}).join("");
  document.getElementById("ct").innerHTML="<tr><th>Code</th><th>For</th><th>Status</th><th></th></tr>"+j.codes.map(function(c){return "<tr><td class=code>"+esc(c.code)+"</td><td>"+esc(c.label)+"<div class=m>"+d(c.created)+"</div></td><td>"+(c.revoked?"<span class=off>cancelled</span>":c.usedBy?"used by <b>"+esc(c.usedBy)+"</b><div class=m>"+d(c.usedAt)+"</div>":"unused")+"</td><td>"+(c.usedBy?"":"<button class=s onclick=\\"rv('"+c.code+"',"+c.revoked+")\\">"+(c.revoked?"Restore":"Cancel")+"</button> ")+"<button class=s onclick=\\"cd('"+c.code+"')\\">Delete</button></td></tr>"}).join("")}
 function re(){api("list").then(draw)}
-function drawR(j){var R=j.reports||[];window.REP=R;document.getElementById("rp").innerHTML=R.length?R.map(function(r,i){return "<div style='border-top:1px solid #eee;padding:8px 0'><b>"+esc(r.u)+"</b> <span class=m>"+d(r.t)+" · "+esc(r.build)+" · "+esc(r.ch)+"</span>"+(r.done?" <b style='color:#2f7d32'>✔ Claude: "+esc(r.note||"handled")+"</b>":"")+"<div style='white-space:pre-wrap;margin:4px 0'>"+esc(r.text)+"</div><button class=s onclick='lg("+i+")'>Technical details</button> <button class=s onclick=\\"dl('"+esc(r.id)+"')\\">Done (delete)</button><pre id=lg"+i+" style='display:none;white-space:pre-wrap;font-size:11px;background:#f6f6f6;padding:6px;max-height:300px;overflow:auto'></pre></div>"}).join(""):"<span class=m>No reports. 🎉</span>"}
+function drawR(j){var R=j.reports||[];window.REP=R;document.getElementById("rp").innerHTML=R.length?R.map(function(r,i){return "<div style='border-top:1px solid #eee;padding:8px 0'><b>"+esc(r.u)+"</b> <span class=m>"+d(r.t)+" · "+esc(r.build)+" · "+(r.src==="discord"?"💬 Discord":"🎮 In game "+esc(r.ch))+" · "+(r.kind==="idea"?"💡 idea":"🐞 bug")+"</span> <select onchange='ss("+i+",this.value)'>"+Object.keys(RS).map(function(k){return "<option value="+k+(k===r.st?" selected":"")+">"+RS[k]+"</option>"}).join("")+"</select>"+(r.note?" <b style='color:#2f7d32'>✔ Claude: "+esc(r.note)+"</b>":"")+"<div style='white-space:pre-wrap;margin:4px 0'>"+esc(r.text)+(r.steps?"\\n\\nTo make it happen: "+esc(r.steps):"")+(r.device?"\\nDevice: "+esc(r.device):"")+"</div><button class=s onclick='lg("+i+")'>Technical details</button> <button class=s onclick=\\"dl('"+esc(r.id)+"')\\">Done (delete)</button><pre id=lg"+i+" style='display:none;white-space:pre-wrap;font-size:11px;background:#f6f6f6;padding:6px;max-height:300px;overflow:auto'></pre></div>"}).join(""):"<span class=m>No reports. 🎉</span>"}
+var RS={new:"New",looking:"Looking into it",fixed:"Fixed or added",owner:"Needs your decision",planned:"Planned",declined:"Not planned",closed:"Closed"};
+function ss(i,v){api("report/status",{id:REP[i].id,st:v}).then(re).catch(function(e){alert(e.message);re()})}
 function lg(i){var e=document.getElementById("lg"+i);e.textContent=REP[i].log;e.style.display=e.style.display==="none"?"block":"none"}
 function dl(id){api("report/del",{id:id}).then(re)}
 function mk(){api("code/new",{label:document.getElementById("lab").value,n:+document.getElementById("num").value}).then(function(j){say("New code"+(j.codes.length>1?"s":"")+": <span class=code>"+j.codes.join(", ")+"</span>");re()}).catch(function(e){alert(e.message)})}

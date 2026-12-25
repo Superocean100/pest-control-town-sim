@@ -1,0 +1,20 @@
+# Sprayville Playtests: the Discord bot. Publish:  sh tools/deploy.sh bot   then open its address with /setup once.
+# The secrets DISCORD_TOKEN and GAME_ADMIN_KEY are already saved on Cloudflare and stay as they are.
+name = "sprayville-playtests"
+main = "bot.js"
+compatibility_date = "2025-06-01"
+keep_vars = true
+workers_dev = true
+preview_urls = false
+
+[triggers]
+crons = ["*/30 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sprayville-playtests"
+database_id = "80946731-0723-404b-b249-c830016e002d"
+
+[[services]]
+binding = "GAME"
+service = "pest-control-mp"
