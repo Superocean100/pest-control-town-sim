@@ -38,7 +38,7 @@ function lookPic(k){if(LKPIC[k]&&!(k==="ctee"||k==="polo"||k==="trucker"))return
   PSC.add(LKB.g);LKB.g.rotation.y=c.s==="back"?Math.PI-.5:-.45;var y={head:2.12,top:1.25,legs:.55,feet:.25,belt:.9,back:1.25}[c.s],z={head:2.6,top:3.3,legs:3.1,feet:1.9,belt:2.6,back:3.3}[c.s];
   PREN.setSize(90,90);PCAM.aspect=1;PCAM.updateProjectionMatrix();PCAM.position.set(0,y+.15,z);PCAM.lookAt(0,y,0);PREN.render(PSC,PCAM);LKPIC[k]=PREN.domElement.toDataURL()}
  catch(e){LKPIC[k]="";logEv("lookPic "+k+" "+e.message)}
- if(LKB)PSC.remove(LKB.g);PREN.setSize(150,220);PCAM.aspect=150/220;PCAM.updateProjectionMatrix();PCAM.position.set(0,1.25,6.4);PCAM.lookAt(0,1.12,0);return LKPIC[k]}
+ if(LKB)PSC.remove(LKB.g);PCAM.aspect=150/220;PCAM.updateProjectionMatrix();PCAM.position.set(0,1.25,6.4);PCAM.lookAt(0,1.12,0);return LKPIC[k]}
 /* fill the pictures in a few at a time so the store opens at once */
 function lookImg(k){return `<img class="lkp" data-lk="${k}" alt="" ${LKPIC[k]?`src="${LKPIC[k]}"`:""}>`}
 function lookFill(){if(LKBUSY)return;LKBUSY=true;(function step(){var L=[].slice.call(document.querySelectorAll("img.lkp:not([src])")).slice(0,4);if(!L.length){LKBUSY=false;return}L.forEach(function(i){i.src=lookPic(i.dataset.lk)||"data:,"});setTimeout(step,16)})()}

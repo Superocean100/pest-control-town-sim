@@ -21,10 +21,10 @@ function clSlot(s){var k=CO.wear[s],c=CLOTH[k],none=/^no/.test(k);
 function clTap(s){SFX.play("click");BP=null;CLSEL=CLSEL===s?null:s;menu("Inventory")}
 /* your character, drawn with the game's own 3D model */
 var PREN=null,PSC,PCAM;
-function charShot(){try{if(!PREN){PREN=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});PREN.setPixelRatio(2);PREN.setSize(150,220);PSC=new T.Scene();
+function charShot(){try{if(!PREN){PREN=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});PREN.setPixelRatio(2);/* resizing makes the graphics chip finish all waiting work: skip it when the size is the same */var ss=PREN.setSize.bind(PREN),sw=0,sh=0;PREN.setSize=function(w,h){if(w!==sw||h!==sh){sw=w;sh=h;ss(w,h)}};PSC=new T.Scene();
   PSC.add(new T.HemisphereLight(0xffffff,0x555555,1.1));var d=new T.DirectionalLight(0xffffff,.7);d.position.set(3,5,6);PSC.add(d);PCAM=new T.PerspectiveCamera(28,150/220,.1,50);PCAM.position.set(0,1.25,6.4);PCAM.lookAt(0,1.12,0)}
  heldMesh();var par=pl.parent,pos=pl.position.clone(),ry=pl.rotation.y,vis=pl.visible;PSC.add(pl);pl.position.set(0,0,0);pl.rotation.y=-.45;pl.visible=true;
- PREN.render(PSC,PCAM);var u=PREN.domElement.toDataURL();par.add(pl);pl.position.copy(pos);pl.rotation.y=ry;pl.visible=vis;return u}catch(e){logEv("charShot "+e.message);return ""}}
+ PREN.setSize(150,220);PREN.render(PSC,PCAM);var u=PREN.domElement.toDataURL();par.add(pl);pl.position.copy(pos);pl.rotation.y=ry;pl.visible=vis;return u}catch(e){logEv("charShot "+e.message);return ""}}
 function infoPanel(){var tw=twoHanded(),hs=held();
  if(CLSEL){var own=Object.keys(CLOTH).filter(function(k){return CLOTH[k].s===CLSEL&&CO.closet[k]}),cur=CLOTH[CO.wear[CLSEL]];
   return `<div class="mct">${CSLOT[CLSEL]}: ${cur.e} ${cur.n}</div><div class="mcd">${cur.d||""}</div><div class="mcg" style="grid-template-columns:repeat(5,1fr)">`+own.map(function(k){var c=CLOTH[k];

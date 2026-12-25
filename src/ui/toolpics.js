@@ -18,7 +18,7 @@ function modelPic(k){if(MPIC[k]!=null)return MPIC[k];if(k[0]==="v"&&!TRUCKS[k.sl
   var v=new T.Vector3(),x0=9,x1=-9,y0=9,y1=-9;g.traverse(function(m){if(!m.isMesh||m.visible===false)return;m.geometry.boundingBox||m.geometry.computeBoundingBox();var bb=m.geometry.boundingBox;for(i=0;i<8;i++){v.set(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).applyMatrix4(m.matrixWorld).project(PCAM);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}});
   W=Math.max(x1-x0,y1-y0)/2;var off=[(x0+x1)/2,(y0+y1)/2];PCAM.setViewOffset(96,96,48+off[0]*48-48*W/fill,48-off[1]*48-48*W/fill,96*W/fill,96*W/fill);PREN.render(MPS,PCAM);MPIC[k]=PREN.domElement.toDataURL();MPS.remove(g)}
  catch(e2){MPIC[k]="";logEv("modelPic "+k+" "+e2.message)}
- if(PCAM){PCAM.clearViewOffset();PREN.setSize(150,220);PCAM.aspect=150/220;PCAM.updateProjectionMatrix();PCAM.position.set(0,1.25,6.4);PCAM.lookAt(0,1.12,0)}return MPIC[k]}
+ if(PCAM){PCAM.clearViewOffset();PCAM.aspect=150/220;PCAM.updateProjectionMatrix();PCAM.position.set(0,1.25,6.4);PCAM.lookAt(0,1.12,0)}return MPIC[k]}
 var NOPX="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 function modelImg(k,cls,alt){if(MPIC[k]==="")return alt||"";mpFill();return '<img class="'+(cls||"pic")+'" alt="" '+(MPIC[k]?'src="'+MPIC[k]+'"':'data-mp="'+k+'" src="'+NOPX+'"')+'>'}
 function mpFill(){if(MPQ)return;MPQ=setTimeout(function(){MPQ=0;var a=document.querySelectorAll("img[data-mp]");for(var i=0;i<a.length&&i<5;i++){var k=a[i].dataset.mp,u=modelPic(k);a[i].removeAttribute("data-mp");if(u)a[i].src=u;else a[i].replaceWith(document.createTextNode(k[0]==="t"?TOOLS[k.slice(2)].e:"🚚"))}if(a.length>5)mpFill()},20)}

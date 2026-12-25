@@ -3,6 +3,8 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ "🤝 A friend joining your co-op company for the first time no longer gets stuck on a frozen screen.",
+ "🖼️ Dealer, store and wardrobe pictures load with less stutter.",
  "🚚 New looks: every truck, trailer and ride-on machine got a detailed makeover, with real grilles, lights, mirrors, toolboxes, tanks and hose reels.",
  "🚗 Traffic and parked cars are now sedans, hatchbacks, wagons, SUVs, minivans, pickups and box trucks. Planes, boats, tractors and combines got new looks too.",
  "🏃 The road name under the map no longer covers the Sprint button on phones.",
