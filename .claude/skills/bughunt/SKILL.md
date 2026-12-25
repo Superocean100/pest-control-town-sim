@@ -1,9 +1,11 @@
 ---
 name: bughunt
-description: Full bug hunt on the current private beta (beta/) of Sprayville. Also checks the Unity port. Simulates single player and 1-4 player multiplayer, stress tests bot techs, fixes bugs in beta/ only, no version bump, never touches live. Use when the owner says "run bughunt", "run the bug hunt" or "/bughunt".
+description: Full bug hunt on the Unity version of Sprayville (the web game is frozen). For the web game, only when asked by name: simulates single player and 1-4 player multiplayer, stress tests bot techs, fixes bugs in beta/ only, no version bump, never touches live. Use when the owner says "run bughunt", "run the bug hunt" or "/bughunt".
 ---
 
 # Sprayville bug hunt (private beta)
+
+> **Owner, 2026-12-25: only check the Unity version from now on.** "Run bughunt" means the section "The Unity port" below, on the newest commit of `sprayville-unity`. The web game is frozen at 5ad661a: don't test, fix or publish it unless the owner asks for the web game by name. It is the reference for how Unity should look and work. Bugs in the driving, trailers and other game code go to the game coder chat; anything about the project on the owner's PC goes to the Unity port chat (through the game coder chat if messages to it are refused).
 
 Run a full bug hunt on whatever is in `beta/` right now and fix everything you find, in single player and multiplayer. Follow CLAUDE.md for everything not covered here. Extra focus from the owner, if any: $ARGUMENTS
 
