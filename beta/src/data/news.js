@@ -3,6 +3,9 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ "🚀 Quicker start: the game now loads in a few big pieces instead of more than 150 small ones.",
+ "🔢 The frame rate counter (Settings → Display) shows its number again.",
+ "✂️ Trimming a bush from the wrong side now tells you to step closer or move around it.",
  "⚡ Smoother driving into new areas: the game now works out the land ahead of you on a second processor core, so the screen freezes far less.",
  "🚚 Busy lots run faster: parked trucks take much less work to draw and look the same.",
  "🏁 13 new sports cars at the racetrack tuning shops: 8 Courgettes and 5 Rattlers, from $4.6 million to $15 million. Each has 3 body kits and its own engine feel and sound. The first two unlock at levels 49 and 50, the rest at level 60.",

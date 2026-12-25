@@ -18,6 +18,13 @@
 - **The bug hunt chat reports to the game coder chat (owner, 2026-12-24):** every bug it fixes and every suggestion or addition goes to the "Sprayville - game coder" chat with what it is, how to see it, the cause, and the branch or commit that holds the code, so it can be put in there.
 - Add bullets to the top of the 1.0 entry in both `src/data/news.js` files, and tell the Unity port chat about every live update.
 
+## Code files: one job per file (owner, 2026-12-25)
+- `FILES.md` lists every code file and what it does. A big part of the game is split as `name.js` plus `name_part.js` files that load right after it, in the order they stand in `beta/index.html`. Keep that order: later files wrap functions from earlier ones.
+- Put new code in the file whose job it is, or in a new small file (up to about 10 KB). Start each file with a one-line comment that says its job, then run `node tools/check_files.js beta --guide` to refresh the guide.
+- All files share one set of names. `tools/check_files.js` (part of `tools/deploy.sh`) stops a publish when two files declare the same name, because they'd overwrite each other's data.
+- Publishing joins the small files into about 12 (`tools/build_site.py`), same code in the same order. `site/<beta|live>/www` is exactly what players get: test that folder too. `python3 tools/where.py beta game3.js:812` turns a line from an error report back into the real file.
+- `src/world/fastcache.js` must come after every world file, and `src/world/landworker.js` must stay beside it: the land helper loads every script up to it. Files not listed in `index.html` (`carsnd_*.js`, `landworker.js`) are published as they are.
+
 ## World generation is frozen per world version
 - Once a player explores a chunk, its physical world (terrain, biomes, roads, lots and their buildings, trees, decorations) must never change. Jobs, customers, pests, weather, traffic and prices may change.
 - Each world stores its generator version (`CO.gen` / `GEN`; 6 = endless with cities, cabins and discovered shops). **Never change what an existing version generates.** Any new or changed land, biome, building or decoration goes behind a new number (`GEN>=7`, used only by new worlds), the same way `CWT6` and the city biome are behind `GEN>=6`.
