@@ -1,0 +1,47 @@
+/* Asking for jobs and what each job needs (split from shophand.js, loads after it) */
+/* ---------- taking jobs ---------- */
+function hndCanAdd(){if(!hH())return hndNo("Hire a shop hand for this shop first: Menu → Shop hands");if(hH().q.length>=HNDCAP)return hndNo("🧰 "+hH().name+" already has "+HNDCAP+" jobs lined up");return true}
+function hndPut(j){j.id="h"+(CO.nid++);j.i=-1;hH().q.push(j);SFX.play("click");toast("🧰 "+hH().name+": "+(hH().q.length>1?"I'll do that after "+(hH().q.length-1)+" other job"+(hH().q.length>2?"s":"")+".":"on it!"));if(hH().q.length===1)hndStart(j);mpNow();save();if(mode==="menu")menu(tab);return true}
+function hndDest(to){if(to==="st")return hndHome();if(to==="me")return hndMe();if(String(to).slice(0,2)==="p:"){var c=custById(to.slice(2));return c&&c.pile>0&&c.ppx!=null?[c.ppx,c.ppz]:null}var i=byUid(+to);return i>=0?[CO.fleet[i].x,CO.fleet[i].z]:null}
+function hndWhere(to){if(to==="me")return "you";if(to==="st")return "your storage room";if(String(to).slice(0,2)==="p:"){var c=custById(to.slice(2));return c?c.name+"'s place":"a client"}var i=byUid(+to);return i>=0?"the "+TRUCKS[CO.fleet[i].t].n+" #"+(i+1):"a truck"}
+/* fetch what's waiting on a store's pickup table */
+function hndPickup(key,to){if(!hndCanAdd())return;if(!tblItems(key).length)return hndNo("Nothing is waiting there");if(typeof MP!=="undefined"&&(MP.exec||coopGuest())&&to==="me")to="st";if(!hndDest(to))return hndNo("That truck is gone");
+ if(hndJobs().some(function(j){return j.key===key&&!j.tk}))return hndNo("🧰 That pickup is already on the list");hndPut({t:"run",key:key,to:to,it:[],cost:0})}
+function hndTake(j){j.tk=1;j.it=[];var A=tblItems(j.key),room=hndRoom(hndLvl("load"));A.slice().forEach(function(s){if(room<1)return;if(s.t){j.it.push({t:1,k:s.k});A.splice(A.indexOf(s),1);room--;return}var z=PRs[s.k].size,u=Math.min(s.u,room*z);j.it.push({k:s.k,u:u});s.u-=u;room-=Math.ceil(u/z)});
+ tblClean(j.key);if(tblItems(j.key).length)j.more=1;mpNow();return j.it.length}
+/* what a job still needs, and where you already have it: storage and pickup tables */
+function hndFind(c){var L=c&&c.job?prodNeeds(c.job.list,function(k){return carried(k)+nearTrucks().reduce(function(n,a){return n+countIn(a,k)},0)}):[],o={st:[],tb:{},miss:0};if(!L.length)return null;
+ var loc={},st={},tb={};function has(m,k,f){if(m[k]==null)m[k]=f();return m[k]}c.job.list.forEach(function(it){var P=PE[it.p];if(it.done||!P||P.task||!P.ok)return;var ks=Object.keys(P.ok).filter(function(k){return PRs[k]}).sort(function(a,b){return P.ok[a]-P.ok[b]}),k;
+  if(k=ks.filter(function(q){return has(loc,q,function(){return carried(q)+nearTrucks().reduce(function(n,a){return n+countIn(a,q)},0)})>=20})[0]){loc[k]-=20;return}
+  if(k=ks.filter(function(q){return has(st,q,function(){return countIn("st",q)})>=20})[0]){st[k]-=20;var e=o.st.filter(function(q){return q[0]===k})[0];if(e)e[1]+=20;else o.st.push([k,20]);return}
+  if(k=ks.filter(function(q){return has(tb,q,function(){return tblKeys().reduce(function(n,t){return n+tblItems(t).reduce(function(m,s){return m+(!s.t&&s.k===q?s.u:0)},0)},0)})>=20})[0]){tb[k]-=20;tblKeys().forEach(function(t){if(tblItems(t).some(function(s){return !s.t&&s.k===k}))o.tb[t]=1});return}o.miss++});return o}
+function hndSelf(id){if(MP.exec)return;var c=custById(id),F=hndFind(c),n=0;if(!F||!hndCanAdd())return;if(F.st.length){var it=[],room=hndRoom(hndLvl("load"));F.st.forEach(function(q){var z=PRs[q[0]].size,u=Math.min(countIn("st",q[0]),Math.min(room,Math.ceil(q[1]/z))*z);if(u<1)return;room-=Math.ceil(u/z);useFrom(["st"],q[0],u);it.push({k:q[0],u:u})});if(it.length){hndPut({t:"run",to:"me",it:it,cost:0});n++}}
+ Object.keys(F.tb).forEach(function(k){hndPickup(k,"me");n++})}
+/* yard waste: a client's pile, or a load sitting on one of your trucks */
+function hndDump(p){var b=null,bd=1e9;DUMPS.forEach(function(d){var q=hndDist(p,d.m);if(q<bd){bd=q;b=d.m}});return b||hndHome()}
+function hndPileOf(to){if(String(to).slice(0,2)==="p:"){var c=custById(to.slice(2));return c&&c.pile>0?{c:c,lb:c.pile,v:-c.pile/100*DUMPFEE}:null}var i=byUid(+to),f=CO.fleet[i];if(!f||!(f.dl>0))return null;var ch=f.trl&&TRAILERS[f.trl.t].chip;return{f:f,i:i,lb:f.dl,chip:ch,v:ch?f.dl/100*CHIPPAY:-f.dl/100*DUMPFEE}}
+function hndHaul(to){if(!hndCanAdd())return;var P=hndPileOf(to);if(!P)return;if(hndJobs().some(function(j){return j.t==="haul"&&String(j.to)===String(to)}))return hndNo("🧰 That's already on the list");hndPut({t:"haul",to:to,cost:0})}
+/* towing home with your own wrecker */
+function hndWrk(i){var c=CO.fleet[i],B=-1,bd=1e9;CO.fleet.forEach(function(w,n){if(n===i||!TRUCKS[w.t].wreck||w.on!=null||w.prob||w.tow||n===drv||MP.on&&peerDriving(n)||!atOwn(w.x,w.z)||towWhy(w,c.t))return;var d=hndDist([w.x,w.z],hndHome());if(d<bd){bd=d;B=n}});return B}
+function hndTowWhy(i){var c=CO.fleet[i];if(!c)return "That truck is gone";if(c.on!=null)return "That truck is already being moved";if(i===drv||MP.on&&peerDriving(i))return "Someone is in that truck";if(atOwn(c.x,c.z))return "It's already at your shop";if(c.tow)return "Unhook the truck behind it first";
+ if(carT(c)&&(c.trl.cars||[]).length)return "Unload its car hauler first";if(semiT(c))return "It can't be towed with a semi-trailer on";if(!CO.fleet.some(function(w){return TRUCKS[w.t].wreck}))return "You need your own wrecker for that. Truck dealers sell them";if(hndWrk(i)<0)return "None of your wreckers is free at a shop and strong enough";return ""}
+function hndTow(i){if(!hndCanAdd())return;var y=hndTowWhy(i);if(y)return hndNo("🪝 "+y+".");var u=truckUid(CO.fleet[i]);if(hndJobs().some(function(j){return j.t==="tow"&&j.to===u}))return hndNo("That truck is already on the list");hndPut({t:"tow",to:u,cost:0})}
+function hndShopBy(x,z){return ownShops().sort(function(a,b){return hndDist([a.L.x,a.L.z],[x,z])-hndDist([b.L.x,b.L.z],[x,z])})[0]}
+function hndFree(j){if(!j.w)return;var i=byUid(j.w);if(i>=0&&CO.fleet[i].on==="hand")setOff(i);j.w=null}
+function hndFin(j,q){if(j.fin)return "";j.fin=1;hndFree(j);var i=byUid(+j.to),f=CO.fleet[i];if(!j.hk||!f||f.on!=="hand")return "";setOff(i);var s=hndShopBy(f.x,f.z);ydPark(i,s.L.x,s.L.z,s.id);var m="🪝 "+hH().name+" towed the "+TRUCKS[f.t].n+" #"+(i+1)+" home"+(f.prob&&TPROB[f.prob]?". It still needs a repair ("+TPROB[f.prob].n.toLowerCase()+")":"");hndSay(m);if(!q){toast(m);SFX.play("chime")}mpNow();save();return m}
+/* bring something out of the storage room */
+function hndBring(slot,to){if(!hndCanAdd())return;if(typeof MP!=="undefined"&&MP.exec&&to==="me")return hndNo("Only the host can have things brought to them");var s=CO.store[slot];if(!s)return;if(!hndDest(to))return hndNo("That truck is gone");CO.store[slot]=null;hndPut({t:"run",to:to,it:[s],cost:0})}
+function hndFix(i,tune){if(!hndCanAdd())return;var f=CO.fleet[i];if(!f||(tune?f.prob||f.cond>=99:!f.prob))return;var u=truckUid(f);if(hndJobs().some(function(j){return (j.t==="fix"||j.t==="tune")&&j.to===u}))return hndNo("That truck is already on the list");
+ var c=hndFixC(f,tune);if(CO.money<c)return hndNo("💸 Not enough money: you need "+money(c)+".");CO.money-=c;ledAdd("Repairs & tune-ups",-c);hH().st.saved+=(tune?tuneCost(f):probCost(f))-c;hndPut({t:tune?"tune":"fix",to:u,cost:c})}
+function hndFixC(f,tune){return Math.round((tune?tuneCost(f):probCost(f))*hndPart(hndLvl("fix")))}
+/* service trailer: fill tank j of a truck (or a tanker compartment when tk is set) */
+function hndTankQ(i,j,tk){var f=CO.fleet[i];if(!f)return null;var t=tk?f.trl&&f.trl.tk&&f.trl.tk[j]:f.tanks&&f.tanks[j],cap=tk?tnkCap(f):tankCaps(f)[j];if(!t||!cap)return null;return{f:f,t:t,room:Math.max(0,Math.min(500,Math.floor(cap-(t.g||0)))),tk:tk}}
+/* gallons you can mix from the product in your storage room */
+function hndGal(k){return Math.floor(countIn("st",k)/PRs[k].size*MIXG+.01)}
+function hndFill(i,j,k,tk){if(!hndCanAdd())return;if(!hUp().tr)return hndNo("You need the service trailer for that");var q=hndTankQ(i,j,tk);if(!q||!PRs[k]||PRs[k].form!=="liquid")return;if(q.t.g>=1&&q.t.k!==k)return hndNo("That tank has another mix in it");
+ var g=q.room;if(!tk)g=Math.min(g,Math.max(0,Math.floor(truckRoomKg(i)/GALKG)));if(g<5)return hndNo("That tank is as full as it can be");g=Math.min(g,hndGal(k));if(g<5)return hndNo("There isn't enough "+PRs[k].n+" in your storage room");var u=g/MIXG*PRs[k].size;useFrom(["st"],k,u);hndPut({t:"fill",to:truckUid(q.f),j:j,tk:tk?1:0,k:k,g:g,it:[{k:k,u:u}],cost:0})}
+function hndCare(){if(!hndCanAdd())return;if(!hUp().tr)return hndNo("You need the service trailer for that");if(typeof MP!=="undefined"&&MP.exec)return hndNo("Only the host can call for that");if(hH().q.some(function(j){return j.t==="care"}))return hndNo("Already on the list");hndPut({t:"care",to:"me",cost:0})}
+function hndCancel(id,q){var H=hH();if(!H)return;var n=H.q.findIndex(function(j){return j.id===id}),j=H.q[n];if(!j)return;if(j.got){if(!q)hndNo("That's already done. They're on the way back.");return}
+ H.q.splice(n,1);hndFree(j);hndBack(j,j.it);if(j.t!=="run"&&j.cost){CO.money+=j.cost;ledAdd("Refunds",j.cost)}if(!n){hndGone();if(H.q[0])hndStart(H.q[0])}if(!q){toast("↩️ Job called off");save();if(mode==="menu")menu(tab)}}
+/* things that couldn't be delivered go to storage (or on the ground by the shop door) */
+function hndBack(j,L){(L||[]).forEach(function(s){if(!s||!s.t&&!(s.u>.5))return;var left=addItem(s.t?Object.assign({},s):{k:s.k,u:s.u},["st"]);if(left>0){var s0=hShop(),h=HS==="hq"&&HQM||(s0?lw(s0.L,0,s0.fl[1]/2+1.5):hndHome());dropItem(s.t?s:{k:s.k,u:left},h[0]+Math.random()*2,h[1]+2+Math.random())}})}

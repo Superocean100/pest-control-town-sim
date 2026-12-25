@@ -1,0 +1,15 @@
+/* The pickup page (split from pickup.js, loads after it) */
+/* ---------- the pickup page ---------- */
+var TBD="bag",TBLK=null;
+function tblDests(){var o=[["bag","🎒 My bag"]];nearTrucks().forEach(function(a){var i=+a.slice(2),f=CO.fleet[i];if(f.on==null)o.push([String(truckUid(f)),"🚚 "+truckLabel(f,i)])});if(!o.some(function(q){return q[0]===String(TBD)}))TBD="bag";return o}
+function tblRow(s){var k=s.k,n=s.t?1:Math.round(s.u/PRs[k].size*10)/10;return `<b>${s.t?slotEmoji(s):`<img class="pic" alt="" src="${prodPic(k)}">`} ${s.t?TOOLS[k].n:PRs[k].n}</b><br><span class="m">${s.t?(TOOLS[k].big?"Rides on a trailer or in your hands":"Tool"):n+" pack"+(n===1?"":"s")}</span>`}
+TABS["Pickup table"]=function(){var key=TBLK;if(!key||!tblItems(key).length)return `<div class="box"><h3>🧺 Pickup table</h3><div class="m">Nothing waiting. What you buy here lands on this table.</div></div>`;var o=tblDests();
+ return `<div class="box"><h3>🧺 Pickup table · ${tblName(key)}</h3><h4>Load into</h4><div class="btnrow">${o.map(function(q){return btn(q[1],1,`TBD='${q[0]}';menu(tab)`,q[0]===String(TBD))}).join("")}</div>${o.length<2?'<div class="m">Park a truck near the table to load it straight in.</div>':""}
+ ${tblItems(key).map(function(s){return `<div class="row"><span>${tblRow(s)}</span><span class="tblb">${s.t||s.u<=PRs[s.k].size?"":btn("Take 1",1,`tblTake('${key}','${s.k}',0,TBD,1)`)}${btn(s.t||s.u<=PRs[s.k].size?"Take":"Take all",1,`tblTake('${key}','${s.k}',${s.t?1:0},TBD)`,1)}</span></div>`}).join("")}
+ <div class="btnrow">${btn("📦 Load everything",1,`tblAll('${key}',TBD)`,1)}</div></div>`};
+/* starts on your bag, or on a truck parked close by when the bag has no free slot */
+function tblOpen(key){TBLK=key;TBD="bag";var o=tblDests();if(o.length>1&&!["hot","pk"].some(function(a){var A=invArr(a);for(var i=0;i<invCap(a);i++)if(!A[i])return true;return false}))TBD=o[1][0];SFX.play("click");menu("Pickup table")}
+/* a line on the store pages about what is waiting */
+function tblNote(kind){var L=tblHere(kind),key=L&&tblKey(L),n=key?tblCount(key):0;if(!n)return "";var near=tblNear(key);return `<div class="box tblnote"><div class="row"><span>🧺 <b>${n} thing${n>1?"s":""} on the pickup table</b><br><span class="m">${near?"Right out front. Put them in your bag or a truck.":"Waiting at the "+tblName(key)+"."}</span></span>${near?btn("Load up",1,`tblOpen('${key}')`,1):hndSendBtn(key)}</div></div>`}
+(function(){var S0=TABS.Shop,E0=TABS.Equipment;TABS.Shop=function(){return pcHead()+tblNote("supply")+S0.apply(this,arguments).replace("Purchases go into your hotbar, then pockets, then a truck parked outside. Or ship them to your storage room (+$10 each) for your techs.","What you buy waits on the pickup table out front, ready for your bag or a truck. Or ship it to your storage room (+$10 each) for your techs.")};
+ TABS.Equipment=function(){var h=pcHead()+tblNote("equip")+E0.apply(this,arguments).replace("Tools go in your hotbar or pockets.","What you buy waits at the pickup table out front. Tools go in your hotbar or pockets.");return pcHere()?h:h+pcSale()}})();

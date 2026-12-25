@@ -83,23 +83,3 @@ var TMK={};/* key -> [kind, builder(b, c, t)] ; kind h = in the hand, r = pushed
  M("seed1",function(b,c){b(.56,.12,.46,c,0,.78,.98);b(.48,.16,.38,c,0,.66,.98);b(.34,.14,.26,darker(c),0,.52,.98);b(.5,.02,.4,0xd8c078,0,.845,.98);b.c(.17,.025,GY,0,.36,1);b.w(.19,.08,-.28,.92);b.w(.19,.08,.28,.92);b.c(.02,.56,GY,0,.19,.92,"x");b.bar([0,.19,.92],[0,.05,.62],.03,GY);handles(b,.2,.85,.55,GY)});
  M("seed2",function(b,c,t){var w=t.deck;b(w+.12,.26,.6,c,0,.36,1);for(var i=0;i<6;i++)b.c(.12,.012,LG,(i-2.5)*w/6,.13,1.2,"x");b(w+.06,.34,.3,0xf0e8d0,0,.68,1.12);b(w+.1,.04,.34,darker(c),0,.87,1.12);b(.32,.22,.3,BK,0,.6,.82);b.w(.16,.09,-w/2-.1,.78);b.w(.16,.09,w/2+.1,.78);b.w(.1,.08,0,1.4);handles(b,.24,.74,.48,darker(c))});
 })();
-var TMGL={};
-var TMCOL={trim1:0xc0392b,trim2:0xe07b1a,edge1:0xe07b1a,blow1:0xc0392b,blow2:0xe07b1a,hedge0:0x2f9a4a,hedge1:0xe0a020,hedge2:0xe0a020,prun3:0xe07b1a,prun4:0xe07b1a,sb1:0xc0392b,sb2:0xc0392b,sb3:0xc0392b,sb4:0x2f6ac0,sb5:0xe07b1a,sb6:0xf2b705,sb7:0x2f7d32,aer1:0x2f7d32,aer2:0xc0392b,aer3:0xe07b1a,aer4:0x2f7d32,seed1:0x2f7d32,seed2:0xc0392b,seed3:0xe07b1a};
-function toolBase(k){var t=TOOLS[k]||{};return t.base||(TMK[k]||/^(mow|trim|edge)\d+$/.test(k)?k:k.split("_")[0])}
-/* build a tool: hand tools go into hand, machines and backpacks into root */
-function toolBuild(k,hand,root){var t=TOOLS[k],q=TMK[toolBase(k)];if(!t||!q)return false;var g=new T.Group();q[1](TMK._mk(g),t.c||TMCOL[toolBase(k)]||0xc0392b,t);if(q[0]==="r"){g.name="mowerM";root.add(g)}else hand.add(g);return true}
-var TMtm=toolMesh;toolMesh=function(s,hand,root){if(s&&s.t&&TMK[toolBase(s.k)]){TRMH=TRML=null;return toolBuild(s.k,hand,root)}return TMtm.apply(this,arguments)};
-/* the tool in your other hand is the real thing too (small tools only: machines and backpacks stay put) */
-var HMtm=heldMesh;heldMesh=function(){var o0=_offK,r=HMtm.apply(this,arguments);if(_offK!==o0&&_offK){var q=TMK[toolBase(_offK)];if(q&&q[0]==="h"){while(PM.off.children.length)PM.off.remove(PM.off.children[0]);toolBuild(_offK,PM.off,PM.off)}}return r};
-
-/* ---------- bagging or mulching ---------- */
-/* s.mu on the mower: 1 = mulch (no bag). CO.bg = how full the bag is, in pounds */
-function mowBag(){var s=held(),t=toolOf(s);return t&&t.w==="mow"&&t.bag&&!s.mu?t.bag:0}
-function lawnLbs(c){var P=PE.mow,L=LOTS[c.lot];return Math.round(P.debris*(PROP[L.prop].fl[0]/12))}
-function bagToggle(){var s=held(),t=toolOf(s);if(!t||t.w!=="mow"||!t.bag)return nozNext();s.mu=s.mu?0:1;SFX.play("latch");haptic("light");toast(s.mu?"🌱 Mulching: clippings go back into the lawn as free fertilizer. A big lawn may need a blower after.":"🧺 Bagging: clippings go in the bag and end up in a pile to load on your truck.");nozHud(1)}
-var MPtm=mowPaint;mowPaint=function(s,k,dt){var o=swathOf(s),n=o.done,r=MPtm.apply(this,arguments),B=mowBag();if(B&&o.done>n){var c=custById(s.c);if(c){var h=held(),lb=lawnLbs(c)*(o.done-n)/o.tot;h.bg=(h.bg||0)+lb;if(h.bg>=B){h.bg=0;pileAdd(c,B);c.bgd=(c.bgd||0)+B;SFX.play("drop");haptic("light");toast("🧺 The bag is full: emptied "+B+" lb onto the pile.")}}}return r};
-/* finishing the lawn: the rest of the bag goes on the pile; what was already emptied isn't counted twice */
-var LDtm=landDone;landDone=function(cu,s,k){if(s.p!=="mow")return LDtm.apply(this,arguments);var h=held(),t=TOOLS[k],me=h&&h.t&&h.k===k,p0=cu.pile||0;
- if(me&&h.mu&&t&&t.bag){var b0=t.bag;t.bag=0;try{LDtm.apply(this,arguments)}finally{t.bag=b0}cu.health=Math.min(100,(cu.health||0)+2);return}
- LDtm.apply(this,arguments);if(me&&t&&t.bag){if(cu.bgd){cu.pile=Math.max(p0,p0+lawnLbs(cu)-cu.bgd);pileMesh(cu)}h.bg=0}delete cu.bgd};
-var NHtm=nozHud;nozHud=function(force){var s=mode==="play"&&drv<0?held():null,t=toolOf(s);if(t&&t.w==="mow"&&t.bag){var el=document.getElementById("noz");if(!el)return;NZT-=force?1:.016;if(!force&&NZT>0)return;NZT=.2;el.style.display="flex";var x=s.mu?"🌱<br><small>Mulch</small>":"🧺<br><small>"+Math.round(Math.min(1,(s.bg||0)/t.bag)*100)+"%</small>";if(el.innerHTML!==x)el.innerHTML=x;return}return NHtm.apply(this,arguments)};

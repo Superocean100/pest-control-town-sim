@@ -2,9 +2,10 @@
 """Pack the game into a Cloudflare Worker (one file) so it can be served from Cloudflare.
   python3 tools/build_site.py live   -> site/live/   (from the repo root)
   python3 tools/build_site.py beta   -> site/beta/   (from beta/, locked with a passcode)
+The small code files are joined into a few bundles on the way (--separate keeps them apart); site/<name>/www is what players get.
 Deploy with:  cd site/<name> && npx wrangler deploy
 The beta passcode is a Worker secret named PASS (set with: npx wrangler secret put PASS)."""
-import base64, json, os, sys
+import base64, json, os, shutil, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ch = sys.argv[1] if len(sys.argv) > 1 else "live"
 src = ROOT if ch == "live" else os.path.join(ROOT, "beta")
@@ -30,6 +31,46 @@ _m = [x for x in _l if x != "./" and "/" + x not in files and x not in files]
 if _m: sys.exit("offline list names files that aren't published: " + ", ".join(_m))
 LOCK = ch == "beta"          # beta also needs the owner's passcode (Worker secret PASS)
 NEEDCODE = ch == "live"      # live sign-ups need a 5-digit invite code
+# Players get the many small code files joined into a few big ones (same code, same order), so phones make far fewer requests.
+# src/world/fastcache.js keeps its name and ends its bundle: the land helper (src/world/landahead.js) loads every script up to it.
+BUNDLE = 420000   # start a new bundle after about this many characters
+def joined(page, a, b):
+    return re.search(r'<script src="%s"></script>\s*<script src="%s"></script>' % (re.escape(a), re.escape(b)), page) is not None
+def bundle():
+    page = files["index.html"][1]; tags = re.findall(r'<script src="([^"]+)"></script>', page)
+    code = [t for t in tags if t.startswith("src/")]
+    if page.count('<script src="src/') != len(code): sys.exit("a code file's script tag has extra settings, so it can't be bundled")
+    # files are only joined when their tags touch: a library or inline script in between keeps its place
+    groups, cur, size, names, seen, last = [], [], 0, {}, set(), ""
+    for t in code:
+        if t in seen: sys.exit("listed twice in index.html: " + t)
+        seen.add(t); c = files[t][1]; fn = set(re.findall(r"^function ([A-Za-z0-9_$]+)", c, re.M))
+        # a function that is written twice must not share a bundle: the later one would win too early
+        if cur and (size + len(c) > BUNDLE or fn & set(names) or not joined(page, last, t)): groups.append(cur); cur, size, names = [], 0, {}
+        last = t; cur.append(t); size += len(c); names.update(dict.fromkeys(fn))
+        if t.endswith("/fastcache.js"): groups.append(cur); cur, size, names = [], 0, {}
+    if cur: groups.append(cur)
+    made = {}
+    for i, g in enumerate(groups):
+        name = g[-1] if g[-1].endswith("/fastcache.js") else "src/game%d.js" % (i + 1)
+        made[name] = (g, "".join("/*== %s ==*/\n%s\n;\n" % (t, files[t][1].rstrip("\n")) for t in g))
+    first = {g[0]: n for n, (g, _) in made.items()}
+    page = re.sub(r'<script src="(src/[^"]+)"></script>', lambda m: '<script src="%s"></script>' % first[m.group(1)] if m.group(1) in first else "", page)
+    sw = files["sw.js"][1]
+    for t in code: sw = sw.replace('  "%s",\n' % t, "").replace(',\n  "%s"\n];' % t, "\n];"); del files[t]
+    sw = sw.replace('  "./",\n', '  "./",\n' + "".join('  "%s",\n' % n for n in made), 1)
+    for n, (g, c) in made.items(): files[n] = [TYPES[".js"], c]
+    files["index.html"][1], files["sw.js"][1] = page, sw
+    left = re.findall(r'^\s*"([^"]+)"', re.search(r"const FILES = \[(.*?)\];", sw, re.S).group(1), re.M)
+    miss = [x for x in left if x != "./" and x not in files]
+    if miss or len(left) != len(set(left)): sys.exit("offline list doesn't match the bundles: " + ", ".join(miss))
+    print(ch, len(code), "code files joined into", len(made))
+if "--separate" not in sys.argv: bundle()
+# exactly what players get, for testing (serve this folder) and for tools/where.py
+www = os.path.join(out, "www"); shutil.rmtree(www, ignore_errors=True)
+for rel, v in files.items():
+    fp = os.path.join(www, rel); os.makedirs(os.path.dirname(fp), exist_ok=True)
+    open(fp, "wb").write(base64.b64decode(v[1]) if len(v) > 2 else v[1].encode("utf-8"))
 js = "const F=" + json.dumps(files, ensure_ascii=False) + ";\nconst LOCK=" + ("true" if LOCK else "false") + ",NEEDCODE=" + ("true" if NEEDCODE else "false") + ",CH=" + json.dumps(ch) + ",BUILD=" + json.dumps(BUILD) + ";\n" + r"""
 const bin = {}, enc = new TextEncoder();
 function body(f, k) { if (!f[2]) return f[1]; if (!bin[k]) { const s = atob(f[1]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); bin[k] = u; } return bin[k]; }
