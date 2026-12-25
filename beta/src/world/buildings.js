@@ -13,7 +13,7 @@ function buildProp(key,x,z,f,wc,rc){var P=PROP[key],W=P.fl[0],D=P.fl[1],hw=W/2,h
  [cx,-cx].forEach(function(px){if(fw>3.2)GB.add(Math.min(1.8,fw-1.4),1.1,.1,0xbfe3f5,x+px*f,1.5,z+(hd+.22)*f)});
  [-W/4,W/4].forEach(function(px){GB.add(1.6,1.1,.1,0xbfe3f5,x+px*f,1.5,z-(hd+.22)*f)});
  [-hw-.22,hw+.22].forEach(function(px){GB.add(.1,1.1,1.6,0xbfe3f5,x+px*f,1.5,z+D/4*f)});
- (P.bx||[]).forEach(function(b){S.add(b[2],b[3],b[4],b[5],x+b[0]*f,(b[6]||0)+b[3]/2+.2,z+b[1]*f);if(!b[7])col(x+b[0]*f,z+b[1]*f,b[2],b[4])});
+ (P.bx||[]).forEach(function(b){if(typeof b[8]==="string")vlPut(b[8],b[5],x+b[0]*f,.2,z+b[1]*f,f>0?0:Math.PI);else S.add(b[2],b[3],b[4],b[5],x+b[0]*f,(b[6]||0)+b[3]/2+.2,z+b[1]*f);if(!b[7])col(x+b[0]*f,z+b[1]*f,b[2],b[4])});
  if(P.units)P.units.forEach(function(u){S.add(9,.7,.15,u.sc,x+u.dx*f,2.1,z-2.7*f)});
  rc=rc||P.rc;var RH=P.st2?H*2:H,U=null,stair=null;
  if(P.st2){U=new Batch();var uc=wc||P.wc;if(P.stairX){var hx0=P.stair[0]-1.45,hx1=P.stair[0]+1.45,hz0=P.stair[1]-.7,hz1=P.stair[1]+.7,X0=-W/2-.15,X1=W/2+.15,Z0=-D/2-.15,Z1=D/2+.15;
