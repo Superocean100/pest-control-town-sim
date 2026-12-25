@@ -59,7 +59,11 @@ function whereAmI(){var me=drv>=0&&FL[drv]?FL[drv].position:pl.position,x=me.x,z
  if(!nm&&typeof nearTown==="function"){var n=nearTown(x,z);if(n&&n.d<n.t.R+900)nm="near "+n.t.name}
  return best?best+(nm?" · "+nm:""):nm}
 var DM0=drawMini;drawMini=function(){DM0.apply(this,arguments);var c=document.getElementById("mm");if(c){var g=c.getContext("2d"),W=c.width;g.save();g.fillStyle="rgba(0,0,0,.55)";g.beginPath();g.arc(W/2,15,12,0,7);g.fill();g.fillStyle="#ff5a4a";g.beginPath();g.moveTo(W/2,2);g.lineTo(W/2-5,10);g.lineTo(W/2+5,10);g.fill();g.fillStyle="#fff";g.font="900 13px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText("N",W/2,17);g.restore()}
- if(frame%15===0){var s=document.getElementById("stn"),t=OPT.streets===false?"":whereAmI();if(s){s.textContent=t;s.style.display=t&&mode==="play"?"block":"none";if(t&&c){var r=LR(c);s.style.top=(r.top+r.height+4)+"px";s.style.right=Math.max(4,VW()-r.left-r.width)+"px";s.style.left="auto";if(r.left<VW()/2){s.style.left=r.left+"px";s.style.right="auto";s.style.textAlign="left"}}}}};
+ if(frame%15===0){var s=document.getElementById("stn"),t=OPT.streets===false?"":whereAmI();if(s){s.textContent=t;s.style.display=t&&mode==="play"?"block":"none";if(t&&c){var r=LR(c);s.style.top=(r.top+r.height+4)+"px";s.style.right=Math.max(4,VW()-r.left-r.width)+"px";s.style.left="auto";if(r.left<VW()/2){s.style.left=r.left+"px";s.style.right="auto";s.style.textAlign="left"}
+  /* small phones: no room under the map, so it goes beside it (and stays there until the map or screen changes) */
+  var k=VW()+"x"+VH()+":"+Math.round(r.left)+","+Math.round(r.top);if(stnBy!==k&&stnHit(s))stnBy=k;if(stnBy===k){s.style.top=r.top+"px";if(r.left<VW()/2)s.style.left=(r.left+r.width+4)+"px";else s.style.right=(VW()-r.left+4)+"px"}}}}};
+var stnBy="";
+function stnHit(s){var a=LR(s);return["act","jmp","spr","pump","noz","tr"].some(function(i){var e=document.getElementById(i);if(!e||!e.offsetWidth)return false;var b=LR(e);return a.left<b.left+b.width-1&&a.left+a.width>b.left+1&&a.top<b.top+b.height-1&&a.top+a.height>b.top+1})}
 
 /* ---------- 5. save flash ---------- */
 var SV0=save,SVT=0;save=function(){var r=SV0.apply(this,arguments);if(CO&&mode!=="title"&&Date.now()-SVT>8000){SVT=Date.now();var f=document.getElementById("svf");if(f){f.classList.remove("on");void f.offsetWidth;f.classList.add("on")}}return r};

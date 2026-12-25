@@ -52,9 +52,9 @@
 
 | Slot | Holds |
 |---|---|
-| backup-v8 | LB-1.0 before the new vehicle looks and the Fjord Mustard V8 (2026-12-25, newest) |
-| backup-v9 | LB-1.0 before sports cars, the tuning shop and steering wheels (2026-12-24, oldest, overwrite next) |
-| backup-v10 | LB-1.0 before the bug hunt fixes, button mapping, control setups and automatic repairs (2026-12-25) |
+| backup-v8 | LB-1.0 before the new vehicle looks and the Fjord Mustard V8 (2026-12-25) |
+| backup-v9 | LB-1.0 before the small-phone road name fix (2026-12-25, newest) |
+| backup-v10 | LB-1.0 before the bug hunt fixes, button mapping, control setups and automatic repairs (2026-12-25, oldest, overwrite next) |
 | backup-v11 | LB-1.0 before the co-op joining fix and faster item pictures (2026-12-25) |
 
 ## Version numbers

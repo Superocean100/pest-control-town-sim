@@ -3,6 +3,7 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ "🛣️ On small phones the road name no longer covers the Drive and Exit button, and long road names show in full.",
  "🤝 A friend joining your co-op company for the first time no longer gets stuck on a frozen screen.",
  "🖼️ Dealer, store and wardrobe pictures load with less stutter.",
  "🏎️ New car: the <b>Fjord Mustard V8</b> ($4,200,000, level 48). Loud, rear-wheel drive and happy to slide, with three body kits and its own recorded V8 engine and tire screech.",
