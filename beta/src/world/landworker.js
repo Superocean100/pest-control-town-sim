@@ -23,6 +23,8 @@ self.onmessage=function(e){var m=e.data;try{
  if(m.t==="load"){m.src.forEach(function(s){importScripts(s);if(/three\.min\.js/.test(s)&&self.THREE)THREE.WebGLRenderer=function(){return NOP}});
   /* no company is open here, and lawns only need one for their colour */
   if(!self.CO)self.CO={cust:[],leads:[],calls:[],fleet:[],bases:[],owned:{},brs:{},ex:{}};self.updateLawn=self.updateLawns=function(){};
+  /* the only drawing helper land needs from a file loaded after fastcache.js (vlooks.js): parked vehicles as scenery */
+  self.vlPut=function(){return new THREE.Object3D()};
   LWok=true;postMessage({t:"ready"});return}
  if(!LWok)return;
  if(m.t==="world"){EXLIVE=false;LWS={};buildTown(m.seed,{ms:m.ms,gen:m.gen,co:{seed:m.seed,ms:m.ms,gen:m.gen,ex:m.ex}});lwSend(m.w);postMessage({t:"world",w:m.w});return}
