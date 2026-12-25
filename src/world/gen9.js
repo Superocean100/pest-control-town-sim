@@ -235,7 +235,7 @@ var DC8=decorChunk;decorChunk=function(C,R){DC8(C,R);if(!G9ON)return;var x0=C.cx
    var zn=zt+128,xn=pwX(i,zn),d2=roadDist(xn,zn)<9?(roadDist(xn,zn+14)>=9?14:roadDist(xn,zn-14)>=9?-14:null):0;if(d2!==null&&rowOK(xn,zn)&&rvE(xn,zn)>=5&&!apAt(xn,zn,10))spanWires(B,a,[pwX(i,zn+d2),zn+d2],false)}}
  /* airports */
  var A=apCell(Math.floor(x0/APS),Math.floor(z0/APS));if(A&&A.x0<x1&&A.x1>x0&&A.z0<z1&&A.z1>z0)apPieces(A).forEach(function(p){if(!inC(p[4],p[6]))return;if(p[10]&&rawRoadNear(p[4],p[6],8))return;if(p[10]&&Math.abs(p[4]-A.tx)<14&&p[6]===A.z1)return;
-   (p[8]?GB:B).add(p[0],p[1],p[2],p[3],p[4],p[5],p[6]);if(p[7])col(p[4],p[6],p[0],p[2])});
+   if(p.vm)vlPut(p.vm[0],p.vm[1],p[4],0,p[6]);else (p[8]?GB:B).add(p[0],p[1],p[2],p[3],p[4],p[5],p[6]);if(p[7])col(p[4],p[6],p[0],p[2])});
  /* city plazas: a little park around a fountain */
  C.lots.forEach(function(i){var L=LOTS[i];if((L.prop||"").split("~")[0]!=="plaza")return;var hd=PROP[L.prop].fl[1]/2;
   var fc=lw(L,0,hd+11);g9Box(B,5.2,.5,5.2,0xc8c0b0,fc[0],.25,fc[1],true);B.add(4.4,.12,4.4,0x4aa0d0,fc[0],.52,fc[1]);B.add(.8,1.6,.8,0xc8c0b0,fc[0],1.1,fc[1]);B.add(1.6,.2,1.6,0xc8c0b0,fc[0],1.9,fc[1]);
@@ -268,7 +268,7 @@ var BD8=buildDumps;buildDumps=function(){BD8();if(GEN<9)return;DUMPS.forEach(fun
 /* boats on the rivers */
 var BOATS=null,BOATT=0;
 function boatTick(dt){if(!G9ON||mode==="title"||!pl){if(BOATS)BOATS.forEach(function(m){m.visible=false});return}
- if(!BOATS){BOATS=[];for(var q=0;q<5;q++){var g=new T.Group(),Bt=new Batch(),c=[0xf4f4f4,0xc04040,0x2f5d9a,0xe0c040,0x3a8a5a][q];Bt.add(2,.8,5.6,c,0,0,0);Bt.add(1.5,.9,1.8,0xeeeeee,0,.8,-.4);Bt.add(1.3,.5,.1,0x6a8aa8,0,1,.55);Bt.add(.5,.3,.6,0x333333,0,.3,-3);Bt.mesh(g);ROOT.add(g);BOATS.push(g)}}
+ if(!BOATS){BOATS=[];for(var q=0;q<5;q++){var g=new T.Group();vlPut("boat",[0xf4f4f4,0xc04040,0x2f5d9a,0xe0c040,0x3a8a5a][q],0,0,0,0,g);ROOT.add(g);BOATS.push(g)}}
  BOATT+=dt;var px=pl.position.x,pz=pl.position.z,i0=Math.round(px/RVS),ri=null;for(var i=i0-1;i<=i0+1;i++)if(rvOnX(i)&&Math.abs(px-rvX(i,pz))<500){ri=i;break}
  BOATS.forEach(function(m,q){if(ri===null){m.visible=false;return}var dir=q%2?-1:1,s=((q*150+BOATT*6*dir)%750+750)%750,base=Math.floor((pz-375)/750)*750,z=base+s,x=rvX(ri,z)+dir*3.5;
   if(rvE(x,z)>-3||roadDist(x,z)<12||Math.abs(z-pz)>380){m.visible=false;return}var x2=rvX(ri,z+dir)+dir*3.5;m.visible=true;m.position.set(x,-.25+Math.sin(BOATT*2+q)*.06,z);m.rotation.y=Math.atan2(x2-x,dir)})}

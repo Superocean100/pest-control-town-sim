@@ -274,7 +274,7 @@ body.golfing #act,body.golfing #jmp,body.golfing #spr,body.golfing #pump,body.go
 /* quality of life */
 #undo{display:none;position:fixed;left:50%;bottom:calc(var(--sb) + 150px);transform:translateX(-50%);padding:8px 10px 8px 16px;border-radius:14px;background:rgba(20,20,24,.9);color:#fff;font:700 14px system-ui;z-index:60;white-space:nowrap}
 #undo button{margin-left:10px;padding:6px 12px;border-radius:10px;border:0;background:#ffe14a;color:#222;font:900 14px system-ui}
-#stn{display:none;position:absolute;right:calc(8px + var(--sr));top:calc(var(--st) + 170px);max-width:180px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.5);color:#fff;font:700 11px system-ui;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:5}
+#stn{display:none;position:absolute;right:calc(8px + var(--sr));top:calc(var(--st) + 170px);max-width:112px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.5);color:#fff;font:700 11px/1.25 system-ui;text-align:right;overflow:hidden;max-height:34px;overflow-wrap:anywhere;pointer-events:none;z-index:5}
 #svf{position:fixed;right:calc(14px + var(--sr));bottom:calc(var(--sb) + 10px);font-size:18px;opacity:0;pointer-events:none;z-index:9}
 #svf.on{animation:svf 1.4s ease-out}@keyframes svf{0%{opacity:0}15%{opacity:.9}70%{opacity:.9}100%{opacity:0}}
 #pho{display:none;position:fixed;right:calc(16px + var(--sr));bottom:calc(var(--sb) + 16px);gap:10px;z-index:70}

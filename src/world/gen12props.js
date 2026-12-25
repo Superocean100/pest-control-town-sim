@@ -262,10 +262,9 @@ function farmParts(sz,cx,cz,R,P,plots){var L=[],RED=[0xa83226,0x8a2a22,0xb8452e]
  function house(x,z){box(8,4.5,7,0xf0ece0,x,0,z,1);box(8.6,1.4,7.6,0x5a4a3a,x,4.5,z);box(5,1,7.6,0x5a4a3a,x,5.9,z);box(1.2,2.2,.1,0x6a4a2a,x,0,z+3.55);box(2.2,.2,1.6,0xd8d0c0,x,0,z+4.3)}
  function windmill(x,z){box(.25,10,.25,0x8a8f96,x-.6,0,z-.6);box(.25,10,.25,0x8a8f96,x+.6,0,z+.6);box(.25,10,.25,0x8a8f96,x-.6,0,z+.6);box(.25,10,.25,0x8a8f96,x+.6,0,z-.6);
   box(1.6,.2,1.6,0x8a8f96,x,10,z,1);box(.15,3.4,.1,0xd8d8d8,x,8.6,z+1);box(3.4,.15,.1,0xd8d8d8,x,10.3,z+1);box(.1,.8,1.6,0xd8d8d8,x,10,z-1.2)}
- function tractor(x,z,c){box(1.4,1.2,3,c,x,.6,z,1);box(1.2,1.3,1.2,0x9ac0d0,x,1.8,z-.6);box(1.36,.1,1.3,c,x,3.1,z-.6);box(.5,1.7,1.7,0x222222,x-.95,0,z-.8);box(.5,1.7,1.7,0x222222,x+.95,0,z-.8);
-  box(.35,.9,.9,0x222222,x-.75,0,z+1.2);box(.35,.9,.9,0x222222,x+.75,0,z+1.2);box(.15,.8,.15,0x333333,x+.4,1.8,z+.9)}
- function combine(x,z,c){box(3,2.6,6,c,x,.8,z,1);box(2,1.6,1.8,0x9ac0d0,x,3.4,z-1.6);box(7,.9,1.6,c,x,.3,z+3.8);box(.6,.6,3.2,c,x+1.6,3.8,z+.6);
-  box(.8,2,2,0x222222,x-1.7,0,z-1.6);box(.8,2,2,0x222222,x+1.7,0,z-1.6);box(.6,1.2,1.2,0x222222,x-1.5,0,z+1.8);box(.6,1.2,1.2,0x222222,x+1.5,0,z+1.8)}
+ /* drawn by vlooks.js; the first box keeps its size for the collider and the ground checks */
+ function tractor(x,z,c){box(1.4,1.2,3,c,x,.6,z,1);L[L.length-1].vm=["tractor",c]}
+ function combine(x,z,c){box(3,2.6,6,c,x,.8,z,1);L[L.length-1].vm=["combine",c]}
  /* the farmyard: gravel, house, barn, silos, bins, sheds */
  var S=FSIZE[sz].S,hx=S/2;box(S,.05,S,0xa8a090,cx,.02,cz);
  house(cx-hx+6,cz+hx-6);barn(cx+hx-10,cz-hx+11,sz?12:10,sz?16:13);silo(cx+hx-20+(sz?0:2),cz-hx+6,sz?2.6:2.2,sz?16:12,sz===2?0x2a4a7a:0xc8c4b8);windmill(cx-hx+4,cz-hx+5);
@@ -276,9 +275,9 @@ function farmParts(sz,cx,cz,R,P,plots){var L=[],RED=[0xa83226,0x8a2a22,0xb8452e]
   if(Q.crop.n==="wheat"&&sz>=1&&R()<.7)L.push(["combine",px,pz,TR]);else if(R()<.45)L.push(["tractor",px,pz,TR]);
   if(sz===2&&i===0&&Q.crop.n!=="plowed"){var len=40;for(var k=0;k<=5;k++){var tx=mx-len+k*len/5*1;L.push([.35,3.2,.35,0x9aa0a8,tx,1.6,mz,0,1]);L.push([.35,3.2,.35,0x9aa0a8,tx,1.6,mz+.9,0,1]);if(k<5)L.push([len/5,.3,.3,0xc8ccd0,tx+len/10,3.3,mz+.45,0,1])}}});
  /* field machines are placed later, each on its own ground */
- var out=[];L.forEach(function(p){if(typeof p[0]==="string"){var sub=[];var tmp=L;L=sub;(p[0]==="combine"?combine:tractor)(0,0,p[3]);L=tmp;sub.forEach(function(q){out.push([q[0],q[1],q[2],q[3],p[1]+q[4],q[5],p[2]+q[6],q[7],1])})}else out.push(p)});return out}
+ var out=[];L.forEach(function(p){if(typeof p[0]==="string"){var sub=[];var tmp=L;L=sub;(p[0]==="combine"?combine:tractor)(0,0,p[3]);L=tmp;sub.forEach(function(q){var o=[q[0],q[1],q[2],q[3],p[1]+q[4],q[5],p[2]+q[6],q[7],1];o.vm=q.vm;out.push(o)})}else out.push(p)});return out}
 var DCfs=decorChunk;decorChunk=function(C,R){DCfs(C,R);if(!G12ON)return;var x0=C.cx*CS,z0=C.cz*CS,done={};
  for(var qx=0;qx<2;qx++)for(var qz=0;qz<2;qz++){var F=farmstead(x0+qx*(CS-1),z0+qz*(CS-1));if(!F||done[F.x+","+F.z])continue;done[F.x+","+F.z]=1;
   var hy=gH(F.x,F.z);F.parts.forEach(function(p){var px=p[4],pz=p[6];if(px<x0||px>=x0+CS||pz<z0||pz>=z0+CS)return;if(inRects(px,pz,R,1))return;
-   var y=p[8]?gH(px,pz):hy;if(p[8]&&!landOK(px,pz))return;WB.add(p[0],p[1],p[2],p[3],px,y+p[5],pz);if(p[7])col(px,pz,p[7]>1?p[7]*.85:p[0],p[7]>1?p[7]*.85:p[2])})}};
+   var y=p[8]?gH(px,pz):hy;if(p[8]&&!landOK(px,pz))return;if(p.vm)vlPut(p.vm[0],p.vm[1],px,y,pz);else WB.add(p[0],p[1],p[2],p[3],px,y+p[5],pz);if(p[7])col(px,pz,p[7]>1?p[7]*.85:p[0],p[7]>1?p[7]*.85:p[2])})}};
 var BT12g=buildTown;buildTown=function(seed,opt){FSC={};return BT12g(seed,opt)};

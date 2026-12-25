@@ -50,11 +50,8 @@ var AP9=apPieces;apPieces=function(A){if(!A.v11)return AP9(A);if(A.P)return A.P;
  function taxi(xa,xb,z,w){strip(xa,xb,z,w,0x4a4a4e);for(var x=xa;x<xb;x+=16)P.push([10,.03,.3,0xf2c230,x+5,.1,z])}
  function conn(x,za,zb,w){P.push([w,.06,Math.abs(zb-za),0x4a4a4e,x,.07,(za+zb)/2]);P.push([.3,.03,Math.abs(zb-za),0xf2c230,x,.1,(za+zb)/2])}
  function apron(xa,xb,za,zb){for(var x=xa;x<xb;x+=32){var l=Math.min(32,xb-x);P.push([l,.06,zb-za,0x9a9890,x+l/2,.075,(za+zb)/2])}}
- function small(x,z,c){P.push([1.3,1.3,7,W,x,1.1,z,1]);P.push([10,.2,1.5,W,x,2,z+.8]);P.push([.2,1.4,1.4,c,x,2.2,z-3.2]);P.push([3.2,.15,1,W,x,1.3,z-3.2]);P.push([1.32,.25,4,c,x,1.3,z]);
-  P.push([.3,.9,.3,0x222222,x,.45,z+2.6]);P.push([.3,.7,.3,0x222222,x-1,.35,z]);P.push([.3,.7,.3,0x222222,x+1,.35,z]);P.push([.9,.9,.3,0x333333,x,1.1,z+3.6]);P.push([1.1,.5,1.2,0x7fa8c8,x,1.9,z+1.6])}
- function jet(x,z,L,c){var w=L*.11,y=1.3;P.push([w,w,L,W,x,y+w/2,z,1]);P.push([w+.04,w*.18,L*.7,c,x,y+w*.55,z]);P.push([L*.9,.35,L*.14,0xe8e8f0,x,y+w*.3,z-L*.04]);
-  P.push([.4,L*.18,L*.1,c,x,y+w+L*.09,z-L*.42]);P.push([L*.34,.3,L*.07,0xe8e8f0,x,y+w*.85,z-L*.44]);[-1,1].forEach(function(sd){P.push([w*.5,w*.5,L*.13,0xb8bcc0,x+sd*L*.2,y-w*.05,z+L*.01])});
-  P.push([w*.8,w*.22,.2,0x334455,x,y+w*.78,z+L/2]);P.push([.4,y,.4,0x222222,x,y/2,z+L*.4]);[-1,1].forEach(function(sd){P.push([.6,y,1,0x222222,x+sd*w*.6,y/2,z-L*.05])})}
+ function small(x,z,c){var p=[1.3,1.3,7,W,x,1.1,z,1];p.vm=["plane",c];P.push(p)}
+ function jet(x,z,L,c){var w=L*.11,y=1.3;var p=[w,w,L,W,x,y+w/2,z,1];p.vm=["jet"+L,c];P.push(p)}
  function tower(x,z,h){P.push([4,h,4,0xd8d8d8,x,h/2,z,1]);P.push([8,3.4,8,0x5a6a7a,x,h+1.7,z,0,1]);P.push([9,.6,9,0x444444,x,h+3.7,z])}
  function sock(x,z){P.push([.2,6,.2,0x888888,x,3,z]);P.push([.6,.6,2.4,0xf08030,x,5.8,z+1.4])}
  function pond(x,z,w,d){P.push([w,.04,d,0x3f8fc0,x,.07,z]);P.push([w+3,.03,d+3,sz?0x7a7a72:0x5f8f45,x,.065,z])}
@@ -112,13 +109,13 @@ FT.push(["intlterminal",(function(){var o=[];[-6,-3,0,3].forEach(function(x){o.p
  [-29,29,-8,8].forEach(function(x){plant(o,x,-7.8)});o.push([-27,6.5,3,1,1.2,0xb08050]);return o})()]);
 FT.push(["airport11",(function(){var o=[];[-2,1].forEach(function(x){o.push([x,4.6,2.4,1.1,.8,0x8a8f99]);o.push([x,5.6,.6,1.3,.2,0x2050a0,0,1])});o.push([0,-.5,5,.7,2,0x555555,0,1]);
  [10,13].forEach(function(x){seats(o,x,.5,5,0x2a4a7a)});tables(o,-11,0);tables(o,-12,3);o.push([-13.5,-1,1.6,2.2,1.2,0xd0a040,0,1]);o.push([3,-6.7,5,1.2,.2,0x111111,2.5,1]);plant(o,-14,-6);plant(o,14,-6);return o})()]);
-FT.push(["hangar11",(function(){var o=[];/* a plane in for service */o.push([0,4,1.3,1.3,7,0xf4f4f4,.45,1]);o.push([0,4.8,10,.2,1.5,0xf4f4f4,1.35,1]);o.push([0,.8,.2,1.4,1.4,0x2050a0,1.5,1]);o.push([0,.8,3.2,.15,1,0xf4f4f4,.6,1]);
+FT.push(["hangar11",(function(){var o=[];/* a plane in for service */o.push([0,4,1.3,1.3,7,0x2050a0,.45,1,"plane"]);
  [[-12,3],[-12,6],[12,3],[12,6]].forEach(function(p){o.push([p[0],p[1],1.2,.95,2.4,0x8a3a2a])});o.push([-12,-1,.8,1.2,1.8,0xc03030]);o.push([12,-1,.8,1.2,1.8,0xc03030]);
  [[-11,-8],[-9.5,-8]].forEach(function(p){o.push([p[0],p[1],1.2,2.2,.8,0x8a8f99])});[[11,7.5],[10,7.5],[11,6.5]].forEach(function(p){o.push([p[0],p[1],.7,.95,.7,0x2a5a9a,0,1])});o.push([4,-7.6,2.2,1.8,1,0xb08050]);return o})()]);
 FT.push(["airfield",(function(){var o=[];o.push([-4.5,2.5,2.4,.8,.9,0x6a5a8a]);o.push([-4.5,2.1,2.4,.5,.25,0x6a5a8a,.8,1]);o.push([-4.5,1,1.2,.4,.6,0x8a5a3a,0,1]);o.push([4,1.5,1.6,.75,.8,0x8a5a3a]);o.push([4,2.3,.5,.9,.5,0x333333,0,1]);
  o.push([2.5,-3.5,2.5,1,.7,0x8a8f99]);o.push([-6,-3.6,.9,1.8,.4,0x8a5a3a]);o.push([0,-4.3,3,1.2,.08,0xe8e0c0,1.2,1]);o.push([6,3.5,.7,1.7,.7,0xd8dcdf]);return o})()]);
 FT.push(["cargo",(function(){var o=[];[-12,0,12].forEach(function(x){o.push([x,-5.6,4,3.2,1.6,0x3a6aa0]);[0,1.1,2.2].forEach(function(y){o.push([x,-5.6,3.6,.8,1.3,0xc8a870,y+.1,1])})});
- [[-3,1],[2,0],[4,2]].forEach(function(p){o.push([p[0],p[1],1.2,.15,1.2,0x8a6a44,0,1]);o.push([p[0],p[1],1.1,1,1.1,0xc8a870,.15,1])});o.push([0,-2,1.2,1.4,2.2,0xe0b030]);o.push([0,-1,.2,2.6,.2,0x333333,0,1]);
+ [[-3,1],[2,0],[4,2]].forEach(function(p){o.push([p[0],p[1],1.2,.15,1.2,0x8a6a44,0,1]);o.push([p[0],p[1],1.1,1,1.1,0xc8a870,.15,1])});o.push([0,-2,1.2,1.4,2.2,0xe0b030,0,0,"fork"]);
  o.push([12,4,3,1,1.2,0x8a8f99]);plant(o,14,6);return o})()]);
 FT.push(["ctower",(function(){var o=[];o.push([0,-3.1,4,1,.8,0x333a44]);o.push([0,-2.7,3.6,.5,.1,0x40e0d0,1,1]);o.push([0,-1.9,.6,.9,.6,0x222222,0,1,1]);o.push([3.3,-1,.6,1.8,.6,0x2a2a2a]);o.push([-3.2,1.5,.5,1.2,1,0x8a8f99]);return o})()]);
 FT.forEach(function(e){PROP[e[0]].bx=e[1]});
