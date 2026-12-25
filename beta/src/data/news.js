@@ -1,6 +1,7 @@
 /* Patch notes for the What's new tab. Newest first. Players see the last 10.
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
-   Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
+   Each patch: {v, date (YYYY-MM-DD), title, items:[
+  "🛣️ On small phones the road name no longer covers the Drive and Exit button, and long road names show in full.","bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
  "🤝 A friend joining your co-op company for the first time no longer gets stuck on a frozen screen.",
