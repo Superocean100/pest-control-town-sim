@@ -3,6 +3,7 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ "🌾 Trees no longer grow in the middle of crop fields, on golf courses or in rivers. This shows up in land you haven't explored yet; places you've been stay as they are.",
  "🚀 Quicker start: the game now loads in a few big pieces instead of more than 150 small ones.",
  "🔢 The frame rate counter (Settings → Display) shows its number again.",
  "✂️ Trimming a bush from the wrong side now tells you to step closer or move around it.",

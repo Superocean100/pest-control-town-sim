@@ -70,8 +70,8 @@
 
 | Slot | Holds |
 |---|---|
-| backup-v8 | LB-1.0 before the new vehicle looks and the Fjord Mustard V8 (2026-12-25, oldest, overwrite next) |
-| backup-v9 | LB-1.0 before the small-phone road name fix (2026-12-25) |
+| backup-v8 | LB-1.0 before world version 18, no trees in fields, rivers or golf courses (2026-12-25) |
+| backup-v9 | LB-1.0 before the small-phone road name fix (2026-12-25, oldest, overwrite next) |
 | backup-v10 | LB-1.0 before the new looks for people, buildings, furniture, pests, products and tools (2026-12-25) |
 | backup-v11 | LB-1.0 before the 13 sports cars, the speed-ups and the file split (2026-12-25, newest) |
 
