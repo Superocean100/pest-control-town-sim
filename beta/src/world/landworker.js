@@ -20,7 +20,10 @@ function lwPlain(o,d){if(o===null||typeof o!=="object")return typeof o!=="functi
 function lwSend(w){var part={},n=0;LWC.forEach(function(c){var C=self[c],S=LWS[c]||(LWS[c]={});for(var k in C){var v=C[k],f=v&&typeof v==="object"?Object.keys(v).length:0;if(S[k]===f)continue;S[k]=f;if(!lwPlain(v,0))continue;
   (part[c]=part[c]||{})[k]=v;if(++n>=LWN){postMessage({t:"facts",w:w,f:part});part={};n=0}}});if(n)postMessage({t:"facts",w:w,f:part})}
 self.onmessage=function(e){var m=e.data;try{
- if(m.t==="load"){m.src.forEach(function(s){importScripts(s);if(/three\.min\.js/.test(s)&&self.THREE)THREE.WebGLRenderer=function(){return NOP}});LWok=true;postMessage({t:"ready"});return}
+ if(m.t==="load"){m.src.forEach(function(s){importScripts(s);if(/three\.min\.js/.test(s)&&self.THREE)THREE.WebGLRenderer=function(){return NOP}});
+  /* no company is open here, and lawns only need one for their colour */
+  if(!self.CO)self.CO={cust:[],leads:[],calls:[],fleet:[],bases:[],owned:{},brs:{},ex:{}};self.updateLawn=self.updateLawns=function(){};
+  LWok=true;postMessage({t:"ready"});return}
  if(!LWok)return;
  if(m.t==="world"){EXLIVE=false;LWS={};buildTown(m.seed,{ms:m.ms,gen:m.gen,co:{seed:m.seed,ms:m.ms,gen:m.gen,ex:m.ex}});lwSend(m.w);postMessage({t:"world",w:m.w});return}
  if(m.t==="land"){m.l.forEach(function(q){if(chunkIn(q[0],q[1]))chunkDrop(chunkBuild(q[0],q[1],true));lwSend(m.w)});postMessage({t:"done",w:m.w});return}
