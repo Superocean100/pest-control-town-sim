@@ -3,6 +3,7 @@
 ## Unity is the main game (owner, 2026-12-25) - this overrides every rule below that says otherwise
 - "Dedicate everything to Unity from here on out since we will be able to port a web version from Unity itself. We will only update the Unity version from here on out."
 - **The web game is frozen at 1.0** (live and private beta, same game code, commit 5ad661a). Don't add features or fixes to `src/`, `beta/` or the sites unless the owner asks for that web change. It stays online as it is.
+- Web changes made since the freeze, because the owner asked: world version 18, no trees in crop fields, rivers, golf courses, airports or under power lines ("fix it on both", 2026-12-25). Unity has the same version 18, so new worlds can still be shared.
 - New features, bug fixes and custom cars go to the Unity project, through the Unity port chat. Bugs found in the web game are only passed on so Unity doesn't have them too.
 - **The Unity version is labeled SR 1.0** ("Steam release version 1"). The web game keeps its b-1.0 and LB-1.0 labels.
 - The next web version will be exported from Unity.
@@ -40,7 +41,8 @@
 - **Worlds people already have get new content in unexplored land** (`src/world/newland.js`). The save records which chunks were made and with which version (`CO.ex`); land nobody has reached uses the newest version (`NEWGEN`). For a new version: raise `NEWGEN` and `SETWT` together, and test `chunkGen(cx,cz)>=N` for anything decided per chunk, never `GEN>=N`. If roads or terrain change, join them up at the border with older land. Versus worlds and versions 1 to 13 keep their own version everywhere.
 - `src/world/doorfix.js` takes out the inside wall or furniture standing in a front doorway (every version), and skyline towers that would stand inside a building of the next chunk are left out (`boxHitsBuilding`). Neither changes the random numbers.
 - `src/world/treefix.js` leaves out trees that would stand inside a building, without changing the random numbers.
-- Newest is version 15 (`src/world/gen15.js`: dealer brand picked evenly from the four; `buildShops`: the starting town's Tokara store clears the company building behind it). New worlds use `SETWT=15`.
+- Newest is version 18 (`src/world/trees_where.js`: version 17's trees without the ones in fields, golf courses, rivers, airports and under power lines). Ask `TGC` (the area being built), not where the tree stands: trees reach over the border. Test with `tools/tests/newversion.js`. New worlds use `SETWT=18`.
+- Version 15 (`src/world/gen15.js`: dealer brand picked evenly from the four; `buildShops`: the starting town's Tokara store clears the company building behind it).
 - Dealer display trucks (`src/world/dealerlots.js`) are store stock, not land: placed when a player comes near, in every world version, never during chunk building. Keep them out of the front, where lots are plowed.
 - Chunks use their own seeded random numbers (seed + chunk position), so they rebuild identically in any exploring order. Never use `Math.random` or other changing state in chunk building.
 - Before publishing anything that touches `src/world/`, check an explored area rebuilds identically (the persist test: build, leave, return, other order, reload).

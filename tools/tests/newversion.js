@@ -1,0 +1,11 @@
+/* world version 18 against 17: explored land stays identical, new land has no misplaced trees, any building order gives the same land.
+   OLD=<address of a version 17 build> BASE=<this build> node newversion.js <seed> */
+const L=require('./lib');const seed=process.argv[2]||'alpha';
+const run=async(b,base,explored)=>{const {c}={c:await L.ctx(b,'se')};const p=await c.newPage(),e=L.watch(p,'p');await p.goto(base);await p.waitForTimeout(2500);await L.newWorld(p,[],seed);
+ const r=await p.evaluate(ex=>{CO.tut=99;mode='menu';chunkTick=()=>{};if(typeof lahTick==='function')lahTick=()=>{};const O={v:NEWGEN,h:{},bad:0,badOld:0,trees:0,gens:{}};
+ for(const k in CHK)chunkDrop(k);if(ex){exUse({});for(let i=-7;i<=0;i++)for(let j=-7;j<=7;j++)exMark(i,j,17)}
+ const g0=grow17;let cur=0;grow17=function(a){const x=a[2],z=a[4];if(a[0]==='t'){O.trees++;const P=farmPlot(x,z),bad=(P&&x>P.x0-2&&x<P.x1+2&&z>P.z0-2&&z<P.z1+2)||golfAt(x,z,4)||rvE(x,z)<1||apAt(x,z,4)||rowD(x,z)<14;if(bad)cur>=18?O.bad++:O.badOld++}return g0.apply(this,arguments)};
+ const one=(i,j)=>{const k=i+','+j;cur=chunkGen(i,j);let a=2166136261;const m=v=>{a=Math.imul(a^(Math.round(v*100)|0),16777619)>>>0};const C=chunkBuild(i,j,true)||CHK[k];if(!C||!C.g)return 'x';C.g.traverse(o=>{if(o.geometry&&o.geometry!==BG){const A=o.geometry.attributes;for(const n of ['position','color'])if(A[n])for(let q=0;q<A[n].array.length;q++)m(A[n].array[q])}m(o.position.x);m(o.position.z)});chunkDrop(k);return a};
+ const l=[];for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++)if(Math.max(Math.abs(i),Math.abs(j))>=5)l.push([i,j]);l.forEach(q=>{O.h[q]=one(...q);O.gens[q]=chunkGen(...q)});l.slice().reverse().forEach(q=>{if(one(...q)!==O.h[q])O.order=(O.order||0)+1});return O},explored);r.e=e;await c.close();return r};
+(async()=>{const b=await L.browser();const [A,B]=await Promise.all([run(b,process.env.OLD,false),run(b,L.BASE,true)]);let same=0,diff=0,n18=0,ch18=0;for(const k in A.h){if(B.gens[k]===17)A.h[k]===B.h[k]?same++:diff++;else{n18++;if(A.h[k]!==B.h[k])ch18++}}
+console.log(JSON.stringify({seed,live:A.v,fix:B.v,explored_same:same,explored_changed:diff,new_areas:n18,new_areas_changed:ch18,misplaced_live:A.badOld,misplaced_in_new:B.bad,orderA:A.order||0,orderB:B.order||0,errs:A.e.concat(B.e).slice(0,3)}));await b.close()})();
