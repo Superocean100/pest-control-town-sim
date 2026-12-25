@@ -1,10 +1,6 @@
 // Offline cache. Bump VERSION whenever any game file changes so phones pick up the update.
 const CH = self.location.pathname.includes("/beta/") || self.location.hostname.includes("-beta.") ? "beta" : "live";
-<<<<<<< HEAD
-const VERSION = CH + "-pcts-20261224232325";
-=======
 const VERSION = CH + "-pcts-20261225031241";
->>>>>>> bh-remap
 const FILES = [
   "./",
   "css/style.css",

@@ -38,5 +38,4 @@ For each bug: reproduce it, fix the root cause, and re-test. Never skip or weake
 1. Run `python3 tools/release.py stamp`, publish the private beta with `sh tools/deploy.sh beta`, then put the fixes live (see the rules above), commit and push, and send the fix list to the Unity port chat.
 2. Clean up test accounts with `tools/cleanup_tests.js`.
 3. Tell the owner in plain English: what you fixed, what you didn't fix and why, what couldn't be tested, and the bot tech stress test result. Say which versions got the fixes (beta, live, Unity port chat).
-   Also send every fix and every suggestion to the "Sprayville - game coder" chat (owner's rule): what it is, how to see it, the cause, and the branch or commit with the code.
 4. **Bonus question:** explain in plain English how the bot techs work: what they do, when they do it, what they need (trucks, stock, tools, money), how they get paid, and how they behave in multiplayer.
