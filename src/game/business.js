@@ -21,7 +21,11 @@ function mk(lot,svcs){var L=LOTS[lot],k=lotKey(L),res=(k==="house"||k==="shack"|
   name:uniqName(k,res,lot),price:priceFor(L,svcs),preL:0,preR:0,bar:0,tr:0,health:L.h0||70,job:null}}
 /* customer names: no two customers, leads or calls share a name (adds a street number when the list runs out) */
 function uniqName(k,res,lot){var used={};CO.cust.concat(CO.leads||[],CO.calls||[]).forEach(function(c){if(c.name)used[c.name]=1});
- var pool=NAMES[k].map(function(n){return n+(res?" "+PROP[k].n:"")}).filter(function(n){return !used[n]});
+ var pool=(res?NAMES[k].concat(FAMX):NAMES[k]).map(function(n){return n+(res?" "+PROP[k].n:"")}).filter(function(n){return !used[n]});
+ /* family names: one nobody has yet ("Dunn House" and "Dunn Shack" are both Dunn), or at least not one from the neighborhood */
+ if(res&&pool.length){var L=LOTS[lot],fam={},near={},cut=function(n,p){return PROP[p]&&n.slice(-PROP[p].n.length-1)===" "+PROP[p].n?n.slice(0,-PROP[p].n.length-1):n.replace(/ #\d+$/,"")};
+  CO.cust.concat(CO.leads||[],CO.calls||[]).forEach(function(c){if(!c.name||["house","shack","mansion"].indexOf(c.prop)<0)return;var f=cut(c.name,c.prop),l=LOTS[c.lot];fam[f]=1;if(L&&l&&Math.hypot(l.x-L.x,l.z-L.z)<150)near[f]=1});
+  var A=pool.filter(function(n){return !fam[cut(n,k)]}),B=pool.filter(function(n){return !near[cut(n,k)]});if(A.length)pool=A;else if(B.length)pool=B}
  if(pool.length)return R(pool);var n=R(NAMES[k])+(res?" "+PROP[k].n:"");return n+" #"+(100+lot)}
 function usedLots(){var u={};CO.cust.forEach(function(c){u[c.lot]=1});CO.leads.forEach(function(c){u[c.lot]=1});CO.calls.forEach(function(c){u[c.lot]=1});for(var i in CO.owned)u[i]=1;var cl=typeof mpClaimed==="function"?mpClaimed():{};for(var j in cl)u[j]=1;return u}
 function freeLots(){var u=usedLots(),a=[];LOTI.forEach(function(i){if(LOTS[i]&&!u[i]&&pickSvcs(LOTS[i]))a.push(i)});return a.sort(rand)}
@@ -125,9 +129,11 @@ function fire(id){CO.staff=CO.staff.filter(function(s){return s.id!==id});save()
 function train(id){var s=CO.staff.find(function(x){return x.id===id});if(!s)return;techFix(s);var k=TSTATS.filter(function(t){return t.svc.length}).sort(function(a,b){return (s.sx[a.k]||1)-(s.sx[b.k]||1)})[0].k;trainSvc(id,k)}
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
 /* A tech works one stop: needs the right products in the fleet's trucks */
-function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],need=[],zones=[];
- c.job.list.forEach(function(it){if(it.done)return;if(PE[it.p].task){var tk=ownKind(PE[it.p].task,PE[it.p].min||0);if(!tk)need.push(TASKW[PE[it.p].task]);else techLand(c,it,tk);return}var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
-  if(best){useStock(best,20);if(PE[it.p].zone)zones.push([it.p,best])}else if(!PE[it.p].zone)miss.push(PE[it.p].n)});
+function techDo(tech,c){if(!c.job||c.job.day!==CO.day)c.job=genJob(c);var miss=[],need=[],zones=[],use=[],plan={},land=[];
+ /* plan first: if anything is missing the tech can't finish, so nothing gets used up for a job that fails */
+ c.job.list.forEach(function(it){if(it.done)return;if(PE[it.p].task){var tk=ownKind(PE[it.p].task,PE[it.p].min||0);if(!tk)need.push(TASKW[PE[it.p].task]);else land.push([it,tk]);return}var best=null,bt=99;for(var k in PE[it.p].ok){if(stockAll(k)-(plan[k]||0)>=20&&PE[it.p].ok[k]<bt){bt=PE[it.p].ok[k];best=k}}
+  if(best){plan[best]=(plan[best]||0)+20;use.push(best);if(PE[it.p].zone)zones.push([it.p,best])}else if(!PE[it.p].zone)miss.push(PE[it.p].n)});
+ if(!miss.length&&!need.length){use.forEach(function(k){useStock(k,20)});land.forEach(function(a){techLand(c,a[0],a[1])})}else zones=[];
  var ch=.55+.08*tech.skill+(tech.spec==="all"||c.svc.indexOf(tech.spec)>=0?.1:0);
  zones.forEach(function(z){applyZone(c,z[0],z[1])});
  var uq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i}).slice(0,2)};
@@ -203,7 +209,7 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  var earned=CO.stats.earnDay,day=CO.day,goalsDone=CO.goals.filter(function(g){return g.done}).length;
  CO.day++;CO.t=DAY0;CO.night=0;var ss=season();CO.evt=CO.tmr&&CO.tmr.d===CO.day&&EVT[CO.tmr.e]?CO.tmr.e:EVT.indexOf(R(EVT.filter(function(e){return !e.s||e.s.indexOf(ss)>=0})));winterWx();
  CO.cust.forEach(function(c){c.done=false;c.wrong=0;if(ss===3)c.late=0;if(c.job&&c.job.day!==CO.day)c.job=null});CO.stats.earnDay=0;CO.wp=null;
- genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay();morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
+ genLeads();genCalls();genCands();genGoals();genDeals();spawn();var tb=truckDay(),mt=CO.autoMech?mechMorning():"";morningLoad();save();mode="menu";if(coopHost()){MP.dirty=true;MP.snapT=0;mpNews("🌙 "+(MP.me.name||"The host")+" ended day "+day+". Earned "+money(earned)+".","cash")}
  var nseas=season(day)!==ss?(ss===3?`<p><b>❄️ Winter has arrived!</b> <span class="m">10 days of snow and ice. Pest and lawn work stops: plow driveways and lots, de-ice, shovel walks and salt steps. Plows and de-icer rigs are at the truck dealers, snow tools at the Equipment store, and ice melt at the Supply Store.</span></p>`:`<p><b>${SEAS[ss].e} ${SEAS[ss].n} has arrived!</b> <span class="m">${season(day)===3?"The snow is over. Pest, lawn and yard work is back.":"Different pests and weeds are active now."}</span></p>`):"";
  /* costs charged during the wrap-up itself (yard waste left out, refuels, truck trouble) belong to the day that just ended */
  if(LG){LG0.inc=JSON.parse(JSON.stringify(LG.inc));LG0.exp=JSON.parse(JSON.stringify(LG.exp))}
@@ -213,4 +219,4 @@ function endDay(){var LG=ledger(),LG0=JSON.parse(JSON.stringify(LG||{inc:{},exp:
  ${rep.length?`<div class="m">${rep.join("<br>")}</div>`:""}${lost.length?`<p>${lost.join("<br>")}</p>`:""}
  ${nseas}<p><b>Day ${CO.day} · ${SEAS[ss].e} ${SEAS[ss].n} (day ${seasonDay()} of ${SEASL[ss]})${ss===3?" · "+wxText():""} · ${EVT[CO.evt].n}</b><br><span class="m">${EVT[CO.evt].t}</span></p>
  <p class="m">📋 ${CO.calls.length+CO.leads.length} new clients called (${CO.leads.length} recurring) · 🥊 ${CO.rival.n}: ⭐${CO.rival.rep}</p>
- ${tb?`<div class="box warn"><b>🔧 Truck trouble:</b> ${tb}</div>`:""}${warnHtml()}<p>Wallet: <b>${money(CO.money)}</b></p><button class="b p w" onclick="resume()">✅ Accept and start day ${CO.day}</button></div>`)}
+ ${tb?`<div class="box warn"><b>🔧 Truck trouble:</b> ${tb}</div>`:""}${mt?`<div class="box"><b>🧑‍🔧 Morning repairs:</b> ${mt}</div>`:""}${warnHtml()}<p>Wallet: <b>${money(CO.money)}</b></p><button class="b p w" onclick="resume()">✅ Accept and start day ${CO.day}</button></div>`)}

@@ -32,6 +32,7 @@
 - `src/game/rivalshop.js` is a secret. **Never mention it in What's new, help pages, the map, achievements, PENDING-CHANGES.md or posts for players**, in any version of the game. It's placed at run time on buildings that already exist, so it isn't part of world generation.
 
 ## Steering wheels
+- One system in three files: `src/ui/binds.js` maps every key, mouse, controller and wheel input (and reads a wheel that hasn't been set up); `src/ui/wheel.js` takes over once the guided setup is done (`whTakes()`), and binds.js then ignores the wheel; `src/ui/setups.js` has the control setups and the button test. Load order: settings, binds, wheel, setups.
 - `src/ui/wheel.js`: the owner drives with a Logitech G29 on a Windows PC and walks with a controller plugged in at the same time. Never read `pads()[0]` for the controller, use `ctlPads()`. Wheels number axes and buttons differently, so setup learns them (`OPT.whl`); axes read 0 until the wheel's first report. `WHI` holds steering, gas and brake.
 
 ## Custom cars (owner, 2026-12-24)
@@ -51,9 +52,9 @@
 | Slot | Holds |
 |---|---|
 | backup-v8 | LB-1.0 before trucks sold for a flat 50% (2026-12-24) |
-| backup-v9 | LB-1.0 before sports cars, the tuning shop and steering wheels (2026-12-24, newest) |
-| backup-v10 | LB-1.0 before a shop hand for every shop and the Tomorrow tab (2026-12-24, oldest, overwrite next) |
-| backup-v11 | LB-1.0 before the front door fix (2026-12-24) |
+| backup-v9 | LB-1.0 before sports cars, the tuning shop and steering wheels (2026-12-24) |
+| backup-v10 | LB-1.0 before the bug hunt fixes, button mapping, control setups and automatic repairs (2026-12-25, newest) |
+| backup-v11 | LB-1.0 before the front door fix (2026-12-24, oldest, overwrite next) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).
