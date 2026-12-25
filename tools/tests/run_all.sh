@@ -6,7 +6,7 @@
 cd "$(dirname "$0")"; OUT=${1:-/tmp/bughunt}; mkdir -p "$OUT"; R=$(date +%s)
 run(){ n=$1; shift; timeout 1500 node "$@" > "$OUT/$n.json" 2> "$OUT/$n.err"; echo "$n exit $?"; }
 # two at a time: this machine has 4 cores and each browser renders in software
-( run monkey-desk sp_monkey.js $((R%97+1)) desk 150; run monkey-se sp_monkey.js $((R%89+2)) se 150; run days days.js $((R%83+3)) phoneL 12 4; run stress stress.js 12 3 phoneL 1; run settings settings.js phoneL; run offline offline.js; run pad pad.js; run binds binds.js; run ideas ideas.js; run ideas2 ideas2.js; run coop_ideas coop_ideas.js; run car_ctl car_ctl.js; run wheel wheel.js; run newcars newcars.js; run truckjoin truckjoin.js ) &
+( run monkey-desk sp_monkey.js $((R%97+1)) desk 150; run monkey-se sp_monkey.js $((R%89+2)) se 150; run days days.js $((R%83+3)) phoneL 12 4; run stress stress.js 12 3 phoneL 1; run settings settings.js phoneL; run offline offline.js; run pad pad.js; run binds binds.js; run ideas ideas.js; run ideas2 ideas2.js; run coop_ideas coop_ideas.js; run car_ctl car_ctl.js; run wheel wheel.js; run newcars newcars.js; run truckjoin truckjoin.js; run trucklive trucklive.js ) &
 ( run monkey-phone sp_monkey.js $((R%79+4)) phone 150; run monkey-L sp_monkey.js $((R%73+5)) phoneL 150; run mp1 mp.js 1 coop; run mp2 mp.js 2 coop desk,se; run mp4 mp.js 4 coop desk,phoneL,phone,se; run vs2 mp.js 2 versus; run vs4 mp.js 4 versus; run saves saveload.js; run layout layout.js se "$OUT/lay"; run map map.js; run wide wide.js; run damaged damaged.js; run land2 land2.js seed$((R%50)) ) &
 wait
 # summary: anything a test noticed, and every page error
