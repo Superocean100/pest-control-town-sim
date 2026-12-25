@@ -15,6 +15,7 @@
 - "Push everything to all games version 1.0 so it's all the same." Beta (b-1.0), live (LB-1.0) and the Unity port all hold the same 1.0 content. The number doesn't change until the Unity release; don't ask.
 - New work is still built and tested in `beta/` first, then goes to live with the usual steps (backup, promote, 3 suite runs, deploy, commit, push). Don't hold features back in beta.
 - **Bug fixes go to all three versions (owner, 2026-12-24):** the private beta, live and the Unity port. Make and test the fix in `beta/` first (3 suite runs), publish beta, then put it live without waiting for "push to live" (backup slot, promote, deploy live, commit, push), and send the same fix to the Unity port chat so it gets made there too. New features still wait for the owner's "push to live".
+- **The bug hunt chat reports to the game coder chat (owner, 2026-12-24):** every bug it fixes and every suggestion or addition goes to the "Sprayville - game coder" chat with what it is, how to see it, the cause, and the branch or commit that holds the code, so it can be put in there.
 - Add bullets to the top of the 1.0 entry in both `src/data/news.js` files, and tell the Unity port chat about every live update.
 
 ## World generation is frozen per world version
@@ -32,6 +33,7 @@
 - `src/game/rivalshop.js` is a secret. **Never mention it in What's new, help pages, the map, achievements, PENDING-CHANGES.md or posts for players**, in any version of the game. It's placed at run time on buildings that already exist, so it isn't part of world generation.
 
 ## Steering wheels
+- One system in three files: `src/ui/binds.js` maps every key, mouse, controller and wheel input (and reads a wheel that hasn't been set up); `src/ui/wheel.js` takes over once the guided setup is done (`whTakes()`), and binds.js then ignores the wheel; `src/ui/setups.js` has the control setups and the button test. Load order: settings, binds, wheel, setups.
 - `src/ui/wheel.js`: the owner drives with a Logitech G29 on a Windows PC and walks with a controller plugged in at the same time. Never read `pads()[0]` for the controller, use `ctlPads()`. Wheels number axes and buttons differently, so setup learns them (`OPT.whl`); axes read 0 until the wheel's first report. `WHI` holds steering, gas and brake.
 
 ## Custom cars (owner, 2026-12-24)
@@ -51,9 +53,9 @@
 | Slot | Holds |
 |---|---|
 | backup-v8 | LB-1.0 before trucks sold for a flat 50% (2026-12-24) |
-| backup-v9 | LB-1.0 before sports cars, the tuning shop and steering wheels (2026-12-24, newest) |
-| backup-v10 | LB-1.0 before a shop hand for every shop and the Tomorrow tab (2026-12-24, oldest, overwrite next) |
-| backup-v11 | LB-1.0 before the front door fix (2026-12-24) |
+| backup-v9 | LB-1.0 before sports cars, the tuning shop and steering wheels (2026-12-24) |
+| backup-v10 | LB-1.0 before the bug hunt fixes, button mapping, control setups and automatic repairs (2026-12-25, newest) |
+| backup-v11 | LB-1.0 before the front door fix (2026-12-24, oldest, overwrite next) |
 
 ## Version numbers
 - One number, shown as **b-X** in beta and **LB-X** in the live beta (`VER` in `src/engine/log.js`; the prefix comes from the channel).

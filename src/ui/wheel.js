@@ -6,11 +6,15 @@ var WHRE=/wheel|driving force|racing|momo|\bG2[579]\b|\bG9(20|23)\b|046d[^0-9a-z
 var WHI={on:false,st:0,thr:0,gas:0,brk:0,hb:0},WHS=null,WHM={},WHB={},WHREV=false,WHBD=false,WHLAST="",NOSP=0;
 var WHACT=[["act","ACT (get in or out, talk, inspect)"],["hb","Handbrake (hold)"],["nos","Nitrous (hold)"],["menu","Open or close the menu"],["map","Map"],["camL","Look left (hold)"],["camR","Look right (hold)"],["pump","De-icer pump"],["treat","TREAT (hold)"],["inv","Inventory"],["prev","Hotbar: previous slot"],["next","Hotbar: next slot"],["jump","Jump"],["sprint","Sprint (switch on/off)"],["fp","First person on/off"],["up","Menus: up"],["down","Menus: down"],["ok","Menus: pick"],["back","Menus: back"]];
 var WHSTEP=[["steer","Turn the wheel to the LEFT, about a quarter turn"],["gas","Press the GAS pedal all the way down, then let go"],["brk","Press the BRAKE pedal all the way down, then let go"],["b:act","Press the wheel button you want for ACT (get in and out)"],["b:hb","Press the wheel button you want for the HANDBRAKE"],["b:nos","Press the wheel button you want for NITROUS"],["b:menu","Press the wheel button you want for the MENU"]];
+/* every other action can go on a wheel button too */
+ACTS.forEach(function(a){if(!/^(up|down|left|right|gas|brake|drift|view)$/.test(a.id)&&!WHACT.some(function(q){return q[0]===a.id}))WHACT.push([a.id,a.n])});
 ACTS.push({id:"nos",n:"Nitrous (hold, driving)",k:"n",b:11});ACT.nos=ACTS[ACTS.length-1];
 (function(){var D0=doAct;doAct=function(a){if(a==="nos")return;return D0(a)}})();
 function whDevs(){var w=OPT.whl,o={};if(w)[w.steer,w.gas,w.brk].forEach(function(q){if(q)o[q.d]=1});return o}
 function isWheel(p){return WHRE.test(p.id)||!!whDevs()[p.id]}
 function whReady(){var w=OPT.whl;return !!(w&&w.steer&&w.gas&&w.brk)}
+/* true while this file reads the wheel: it is set up, switched on, plugged in, and the control setup in use listens to wheels */
+function whTakes(){var s=OPT.setup||"";return whReady()&&!!OPT.whl.on&&(!s||s==="wheel")&&!!whGet(OPT.whl.steer,pads())}
 function whPads(){return pads().filter(isWheel)}
 /* a normal controller is any other gamepad */
 function ctlPads(){return pads().filter(function(p){return !isWheel(p)})}
@@ -30,18 +34,19 @@ function whName(d,i){return i>=100?"D-pad "+WHDP[i%10]:/G29|c24f/i.test(d)&&WHG2
 function wheelTick(dt){var all=pads(),w=OPT.whl,I=WHI,i;I.on=false;
  for(i=0;i<all.length;i++)if(isWheel(all[i])){var bs=whBtns(all[i]);for(var j in bs)if(bs[j])WHLAST=whName(all[i].id,+j)}
  if(WHS){whSetup(all);return}
- if(!whReady()||!w.on||!whGet(w.steer,all)){WHB={};I.st=I.thr=I.gas=I.brk=I.hb=0;whShow();return}
+ if(!whTakes()){WHB={};I.st=I.thr=I.gas=I.brk=I.hb=0;whShow();return}
  var v=whGet(w.steer,all).axes[w.steer.i]||0,r=(OPT.whR||40)/100;v=Math.abs(v)<.008?0:v;I.st=Math.max(-1,Math.min(1,(w.steer.l<0?v:-v)/r));
  I.gas=whPedal(w.gas,all);I.brk=whPedal(w.brk,all);I.hb=whBtnOn(w.b.hb,all)?1:0;I.on=true;
  /* the brake stops you and holds you there; let go and press it again to back up */
  if(I.brk>.06){if(!WHBD){WHBD=true;WHREV=tv<.5}}else{WHBD=false}
  I.thr=I.brk>.06?(WHREV||tv>.6?-Math.max(.1,I.brk):0):Math.pow(I.gas,{soft:1,even:.625,quick:.45}[OPT.whG]||.625);if(I.gas<.02&&I.brk<=.06)I.thr=0;
+ if(testOn()){whShow();return}/* the button test only looks */
  if((Math.abs(I.st)>.25||I.gas>.2||I.brk>.2)&&OPT.ctl!=="touch")padSeen();
  if(mode==="play"&&drv>=0){if(LEV)levReset();if(I.hb)PADHV=1}
  if(mode==="play"){if(whBtnOn(w.b.camL,all))camTurn(-2.2*dt);if(whBtnOn(w.b.camR,all))camTurn(2.2*dt)}
  if(whBtnOn(w.b.nos,all))NOSP=1;if(whBtnOn(w.b.treat,all))PADT=true;
  WHACT.forEach(function(q){var a=q[0],on=whBtnOn(w.b[a],all);if(on&&!WHB[a])whDo(a);WHB[a]=on});whShow()}
-(function(){var P0=padTick;padTick=function(dt){PADHV=0;NOSP=0;P0(dt);var b=padOf("nos");if(b>=0&&PADP[b]&&ctlPads().length&&OPT.ctl!=="touch")NOSP=1;wheelTick(dt)}})();
+(function(){var P0=padTick;padTick=function(dt){PADHV=0;NOSP=0;P0(dt);wheelTick(dt)}})();
 
 function whDo(a){if(/^(hb|nos|camL|camR|treat)$/.test(a))return;if(a==="up"||a==="down"){if(mode!=="play")menuFocus(a==="up"?-1:1);return}if(a==="ok"){var e=document.activeElement;if(mode!=="play"&&e&&ui.contains(e))e.click();return}
  if(a==="fp"){if(mode==="play")setO("fp",OPT.fp?0:1);return}doAct(a)}
