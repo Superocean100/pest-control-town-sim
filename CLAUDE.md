@@ -1,5 +1,14 @@
 # Pest Control Town Sim: working rules
 
+## Unity is the main game (owner, 2026-12-25) - this overrides every rule below that says otherwise
+- "Dedicate everything to Unity from here on out since we will be able to port a web version from Unity itself. We will only update the Unity version from here on out."
+- **The web game is frozen at 1.0** (live and private beta, same game code, commit 5ad661a). Don't add features or fixes to `src/`, `beta/` or the sites unless the owner asks for that web change. It stays online as it is.
+- New features, bug fixes and custom cars go to the Unity project, through the Unity port chat. Bugs found in the web game are only passed on so Unity doesn't have them too.
+- **The Unity version is labeled SR 1.0** ("Steam release version 1"). The web game keeps its b-1.0 and LB-1.0 labels.
+- The next web version will be exported from Unity.
+- This repo is the reference for how the game should look and work (rules, prices, world building, saves, co-op messages). `FILES.md` says where everything is.
+- Don't change `server/` in a way that breaks the web game or Unity: both use it for accounts, cloud saves and co-op.
+
 - Hosting is on Cloudflare (account of the game's email). GitHub keeps the code, history and backups.
 - The repo root is the LIVE game: https://pest-control-sim.pest-control-mp.workers.dev/
 - `beta/` is the BETA game: https://pest-control-sim-beta.pest-control-mp.workers.dev/ (locked with a passcode, the Worker secret PASS). **All new changes go in `beta/` only.**
