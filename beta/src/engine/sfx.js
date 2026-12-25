@@ -52,6 +52,8 @@ var SFX=(function(){
  return{
   unlock:unlock,resume:resume,
   play:function(n){if(typeof MP!=="undefined"&&MP.exec){if(n!=="click")MP.sfx=n;return}if(S[n]){TV=(n==="click"?OPT.vU:OPT.vS)/100;S[n]();TV=1}},
+  /* for sounds made from recorded clips (carsound.js) */
+  ctx:function(){return ok&&AC?{ac:AC,out:mg}:null},
   vol:function(){if(ok)mg.gain.setTargetAtTime(.7*OPT.vM/100,AC.currentTime,.03)},
   test:function(n){var o=OPT.snd;OPT.snd=1;this.play(n);OPT.snd=o},
   rain:function(v){if(!ok)return;try{if(!this._rg){var n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0),l=0;for(var i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
