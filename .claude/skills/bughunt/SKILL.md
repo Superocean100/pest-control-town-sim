@@ -1,6 +1,6 @@
 ---
 name: bughunt
-description: Full bug hunt on the current private beta (beta/) of Sprayville. Simulates single player and 1-4 player multiplayer, stress tests bot techs, fixes bugs in beta/ only, no version bump, never touches live. Use when the owner says "run bughunt", "run the bug hunt" or "/bughunt".
+description: Full bug hunt on the current private beta (beta/) of Sprayville. Also checks the Unity port. Simulates single player and 1-4 player multiplayer, stress tests bot techs, fixes bugs in beta/ only, no version bump, never touches live. Use when the owner says "run bughunt", "run the bug hunt" or "/bughunt".
 ---
 
 # Sprayville bug hunt (private beta)
@@ -30,6 +30,13 @@ Serve the repo with `python3 -m http.server` and open `/beta/`. Use Playwright (
 - **World:** if any fix touches `beta/src/world/`, run the persist test from CLAUDE.md (explored chunks must rebuild identically).
 - **Performance and offline:** frame rate and memory leaks over long sessions, and that the game boots offline.
 - **Multiplayer:** 1–4 players in separate browser contexts. Test the lobby, join/leave/rejoin, host leaving, two players doing the same thing at once, lag and disconnects, and desyncs between clients.
+
+## The Unity port (owner, 2026-12-25: every bug hunt checks it too)
+- The port is the private repo `Superocean100/sprayville-unity`. Attach it with `add_repo` (read access), clone it to `/home/user/sprayville-unity`, or `git pull` if it's there, and read its CLAUDE.md. Install the C# tools once per container: `apt-get install -y dotnet-sdk-8.0`.
+- Run `sh tools/tests/unity.sh <out dir>` (about 7 minutes; needs `server/` running on localhost:8787). It checks that the whole game compiles, that the rules, saves, towns and world building match the web game, and that web and Unity players can share a world with either one hosting.
+- Look at what the port is missing: compare "Last synced with web beta" in its `docs/PORTING-PLAN.md` with the web's newest commit, and read `docs/WEB-BUGS.md` for web bugs it found that are still open.
+- This can't check graphics, menus, sound, controls or speed in Unity itself. Those need Unity on the owner's PC (`Assets/Sprayville/Editor/PlayTest.cs`), run by the Unity port chat. Always say so in the report.
+- Don't change the Unity repo from the bug hunt chat. Send Unity bugs to the game coder chat to pass on to the Unity port chat, with how to see it and the cause.
 
 ## Fixing
 For each bug: reproduce it, fix the root cause, and re-test. Never skip or weaken a test to get it passing. When all fixes are in, do 3 full runs of the whole suite (CLAUDE.md rule).
