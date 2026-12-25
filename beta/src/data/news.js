@@ -3,11 +3,12 @@
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
+ "🏎️ New car: the <b>Fjord Mustard V8</b> ($4,200,000, level 48). Loud, rear-wheel drive and happy to slide, with three body kits and its own recorded V8 engine and tire screech.",
  "🚚 New looks: every truck, trailer and ride-on machine got a detailed makeover, with real grilles, lights, mirrors, toolboxes, tanks and hose reels.",
  "🚗 Traffic and parked cars are now sedans, hatchbacks, wagons, SUVs, minivans, pickups and box trucks. Planes, boats, tractors and combines got new looks too.",
  "🏃 The road name under the map no longer covers the Sprint button on phones.",
 "🏁 Racetracks have smooth surfaces: no more thin green lines across the bends.","🏎️ <b>Steering wheels:</b> drive with a Logitech wheel and pedals on a computer. How far you press the gas and brake sets how fast or slow you go, and every wheel button can be mapped. A controller plugged in at the same time does the walking. Set it up in Settings, Controller.",
-  "🏎️ Sports cars! The first three are here: the Koa Fortissimo GT ($3,000,000, level 45), the Koa Koop ($3,400,000, level 46) and the Fjord Pocus ($3,800,000, level 47). They have real engines and gears, and each drives its own way. More cars will unlock all the way to level 60.",
+  "🏎️ Sports cars! The first ones are here: the Koa Fortissimo GT ($3,000,000, level 45), the Koa Koop ($3,400,000, level 46) and the Fjord Pocus ($3,800,000, level 47). They have real engines and gears, and each drives its own way. More cars will unlock all the way to level 60.",
   "🏁 Boost & Body, a tuning shop beside every racetrack: buy cars, bolt on upgrades for the engine, tires, suspension, brakes, weight and differential, and see the new Cars tab for GPS to the nearest one.",
   "📈 Drive onto the dyno and run it to see your power and torque on a graph, measured at the wheels. Then use the tuning computer to change boost, timing, fuel, gearing, tire pressure and more, and run it again to see what changed.",
   "🧩 Body kits: every car has three. Try them on your own car before you buy. Kits you own can be swapped for free. One of the Fjord Pocus kits comes with a nitrous button.",
