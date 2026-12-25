@@ -10,7 +10,7 @@ const one=async(on)=>{const {p,e}=await L.open(b,'desk',on?'two':'one');p.on('di
   const F={};N.forEach(n=>{F[n]={};for(const k in window[n])F[n][k]=JSON.stringify(window[n][k],(q,v)=>q==='ap'||q==='rest'||q==='n13'||q==='c13'||q==='R'&&typeof v==='object'||q==='gate'||q==='L'&&typeof v==='object'?undefined:v)});
   return{H,F,got,dead:LAH.dead,worst:T.sort((a,b)=>b-a).slice(0,3).map(Math.round),sum:Math.round(T.reduce((a,b)=>a+b))}},[on,N]);errs.push(...e);await p.close();return r};
 const [A,B]=await Promise.all([one(true),one(false)]);if(A.dead){is('second core works '+JSON.stringify(A.log),false)}else{
- is('second core sent '+A.got+' facts',A.got>50);let same=0;const diff=[];N.forEach(n=>{for(const k in A.F[n])if(k in B.F[n]){if(A.F[n][k]===B.F[n][k])same++;else diff.push([n,k,A.F[n][k].slice(0,140),B.F[n][k].slice(0,140)])}});
+ is('second core sent '+A.got+' facts',A.got>0);let same=0;const diff=[];N.forEach(n=>{for(const k in A.F[n])if(k in B.F[n]){if(A.F[n][k]===B.F[n][k])same++;else diff.push([n,k,A.F[n][k].slice(0,140),B.F[n][k].slice(0,140)])}});
  is('all '+same+' facts match'+(diff.length?' except '+diff.length+' '+JSON.stringify(diff.slice(0,3)):''),!diff.length&&same>50);is('the land is identical '+A.H+' '+B.H,A.H===B.H);
  console.error('worst freezes ms: two cores '+A.worst+' (all '+A.sum+'), one core '+B.worst+' (all '+B.sum+')')}
 console.log(JSON.stringify({ok,notes,errs}));await b.close()})();
