@@ -2,7 +2,7 @@
    A truck's plain parts are joined into one mesh while nothing on it changes. The real parts stay where they are, just not
    drawn, so all the code that paints, loads, tilts or opens them keeps working: as soon as anything differs the joined
    mesh is made again, and the truck you're driving always uses its real parts. Glass, lights and pictures are never joined. */
-var TBK=new WeakMap(),TBF=0,TBM={};
+var TBK=new WeakMap(),TBF=0,TBM={},TBL=[]/* the model each truck had last time, so a replaced one frees its joined copy */;
 function tbMat(k){return TBM[k]||(TBM[k]=new T.MeshLambertMaterial({vertexColors:true,flatShading:k[0]==="1",side:+k.slice(1)}))}
 function tbOK(o){var m=o.material,g=o.geometry;return o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&m&&!Array.isArray(m)&&m.isMeshLambertMaterial&&!m.transparent&&!m.map&&!m.alphaTest&&!m.wireframe&&m.visible!==false&&!(m.emissive&&m.emissive.getHex())&&g&&g.attributes.position&&(!m.vertexColors||g.attributes.color)}
 /* a number that changes when any part moves, is hidden, repainted, added or removed */
@@ -22,8 +22,8 @@ function tbOn(g,b){var S={},hid=[],inv=new T.Matrix4(),m=new T.Matrix4(),v=new T
  if(hid.length<8)return;b.hid=hid;b.on=[];hid.forEach(function(o){o.layers.mask=0});
  for(var k in S){var B=S[k],G=new T.BufferGeometry();G.setAttribute("position",new T.Float32BufferAttribute(B.p,3));G.setAttribute("normal",new T.Float32BufferAttribute(B.n,3));G.setAttribute("color",new T.Float32BufferAttribute(B.c,3));var q=new T.Mesh(G,tbMat(k));q.userData.tbk=1;g.add(q);b.on.push(q)}}
 /* near you a truck is checked often, further away now and then; one truck is joined per pass so it never causes a hitch */
-function tbTick(fx,fz){TBF++;var made=false;for(var i=0;i<FL.length;i++){var g=FL[i];if(!g)continue;var b=TBK.get(g);if(!b)TBK.set(g,b={on:null,hid:null,sig:"",n:0});if(i===drv){if(b.on)tbOff(g);b.n=0;continue}
+function tbTick(fx,fz){TBF++;var made=false;for(var i=0;i<FL.length;i++){var g=FL[i];if(TBL[i]!==g){if(TBL[i]&&FL.indexOf(TBL[i])<0)tbOff(TBL[i]);TBL[i]=g}if(!g)continue;var b=TBK.get(g);if(!b)TBK.set(g,b={on:null,hid:null,sig:"",n:0});if(i===drv){if(b.on)tbOff(g);b.n=0;continue}
   var near=Math.abs(g.position.x-fx)<16&&Math.abs(g.position.z-fz)<16;if((TBF+i)%(near?4:40))continue;
   var s=tbSig(g);if(s!==b.sig){tbOff(g);b.sig=s;b.n=0;continue}if(b.on||made)continue;if(++b.n<(near?6:2))continue;tbOn(g,b);b.n=-200;made=!!b.on}}
-var CFtb=clearFleet;clearFleet=function(){FL.forEach(function(g){if(g)tbOff(g)});return CFtb.apply(this,arguments)};
+var CFtb=clearFleet;clearFleet=function(){FL.concat(TBL).forEach(function(g){if(g)tbOff(g)});TBL=[];return CFtb.apply(this,arguments)};
 var BTtb=buildingsTick;buildingsTick=function(dt,fx,fz){BTtb.apply(this,arguments);if(mode!=="title")try{tbTick(fx,fz)}catch(e){if(TBF%300===0)logEv("truck join: "+e.message)}};
