@@ -1,3 +1,4 @@
+/* The HUD: money, clock, hotbar, map and messages on top of the game. */
 var _wn=null;
 /* HUD, product belt bar, minimap. Updated every few frames, not every frame. */
 /* Hotbar, block-game style: the other-hand slot on the left, your hotbar slots, then 🎒 to open the inventory.

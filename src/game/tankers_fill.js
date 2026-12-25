@@ -1,0 +1,43 @@
+/* Filling and pumping (split from tankers.js, loads after it) */
+/* ---------- filling ---------- */
+function liquids(){return Object.keys(PRs).filter(function(k){return PRs[k].form==="liquid"&&!lkd(PRs[k])})}
+function tnkHere(f){if(!f)return false;if(atOwn(f.x,f.z,80))return true;return SUPLS.concat(STORES.filter(function(s){return s.k==="supply"}).map(function(s){return s.L})).some(function(L){return L&&Math.hypot(L.x-f.x,L.z-f.z)<75})}
+function tnkGuest(){if(coopGuest()){toast("Only the host can fill or drain tankers in co-op");SFX.play("buzz");return true}return false}
+function tnkSlot(ti,c,k){var f=CO.fleet[ti],q=tnkT(f),t=q&&f.trl.tk&&f.trl.tk[c];if(!t||!PRs[k])return null;if(!tnkHere(f)){toast("Park the tanker at one of your shops or a Supply store to fill it");return null}if(t.g>=1&&t.k!==k){toast("That compartment has "+PRs[t.k].n+" in it. Pump it out or drain it first.");return null}return t}
+function tnkFill(ti,c,k,gal){if(tnkGuest())return;var t=tnkSlot(ti,c,k),f=CO.fleet[ti];if(!t||lkd(PRs[k]))return;gal=Math.floor(Math.min(gal,tnkCap(f)-t.g));if(gal<1){toast("That compartment is full");return}
+ var c0=Math.ceil(gal*prodPrice(k)/MIXG);if(CO.money<c0)return buyNo("💸 Not enough money: you need "+money(c0)+".");CO.money-=c0;ledAdd("Bulk product",-c0);t.k=k;t.g+=gal;mpNow();SFX.play("pour");toast("🛢️ "+gal.toLocaleString("en-US")+" gal of "+PRs[k].n+" loaded for "+money(c0));logEv("tanker fill "+k+" "+gal);save();if(mode==="menu")menu(tab)}
+/* use the jugs you carry, and the shop's stock when you're at it: 1 jug makes 25 gallons, same as a spray tank */
+function tnkSrc(){return atStorage()?["hot","pk","st"]:["hot","pk"]}
+function tnkJugs(k){return Math.floor(tnkSrc().reduce(function(n,a){return n+invArr(a).slice(0,invCap(a)).reduce(function(m,s){return m+(s&&!s.t&&s.k===k?s.u:0)},0)},0)/PRs[k].size+.001)}
+function tnkMix(ti,c,k){if(tnkGuest())return;var t=tnkSlot(ti,c,k),f=CO.fleet[ti];if(!t)return;var n=Math.min(tnkJugs(k),Math.floor((tnkCap(f)-t.g)/MIXG));if(n<1){toast(tnkJugs(k)?"That compartment is full":"You need a full jug of "+PRs[k].n+" for each 25 gallons");return}
+ useFrom(tnkSrc(),k,n*PRs[k].size);t.k=k;t.g+=n*MIXG;mpNow();SFX.play("pour");rebar();toast("🛢️ Mixed "+(n*MIXG)+" gal of "+PRs[k].n+" from "+n+" jug"+(n>1?"s":""));save();if(mode==="menu")menu(tab)}
+function tnkDrain(ti,c){if(tnkGuest())return;var f=CO.fleet[ti],t=f&&f.trl&&f.trl.tk&&f.trl.tk[c];if(!t||!t.g)return;if(!confirm("Drain compartment "+(c+1)+"? The "+Math.round(t.g)+" gallons are lost."))return;t.g=0;t.k=null;mpNow();SFX.play("pour");save();menu(tab)}
+
+/* ---------- pumping: grab the hose, walk to a truck, connect ---------- */
+var XT=null,XTT=0,TNKI=null,TNKP={};
+function tnkEnd(i,back){var f=CO.fleet[i],A=haulAxis(i),L=trlSpec(f).L-(back||0);return[A.x-Math.sin(A.a)*L,A.z-Math.cos(A.a)*L]}
+function tnkNear(){if(drv>=0)return -1;var me=pl.position;for(var i=0;i<CO.fleet.length;i++){var f=CO.fleet[i];if(!tnkT(f)||f.on!=null||Math.hypot(f.x-me.x,f.z-me.z)>25)continue;var A=haulAxis(i),dx=me.x-A.x,dz=me.z-A.z,al=-(dx*Math.sin(A.a)+dz*Math.cos(A.a)),ac=Math.abs(dx*Math.cos(A.a)-dz*Math.sin(A.a));if(al>1.5&&al<tnkT(f).len+2.5&&ac<3.4)return i}return -1}
+function tnkGrab(ti,c){var f=CO.fleet[ti],t=f&&f.trl&&f.trl.tk&&f.trl.tk[c];if(!t||t.g<1){toast("That compartment is empty");return}if(tnkNear()!==ti){toast("Walk up to the tanker to grab its hose");return}if(HOSE)reelIn(1);HOSE={ti:ti,j:0,haul:2,c:c};HOSETIP=0;resume();SFX.play("click");toast("🧵 Tanker hose out: "+PRs[t.k].n+". Walk to a truck with a tank (30 m) and press ACT to connect.")}
+function tnkTakes(b,k){var f=CO.fleet[b],s=skidOf(f),C=tankCaps(f);if(!f.tanks||!C.length)return "That truck has no tank to fill";if(s&&SKIDS[s].rig&&!(PRs[k].ok&&PRs[k].ok.deice))return "A de-icer rig only takes de-icer";
+ var room=f.tanks.some(function(t,j){return C[j]-t.g>.5&&(!t.g||t.k===k)});return room?"":f.tanks.every(function(t,j){return C[j]-t.g<=.5})?"Those tanks are already full":"Its tanks have a different mix in them. Drain one first."}
+function tnkGo(a,c,b){var f=CO.fleet[a],r=CO.fleet[b],t=f&&f.trl&&f.trl.tk&&f.trl.tk[c];if(!t||!r||t.g<.5)return;var w=tnkTakes(b,t.k);if(!w&&truckRoomKg(b)<5)w="That truck is at its load limit";if(w){toast("🛢️ "+w);SFX.play("buzz");return}XT={a:a,c:c,b:b,n:0};XTT=0;SFX.play("click");toast("🔁 Pumping "+PRs[t.k].n+" into the "+TRUCKS[r.t].n+"…")}
+function tnkStop(m){XT=null;mpNow();if(m)toast(m);save()}
+function tnkTick(dt){if(!XT||coopGuest())return;var f=CO.fleet[XT.a],r=CO.fleet[XT.b],t=f&&f.trl&&f.trl.tk&&f.trl.tk[XT.c];if(!t||!r){XT=null;return}var e=tnkEnd(XT.a);if(Math.hypot(e[0]-r.x,e[1]-r.z)>40)return tnkStop("🧵 The hose pulled off: the trucks moved too far apart");
+ var C=tankCaps(r),q=Math.min(40*dt,t.g,Math.max(0,truckRoomKg(XT.b)/GALKG)),q0=q;r.tanks.forEach(function(k,j){if(q<=0||k.g&&k.k!==t.k)return;var n=Math.min(q,C[j]-k.g);if(n<=0)return;k.k=t.k;k.g+=n;q-=n;t.g-=n;XT.n+=n});
+ XTT+=dt;if(XTT>1.4){XTT=0;SFX.play("pour");mpNow()}if(t.g<.05){t.g=0;t.k=null;return tnkStop("🛢️ That compartment is empty. "+Math.round(XT.n)+" gal pumped.")}if(q0-q<=1e-4)return tnkStop(truckRoomKg(XT.b)<GALKG?"⚖️ That's all this truck can carry: "+Math.round(XT.n)+" gal pumped":"✅ Tank full: "+Math.round(XT.n)+" gal pumped")}
+MP_FNS.push("tnkGo");
+var HRPT=hoseReelPt;hoseReelPt=function(){if(HOSE&&HOSE.haul===2){var f=CO.fleet[HOSE.ti];if(!tnkT(f))return null;var e=tnkEnd(HOSE.ti,.9);return new T.Vector3(e[0],gYat(e[0],e[1])+.8,e[1])}return HRPT()};
+var ACTXTN=actCtx;actCtx=function(){var i;if(drv<0&&HOSE&&HOSE.haul===2){i=nearestTruck(6);if(i>=0&&i!==HOSE.ti&&CO.fleet[i].tanks&&CO.fleet[i].tanks.length)return{l:"Connect",tcn:i};if(tnkNear()===HOSE.ti)return{l:"Reel in",trl0:1}}
+ var c=ACTXTN();if(drv<0&&RIDE<0&&(!c||c.look)&&(i=tnkNear())>=0)return{l:"Tanker",tnk:i};return c};
+var ACTTN=act;act=function(){var c=mode==="play"?actCtx():null;if(c&&c.tcn!=null){var H=HOSE;reelIn(1);window.tnkGo(H.ti,H.c,c.tcn);return}if(c&&c.trl0){reelIn();return}if(c&&c.tnk!=null){TNKI=c.tnk;SFX.play("click");menu("Tanker");return}return ACTTN()};
+function tnkBox(i,page){var f=CO.fleet[i],q=tnkT(f),cap=tnkCap(f),here=tnkHere(f),L=liquids(),near=tnkNear()===i;
+ var h=`<div class="box"><h3>${q.e} ${q.n}</h3><div class="m">Behind ${TRUCKS[f.t].n} #${i+1} · ${Math.round(tnkGal(f)).toLocaleString("en-US")} / ${q.gal.toLocaleString("en-US")} gal · ${Math.round(tnkGal(f)*MIXKG*2.205).toLocaleString("en-US")} lb of liquid. ${here?"":"Park at one of your shops or a Supply store to fill it."}</div>`;
+ f.trl.tk.forEach(function(t,c){var g=Math.round(t.g),k=t.g>=1?t.k:TNKP[c]&&!lkd(PRs[TNKP[c]])?TNKP[c]:L[0],need=Math.floor(cap-t.g),cost=k?Math.ceil(need*prodPrice(k)/MIXG):0,jg=k?tnkJugs(k):0;
+  h+=`<div class="row" style="display:block"><b>${q.cmp>1?"Compartment "+(c+1):"Tank"}</b>: ${g.toLocaleString("en-US")} / ${Math.round(cap).toLocaleString("en-US")} gal${t.g>=1?" of "+PRs[t.k].n:" · empty"}<div class="tkbar"><span style="width:${Math.round(t.g/cap*100)}%"></span></div>`
+  +(t.g<1&&here?`<select class="tksel" onchange="TNKP[${c}]=this.value;menu(tab)">${L.map(function(p){return `<option value="${p}"${p===k?" selected":""}>${PRs[p].n}${PRs[p].ok&&PRs[p].ok.deice?" (de-icer)":""}</option>`}).join("")}</select>`:"")
+  +`<div class="btnrow">${here&&need>0&&k?btn("Fill "+need.toLocaleString("en-US")+" gal · "+money(cost),CO.money>=cost&&!coopGuest(),`tnkFill(${i},${c},'${k}',${need})`,1)+(need>=500?btn("+250 gal · "+money(Math.ceil(250*prodPrice(k)/MIXG)),CO.money>=Math.ceil(250*prodPrice(k)/MIXG)&&!coopGuest(),`tnkFill(${i},${c},'${k}',250)`):"")+(jg?btn("Mix from my jugs ("+jg+")",!coopGuest(),`tnkMix(${i},${c},'${k}')`):""):""}${t.g>=1?btn("🧵 Grab the hose",near,`tnkGrab(${i},${c})`,1)+btn("Drain",!coopGuest(),`tnkDrain(${i},${c})`):""}</div></div>`});
+ return h+`<div class="m">To fill a truck: walk to the tanker, press ACT, grab the hose, then press ACT at a truck with a spray skid or de-icer rig. It pumps 40 gallons a second.</div></div>`}
+TABS.Tanker=function(){return TNKI!=null&&tnkT(CO.fleet[TNKI])?tnkBox(TNKI,1):""};
+var FLTNK=TABS.Fleet;TABS.Fleet=function(){var h=FLTNK.apply(this,arguments),b=CO.fleet.map(function(f,i){return tnkT(f)?tnkBox(i):""}).join("");return b?h+`<h3>🛢️ Liquid tankers</h3>`+b:h};
+var ENTNK=ensure;ensure=function(s){var r=ENTNK.apply(this,arguments);if(s&&s.fleet){if(!s.yb)s.yb={};s.fleet.forEach(function(f){var q=tnkT(f);if(!q)return;var a=Array.isArray(f.trl.tk)?f.trl.tk:[];a=a.slice(0,q.cmp);while(a.length<q.cmp)a.push({k:null,g:0});a.forEach(function(t){t.g=Math.max(0,Math.min(q.gal/q.cmp,+t.g||0));if(!PRs[t.k]){t.k=null;t.g=0}});f.trl.tk=a})}return r};
+

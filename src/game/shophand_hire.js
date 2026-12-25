@@ -1,0 +1,12 @@
+/* Hiring, training and upgrades (split from shophand.js, loads after it) */
+/* ---------- hiring, training, upgrades ---------- */
+function hndCands(){CO.hndC=[];var N=TECHN.filter(function(n){return !hndAll().some(function(id){return CO.hnds[id].h.name===n})&&!CO.staff.some(function(q){return q.name===n})});if(N.length<3)N=TECHN.slice();for(var i=0;i<3;i++){var a=[1,1,1,1],n=rint(1,CO.lvl>=20?6:4);while(n-->0){var j=rint(0,3);if(a[j]<4)a[j]++}var c={name:N.splice(rint(0,N.length-1),1)[0],sk:{drv:a[0],fix:a[1],load:a[2],tow:a[3]},px:rint(0,2)};c.wage=50+6*(a[0]+a[1]+a[2]+a[3]);CO.hndC.push(c)}}
+function hndVacant(){return ownShops().some(function(s){return !(CO.hnds&&CO.hnds[s.id]&&CO.hnds[s.id].h)})}
+function hndHire(i){var c=(CO.hndC||[])[i];if(!c||hH()||CO.lvl<HNDLV)return;var b=c.wage*3;if(CO.money<b)return hndNo("💸 Not enough money: you need "+money(b)+".");CO.money-=b;ledAdd("Hiring bonuses",-b);
+ hRec().h={name:c.name,px:c.px||0,wage:c.wage,sk:c.sk,xp:{},q:[],au:{fx:1,st:1,yw:1},st:{trips:0,fixes:0,packs:0,mi:0,saved:0,lbs:0,tows:0},log:[],d0:CO.day};CO.hndC.splice(i,1);if(!CO.hndC.length&&hndVacant())hndCands();hndSay("🤝 Hired");logEv("hire shop hand "+c.name);SFX.play("level");toast("🧰 "+c.name+" now works at "+hndHN()+". Send them on a job from the Shop hands tab.");save();if(mode==="menu")menu(tab)}
+function hndHN(){var s=hShop(),n=s?hndShopN(s):"";return n==="Office"?"the office":"your "+n}
+function hndFire(){var H=hH();if(!H)return;H.q.slice().forEach(function(j){if(j.hk&&!j.fin)hndFin(j,1);hndCancel(j.id,1)});hRec().h=null;hndGone();if((CO.hndC||[]).length<3)hndCands();logEv("fire shop hand");save();if(mode==="menu")menu(tab)}
+function hndTrainC(v){return 350*v}
+function hndTrain(k){var H=hH();if(!H||!(H.sk[k]<5))return;var c=hndTrainC(H.sk[k]);if(CO.money<c)return hndNo("💸 Not enough money: you need "+money(c)+".");CO.money-=c;ledAdd("Shop hand",-c);H.sk[k]++;H.xp[k]=0;H.wage+=6;SFX.play("level");hndSay("🎓 Trained up to "+H.sk[k]+"★");save();if(mode==="menu")menu(tab)}
+function hndBuyU(k){var U=HNDU[k];if(!U||hUp()[k])return;if(CO.lvl<U.lvl)return hndNo("🔒 Unlocks at level "+U.lvl+".");if(CO.money<U.c)return hndNo("💸 Not enough money: you need "+money(U.c)+".");if(!bigBuy(U.c,"the "+U.n.toLowerCase()))return;CO.money-=U.c;ledAdd("Equipment",-U.c);hRec().u[k]=1;SFX.play("level");toast(U.e+" "+U.n+" is ready at "+hndHN());hndGone();save();if(mode==="menu")menu(tab)}
+function hndAuto(k,v){var H=hH();if(!H)return;if(k==="fx"||k==="st"||k==="yw")H.au[k]=v?1:0;save();if(mode==="menu")menu(tab)}
