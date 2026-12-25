@@ -2,20 +2,42 @@
    v is the version number without the prefix: beta shows it as b-v, the live beta as LB-v.
    Each patch: {v, date (YYYY-MM-DD), title, items:["bullet",...]} — short, plain bullet points. */
 var PATCHES=[
+<<<<<<< HEAD
  {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:[
   "🎮 With more than one controller plugged in, the game uses the one you touched last.",
+=======
+ {v:"1.0",date:"2026-12-24",title:"Pest Control 1.0: endless worlds, lawn and snow work, real driving",items:["🏁 Racetracks have smooth surfaces: no more thin green lines across the bends.","🏎️ <b>Steering wheels:</b> drive with a Logitech wheel and pedals on a computer. How far you press the gas and brake sets how fast or slow you go, and every wheel button can be mapped. A controller plugged in at the same time does the walking. Set it up in Settings, Controller.",
+  "🏎️ Sports cars! The first three are here: the Koa Fortissimo GT ($3,000,000, level 45), the Koa Koop ($3,400,000, level 46) and the Fjord Pocus ($3,800,000, level 47). They have real engines and gears, and each drives its own way. More cars will unlock all the way to level 60.",
+  "🏁 Boost & Body, a tuning shop beside every racetrack: buy cars, bolt on upgrades for the engine, tires, suspension, brakes, weight and differential, and see the new Cars tab for GPS to the nearest one.",
+  "📈 Drive onto the dyno and run it to see your power and torque on a graph, measured at the wheels. Then use the tuning computer to change boost, timing, fuel, gearing, tire pressure and more, and run it again to see what changed.",
+  "🧩 Body kits: every car has three. Try them on your own car before you buy. Kits you own can be swapped for free. One of the Fjord Pocus kits comes with a nitrous button.",
+  "🏆 Bring a sports car to a race and your rivals bring them too.",
+  "🎛️ Control setups: switch between Wheel, Controller, and Keyboard & mouse in one tap. Each remembers its own buttons, camera and sensitivity.",
+  "🧪 Button test (Menu → Settings → Button test): see your wheel, pedals, sticks and buttons move live, and what each one does.",
+  "🧑‍🔧 Automatic repairs (Menu → Crew, off at first): the mechanic fixes your techs' broken trucks every morning.",
+  "🟢 Multiplayer shows a connection light for you and each friend: green is fine, yellow is weak, red is reconnecting.",
+  "👷 When techs can't work because their trucks are broken, you now see who and why, and one button sends the mechanic to fix them all.",
+  "🖥️ On computers, menus are wider and the map fills much more of the window.",
+  "🎥 The camera keys now turn the way they say: Q looks left, R looks right.",
+  "🏡 Customers now have 1,000 different family names, so neighbors no longer share one.",
+  "🕹️ Put any action on any button: keyboard keys, mouse buttons, the scroll wheel, controller buttons, sticks and triggers, wheel paddles and pedals (Menu → Settings → Keyboard & mouse, or Controller).",
+  "🎮 Plugging in a steering wheel (like a Logitech G29) no longer makes the camera spin, and a controller works even while a wheel is plugged in.",
+>>>>>>> bh-remap
   "🗺️ The Map tab fits its page on computers instead of running off the side of the window. The truck dealer pages fit too.",
   "🤝 Co-op: two players tapping Accept, Sign or Hire on the same one at once no longer makes the host take a different one.",
   "📶 Multiplayer reconnects by itself when a phone silently loses its connection (Wi-Fi to cellular, waking from sleep).",
   "👻 A player who reconnects no longer turns invisible to everyone else.",
   "👷 Techs no longer use up product on a job they can't finish.",
   "💾 A damaged save is set aside safely instead of showing a Continue button that does nothing.",
+<<<<<<< HEAD
   "🏁 Racetracks have smooth surfaces: no more thin green lines across the bends.","🏎️ <b>Steering wheels:</b> drive with a Logitech wheel and pedals on a computer. How far you press the gas and brake sets how fast or slow you go, and every wheel button can be mapped. A controller plugged in at the same time does the walking. Set it up in Settings, Controller.",
   "🏎️ Sports cars! The first three are here: the Koa Fortissimo GT ($3,000,000, level 45), the Koa Koop ($3,400,000, level 46) and the Fjord Pocus ($3,800,000, level 47). They have real engines and gears, and each drives its own way. More cars will unlock all the way to level 60.",
   "🏁 Boost & Body, a tuning shop beside every racetrack: buy cars, bolt on upgrades for the engine, tires, suspension, brakes, weight and differential, and see the new Cars tab for GPS to the nearest one.",
   "📈 Drive onto the dyno and run it to see your power and torque on a graph, measured at the wheels. Then use the tuning computer to change boost, timing, fuel, gearing, tire pressure and more, and run it again to see what changed.",
   "🧩 Body kits: every car has three. Try them on your own car before you buy. Kits you own can be swapped for free. One of the Fjord Pocus kits comes with a nitrous button.",
   "🏆 Bring a sports car to a race and your rivals bring them too.",
+=======
+>>>>>>> bh-remap
   "💰 Trucks now sell for a flat 50% of their price, no matter how worn they are. A trailer that goes with it pays 50% too.",
   "🚪 You can walk in every front door now. Some homes, gas stations, churches, shops and towers had a wall, a box or even another tower right behind the door",
   "🧺 Pickup tables: product and equipment you buy now waits on a table outside the store. Walk up and load it into your bag or a truck, one at a time or all at once. Riding mowers go straight onto a trailer.",

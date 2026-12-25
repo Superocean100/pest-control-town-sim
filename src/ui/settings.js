@@ -16,12 +16,6 @@ var ACT=ACTS.reduce(function(o,a){o[a.id]=a;return o},{});
 var PADN=["A","B","X","Y","LB","RB","LT","RT","View","Menu","Left stick press","Right stick press","D-pad up","D-pad down","D-pad left","D-pad right","Xbox button"];
 var SETPG="Sound",CAPT=null;/* CAPT = {kind:"key"|"pad", id} while waiting for a key/button */
 
-function keyOf(id){return OPT.keyMap&&OPT.keyMap[id]!=null?OPT.keyMap[id]:ACT[id].k}
-function padOf(id){return OPT.padMap&&OPT.padMap[id]!=null?OPT.padMap[id]:ACT[id].b==null?-1:ACT[id].b}
-function keyName(k){return !k?"—":k===" "?"Space":k==="escape"?"Esc":k==="tab"?"Tab":k.indexOf("arrow")===0?"Arrow "+k.slice(5):k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1)}
-function padName(b){return b<0?"—":PADN[b]||"Button "+b}
-function actByKey(k){for(var i=0;i<ACTS.length;i++)if(keyOf(ACTS[i].id)===k)return ACTS[i].id;return null}
-
 /* ---------- applying settings ---------- */
 var LAYC=[{id:"tr",n:"TREAT"},{id:"act",n:"ACT"},{id:"mb",n:"Menu"},{id:"mm",n:"Minimap"},{id:"bar",n:"Hotbar"},{id:"hud",n:"Money / time"},{id:"stick",n:"Joystick (fixed mode)"}];
 function applyLay(){var L=OPT.lay||{};LAYC.forEach(function(c){var el=document.getElementById(c.id);if(!el)return;var o=L[c.id]||{};
@@ -55,16 +49,6 @@ var SETP={
   +row("Reset button layout",btn("Reset",1,"OPT.lay={};setO('lefty',0,1)"))+`</div>`
   +`<div class="box"><h3>🎥 Camera</h3>`+sl("sens","Camera turn speed",30,250,10)+tg("inv","Invert camera turning")+sl("camD","Camera distance",70,150,5)+`</div>`
   +`<div class="box"><h3>💡 Help while playing</h3>`+tg("hints","Product hints (✓ on the hotbar)")+row("🎓 Tutorial",btn("Restart",1,"CO.tut=0;CO._tutT=0;resume()"))+`</div>`},
- Controller:function(){var ps=ctlPads(),c=ps[0];
-  return ctlSw()+`<div class="box"><h3>🎮 Game controller</h3><div class="m">${c?"✅ Connected: "+esc(c.id.slice(0,60)):"No controller found. Pair an Xbox, PlayStation or other Bluetooth controller in your phone's Bluetooth settings, then press any button on it."}</div>`
-  +sl("padDz","Stick dead zone",5,40,1)
-  +`<div class="m">Left stick moves, right stick turns the camera, D-pad left/right also picks hotbar slots. In menus: D-pad up/down picks a button, A presses it, LB/RB switch tabs, B goes back.</div></div>`
-  +`<div class="box"><h3>Button mapping</h3>`+ACTS.filter(function(a){return a.b!=null&&a.b>=0}).map(function(a){var w=CAPT&&CAPT.kind==="pad"&&CAPT.id===a.id;
-   return row(a.n,btn(w?"Press a button…":padName(padOf(a.id)),1,`CAPT={kind:'pad',id:'${a.id}'};menu('Settings')`,w))}).join("")
-  +row("Reset controller buttons",btn("Reset",1,"OPT.padMap=null;CAPT=null;setO('padDz',OPT.padDz,1)"))+`</div>`},
- Keyboard:function(){return `<div class="box"><h3>⌨️ Keyboard</h3><div class="m">For a Bluetooth keyboard or playing on a computer. Number keys 1–9 always pick hotbar slots.</div>`
-  +ACTS.map(function(a){var w=CAPT&&CAPT.kind==="key"&&CAPT.id===a.id;return row(a.n,btn(w?"Press a key…":keyName(keyOf(a.id)),1,`CAPT={kind:'key',id:'${a.id}'};menu('Settings')`,w))}).join("")
-  +row("Reset keys",btn("Reset",1,"OPT.keyMap=null;CAPT=null;setO('fps',OPT.fps,1)"))+`</div>`},
  Display:function(){return `<div class="box"><h3>🖥️ Display</h3>`
   +ch("gq","Graphics quality",[["low","Low"],["med","Medium"],["auto","Auto"],["high","High"]])
   +`<div class="m">Lower quality runs smoother and uses less battery.</div>`
@@ -114,7 +98,7 @@ function settingsTab(){if(!SETP[SETPG]||SETPG==="Exit"&&!COLIVE)SETPG="Sound";
   .map(function(p){return `<button class="b${SETPG===p[0]?" p":""}" onclick="SETPG='${p[0]}';CAPT=null;ui.scrollTop=0;menu('Settings')">${p[1]}</button>`}).join("")+`</div>`
   +SETP[SETPG]()+`<div class="box">${row("Put every setting back to default",btn("Reset all settings",1,"if(confirm('Reset all settings?')){resetOpt()}"))}</div><div class="ver">Pest Control Town Sim · <b>${BUILD}</b> · ${CHANNEL==="beta"?"Beta (test build)":"Live beta"}</div>`}
 function resetOpt(){var keep={};OPT=JSON.parse(OPT_DEF);saveOpt();applyAll();CAPT=null;menu("Settings")}
-var OPT_DEF=JSON.stringify({rotDir:0,inCam:1,snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,drive:"real",lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,padMap:null,keyMap:null,calm:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,txtS:100,cb:0,rm:0,lang:"en",cfm:5000});
+var OPT_DEF=JSON.stringify({rotDir:0,inCam:1,snd:1,vib:1,hints:1,vM:80,vS:100,vSp:100,vE:100,vU:100,sens:100,inv:0,camD:100,fp:0,fixStk:0,thrLever:1,drive:"real",lefty:0,hudA:100,uiS:100,lay:{},gq:"auto",draw:100,fps:0,fcap:0,save30:0,clock24:0,mmFollow:1,mmSpan:160,ctl:"auto",padDz:18,whS:200,padMap:null,padMapG:null,padMapW:null,setup:"",setups:null,keyMap:null,keyMap2:null,calm:0,lean:1,sway:1,hills:1,slosh:1,assist:"auto",engS:"gears",shake:1,parkSolid:1,txtS:100,cb:0,rm:0,lang:"en",cfm:5000});
 TABS._Settings=TABS.Settings;TABS.Settings=settingsTab;
 
 /* ---------- layout editor ---------- */
@@ -139,16 +123,7 @@ document.addEventListener("pointermove",function(e){if(mode!=="layout"||!LAYD||L
  var q=LP(e),o=layGet(LAYSEL),m=OPT.lefty?-1:1;o.x=Math.round(LAYD.ox+(q.x-LAYD.x)*m);o.y=Math.round(LAYD.oy+(q.y-LAYD.y));applyLay()},{capture:true,passive:false});
 document.addEventListener("pointerup",function(e){if(mode!=="layout"||!LAYD)return;LAYD=null;saveOpt();e.stopImmediatePropagation()},{capture:true});
 
-/* ---------- keyboard ---------- */
-function keyDown(e){var k=e.key.toLowerCase();var tg=e.target&&e.target.tagName;if((tg==="INPUT"||tg==="TEXTAREA")&&!CAPT)return;
- if(CAPT&&CAPT.kind==="key"){e.preventDefault();if(k!=="escape"||CAPT.id==="back"){OPT.keyMap=OPT.keyMap||{};
-   for(var a in OPT.keyMap)if(OPT.keyMap[a]===k)delete OPT.keyMap[a];/* a key does one thing */
-   ACTS.forEach(function(x){if(x.id!==CAPT.id&&keyOf(x.id)===k)OPT.keyMap[x.id]="";});OPT.keyMap[CAPT.id]=k;saveOpt()}CAPT=null;menu("Settings");return}
- if(k===" "||k==="tab"||k.indexOf("arrow")===0)if(mode==="play"||k==="tab")e.preventDefault();
- if(e.repeat&&mode!=="play")return;
- if(k>="1"&&k<="9"&&mode==="play"){selSlot(+k-1);return}
- var a=actByKey(k);if(!a)return;if(a==="drift"){if(!e.repeat)hbKeyDown();return}if(ACT[a].k.length===1&&"wsadqr ".indexOf(ACT[a].k)>=0){keys[ACT[a].k]=true;return}if(!e.repeat)doAct(a)}
-function keyUp(e){var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;var a=actByKey(e.key.toLowerCase());if(a==="drift")hbKeyUp();if(a&&"wsadqr ".indexOf(ACT[a].k)>=0)keys[ACT[a].k]=false}
+/* keys, mouse, controllers and wheels: src/ui/binds.js */
 function doAct(a){
  if(mode==="layout"){if(a==="back")layDone();return}
  if(a==="back"){if(CAPT){CAPT=null;menu("Settings")}else if(mode==="menu"||mode==="title")uiBack();return}
@@ -162,26 +137,14 @@ function menuTab(d){var bs=[].slice.call(ui.querySelectorAll(".tabs:not(.sub) .b
 /* ---------- game controller (Gamepad API: Xbox, PlayStation, MFi) ---------- */
 var PADHV=0,PADV=null,PADT=false,PADP=[],PADUSE=false;
 function pads(){try{return [].slice.call(navigator.getGamepads?navigator.getGamepads():[]).filter(function(p){return p&&p.connected})}catch(e){return []}}
-function padTick(dt){var p=ctlPads()[0];PADV=null;PADT=false;if(!p||OPT.ctl==="touch")return;
- var dz=OPT.padDz/100,ax=function(i){var v=p.axes[i]||0;return Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(1-dz)},pr=function(i){var b=p.buttons[i];return !!b&&(b.pressed||b.value>.5)};
- var now=p.buttons.map(function(b,i){return pr(i)}),was=PADP;PADP=now;var down=function(i){return now[i]&&!was[i]};
- if(now.some(Boolean)||Math.abs(p.axes[0]||0)>.5||Math.abs(p.axes[1]||0)>.5)padSeen();
- if(CAPT&&CAPT.kind==="pad"){for(var i=0;i<now.length;i++)if(down(i)){OPT.padMap=OPT.padMap||{};var id=CAPT.id;
-   ACTS.forEach(function(x){if(x.id!==id&&padOf(x.id)===i)OPT.padMap[x.id]=-1});OPT.padMap[id]=i;saveOpt();CAPT=null;menu("Settings");break}return}
- var lx=ax(0),ly=ax(1),rx=ax(2);
- if(mode==="play"){if(lx||ly)PADV={x:lx,y:ly};if(rx)camTurn(rx*2.6*dt);PADT=padOf("treat")>=0&&now[padOf("treat")];PADHV=padOf("drift")>=0&&p.buttons[padOf("drift")]?p.buttons[padOf("drift")].value||(now[padOf("drift")]?1:0):0;
-  if(down(14))doAct("prev");if(down(15))doAct("next")}
- else if(mode==="menu"){if(down(12)||down(13))menuFocus(down(13)?1:-1);if(Math.abs(ly)>.2||Math.abs(ax(3))>.2)ui.scrollTop+=(ly+ax(3))*700*dt;
-  if(down(0)&&document.activeElement&&ui.contains(document.activeElement)){document.activeElement.click();return}}
- ACTS.forEach(function(a){var b=padOf(a.id);if(b>=0&&a.id!=="treat"&&down(b))doAct(a.id)})}
 function menuFocus(d){var bs=[].slice.call(ui.querySelectorAll("button:not([disabled]),input,textarea,.row.cli")),i=bs.indexOf(document.activeElement),b=bs[i<0?0:Math.max(0,Math.min(bs.length-1,i+d))];
  if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}}
 function padSeen(){if(!PADUSE){PADUSE=true;applyLay()}}
 addEventListener("gamepadconnected",function(e){logEv("pad "+e.gamepad.id);if(OPT.ctl!=="touch"&&!isWheel(e.gamepad))toast("🎮 Controller connected");if(mode==="menu"&&tab==="Settings")menu("Settings")});
-addEventListener("gamepaddisconnected",function(e){toast(isWheel(e.gamepad)?"🏎️ Wheel disconnected":"🎮 Controller disconnected");PADUSE=false;applyLay()});
+addEventListener("gamepaddisconnected",function(e){if(e.gamepad){delete PADST[e.gamepad.index+"|"+e.gamepad.id];if(PADI===e.gamepad.index)PADI=null}toast(e.gamepad&&isWheel(e.gamepad)?"🏎️ Wheel disconnected":"🎮 Controller disconnected");PADUSE=false;applyLay()});
 document.addEventListener("pointerdown",function(e){if(PADUSE&&e.pointerType!=="mouse"){PADUSE=false;applyLay()}},{capture:true,passive:true});
 function camTurn(a){cy-=a*OPT.sens/100*(OPT.inv?-1:1)}
-function padRumble(ms,s){var p=ctlPads()[0];try{if(p&&p.vibrationActuator&&OPT.vib)p.vibrationActuator.playEffect("dual-rumble",{duration:ms,strongMagnitude:s,weakMagnitude:s})}catch(e){}}
+function padRumble(ms,s){var p=padNow(0);try{if(p&&p.vibrationActuator&&OPT.vib)p.vibrationActuator.playEffect("dual-rumble",{duration:ms,strongMagnitude:s,weakMagnitude:s})}catch(e){}}
 
 /* ---------- frame rate counter ---------- */
 var FPC={n:0,t:0};
