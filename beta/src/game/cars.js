@@ -133,6 +133,7 @@ function carModel(id,col,sk){var c=CARS[id],a=String(sk||"").split("|"),K=carKit
  if(!CARMV){CARMV=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});CARMG=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:90,specular:0x5a5a5a});CARML=new T.MeshBasicMaterial({vertexColors:true})}
  var g=new T.Group(),B=new T.Group();g.add(B);B.position.y=rh;g.pm=[];g.pm2=[];g.reels=[];g.tankM=[];g.car=id;function add(q,m){var o=new T.Mesh(q,m);B.add(o);return o}
  if(Q.p)g.pm.push(add(Q.p,carPaintMat(col)));if(Q.d)g.pm2.push(add(Q.d,carPaintMat(darker(col))));if(Q.x)add(Q.x,CARMG);if(Q.g)add(Q.g,CARMV);if(Q.l)add(Q.l,CARML);if(Q.b)g.tl=add(Q.b,CARMV);
+ if(typeof carPopAdd==="function")carPopAdd(g,B,id,col);
  g.whl=[];for(var w in Q.w){var A=new T.Group(),L=new T.Group(),I=new T.Group(),M=new T.Mesh(Q.w[w].g,CARMV);I.add(M);L.add(I);A.add(L);/* steer, then lean in at the top, then roll, so leaning wheels don't wobble */L.rotation.z=(Q.w[w].o[0]>0?1:-1)*((K&&K.wheels||c.wheels).camber||0);A.position.set(Q.w[w].o[0],Q.w[w].o[1],Q.w[w].o[2]);g.add(A);g.whl.push({a:A,i:I,f:/wheel_f/.test(w),r:Q.w[w].r})}return g}
 var CARMG=null;
 (function(){var T0=truckModel;truckModel=function(k,col,sk){return isCar(k)?carModel(k,col,sk):T0(k,col,sk)};
